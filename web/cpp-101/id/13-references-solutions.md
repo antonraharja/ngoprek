@@ -80,12 +80,14 @@ int word_length(const std::string& word) {
 `std::string_view` adalah jawaban yang sama baiknya untuk dua fungsi
 pertama.
 
-`shout` yang asli adalah kasus ketika salinan ada gunanya: fungsinya
-menginginkan string yang boleh diubahnya. Kalau kamu mempertahankan
-`text += "!"`, salinan itu benar. Dengan `const std::string&`, baris itu
-tidak lagi bisa di-compile, seperti yang ditunjukkan
-`exercises/13/07-const-promise.cpp` di bab ini. Karena itulah solusinya
-mencetak `!` secara terpisah.
+Untuk `shout` ada dua jawaban yang benar, dan soalnya membolehkan
+keduanya. `shout` yang asli adalah kasus ketika salinan ada gunanya:
+fungsinya menginginkan string yang boleh diubahnya. Kalau kamu
+mempertahankan isi fungsi dengan `text += "!"`, pertahankan juga
+salinannya. Dengan `const std::string&`, baris itu tidak lagi bisa
+di-compile, seperti yang ditunjukkan `exercises/13/07-const-promise.cpp`
+di bab ini. Karena itulah solusinya mengubah isi fungsi dan mencetak `!`
+secara terpisah.
 
 **Kesalahan umum.**
 

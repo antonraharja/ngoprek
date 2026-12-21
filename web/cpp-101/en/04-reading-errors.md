@@ -329,6 +329,41 @@ reads the text of the line before it checks what the names mean, so the
 problems with characters (the backslash, the quote) come first, and the
 unknown name last.
 
+### Curly quotes
+
+Code copied from a word processor, a chat or a PDF often has curly
+quotes, `“` and `”`, in place of the straight `"`. They look almost the
+same on screen, but to the compiler they are not quotes at all.
+`exercises/04/08-curly-quotes.cpp`:
+
+```cpp
+#include <iostream>
+
+int main() {
+    std::cout << “Ready.\n”;
+    return 0;
+}
+```
+
+    exercises/04/08-curly-quotes.cpp:10:18: error: extended character “ is not valid in an identifier
+       10 |     std::cout << “Ready.\n”;
+          |                  ^
+    exercises/04/08-curly-quotes.cpp:10:25: error: stray ‘\’ in program
+       10 |     std::cout << “Ready.\n”;
+          |                         ^
+    exercises/04/08-curly-quotes.cpp:10:26: error: extended character ” is not valid in an identifier
+       10 |     std::cout << “Ready.\n”;
+          |                          ^
+    exercises/04/08-curly-quotes.cpp: In function ‘int main()’:
+    exercises/04/08-curly-quotes.cpp:10:18: error: ‘“Ready’ was not declared in this scope
+       10 |     std::cout << “Ready.\n”;
+          |                  ^~~~~~
+
+g++ sees no string here. It takes `“Ready` for a name, which is why the
+last message calls it undeclared. The fix is to delete each curly quote
+and type `"` again in VS Code. When several lines were copied, search
+for `“` and `”` with **Ctrl + F**.
+
 ## A method that works
 
 1. **Scroll up to the first error.** One mistake can cause many
@@ -354,10 +389,23 @@ contains them. The rest of the message is the same for everyone.
 | `expected '}' at end of input` | a missing closing brace |
 | `stray '\' in program` | a backslash outside a string, often a missing opening quote |
 | `expected primary-expression before` | something is missing before the symbol it names, often a value before `<<` |
-| `undefined reference to` | no line number: the program is missing a part; see the Challenge in the homework |
+| `extended character “ is not valid in an identifier` | curly quotes from copied code; type `"` again |
+| `undefined reference to` | no line number: the linker could not find a part of the program, such as `main` |
 
 Most early mistakes are one of these. After a few weeks you recognise
 the message before you finish reading it.
+
+The last row comes from a different step. Building a program has two
+steps, and `g++` runs both. First the **compiler** turns your source
+file into machine code; all the other messages in this chapter come from
+it, with a file and line number. Then the **linker** joins that machine
+code with the standard library's code into one program. A linker
+message has no line number of yours and ends with
+`collect2: error: ld returned 1 exit status` (`ld` is the linker). The
+first one you are likely to meet is `undefined reference to 'main'`:
+the file compiled, but it has no function called `main`, for example
+because it says `Main`. The Challenge in the homework shows it.
+Chapter 20 comes back to the linker when a program has several files.
 
 ::: try-this
 Take `exercises/03/01-hello.cpp`, make one of the mistakes from the

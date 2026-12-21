@@ -269,9 +269,21 @@ karena tidak ada yang gagal: ia melakukan persis apa yang diperintahkan.
 **Cara memikirkannya.** Untuk setiap baris: pisahkan, periksa, tambahkan
 ke map. Baca ketiga bagiannya sebagai teks dan konversikan dengan
 `parse_int`. Dengan begitu, angka yang rusak tidak bisa mengganggu yang
-lain.
+lain. Path-nya datang dari command line, dengan pemeriksaan yang sama
+seperti `count` di bab ini.
 
 ```cpp
+if (argc != 2) {
+    std::cerr << "usage: " << argv[0] << " FILE\n";
+    return 1;
+}
+const std::string path = argv[1];
+std::ifstream file(path);
+if (!file) {
+    std::cerr << argv[0] << ": cannot open " << path << "\n";
+    return 1;
+}
+
 std::map<std::string, long long> totals;
 std::string line;
 std::getline(file, line);  // skip the header
@@ -294,6 +306,13 @@ for (int number = 2; std::getline(file, line); ++number) {
 }
 ```
 
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o csv exercises/28/homework/solutions/04-csv.cpp
+./csv exercises/28/homework/sales.csv
+```
+
+Output:
+
     exercises/28/homework/sales.csv:5: skipped: rice,two,14000
     noodles        48000
     tea            72000
@@ -311,7 +330,8 @@ Ikuti file-nya baris demi baris:
 
 Penghitung loop-nya dimulai dari 2, karena baris pertama sudah dibaca
 sebelum loop. Dengan begitu pesan untuk baris yang rusak menyebut baris
-5, sama seperti yang ditampilkan editor. Rice sama sekali tidak muncul
+5, sama seperti yang ditampilkan editor. Pesannya diawali path seperti
+yang diketik, sama seperti pesan compiler. Rice sama sekali tidak muncul
 di total: satu-satunya barisnya rusak.
 
 `totals[product] += ...` bekerja untuk produk yang belum ada di map,

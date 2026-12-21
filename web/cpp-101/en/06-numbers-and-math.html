@@ -123,6 +123,16 @@ each in a fixed number of bytes. C++ gives you direct access to those
 instructions, which makes it fast. The price is that you have to know
 what they do at the edges: when a division has a remainder, when a
 number gets too large, and when a decimal cannot be stored exactly.</p>
+<p>The ideas you need for the rest of the book are: the operators and
+their order, whole-number division and <code>static_cast</code>, what
+<code>%</code> is good for, the short forms such as <code>+=</code>, the
+functions of <code>&lt;cmath&gt;</code>, and the limits of
+<code>int</code> and <code>double</code>. A few paragraphs only explain
+where a rule comes from: the bits behind <code>^</code>, behind the
+largest <code>int</code> and behind the error in a <code>double</code>,
+and what the optimiser does with an overflow. They are marked; skip them
+on a first reading if the chapter feels like a lot. The homework does
+not need them.</p>
 <h2 id="operators">Operators</h2>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="dv">7</span> <span class="op">+</span> <span class="dv">2</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
@@ -288,6 +298,36 @@ cast from the C language. It does the same here, but it can also do
 conversions that <code>static_cast</code> refuses, and it is hard to
 search for. This book uses <code>static_cast</code>.</p>
 </div>
+<h3 id="dividing-by-zero">Dividing by zero</h3>
+<p>From <a class="src-link" href="../exercises/06/15-divide-by-zero.cpp" target="_blank" rel="noopener"><code>exercises/06/15-divide-by-zero.cpp</code></a>:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> cost <span class="op">=</span> <span class="fl">120.0</span><span class="op">;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> nobody <span class="op">=</span> <span class="fl">0.0</span><span class="op">;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;120.0 / 0.0 = &quot;</span> <span class="op">&lt;&lt;</span> cost <span class="op">/</span> nobody <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> total <span class="op">=</span> <span class="dv">120</span><span class="op">;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> people <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> share <span class="op">=</span> total <span class="op">/</span> people<span class="op">;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;120 / 0 = &quot;</span> <span class="op">&lt;&lt;</span> share <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>120.0 / 0.0 = inf
+Floating point exception (core dumped)</code></pre>
+<ul>
+<li>A <code>double</code> divided by zero gives <code>inf</code>, for
+infinity, and the program goes on. A negative number gives
+<code>-inf</code>, and <code>0.0 / 0.0</code> gives <code>nan</code>,
+"not a number", which g++ on Linux prints as <code>-nan</code>. Every
+later calculation with such a value gives <code>inf</code> or
+<code>nan</code> again, so the wrong value reaches the output.</li>
+<li>A whole-number division by zero is undefined behaviour, like the
+overflow later in this chapter. On Linux the program usually stops, as
+here, and the last line never prints. The message comes from the shell.
+Despite its name, it is what Linux reports for a whole-number division
+error. <code>%</code> by zero is the same.</li>
+</ul>
+<p>When the zero is written in the code, as in <code>7 / 0</code>, g++
+warns with <code>division by zero [-Wdiv-by-zero]</code>. Most of the
+time the zero comes from input, and then nothing warns you. Chapter 9
+shows how to check a value before dividing by it.</p>
 <h2 id="what--is-good-for">What % is good for</h2>
 <ul>
 <li><code>n % 2</code> is 0 for even numbers.</li>
@@ -298,19 +338,20 @@ seconds into minutes and the seconds left over.</li>
 <li><code>(hour + 5) % 24</code> wraps around, like a clock.</li>
 </ul>
 <p>From <a class="src-link" href="../exercises/06/07-remainder-uses.cpp" target="_blank" rel="noopener"><code>exercises/06/07-remainder-uses.cpp</code></a>:</p>
-<div class="sourceCode" id="cb9"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> number <span class="op">=</span> <span class="dv">17</span><span class="op">;</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;17 % 2 = &quot;</span> <span class="op">&lt;&lt;</span> number <span class="op">%</span> <span class="dv">2</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; (odd)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> year <span class="op">=</span> <span class="dv">2024</span><span class="op">;</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;last digit of 2024: &quot;</span> <span class="op">&lt;&lt;</span> year <span class="op">%</span> <span class="dv">10</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;without it: &quot;</span> <span class="op">&lt;&lt;</span> year <span class="op">/</span> <span class="dv">10</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> seconds <span class="op">=</span> <span class="dv">200</span><span class="op">;</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> seconds <span class="op">/</span> <span class="dv">60</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; min &quot;</span> <span class="op">&lt;&lt;</span> seconds <span class="op">%</span> <span class="dv">60</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; s</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> hour <span class="op">=</span> <span class="dv">22</span><span class="op">;</span></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> later <span class="op">=</span> <span class="op">(</span>hour <span class="op">+</span> <span class="dv">5</span><span class="op">)</span> <span class="op">%</span> <span class="dv">24</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> number <span class="op">=</span> <span class="dv">17</span><span class="op">;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;17 % 2 = &quot;</span> <span class="op">&lt;&lt;</span> number <span class="op">%</span> <span class="dv">2</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; (odd)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> year <span class="op">=</span> <span class="dv">2024</span><span class="op">;</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;last digit of 2024: &quot;</span> <span class="op">&lt;&lt;</span> year <span class="op">%</span> <span class="dv">10</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;without it: &quot;</span> <span class="op">&lt;&lt;</span> year <span class="op">/</span> <span class="dv">10</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> seconds <span class="op">=</span> <span class="dv">200</span><span class="op">;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> seconds <span class="op">/</span> <span class="dv">60</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; min &quot;</span> <span class="op">&lt;&lt;</span> seconds <span class="op">%</span> <span class="dv">60</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; s</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> hour <span class="op">=</span> <span class="dv">22</span><span class="op">;</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> later <span class="op">=</span> <span class="op">(</span>hour <span class="op">+</span> <span class="dv">5</span><span class="op">)</span> <span class="op">%</span> <span class="dv">24</span><span class="op">;</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;5 hours after 22:00 is &quot;</span> <span class="op">&lt;&lt;</span> later <span class="op">&lt;&lt;</span> <span class="st">&quot;:00</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>17 % 2 = 1 (odd)
 last digit of 2024: 4
 without it: 202
@@ -364,14 +405,21 @@ right.</p>
 the name. On a line of their own, <code>++score;</code> and
 <code>score++;</code> do the same. The difference shows when the result
 is used. From <a class="src-link" href="../exercises/06/08-increment.cpp" target="_blank" rel="noopener"><code>exercises/06/08-increment.cpp</code></a>:</p>
-<div class="sourceCode" id="cb11"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> a <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> b <span class="op">=</span> a<span class="op">++;</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;a &quot;</span> <span class="op">&lt;&lt;</span> a <span class="op">&lt;&lt;</span> <span class="st">&quot;, b &quot;</span> <span class="op">&lt;&lt;</span> b <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> c <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> d <span class="op">=</span> <span class="op">++</span>c<span class="op">;</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;c &quot;</span> <span class="op">&lt;&lt;</span> c <span class="op">&lt;&lt;</span> <span class="st">&quot;, d &quot;</span> <span class="op">&lt;&lt;</span> d <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> a <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> b <span class="op">=</span> a<span class="op">++;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;a &quot;</span> <span class="op">&lt;&lt;</span> a <span class="op">&lt;&lt;</span> <span class="st">&quot;, b &quot;</span> <span class="op">&lt;&lt;</span> b <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> c <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> d <span class="op">=</span> <span class="op">++</span>c<span class="op">;</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;c &quot;</span> <span class="op">&lt;&lt;</span> c <span class="op">&lt;&lt;</span> <span class="st">&quot;, d &quot;</span> <span class="op">&lt;&lt;</span> d <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> score <span class="op">=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>score <span class="op">+=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>score <span class="op">*=</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>score <span class="op">-=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>score <span class="op">/=</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;score &quot;</span> <span class="op">&lt;&lt;</span> score <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>a 6, b 5
 c 6, d 6
 score 14</code></pre>
@@ -380,20 +428,20 @@ score 14</code></pre>
 gives the new value. Mixing <code>++</code> into a longer expression
 makes code hard to read, so this book only writes <code>++x</code> as a
 statement of its own.</p>
-<p>The rest of the file applies four short forms in a row. Follow the
-value of <code>score</code>: 10, then 15, then 30, then 29, and
+<p>The last lines apply four short forms in a row. Follow the value of
+<code>score</code>: 10, then 15, then 30, then 29, and
 <code>29 / 2</code> is 14 in whole numbers.</p>
 <h2 id="math-functions">Math functions</h2>
 <p><code>&lt;cmath&gt;</code> has the functions of a scientific
 calculator, and <code>&lt;numbers&gt;</code> has constants such as
 pi:</p>
-<div class="sourceCode" id="cb13"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> radius <span class="op">=</span> <span class="fl">2.5</span><span class="op">;</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;area: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>numbers::pi <span class="op">*</span> <span class="bu">std::</span>pow<span class="op">(</span>radius<span class="op">,</span> <span class="dv">2</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;sqrt: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>sqrt<span class="op">(</span><span class="fl">2.0</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;round: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>round<span class="op">(</span><span class="fl">2.6</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;floor: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>floor<span class="op">(</span><span class="fl">2.6</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;abs: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>abs<span class="op">(-</span><span class="dv">7</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> radius <span class="op">=</span> <span class="fl">2.5</span><span class="op">;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;area: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>numbers::pi <span class="op">*</span> <span class="bu">std::</span>pow<span class="op">(</span>radius<span class="op">,</span> <span class="dv">2</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;sqrt: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>sqrt<span class="op">(</span><span class="fl">2.0</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;round: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>round<span class="op">(</span><span class="fl">2.6</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;floor: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>floor<span class="op">(</span><span class="fl">2.6</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;abs: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>abs<span class="op">(-</span><span class="dv">7</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>area: 19.635
 sqrt: 1.41421
 round: 3
@@ -484,22 +532,28 @@ Write <code>x * x</code> or <code>std::pow(x, 2)</code>. From
 <pre><code>x ^ 2:          7
 x * x:          25
 std::pow(x, 2): 25</code></pre>
-<p><code>^</code> is the "exclusive or" of the bits. 5 is 101 in binary
-and 2 is 010, so the result is 111, which is 7. The compiler gives no
+<p><em>Detail; you can skip this paragraph on a first reading.</em>
+<code>^</code> is the "exclusive or" of the bits. 5 is 101 in binary and
+2 is 010, so the result is 111, which is 7. The compiler gives no
 warning, because the expression is valid. It just means something
 else.</p>
 <h2 id="limits">Limits</h2>
-<div class="sourceCode" id="cb17"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;largest int: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>numeric_limits<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;::</span>max<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>int64_t people <span class="op">=</span> <span class="dv">8&#39;000&#39;000&#39;000</span><span class="op">;</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;people: &quot;</span> <span class="op">&lt;&lt;</span> people <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> sum <span class="op">=</span> <span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span><span class="op">;</span></span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> <span class="st">&quot;0.1 + 0.2 == 0.3: &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>sum <span class="op">==</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;largest int: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>numeric_limits<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;::</span>max<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>int64_t people <span class="op">=</span> <span class="dv">8&#39;000&#39;000&#39;000</span><span class="op">;</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;people: &quot;</span> <span class="op">&lt;&lt;</span> people <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> sum <span class="op">=</span> <span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span><span class="op">;</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> <span class="st">&quot;0.1 + 0.2 == 0.3: &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>sum <span class="op">==</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>largest int: 2147483647
 people: 8000000000
 0.1 + 0.2 == 0.3: false</code></pre>
+<p><code>==</code> asks whether two values are equal. It is two equals
+signs: a single <code>=</code> is the assignment from Chapter 5. The
+answer is a <code>bool</code>, so with <code>std::boolalpha</code> it
+prints as <code>true</code> or <code>false</code>. Chapter 7 compares
+strings with it, and Chapter 9 shows all the comparisons.</p>
 <p><strong>An <code>int</code> has a largest value</strong>, about 2.1
 billion on the systems this book uses. Going past it is called
 <strong>overflow</strong>. For <code>int</code> that is undefined
@@ -507,9 +561,10 @@ behaviour, so the result cannot be trusted. For larger numbers use
 <code>std::int64_t</code> from <code>&lt;cstdint&gt;</code>, which goes
 up to about 9 quintillion (a 9 followed by 18 zeros). The <code>'</code>
 marks in <code>8'000'000'000</code> only help the reader.</p>
-<p>Where does 2.1 billion come from? An <code>int</code> has 32 bits.
-One of them is used for the sign, which leaves 31 for the value, and 2
-to the power 31 is 2,147,483,648. Since 0 needs one of those values too,
+<p><em>Detail; you can skip this paragraph on a first reading.</em>
+Where does 2.1 billion come from? An <code>int</code> has 32 bits. One
+of them is used for the sign, which leaves 31 for the value, and 2 to
+the power 31 is 2,147,483,648. Since 0 needs one of those values too,
 the largest <code>int</code> is 2,147,483,647. <code>std::int64_t</code>
 has 64 bits, so its limit is 2 to the power 63, minus 1.</p>
 <div class="table-wrap"><table>
@@ -552,54 +607,64 @@ exercises/06/11-overflow-warning.cpp:10:29: warning: integer overflow in express
       |                  ~~~~~~~~~~~^~~</code></pre>
 <p>The value it mentions, -2147483648, is what the processor would give:
 the number wraps around to the most negative <code>int</code>. But the
-standard does not promise that. Because overflow is undefined, the
-compiler may assume it never happens and optimise the program on that
-basis, so with optimisation on, a calculation that overflows can give
-results that make no sense at all. Most overflows happen with values the
+standard does not promise that. Most overflows happen with values the
 compiler cannot see, such as input, and then there is no warning. The
 only real protection is to choose a type that is large enough.</p>
+<p><em>Detail; you can skip this paragraph on a first reading.</em>
+Because overflow is undefined, the compiler may assume it never happens
+and optimise the program on that basis. So with optimisation on, a
+calculation that overflows can give results that make no sense at
+all.</p>
 <p><strong>A <code>double</code> is not exact.</strong> It has about 16
 significant digits and cannot store 0.1 exactly, just as you cannot
 write 1/3 exactly in decimals. So <code>0.1 + 0.2</code> is not exactly
 <code>0.3</code>. Two habits follow:</p>
 <ul>
 <li>Do not compare <code>double</code>s with <code>==</code>.</li>
-<li>Store money as a whole number of the smallest unit, such as rupiah
-or cents.</li>
+<li>Store money that must add up exactly, such as the prices and the
+total on a receipt, as a whole number of the smallest unit: rupiah, or
+cents. A <code>double</code> is fine for an estimate that is only
+rounded when printed, such as the fuel cost per person in the project at
+the end of this part.</li>
 </ul>
 <h3 id="seeing-the-error-in-a-double">Seeing the error in a double</h3>
 <p><code>std::cout</code> normally prints 6 significant digits, which
 hides the error. <code>std::setprecision(17)</code> from
 <code>&lt;iomanip&gt;</code> shows more. From
 <a class="src-link" href="../exercises/06/12-precision.cpp" target="_blank" rel="noopener"><code>exercises/06/12-precision.cpp</code></a>:</p>
-<div class="sourceCode" id="cb20"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="fl">0.1</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>setprecision<span class="op">(</span><span class="dv">17</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="fl">0.1</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> big <span class="op">=</span> <span class="fl">10&#39;000&#39;000&#39;000&#39;000&#39;000.0</span><span class="op">;</span></span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> <span class="st">&quot;big + 1 == big: &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>big <span class="op">+</span> <span class="dv">1</span> <span class="op">==</span> big<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="fl">0.1</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>setprecision<span class="op">(</span><span class="dv">17</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="fl">0.1</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> big <span class="op">=</span> <span class="fl">10&#39;000&#39;000&#39;000&#39;000&#39;000.0</span><span class="op">;</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> <span class="st">&quot;big + 1 == big: &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>big <span class="op">+</span> <span class="dv">1</span> <span class="op">==</span> big<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> price_cents <span class="op">=</span> <span class="dv">1999</span><span class="op">;</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> total_cents <span class="op">=</span> price_cents <span class="op">*</span> count<span class="op">;</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;total: &quot;</span> <span class="op">&lt;&lt;</span> total_cents <span class="op">/</span> <span class="dv">100</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;.&quot;</span> <span class="op">&lt;&lt;</span> total_cents <span class="op">%</span> <span class="dv">100</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>0.1
 0.10000000000000001
 0.30000000000000004
 big + 1 == big: true
 total: 59.97</code></pre>
-<p>A <code>double</code> stores numbers in binary. In binary, 1/10 has a
-part that repeats forever, like 1/3 = 0.333... in decimal. The
+<p>The fourth line shows the limit of about 16 significant digits. 10
+quadrillion has 17 digits. Adding 1 would change the 17th digit, which a
+<code>double</code> does not keep, so <code>big + 1</code> is the same
+number as <code>big</code>.</p>
+<p><em>Detail; you can skip this paragraph on a first reading.</em> A
+<code>double</code> stores numbers in binary. In binary, 1/10 has a part
+that repeats forever, like 1/3 = 0.333... in decimal. The
 <code>double</code> keeps the first 53 binary digits and drops the rest,
 so the stored value is very close to 0.1, but not equal. The tiny errors
 in 0.1 and 0.2 add up, and the sum lands next to 0.3 instead of on
 it.</p>
-<p>The same limit causes the fourth line. 10 quadrillion has 17 digits.
-Adding 1 would change the 17th digit, which a <code>double</code> does
-not keep, so <code>big + 1</code> is the same number as
-<code>big</code>.</p>
-<p>For money, the last lines of the file keep cents in an
-<code>int</code>. 1999 cents times 3 is exactly 5997 cents.
-<code>/ 100</code> gives the 59 and <code>% 100</code> the 97. One gap
-remains: 5 cents would print as <code>.5</code> instead of
-<code>.05</code>. Chapter 8 shows how to print a number with a fixed
-number of digits.</p>
+<p>For money, the last lines keep cents in an <code>int</code>. 1999
+cents times 3 is exactly 5997 cents. <code>/ 100</code> gives the 59 and
+<code>% 100</code> the 97. One gap remains: 5 cents would print as
+<code>.5</code> instead of <code>.05</code>. Chapter 8 shows how to
+print a number with a fixed number of digits.</p>
 <div class="try-this">
 <p>In <a class="src-link" href="../exercises/06/11-overflow-warning.cpp" target="_blank" rel="noopener"><code>exercises/06/11-overflow-warning.cpp</code></a>, store
 2147483647 in an <code>int</code> variable first, and print the variable

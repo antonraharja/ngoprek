@@ -11,8 +11,8 @@ int main() {
     constexpr int lowest = 1;
     constexpr int highest = 100;
 
-    std::random_device seed;
-    std::mt19937 generator(seed());
+    std::random_device device;
+    std::mt19937 generator(device());
     std::uniform_int_distribution<int> pick(lowest, highest);
     int secret = pick(generator);
 

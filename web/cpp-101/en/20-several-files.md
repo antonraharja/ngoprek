@@ -30,6 +30,9 @@ The example is in `exercises/20/temperature/`. First the header,
 `temperature.h`:
 
 ```cpp
+// Declarations: what the functions are called and what they need.
+#pragma once
+
 namespace temperature {
 
 double to_fahrenheit(double celsius);
@@ -38,9 +41,19 @@ double to_celsius(double fahrenheit);
 }  // namespace temperature
 ```
 
+`#pragma once` keeps the header from being copied twice into the same
+file; "Why #pragma once" below shows what goes wrong without it.
+`namespace temperature { ... }` puts the two functions under the name
+`temperature`, so a call is written `temperature::to_fahrenheit`, the
+way library functions are written `std::...`. "Namespaces" below
+explains it.
+
 Then `temperature.cpp`:
 
 ```cpp
+// Definitions: what the functions do.
+#include "temperature.h"
+
 namespace temperature {
 
 double to_fahrenheit(double celsius) {
@@ -428,6 +441,8 @@ The class goes in the header and the longer function bodies in the
 source file. From `exercises/20/counter/`:
 
 ```cpp
+#pragma once
+
 #include <map>
 #include <string>
 
@@ -470,7 +485,23 @@ compiler must know the size of a `WordCounter` wherever one is created,
 and the size depends on the members.
 
 A reader who wants to use the class only needs the header. Think of it
-as the instruction sheet.
+as the instruction sheet. `main.cpp` includes it and uses the class
+like any other:
+
+```cpp
+#include "counter.h"
+
+#include <iostream>
+
+int main() {
+    WordCounter counter;
+    counter.add("cat");
+    counter.add("dog");
+    counter.add("cat");
+    std::cout << counter.count("cat") << " " << counter.count("bird") << "\n";
+    return 0;
+}
+```
 
 ```bash
 cd ../counter

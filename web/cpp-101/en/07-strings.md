@@ -9,6 +9,14 @@ is how it can tell you its length at once, and how it knows where the
 text ends. When you add text, the string makes room by itself, so you
 never have to decide in advance how long it can get.
 
+The ideas you need for the rest of the book are: joining, measuring and
+indexing a string, comparing two strings, `find`, `substr` and
+`replace` with the check for `npos`, and converting between text and
+numbers. Two paragraphs only explain why something odd happens: why
+`"Level " + 5` prints a space, and what `npos + 1` does. They are
+marked; skip them on a first reading if the chapter feels like a lot.
+The homework does not need them.
+
 ## Joining, measuring, indexing
 
 ```cpp
@@ -114,12 +122,14 @@ int main() {
     [Level 5]
     [Level 5]
 
-The first line printed a single space. Quoted text is the basic text
-type from Chapter 5, which only knows where its first character is.
-`+ 5` moves that position 5 characters forward, to the space after
-`Level`, and printing starts there. g++ gives no warning. The other two
-lines convert the number to text with `std::to_string`, and then `+`
-joins two pieces of text.
+The first line printed a single space, not `Level 5`, and g++ gives no
+warning. The other two lines convert the number to text with
+`std::to_string`, and then `+` joins two pieces of text.
+
+*Detail; you can skip this paragraph on a first reading.* Quoted text
+is the basic text type from Chapter 5, which only knows where its first
+character is. `+ 5` moves that position 5 characters forward, to the
+space after `Level`, and printing starts there.
 
 Two pieces of quoted text cannot be joined with `+` at all. From
 `exercises/07/06-two-literals-error.cpp`:
@@ -130,8 +140,12 @@ Two pieces of quoted text cannot be joined with `+` at all. From
           |                            ~~~~~~~~~ ^ ~~~~~~~
 
 `const char [8]` is the type of `"Hello, "`: 8 characters, the seven you
-see plus an invisible end marker. The fix is to make one side a
-`std::string`. Writing the two pieces as one piece of text,
+see plus an invisible end marker. In Chapter 5 the same kind of text
+showed up as `const char*`. Both names describe quoted text: `const
+char [8]` is the row of characters itself. When it is stored with
+`auto`, or when a number is added to it as in `"Level " + 5`, C++ uses
+only the position of its first character, which is the `const char*`.
+The fix is to make one side a `std::string`. Writing the two pieces as one piece of text,
 `"Hello, Keiko"`, works too.
 
 ## Comparing strings
@@ -215,6 +229,8 @@ piece of text as well as a single character. From
 `exercises/07/09-find-more.cpp`:
 
 ```cpp
+std::string path = "home/budi/notes/todo.txt";
+
 std::cout << "first /: " << path.find('/') << "\n";
 std::cout << "second /: " << path.find('/', 5) << "\n";
 std::cout << "last /: " << path.rfind('/') << "\n";
@@ -236,9 +252,14 @@ std::cout << "npos: " << std::string::npos << "\n";
 - `npos` is the largest number the position type can hold. No string is
   that long, so it can never be a real position.
 
-That is why an unchecked `npos` causes strange results instead of a
-clear error. `npos + 1` wraps around to 0, so in the email example
-without an `@`, `email.substr(at + 1)` would copy the whole string.
+The position type is `std::size_t`, a whole-number type that cannot be
+negative. Chapter 10 says more about it. The examples store positions
+with `auto`, so they get this type without writing it.
+
+*Detail; you can skip this paragraph on a first reading.* An unchecked
+`npos` often causes strange results instead of a clear error. `npos +
+1` wraps around to 0, so in the email example without an `@`,
+`email.substr(at + 1)` would copy the whole string.
 
 ### Changing a string in place
 
@@ -256,6 +277,7 @@ std::cout << line << "\n";
 
 std::cout << std::boolalpha << "empty: " << text.empty() << "\n";
 text.clear();
+std::cout << "empty: " << text.empty() << ", size " << text.size() << "\n";
 ```
 
     Hello, world
@@ -274,10 +296,12 @@ text.clear();
 | `clear()` | removes everything |
 
 `insert`, `erase`, `replace` and `clear` change the string they are
-called on. `substr` does not: it makes a new string and leaves the
-original as it was. When a function changes its string, you can see it
-in the code: the result is not stored anywhere, as in `text.erase(0,
-7);`.
+called on, so a line such as `text.erase(0, 7);` is complete on its
+own. `substr` does not change anything: it makes a new string and
+leaves the original as it was. `text.substr(0, 5);` on a line of its own
+does nothing useful, because the new string is thrown away at once.
+Store it, as in `std::string start = text.substr(0, 5);`, or print it.
+g++ 15 warns about the line on its own with `ignoring return value`.
 
 ## Text and numbers
 
@@ -374,7 +398,8 @@ text looks right. Only code that counts or indexes notices.
 
 `<cctype>` has functions for single characters. `std::toupper(c)` gives
 the uppercase version of a letter, and `std::tolower(c)` the lowercase
-one. Other characters come back unchanged. From
+one. Other English characters, such as digits and punctuation, come
+back unchanged. From
 `exercises/07/11-chars.cpp`:
 
 ```cpp
@@ -395,9 +420,16 @@ std::cout << std::toupper('x') << "\n";
 For historical reasons these functions take and return an `int`, not a
 `char`. That is why the last line prints 88, the code of `X`, and why
 the other lines use `static_cast<char>` to turn the result back into a
-character. They work on one character at a time. Chapter 10 shows how
-to change every character of a string with a loop. They only know the
-English letters, so `é` is not changed.
+character. They work on one character at a time. Chapter 10 shows a
+loop that visits every position of a string. With `name[i]` in place of
+`name[0]`, the same line then changes every character.
+
+These functions only know the English letters. Do not give them a byte
+of a character such as `é`: stored in a `char`, those bytes are
+negative numbers, and for these functions a negative number, apart
+from one special value, is undefined behaviour. For text that may contain such characters, convert
+first: `std::toupper(static_cast<unsigned char>(c))`. Then `é` is left
+as it is.
 
 ::: try-this
 In `exercises/07/02-search-and-cut.cpp`, change the email to one with a

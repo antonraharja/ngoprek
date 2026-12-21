@@ -119,9 +119,13 @@ second = &score;
           |              ^~~~~~
           |              |
           |              int*
+    exercises/21/06-declare-error.cpp:11:14: note: possible fix: dereference with ‘*’
+       11 |     second = &score;
+          |              ^~~~~~
+          |              *
 
 Only `first` is a pointer. `second` is a plain `int`, so it cannot take
-an address. The note `possible fix: dereference with '*'` is the
+an address. The note `possible fix: dereference with ‘*’` is the
 compiler's guess, and here it is the wrong one. The real fix is one
 definition per line, which is the rule in this book anyway.
 
@@ -192,11 +196,15 @@ Player* find_player(std::vector<Player>& players, const std::string& name) {
 ```
 
 ```cpp
-if (Player* player = find_player(players, name)) {
-    player->score += 5;
-    std::cout << player->name << " now has " << player->score << "\n";
-} else {
-    std::cout << name << " is not playing\n";
+std::vector<Player> players = {{"Keiko", 70}, {"Arif", 95}};
+
+for (const std::string name : {"Arif", "Sari"}) {
+    if (Player* player = find_player(players, name)) {
+        player->score += 5;
+        std::cout << player->name << " now has " << player->score << "\n";
+    } else {
+        std::cout << name << " is not playing\n";
+    }
 }
 ```
 
@@ -424,9 +432,15 @@ int* make_number() {
     exercises/21/10-return-local.cpp:11:12: warning: address of local variable ‘number’ returned [-Wreturn-local-addr]
        11 |     return &number;
           |            ^~~~~~~
+    exercises/21/10-return-local.cpp:10:9: note: declared here
+       10 |     int number = 5;
+          |         ^~~~~~
 
-`-Wall` turns this warning on. Treat it as an error. The compiler only
-sees simple cases like this one. If the address passes through another
+g++ gives this warning even without `-Wall`. Treat it as an error. If
+you run the program anyway, it prints `null`: g++ makes the function
+return `nullptr` instead of the dead address. Another compiler may
+return the old address. The compiler only sees simple cases like this
+one. If the address passes through another
 variable or another function first, there is no warning.
 
 The second one needs a closer look at how a vector stores its elements.
@@ -487,8 +501,9 @@ enough. In practice that means three habits:
 Chapter 24 shows tools that find mistakes of this kind.
 
 ::: try-this
-In `exercises/21/11-grow.cpp`, add `numbers.reserve(20);` before the
-loop. Predict the output, then run it. How many lines are left, and why
+In `exercises/21/11-grow.cpp`, add `numbers.reserve(20);` on a new line
+between `const int* place = numbers.data();` and the `for` loop.
+Predict the output, then run it. How many lines are left, and why
 is there still one?
 :::
 

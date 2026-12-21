@@ -23,7 +23,14 @@ int main() {
 }
 ```
 
-Contoh saat dijalankan, dengan `Keiko` dan `16` yang diketik:
+Input:
+
+```text
+Keiko
+16
+```
+
+Output:
 
     Name: Keiko
     Age: 16
@@ -63,8 +70,25 @@ baris, lalu dengan Enter setelah masing-masing:
 std::cin >> width >> height;
 ```
 
+Input:
+
+```text
+3 4
+```
+
+Output:
+
     Width and height: 3 4
     Area: 12
+
+Input:
+
+```text
+3
+4
+```
+
+Output:
 
     Width and height: 3
     4
@@ -105,12 +129,22 @@ std::getline(std::cin >> std::ws, title);
 std::cout << title << " (" << year << ")\n";
 ```
 
+Input:
+
+```text
+1999
+The Iron Giant
+```
+
+Output:
+
     Year: 1999
     Title: The Iron Giant
     The Iron Giant (1999)
 
-Ikuti buffer-nya langkah demi langkah. `\n` mewakili baris baru dari
-Enter:
+Untuk melihat jebakannya, ikuti buffer-nya langkah demi langkah untuk
+kode yang sama **tanpa** `std::ws`, yaitu dengan
+`std::getline(std::cin, title)`. `\n` mewakili baris baru dari Enter:
 
 | Langkah | Buffer sebelum | Mengambil | Buffer sesudah |
 |---|---|---|---|
@@ -325,7 +359,15 @@ tanpa menunggu. Program tampak melaju begitu saja melewati sisa
 pertanyaannya. Bab 10 menunjukkan cara mendeteksi hal ini dan bertanya
 lagi. Sampai saat itu, ketiklah apa yang diharapkan program.
 
-Dari `exercises/08/06-bad-input.cpp`, yang menanyakan dua angka:
+Dari `exercises/08/06-bad-input.cpp`, yang menanyakan dua angka.
+
+Input:
+
+```text
+abc
+```
+
+Output:
 
     First number: abc
     Second number: 0 + 0 = 0
@@ -335,7 +377,15 @@ Pertanyaan kedua bahkan tidak ditunggu. Setelah pembacaan yang gagal,
 tidak melakukan apa-apa sampai program memulihkannya. `abc` juga masih
 ada di buffer, karena tidak pernah dibaca.
 
-Input yang diawali angka dibaca sebagian:
+Input yang diawali angka dibaca sebagian.
+
+Input:
+
+```text
+12abc
+```
+
+Output:
 
     First number: 12abc
     Second number: 12 + 0 = 12
@@ -390,7 +440,16 @@ terjadi pada judulnya? Pakai tabel buffer di atas untuk menjelaskannya.
 ### Soal 1 — Persegi panjang
 
 Buka `exercises/08/homework/01-rectangle.cpp`. Tanyakan lebar dan
-tinggi, lalu cetak luas dan kelilingnya:
+tinggi, lalu cetak luas dan kelilingnya.
+
+Input:
+
+```text
+4.5
+2
+```
+
+Output:
 
     Width: 4.5
     Height: 2
@@ -405,8 +464,10 @@ kota yang namanya mengandung spasi juga bisa dibaca.
 
 ### Soal 3 — Struk
 
-Buka `exercises/08/homework/03-receipt.cpp`. Cetak struk ini. Biarkan
-program yang menghitung jumlahnya:
+Buka `exercises/08/homework/03-receipt.cpp`. Harga mi 12.50 per porsi
+dan es teh 8.50. Starter-nya menyimpan harga dalam sen, seperti yang
+disarankan Bab 6 untuk uang, beserta banyaknya: 2 mi dan 1 es teh.
+Cetak struk ini, dan biarkan program yang menghitung jumlahnya:
 
     Noodles x2       25.00
     Iced tea x1       8.50
@@ -418,6 +479,14 @@ program yang menghitung jumlahnya:
 Buka `exercises/08/homework/04-temperature.cpp`. Baca suhu dalam Celsius
 dan cetak dalam tiga skala, dengan satu desimal. Fahrenheit adalah
 Celsius kali 9/5 ditambah 32. Kelvin adalah Celsius ditambah 273.15.
+
+Input:
+
+```text
+31.5
+```
+
+Output:
 
     Celsius: 31.5
     Celsius         31.5

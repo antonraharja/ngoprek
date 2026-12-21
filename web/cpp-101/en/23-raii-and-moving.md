@@ -78,24 +78,25 @@ the destructor, and the compiler inserts the call on every way out.
 
 A resource does not have to be memory. Anything that has to be undone
 counts. `std::cout.precision(n)` sets how many digits a `double` gets,
-and the setting stays until someone changes it back. A function that
-changes it for its own output should restore it. This guard does:
+counting the digits before and after the point together. The setting
+stays until someone changes it back. A function that changes it for its
+own output should restore it. This guard does:
 
 ```cpp
-class Decimals {
+class Precision {
 public:
-    explicit Decimals(int digits) : old_(std::cout.precision(digits)) {}
-    ~Decimals() { std::cout.precision(old_); }
+    explicit Precision(int digits) : old_(std::cout.precision(digits)) {}
+    ~Precision() { std::cout.precision(old_); }
 
-    Decimals(const Decimals&) = delete;
-    Decimals& operator=(const Decimals&) = delete;
+    Precision(const Precision&) = delete;
+    Precision& operator=(const Precision&) = delete;
 
 private:
     std::streamsize old_;
 };
 
 void print_price(double price) {
-    Decimals guard(4);
+    Precision guard(4);
     std::cout << "price: " << price << "\n";
 }
 
@@ -112,8 +113,10 @@ int main() {
 
 `std::cout.precision(digits)` sets the new value and returns the old
 one, which the constructor stores in `old_`. The destructor puts it
-back. Without the guard, the last line would print `3.142`, because the
-setting from `print_price` would still be active. The caller would see
+back. With 4 digits, 12.3456 becomes `12.35`: two digits before the
+point and two after. The default is 6, which gives `3.14159`. Without
+the guard, the last line would print `3.142`, because the setting from
+`print_price` would still be active. The caller would see
 a change it never asked for.
 
 A class whose only job is to undo something at the end of a block is
@@ -152,11 +155,15 @@ themselves, and the compiler's copy of `Team` simply asks each member to
 copy itself.
 
 The function that does it is the **copy constructor**,
-`Section(const Section&)`, and for an existing object the **copy
-assignment**, `operator=`. Which one runs depends on whether the target
-already exists:
+`Note(const Note&)` for a class `Note`, and for an existing object the
+**copy assignment**, `operator=`. Which one runs depends on whether the
+target already exists:
 
 ```cpp
+class Note {
+public:
+    explicit Note(std::string text) : text_(std::move(text)) {}
+
     Note(const Note& other) : text_(other.text_) {
         std::cout << "copy constructor: " << text_ << "\n";
     }
@@ -215,6 +222,13 @@ int main() {
     return 0;
 }  // both destructors delete the same memory
 ```
+
+`new int[count]{}` asks the heap for `count` ints side by side, all set
+to 0 by the `{}`, and returns a pointer to the first one. `data_[index]`
+reaches the element at that position, as with a vector, but without any
+check. Memory from `new[]` must be given back with `delete[]`, with the
+brackets. This is the old style from Chapter 22; you only need to
+recognise it.
 
 ```bash
 g++ -std=c++20 -Wall -Wextra -pedantic -o shallow-copy exercises/23/07-shallow-copy.cpp
@@ -279,8 +293,9 @@ The difference in time, for 50 million numbers on one computer:
     move: 0.045 microseconds
 
 The function that does this is the **move constructor**,
-`Name(Name&&)`, and the **move assignment**, `operator=(Name&&)`. The
-`&&` means "a reference to something that may be taken apart". You will
+`Name(Name&&)`, and the **move assignment**, `operator=(Name&&)`, where
+`Name` stands for the name of the class. The `&&` means "a reference
+to something that may be taken apart". You will
 rarely write these yourself. The standard library types have them, and
 the compiler writes them for your classes by moving each member.
 
@@ -296,7 +311,8 @@ promise not to.
 |---|---|
 | a named variable, `b = a` | copy |
 | `b = std::move(a)` | move |
-| a temporary, `b = make_names()` | move, or nothing at all |
+| a temporary into a new object, `auto b = make_names();` | nothing at all |
+| a temporary into an existing object, `b = make_names();` | move |
 | a local variable in `return result;` | move, or nothing at all |
 | `std::move` of a `const` object | copy |
 
@@ -310,20 +326,31 @@ cannot be moved from. `std::move` still compiles, and the copy
 constructor runs instead:
 
 ```cpp
-Big normal;
-const Big fixed;
+struct Big {
+    Big() = default;
+    Big(const Big&) { std::cout << "copy\n"; }
+    Big(Big&&) noexcept { std::cout << "move\n"; }
+};
 
-std::vector<Big> box;
-box.reserve(2);
-box.push_back(std::move(normal));
-box.push_back(std::move(fixed));  // const cannot be moved from
+int main() {
+    Big normal;
+    const Big fixed;
+
+    std::vector<Big> box;
+    box.reserve(2);
+    box.push_back(std::move(normal));
+    box.push_back(std::move(fixed));  // const cannot be moved from
 ```
 
     move
     copy
 
-There is no warning. If a move seems to make no difference to the
-speed, check whether the source is `const`.
+`Big` prints which of its two constructors runs. `noexcept` promises
+that the move cannot fail. When a vector grows, it moves its elements
+only if their move has that promise, and copies them otherwise. The
+whole program is `exercises/23/08-const-move.cpp`. There is no
+warning. If a move seems to make no difference to the speed, check
+whether the source is `const`.
 
 ## When to write std::move
 
@@ -431,6 +458,12 @@ whatever its members can. With a `std::unique_ptr` member, the class
 can be moved but not copied, because the member cannot be copied. That
 is usually what you want for a class that owns something unique.
 
+The compiler writes the two move functions only if you write none of
+the destructor, the copy constructor and the copy assignment yourself.
+Write one of those three, and `std::move` of your class quietly copies
+instead, as with the `const` object above, or does not compile if
+copying is forbidden with `= delete`.
+
 If you do need to write a destructor, also think about copying. Either
 forbid it, as `Section` does, or write it correctly. The compiler's copy
 is probably wrong in that case, as `Scores` above showed. The old name
@@ -451,7 +484,7 @@ second line of `report`. Predict the order of the lines, then run it.
 :::
 
 ::: try-this
-In `exercises/23/04-cout-guard.cpp`, remove the line `Decimals guard(4);`
+In `exercises/23/04-cout-guard.cpp`, remove the line `Precision guard(4);`
 and put `std::cout.precision(4);` in its place. Run it and compare the
 last line.
 :::

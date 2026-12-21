@@ -1,9 +1,13 @@
 # 04. Membaca error compiler — Solusi PR
 
 File solusinya ada di `exercises/04/homework/solutions/`. File yang
-namanya memuat `after` atau `break-it` sengaja tidak bisa di-compile:
-file-file itu adalah keadaan antara yang dijelaskan di bawah, supaya
-kamu bisa meng-compile-nya dan membandingkan pesannya dengan milikmu.
+namanya memuat `after` atau `break-it` adalah keadaan antara yang
+dijelaskan di bawah, supaya kamu bisa meng-compile-nya dan membandingkan
+pesannya dengan milikmu. Sebagian besar sengaja tidak bisa di-compile.
+Ada dua yang bisa: `04-break-it-no-int.cpp` di-compile dengan warning
+dan menghasilkan program, sedangkan `04-break-it-capital-main.cpp`
+berhasil di-compile tetapi gagal di langkah link, jadi tidak ada
+program yang dibuat.
 
 ## Soal 1 — Perbaiki satu
 

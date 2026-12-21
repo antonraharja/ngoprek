@@ -31,7 +31,15 @@ yang diketahui, bukan sampah.
 
 **Percobaan yang salah.** Program yang sama dengan ukuran bertipe `int`,
 dari `exercises/08/10-rectangle-int.cpp`, dengan `4.5` diketik sebagai
-lebarnya:
+lebarnya.
+
+Input:
+
+```text
+4.5
+```
+
+Output:
 
     Width: 4.5
     Height: Area: 0
@@ -59,8 +67,16 @@ di baris kedua.
 **Cara memikirkannya.** Baris baru setelah umur masih menunggu, dan
 `getline` menganggapnya sebagai baris kosong. Lewati dengan `std::ws`.
 
-Jalankan dulu program aslinya dan perhatikan apa yang terjadi. Dengan
-`16` diketik sebagai umur:
+Jalankan dulu program aslinya dan perhatikan apa yang terjadi, dengan
+`16` diketik sebagai umur.
+
+Input:
+
+```text
+16
+```
+
+Output:
 
     Age: 16
     City: 16, from
@@ -72,6 +88,15 @@ langkah yang sama dengan `1999`. Lalu perbaikannya:
 ```cpp
 std::getline(std::cin >> std::ws, city);
 ```
+
+Input:
+
+```text
+16
+Banda Aceh
+```
+
+Output:
 
     Age: 16
     City: Banda Aceh
@@ -88,9 +113,17 @@ termasuk spasinya.
 
 ## Soal 3 — Struk
 
-**Cara memikirkannya.** Dua kolom: lebar 12 rata kiri, dan lebar 10 rata
-kanan dengan dua desimal. Garis putus-putusnya adalah string kosong yang
-diisi `-` sampai 22, yaitu lebar totalnya.
+**Cara memikirkannya.** Hitung dalam sen, lalu ubah setiap jumlah
+menjadi teks dengan dua digit setelah titik, dan taruh teks itu di
+sebuah kolom. Dua kolom: lebar 12 rata kiri, dan lebar 10 rata kanan.
+Garis putus-putusnya adalah string kosong yang diisi `-` sampai 22,
+yaitu lebar totalnya.
+
+2 mi seharga 1250 sen adalah 2500 sen. `2500 / 100` adalah 25, bagian
+utuhnya, dan `2500 % 100` adalah 0, sen-nya, seperti di Bab 6. Kalau
+dicetak dengan `{}.{:02}`, sen-nya selalu mendapat dua digit, jadi 0
+menjadi `00` dan teksnya `25.00`. Celah inilah yang dibiarkan terbuka
+oleh Bab 6: tanpa `:02`, 5 sen akan dicetak sebagai `.5`.
 
 Rencanakan lebarnya dari nilai terpanjang di setiap kolom. Label
 terpanjang adalah `Iced tea x1`, 11 karakter, jadi 12 menyisakan
@@ -99,41 +132,63 @@ karakter. Lebar 10 memberi ruang untuk total yang lebih besar.
 12 + 10 = 22 adalah lebar garisnya.
 
 ```cpp
-double noodles = 2 * 12.5;
-double tea = 8.5;
+int noodle_price = 1250;
+int tea_price = 850;
+int noodle_count = 2;
+int tea_count = 1;
 
-std::cout << std::format("{:<12}{:>10.2f}\n", "Noodles x2", noodles);
-std::cout << std::format("{:<12}{:>10.2f}\n", "Iced tea x1", tea);
+int noodles = noodle_count * noodle_price;
+int tea = tea_count * tea_price;
+int total = noodles + tea;
+
+std::string noodles_label = std::format("Noodles x{}", noodle_count);
+std::string tea_label = std::format("Iced tea x{}", tea_count);
+
+std::string noodles_amount = std::format("{}.{:02}", noodles / 100, noodles % 100);
+std::string tea_amount = std::format("{}.{:02}", tea / 100, tea % 100);
+std::string total_amount = std::format("{}.{:02}", total / 100, total % 100);
+
+std::cout << std::format("{:<12}{:>10}\n", noodles_label, noodles_amount);
+std::cout << std::format("{:<12}{:>10}\n", tea_label, tea_amount);
 std::cout << std::format("{:-<22}\n", "");
-std::cout << std::format("{:<12}{:>10.2f}\n", "Total", noodles + tea);
+std::cout << std::format("{:<12}{:>10}\n", "Total", total_amount);
 ```
 
-Jumlahnya dihitung dari harganya, jadi perubahan harga juga mengubah
-totalnya. Garisnya adalah `std::format("{:-<22}", "")`: nilai kosong,
+Ini adalah format dua langkah dari bab ini: buat dulu sepotong teks,
+lalu taruh seluruh potongan itu di sebuah kolom. Jumlahnya dihitung
+dari harga dan banyaknya, jadi perubahan salah satunya juga mengubah
+totalnya. Labelnya juga memakai banyaknya, jadi angka `2` hanya ditulis
+sekali. Garisnya adalah `std::format("{:-<22}", "")`: nilai kosong,
 rata kiri dalam 22 karakter, dengan `-` sebagai pengisi.
+
+**Percobaan yang salah.** Sen tanpa `:02`, dari
+`exercises/08/13-receipt-no-zero.cpp`:
+
+```cpp
+std::string noodles_amount = std::format("{}.{}", noodles / 100, noodles % 100);
+```
+
+    [      25.0]
+    [      8.50]
+    [     33.50]
+
+2500 % 100 adalah 0, dan `{}` mencetaknya sebagai satu digit, jadi
+25.00 menjadi `25.0`. Dua jumlah lainnya kebetulan punya sen dua digit
+dan tampak benar. Karena itulah nilai untuk menguji sebaiknya mencakup
+jumlah yang bulat.
 
 **Kesalahan umum.**
 
-- `{:10.2}` tanpa `f`. Artinya dua digit *penting* (significant digits),
-  jadi 25 tampil benar tetapi 33.5 menjadi 34. Dari
-  `exercises/08/11-receipt-no-f.cpp`:
-
-```
-[        25]
-[        34]
-[     33.50]
-```
-
-  Dua yang pertama tampak seperti bilangan bulat. Tanpa huruf tipe,
-  presisi menghitung semua digit, sebelum dan sesudah titik. Dengan `f`,
-  presisi hanya menghitung digit setelah titik. Kesalahan ini mudah
-  tersembunyi, karena sebagian nilai tampak benar.
-
+- Menyimpan harganya sebagai `double`, seperti `12.5`. Untuk harga-harga
+  ini hasilnya tampak sama, tetapi kebiasaan dari Bab 6 adalah uang yang
+  harus dijumlahkan dengan persis disimpan dalam sen utuh.
 - Mengetik `25.00` dan `33.50` sebagai teks. Struknya tampak benar,
   tetapi programnya tidak menghitung apa-apa, dan perubahan harga tidak
   akan terlihat.
 - Lebar yang berbeda di baris yang berbeda, sehingga totalnya tidak
   sejajar dengan jumlah-jumlah di atasnya.
+- Menulis `2` di label dan sekali lagi di perhitungan. Saat banyaknya
+  berubah, salah satunya mudah terlupa.
 
 ## Tantangan — Suhu
 
@@ -175,6 +230,14 @@ double wrong = celsius * (9 / 5) + 32;
 double right = celsius * 9 / 5 + 32;
 ```
 
+Input:
+
+```text
+31.5
+```
+
+Output:
+
     Celsius: 31.5
     wrong 63.5, right 88.7
 
@@ -190,3 +253,16 @@ operatornya dikerjakan dari kiri ke kanan: `celsius * 9` adalah
   karena `celsius * 9` sudah berupa `double`.
 - Membaca suhunya ke dalam `int`. Lalu `31.5` berhenti di titik, seperti
   di Soal 1, dan hasilnya untuk 31 derajat.
+- `{:>8.1}` tanpa `f`. Artinya satu digit *penting* (significant digit),
+  jadi 31.5 ditampilkan sebagai `3e+01`. Dengan dua digit, kesalahan ini
+  lebih tersembunyi. Dari `exercises/08/11-receipt-no-f.cpp`, yang
+  mencetak 25.0, 33.5 dan 33.5 lagi dengan `{:10.2}`, `{:10.2}` dan
+  `{:10.2f}`:
+
+      [        25]
+      [        34]
+      [     33.50]
+
+  Dua yang pertama tampak seperti bilangan bulat. Tanpa huruf tipe,
+  presisi menghitung semua digit, sebelum dan sesudah titik. Dengan `f`,
+  presisi hanya menghitung digit setelah titik.

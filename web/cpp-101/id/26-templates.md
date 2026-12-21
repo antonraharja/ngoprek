@@ -11,6 +11,15 @@ untuk vector berisi string. Menyalinnya lalu mengganti `int` dengan
 tetap ada di salinan lainnya. Template adalah fungsi yang ditulis sekali,
 dengan tipenya dibiarkan terbuka.
 
+Bab ini punya empat gagasan yang kamu perlukan untuk sisa buku: template
+fungsi dengan `template <typename T>`, concept yang menyatakan tipe mana
+yang diterima sebuah template, bentuk singkat dengan `auto` di daftar
+parameter, dan template class seperti `Stack<T>`. Dua bagian hanya
+menambah detail: bagian "Concept buatan sendiri" dan bagian "Membiarkan
+compiler menemukan T untuk class". Keduanya diberi tanda; lewati saja
+pada bacaan pertama kalau bab ini terasa berat. PR-nya tidak memerlukan
+keduanya.
+
 ## Template fungsi
 
 ```cpp
@@ -168,6 +177,10 @@ T sum(const std::vector<T>& values) {
     }
     return total;
 }
+
+int main() {
+    std::vector<std::string> names = {"Keiko", "Arif"};
+    std::cout << sum(names) << "\n";
 ```
 
     terminate called after throwing an instance of 'std::logic_error'
@@ -194,6 +207,10 @@ T sum(const std::vector<T>& values) {
     }
     return total;
 }
+
+int main() {
+    std::cout << sum(std::vector<int>{1, 2, 3}) << "\n";
+    std::cout << sum(std::vector<double>{1.5, 2.25}) << "\n";
 ```
 
     6
@@ -250,6 +267,14 @@ bool contains(const std::vector<T>& values, const T& wanted) {
             return true;
         }
     }
+    return false;
+}
+
+int main() {
+    std::vector<Point> points = {{1, 2}, {3, 4}};
+    std::cout << std::boolalpha;
+    std::cout << contains(points, Point{3, 4}) << "\n";
+    std::cout << contains(points, Point{4, 3}) << "\n";
 ```
 
     true
@@ -261,12 +286,32 @@ seperti di Bab 19. Hapus baris itu, dan error-nya kembali berada di
 panggilan, dengan catatan bahwa `Point` tidak memenuhi
 `equality_comparable`.
 
+### Bentuk singkat dengan auto
+
+Concept bisa ditaruh di depan `auto` di daftar parameter:
+
+```cpp
+void print_all(const std::ranges::range auto& values);
+```
+
+Ini juga template, tanpa baris `template`. Setiap `auto` di daftar
+parameter adalah parameter tipe baru, dan concept di depannya adalah
+syaratnya: `print_all` menerima apa pun yang bisa di-loop. Tanpa
+concept, `const auto&` menerima tipe apa saja. Lambda juga bisa punya
+parameter `auto` dengan cara yang sama, seperti `[](const auto& a, const
+auto& b)` di solusi Bab 16: lambda seperti itu adalah template, dan
+compiler menulis satu versi untuk setiap tipe yang dipakai saat
+memanggilnya.
+
 ### Concept buatan sendiri
+
+*Detail; bagian ini boleh kamu lewati pada bacaan pertama.*
 
 Concept juga bisa mendaftar apa saja yang ingin kamu tulis dengan sebuah
 tipe. Itu disebut **requires expression**.
 `exercises/26/09-requires.cpp` menerima apa pun yang punya `area()` yang
-menghasilkan angka:
+menghasilkan angka. `print_area` memakai bentuk singkat dari bagian
+sebelumnya, dengan `HasArea` di depan `auto`:
 
 ```cpp
 template <typename T>
@@ -287,6 +332,10 @@ struct Square {
 void print_area(const HasArea auto& shape) {
     std::cout << "area: " << shape.area() << "\n";
 }
+
+int main() {
+    print_area(Circle{1});
+    print_area(Square{3});
 ```
 
     area: 3.14159
@@ -297,22 +346,19 @@ mungkin untuk menulis `shape.area()`, dan hasilnya harus bisa diubah
 menjadi `double`." Isi requires expression tidak pernah dijalankan.
 Compiler hanya memeriksa apakah isinya akan berhasil di-compile.
 
-Ada bentuk singkat dengan `auto`, yang dipakai untuk `print_area` di
-atas:
-
-```cpp
-void print_all(const std::ranges::range auto& values);
-```
-
-Ini juga template. Setiap `auto` di daftar parameter adalah parameter
-tipe baru, dan concept di depannya adalah syaratnya. Lambda dengan
-parameter `auto` yang kamu tulis di Bab 16 bekerja dengan cara yang sama.
+Baris `{ shape.area() } -> std::convertible_to<double>;` punya dua
+bagian. Kurung kurawal berisi ekspresi yang harus bisa di-compile.
+Setelah `->` ada concept yang harus dipenuhi oleh tipe hasilnya.
+`std::convertible_to<double>`, dari `<concepts>`, bernilai benar untuk
+setiap tipe yang bisa diubah menjadi `double`: `double` sendiri, `int`,
+`float`. Baris yang hanya berisi `shape.area();` tanpa kurung kurawal
+akan memeriksa bahwa panggilannya bisa di-compile, apa pun hasilnya.
 
 ### Template atau fungsi virtual?
 
-`print_area` mirip dengan `print` di Bab 25: satu fungsi untuk banyak
-bentuk. `Circle` dan `Square` di sini tidak punya base class. Kedua alat
-itu memberi "satu kode, banyak tipe", tetapi keduanya memutuskan pada
+Template seperti `sum` atau `print_all` mirip dengan `print` di Bab 25:
+satu fungsi untuk banyak tipe. Tipe-tipenya tidak memerlukan base class
+bersama. Kedua alat itu memberi "satu kode, banyak tipe", tetapi keduanya memutuskan pada
 waktu yang berbeda:
 
 | | Template dengan concept | Fungsi virtual |
@@ -398,6 +444,10 @@ untuk parameter `push`, untuk hasil `pop`. Beberapa detail:
 - Member function-nya ditulis di dalam class. Dengan begitu template-nya
   tetap di satu tempat, dan itu penting, seperti yang ditunjukkan bagian
   berikutnya.
+
+### Membiarkan compiler menemukan T untuk class
+
+*Detail; bagian ini boleh kamu lewati pada bacaan pertama.*
 
 Kalau constructor punya argumen bertipe `T`, compiler bisa menemukan `T`
 sendiri, sama seperti untuk fungsi. Ini disebut **class template

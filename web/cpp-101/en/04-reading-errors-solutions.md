@@ -1,9 +1,12 @@
 # 04. Reading compiler errors — Homework solutions
 
 The solution files are in `exercises/04/homework/solutions/`. The files
-whose names contain `after` or `break-it` do not compile, on purpose:
-they are the in-between states described below, so you can compile them
-and compare the messages with yours.
+whose names contain `after` or `break-it` are the in-between states
+described below, so you can compile them and compare the messages with
+yours. Most of them do not compile, on purpose. Two do:
+`04-break-it-no-int.cpp` compiles with a warning and makes a program,
+and `04-break-it-capital-main.cpp` compiles but fails at the link step,
+so no program is made.
 
 ## Problem 1 — Fix one
 

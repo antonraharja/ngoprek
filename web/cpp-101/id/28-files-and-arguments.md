@@ -194,6 +194,13 @@ hanya baris itu yang hilang. Kalau seluruh file dibaca dengan
 `file >> name >> score`, semua yang ada setelah kesalahan pertama akan
 hilang.
 
+`std::istringstream`, dari header `<sstream>`, adalah input stream yang
+membaca dari sebuah string, bukan dari keyboard atau file.
+`std::istringstream fields(line);` membuat stream yang menyimpan salinan
+`line`. Setelah itu, `fields >> name >> score` bekerja persis seperti
+`std::cin >> name >> score`, dan gagal dengan cara yang sama kalau
+teksnya tidak cocok. Program memerlukan `#include <sstream>` untuknya.
+
 `while (std::getline(file, line))` bekerja karena `std::getline`
 mengembalikan stream-nya, dan stream di dalam kondisi bernilai benar
 selama ia dalam keadaan baik. Di akhir file, pembacaannya gagal, stream
@@ -215,6 +222,21 @@ kegagalannya tidak terbawa.
 
 Pesan seperti `scores.txt:3:` menyebutkan file dan barisnya, persis
 seperti yang dilakukan compiler.
+
+::: warn
+File yang ditulis oleh editor di Windows bisa mengakhiri setiap baris
+dengan dua karakter, `\r\n`, bukan `\n`. `std::getline` hanya membuang
+`\n`, jadi setiap `line` berakhir dengan `\r` yang tidak terlihat. `>>`
+memperlakukannya seperti spasi, jadi `02-read.cpp` tetap bekerja, tetapi
+`parse_int("12000\r")` dari Bab 27 tidak mengembalikan apa-apa, dan
+membandingkan `line` dengan `"Keiko 88"` memberi `false`. Laporan CSV di
+PR kemudian melewati setiap baris file seperti itu sebagai baris rusak.
+`cat -A scores.txt` menampilkan `\r` sebagai `^M` sebelum `$` yang
+menandai akhir setiap baris. Di VS Code, status bar menampilkan `CRLF`
+atau `LF` untuk file yang sedang dibuka; klik, pilih `LF`, lalu simpan.
+File yang kamu buat di terminal WSL atau di VS Code yang terhubung ke
+WSL sudah memakai `LF`.
+:::
 
 ### Cara lain, dan kenapa tidak
 
@@ -400,7 +422,8 @@ Output:
 `argc` adalah jumlah kata, termasuk nama programnya. `argv` menyimpan
 kata-kata itu, dalam bentuk lama dari C. Baris pertama program menaruh
 semuanya kecuali nama program ke dalam vector berisi string, dan sejak
-itu kamu bisa melupakan `argc` dan `argv`.
+itu program bekerja dengan vector tersebut. `argv[0]` tetap berguna
+untuk pesan, seperti yang ditunjukkan tool lengkap di bawah.
 
 Untuk `./arguments one "two words" 3`, program menerima:
 
@@ -668,9 +691,10 @@ semua catatan.
 
 ### Tantangan — Laporan CSV
 
-Buka `exercises/28/homework/04-csv.cpp`. File
-`exercises/28/homework/sales.csv` berisi produk, jumlah, dan harga di
-setiap barisnya, setelah baris pertama yang berisi nama kolom. Cetak
+Buka `exercises/28/homework/04-csv.cpp`. `./csv FILE` membaca file
+seperti `exercises/28/homework/sales.csv`, yang berisi produk, jumlah,
+dan harga di setiap barisnya, setelah baris pertama yang berisi nama
+kolom. Cetak
 total untuk setiap produk. Laporkan baris yang rusak beserta nomornya,
 lalu lanjutkan. `std::getline(in, text, ',')` membaca sampai koma
 berikutnya.

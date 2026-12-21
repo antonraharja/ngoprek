@@ -15,6 +15,9 @@ menjawab pertanyaan pertama tanpa mengubah map-nya, dan `at` membaca
 tanpa mengubahnya.
 
 ```cpp
+const std::map<std::string, std::string> dictionary = {
+    {"cat", "kucing"}, {"house", "rumah"}, {"water", "air"}};
+
 std::string word;
 while (std::cin >> word) {
     if (dictionary.contains(word)) {
@@ -24,6 +27,19 @@ while (std::cin >> word) {
     }
 }
 ```
+
+Setiap terjemahan muncul begitu kamu menekan Enter. Tekan Ctrl + D di
+baris kosong untuk mengakhiri input.
+
+Input:
+
+```text
+cat
+dog
+water
+```
+
+Output:
 
     cat
     cat = kucing
@@ -56,6 +72,17 @@ while (std::cin >> word) {
 }
 std::cout << dictionary.size() << " entries now\n";
 ```
+
+Ketik kata-katanya dalam satu baris, lalu tekan Ctrl + D di baris
+kosong.
+
+Input:
+
+```text
+cat dog fish water
+```
+
+Output:
 
     cat dog fish water
     cat = kucing
@@ -92,6 +119,14 @@ for (const auto& [letter, count] : counts) {
 }
 ```
 
+Input:
+
+```text
+banana bread
+```
+
+Output:
+
     banana bread
     a: ****
     b: **
@@ -115,23 +150,29 @@ yang akan dihitung.
 
 - Lupa melewati spasi:
 
-```
+Input:
+
+```text
 cat dog fish water
- : ***
-a: **
-c: *
-d: *
-e: *
-f: *
-g: *
-h: *
-i: *
-o: *
-r: *
-s: *
-t: **
-w: *
 ```
+
+Output:
+
+    cat dog fish water
+     : ***
+    a: **
+    c: *
+    d: *
+    e: *
+    f: *
+    g: *
+    h: *
+    i: *
+    o: *
+    r: *
+    s: *
+    t: **
+    w: *
 
 Baris pertama output-nya terlihat kosong, tetapi itu spasinya: tiga
 spasi di input, tiga bintang. Spasi punya kode yang lebih kecil dari

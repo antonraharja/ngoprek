@@ -46,7 +46,9 @@ the memory is lost: a **memory leak**. Do it twice, or use the object
 afterwards, and you get undefined behaviour.
 
 "Every path" is the hard part. This function gives up early when the
-battery is low:
+battery is low. `Robot` is a struct whose constructor prints `build`
+and whose destructor prints `scrap`; the next section shows it in full.
+The whole program is `exercises/22/05-early-return.cpp`:
 
 ```cpp
 void test(int battery) {
@@ -58,6 +60,11 @@ void test(int battery) {
     std::cout << robot->name << " passes\n";
     delete robot;
 }
+
+int main() {
+    test(80);
+    test(10);
+    std::cout << "end of main\n";
 ```
 
     build R80
@@ -159,11 +166,29 @@ nothing while the program runs.
 
 *Unique* means there is exactly one owner. So it cannot be copied:
 
-    exercises/22/04-copy-error.cpp: In function ‘int main()’:
-    exercises/22/04-copy-error.cpp:11:19: error: use of deleted function ‘std::unique_ptr<_Tp, _Dp>::unique_ptr(co...
+```cpp
+auto first = std::make_unique<int>(5);
+auto second = first;
+```
 
-The full message is long. `use of deleted function` together with
-`unique_ptr` means "you tried to copy an owner". You can hand the
+    exercises/22/04-copy-error.cpp: In function ‘int main()’:
+    exercises/22/04-copy-error.cpp:11:19: error: use of deleted function ‘std::unique_ptr<_Tp, _Dp>::unique_ptr(const std::unique_ptr<_Tp, _Dp>&) [with _Tp = int; _Dp = std::default_delete<int>]’
+       11 |     auto second = first;
+          |                   ^~~~~
+    In file included from /usr/include/c++/15/memory:80,
+                     from exercises/22/04-copy-error.cpp:7:
+    /usr/include/c++/15/bits/unique_ptr.h:524:7: note: declared here
+      524 |       unique_ptr(const unique_ptr&) = delete;
+          |       ^~~~~~~~~~
+    exercises/22/04-copy-error.cpp:11:19: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates
+       11 |     auto second = first;
+          |                   ^~~~~
+
+Read the first error line. `use of deleted function` together with
+`unique_ptr(const std::unique_ptr<...>&)`, the function that makes a
+copy (Chapter 23 explains it), means
+"you tried to copy an owner". The `note: declared here` lines point into
+the library, where the copy is marked `= delete`. You can hand the
 ownership over with `std::move`. Afterwards the old pointer is
 `nullptr`.
 

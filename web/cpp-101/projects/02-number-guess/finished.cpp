@@ -7,18 +7,19 @@
 #include <iostream>
 #include <limits>
 #include <random>
+#include <string>
 
 int main() {
     constexpr int lowest = 1;
     constexpr int highest = 100;
     constexpr int max_guesses = 7;
 
-    std::random_device seed;
-    std::mt19937 generator(seed());
+    std::random_device device;
+    std::mt19937 generator(device());
     std::uniform_int_distribution<int> pick(lowest, highest);
 
-    char again = 'y';
-    while (again == 'y') {
+    bool again = true;
+    while (again) {
         int secret = pick(generator);
         bool found = false;
         int used = 0;
@@ -61,9 +62,13 @@ int main() {
         }
 
         std::cout << "Again? (y/n): ";
-        if (!(std::cin >> again)) {
-            break;
+        std::string answer;
+        if (!(std::cin >> answer)) {
+            std::cout << "\nNo more input.\n";
+            return 1;
         }
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        again = answer[0] == 'y' || answer[0] == 'Y';
     }
     return 0;
 }

@@ -123,6 +123,14 @@ with its own position. The string also remembers how many characters it
 holds. That is how it can tell you its length at once, and how it knows
 where the text ends. When you add text, the string makes room by itself,
 so you never have to decide in advance how long it can get.</p>
+<p>The ideas you need for the rest of the book are: joining, measuring
+and indexing a string, comparing two strings, <code>find</code>,
+<code>substr</code> and <code>replace</code> with the check for
+<code>npos</code>, and converting between text and numbers. Two
+paragraphs only explain why something odd happens: why
+<code>"Level " + 5</code> prints a space, and what <code>npos + 1</code>
+does. They are marked; skip them on a first reading if the chapter feels
+like a lot. The homework does not need them.</p>
 <h2 id="joining-measuring-indexing">Joining, measuring, indexing</h2>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string first <span class="op">=</span> <span class="st">&quot;Keiko&quot;</span><span class="op">;</span></span>
@@ -250,13 +258,15 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#c
 <pre><code>[ ]
 [Level 5]
 [Level 5]</code></pre>
-<p>The first line printed a single space. Quoted text is the basic text
-type from Chapter 5, which only knows where its first character is.
-<code>+ 5</code> moves that position 5 characters forward, to the space
-after <code>Level</code>, and printing starts there. g++ gives no
-warning. The other two lines convert the number to text with
-<code>std::to_string</code>, and then <code>+</code> joins two pieces of
-text.</p>
+<p>The first line printed a single space, not <code>Level 5</code>, and
+g++ gives no warning. The other two lines convert the number to text
+with <code>std::to_string</code>, and then <code>+</code> joins two
+pieces of text.</p>
+<p><em>Detail; you can skip this paragraph on a first reading.</em>
+Quoted text is the basic text type from Chapter 5, which only knows
+where its first character is. <code>+ 5</code> moves that position 5
+characters forward, to the space after <code>Level</code>, and printing
+starts there.</p>
 <p>Two pieces of quoted text cannot be joined with <code>+</code> at
 all. From <a class="src-link" href="../exercises/07/06-two-literals-error.cpp" target="_blank" rel="noopener"><code>exercises/07/06-two-literals-error.cpp</code></a>:</p>
 <pre><code>exercises/07/06-two-literals-error.cpp: In function ‘int main()’:
@@ -264,9 +274,14 @@ exercises/07/06-two-literals-error.cpp:11:38: error: invalid operands of types �
    11 |     std::string greeting = &quot;Hello, &quot; + &quot;Keiko&quot;;
       |                            ~~~~~~~~~ ^ ~~~~~~~</code></pre>
 <p><code>const char [8]</code> is the type of <code>"Hello, "</code>: 8
-characters, the seven you see plus an invisible end marker. The fix is
-to make one side a <code>std::string</code>. Writing the two pieces as
-one piece of text, <code>"Hello, Keiko"</code>, works too.</p>
+characters, the seven you see plus an invisible end marker. In Chapter 5
+the same kind of text showed up as <code>const char*</code>. Both names
+describe quoted text: <code>const char [8]</code> is the row of
+characters itself. When it is stored with <code>auto</code>, or when a
+number is added to it as in <code>"Level " + 5</code>, C++ uses only the
+position of its first character, which is the <code>const char*</code>.
+The fix is to make one side a <code>std::string</code>. Writing the two
+pieces as one piece of text, <code>"Hello, Keiko"</code>, works too.</p>
 <h2 id="comparing-strings">Comparing strings</h2>
 <p><code>==</code> is true when two strings have exactly the same
 characters, and <code>!=</code> when they differ. From
@@ -342,12 +357,14 @@ Chapter 9 shows how.</p>
 search for a piece of text as well as a single character. From
 <a class="src-link" href="../exercises/07/09-find-more.cpp" target="_blank" rel="noopener"><code>exercises/07/09-find-more.cpp</code></a>:</p>
 <div class="sourceCode" id="cb12"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;first /: &quot;</span> <span class="op">&lt;&lt;</span> path<span class="op">.</span>find<span class="op">(</span><span class="ch">&#39;/&#39;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;second /: &quot;</span> <span class="op">&lt;&lt;</span> path<span class="op">.</span>find<span class="op">(</span><span class="ch">&#39;/&#39;</span><span class="op">,</span> <span class="dv">5</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;last /: &quot;</span> <span class="op">&lt;&lt;</span> path<span class="op">.</span>rfind<span class="op">(</span><span class="ch">&#39;/&#39;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\&quot;</span><span class="st">budi</span><span class="sc">\&quot;</span><span class="st"> at: &quot;</span> <span class="op">&lt;&lt;</span> path<span class="op">.</span>find<span class="op">(</span><span class="st">&quot;budi&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;no #: &quot;</span> <span class="op">&lt;&lt;</span> path<span class="op">.</span>find<span class="op">(</span><span class="ch">&#39;#&#39;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;npos: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>string::npos <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string path <span class="op">=</span> <span class="st">&quot;home/budi/notes/todo.txt&quot;</span><span class="op">;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;first /: &quot;</span> <span class="op">&lt;&lt;</span> path<span class="op">.</span>find<span class="op">(</span><span class="ch">&#39;/&#39;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;second /: &quot;</span> <span class="op">&lt;&lt;</span> path<span class="op">.</span>find<span class="op">(</span><span class="ch">&#39;/&#39;</span><span class="op">,</span> <span class="dv">5</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;last /: &quot;</span> <span class="op">&lt;&lt;</span> path<span class="op">.</span>rfind<span class="op">(</span><span class="ch">&#39;/&#39;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\&quot;</span><span class="st">budi</span><span class="sc">\&quot;</span><span class="st"> at: &quot;</span> <span class="op">&lt;&lt;</span> path<span class="op">.</span>find<span class="op">(</span><span class="st">&quot;budi&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;no #: &quot;</span> <span class="op">&lt;&lt;</span> path<span class="op">.</span>find<span class="op">(</span><span class="ch">&#39;#&#39;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;npos: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>string::npos <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>first /: 4
 second /: 9
 last /: 15
@@ -362,10 +379,15 @@ starts.</li>
 <li><code>npos</code> is the largest number the position type can hold.
 No string is that long, so it can never be a real position.</li>
 </ul>
-<p>That is why an unchecked <code>npos</code> causes strange results
-instead of a clear error. <code>npos + 1</code> wraps around to 0, so in
-the email example without an <code>@</code>,
-<code>email.substr(at + 1)</code> would copy the whole string.</p>
+<p>The position type is <code>std::size_t</code>, a whole-number type
+that cannot be negative. Chapter 10 says more about it. The examples
+store positions with <code>auto</code>, so they get this type without
+writing it.</p>
+<p><em>Detail; you can skip this paragraph on a first reading.</em> An
+unchecked <code>npos</code> often causes strange results instead of a
+clear error. <code>npos + 1</code> wraps around to 0, so in the email
+example without an <code>@</code>, <code>email.substr(at + 1)</code>
+would copy the whole string.</p>
 <h3 id="changing-a-string-in-place">Changing a string in place</h3>
 <div class="sourceCode" id="cb14"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string text <span class="op">=</span> <span class="st">&quot;Hello world&quot;</span><span class="op">;</span></span>
@@ -380,7 +402,8 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#
 <span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> line <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
 <span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> <span class="st">&quot;empty: &quot;</span> <span class="op">&lt;&lt;</span> text<span class="op">.</span>empty<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>text<span class="op">.</span>clear<span class="op">();</span></span></code></pre></div>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>text<span class="op">.</span>clear<span class="op">();</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;empty: &quot;</span> <span class="op">&lt;&lt;</span> text<span class="op">.</span>empty<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;, size &quot;</span> <span class="op">&lt;&lt;</span> text<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>Hello, world
 world
 ----------
@@ -422,11 +445,15 @@ empty: true, size 0</code></pre>
 </tbody>
 </table></div>
 <p><code>insert</code>, <code>erase</code>, <code>replace</code> and
-<code>clear</code> change the string they are called on.
-<code>substr</code> does not: it makes a new string and leaves the
-original as it was. When a function changes its string, you can see it
-in the code: the result is not stored anywhere, as in
-<code>text.erase(0, 7);</code>.</p>
+<code>clear</code> change the string they are called on, so a line such
+as <code>text.erase(0, 7);</code> is complete on its own.
+<code>substr</code> does not change anything: it makes a new string and
+leaves the original as it was. <code>text.substr(0, 5);</code> on a line
+of its own does nothing useful, because the new string is thrown away at
+once. Store it, as in
+<code>std::string start = text.substr(0, 5);</code>, or print it. g++ 15
+warns about the line on its own with
+<code>ignoring return value</code>.</p>
 <h2 id="text-and-numbers">Text and numbers</h2>
 <p>The text <code>"42"</code> and the number <code>42</code> are
 different things:</p>
@@ -532,8 +559,9 @@ indexes notices.</p>
 <h3 id="upper-and-lower-case">Upper and lower case</h3>
 <p><code>&lt;cctype&gt;</code> has functions for single characters.
 <code>std::toupper(c)</code> gives the uppercase version of a letter,
-and <code>std::tolower(c)</code> the lowercase one. Other characters
-come back unchanged. From <a class="src-link" href="../exercises/07/11-chars.cpp" target="_blank" rel="noopener"><code>exercises/07/11-chars.cpp</code></a>:</p>
+and <code>std::tolower(c)</code> the lowercase one. Other English
+characters, such as digits and punctuation, come back unchanged. From
+<a class="src-link" href="../exercises/07/11-chars.cpp" target="_blank" rel="noopener"><code>exercises/07/11-chars.cpp</code></a>:</p>
 <div class="sourceCode" id="cb21"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string name <span class="op">=</span> <span class="st">&quot;budi&quot;</span><span class="op">;</span></span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -550,9 +578,17 @@ I
 <code>int</code>, not a <code>char</code>. That is why the last line
 prints 88, the code of <code>X</code>, and why the other lines use
 <code>static_cast&lt;char&gt;</code> to turn the result back into a
-character. They work on one character at a time. Chapter 10 shows how to
-change every character of a string with a loop. They only know the
-English letters, so <code>é</code> is not changed.</p>
+character. They work on one character at a time. Chapter 10 shows a loop
+that visits every position of a string. With <code>name[i]</code> in
+place of <code>name[0]</code>, the same line then changes every
+character.</p>
+<p>These functions only know the English letters. Do not give them a
+byte of a character such as <code>é</code>: stored in a
+<code>char</code>, those bytes are negative numbers, and for these
+functions a negative number, apart from one special value, is undefined
+behaviour. For text that may contain such characters, convert first:
+<code>std::toupper(static_cast&lt;unsigned char&gt;(c))</code>. Then
+<code>é</code> is left as it is.</p>
 <div class="try-this">
 <p>In <a class="src-link" href="../exercises/07/02-search-and-cut.cpp" target="_blank" rel="noopener"><code>exercises/07/02-search-and-cut.cpp</code></a>, change the email
 to one with a longer user name. Does the rest still work? Then remove

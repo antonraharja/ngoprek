@@ -28,6 +28,14 @@ untuk memeriksa. Bab ini menunjukkan dua alat yang memperbaiki kedua
 masalah itu: `std::optional`, untuk "mungkin tidak ada hasil", dan
 exception, untuk "ini tidak bisa dilanjutkan".
 
+Bab ini punya tiga gagasan yang kamu perlukan untuk sisa buku:
+`std::optional`, dengan fungsi `parse_int` yang dipakai lagi oleh Bab
+28, Bab 29, dan proyek akhir; `throw` dengan `try` dan `catch`; dan
+`catch` untuk `std::exception` di `main`. Dua bagian hanya menambah
+detail: bagian "Urutan blok catch" dan "Tipe exception buatan sendiri".
+Keduanya diberi tanda; lewati saja pada bacaan pertama kalau bab ini
+terasa berat. PR-nya tidak memerlukan keduanya.
+
 ## Tidak ada hasil: std::optional
 
 Kalau "tidak ada jawaban" adalah hasil yang wajar, kembalikan
@@ -45,14 +53,24 @@ std::optional<int> parse_int(std::string_view text) {
 }
 ```
 
+Isi `parse_int` memakai `std::from_chars`, yang membawa beberapa hal
+baru sekaligus. Bagian "Membaca angka dengan aman" di bawah membahasnya
+baris demi baris. Untuk sekarang, bacalah sebagai: "ubah seluruh teks
+menjadi `int`, atau tidak mengembalikan apa-apa". `main` di
+`exercises/27/01-optional.cpp` mencobanya pada lima teks:
+
 ```cpp
-    if (std::optional<int> number = parse_int(text)) {
-        std::cout << "[" << text << "] is " << *number << "\n";
-    } else {
-        std::cout << "[" << text << "] is not an int\n";
+int main() {
+    for (const std::string text : {"42", "-7", "12abc", "", "99999999999"}) {
+        if (std::optional<int> number = parse_int(text)) {
+            std::cout << "[" << text << "] is " << *number << "\n";
+        } else {
+            std::cout << "[" << text << "] is not an int\n";
+        }
     }
+    std::cout << parse_int("oops").value_or(0) << "\n";
+    return 0;
 }
-std::cout << parse_int("oops").value_or(0) << "\n";
 ```
 
     [42] is 42
@@ -119,7 +137,10 @@ mudah dibaca.
 Ada satu cara lagi: `value()`. Berbeda dengan `*`, cara ini memeriksa.
 Pada optional yang kosong, ia melempar exception
 `std::bad_optional_access`, yang dijelaskan di bagian berikutnya.
-`exercises/27/11-optional-value.cpp`:
+`exercises/27/11-optional-value.cpp` menangkapnya. Untuk sekarang,
+bacalah `try { ... } catch (...) { ... }` sebagai: "jalankan blok
+pertama, dan kalau blok itu melempar exception jenis ini, jalankan blok
+kedua":
 
 ```cpp
 std::optional<int> nothing;
@@ -147,10 +168,34 @@ pakai `*`. Uji dan pemakaiannya bersebelahan, jadi mudah terlihat bahwa
 
 ### Membaca angka dengan aman
 
-`parse_int` layak disimpan. `std::from_chars` dari `<charconv>` membaca
-angka dan melaporkan di mana ia berhenti. Kalau itu bukan akhir teks,
-berarti ada hal lain di dalamnya. `exercises/27/05-from-chars.cpp`
-menunjukkan apa yang dilaporkannya untuk berbagai teks:
+`parse_int` layak disimpan. Ini dia sekali lagi, baris demi baris:
+
+```cpp
+int value = 0;
+const char* end = text.data() + text.size();
+auto [stopped, error] = std::from_chars(text.data(), end, value);
+if (error != std::errc{} || stopped != end) {
+```
+
+- `text.data()` adalah pointer ke karakter pertama teks, sebuah
+  `const char*` seperti di Bab 21.
+- `text.data() + text.size()` memajukan pointer itu sebanyak jumlah
+  karakternya, jadi `end` menunjuk tepat setelah karakter terakhir.
+  Menambahkan angka ke pointer adalah pointer arithmetic yang disebut di
+  Bab 21. `end` hanya dibandingkan, tidak pernah dibaca dengan `*`.
+- `std::from_chars(first, last, value)`, dari `<charconv>`, membaca
+  angka dari karakter-karakter di antara `first` dan `last` ke dalam
+  `value`. Fungsi ini mengembalikan struct kecil dengan dua member: di
+  mana ia berhenti, dan kode error bertipe `std::errc`.
+- `auto [stopped, error] = ...` adalah structured binding, seperti di
+  Bab 15: baris itu memberi nama pada kedua member.
+- `std::errc{}` adalah kode error untuk "tidak ada error". Nilai lain
+  berarti tidak ada angka yang bisa dibaca.
+- `stopped != end` berarti masih ada karakter tersisa setelah angkanya.
+
+Kalau salah satunya terjadi, tidak ada `int`, dan fungsinya
+mengembalikan `std::nullopt`. `exercises/27/05-from-chars.cpp`
+menunjukkan apa yang dilaporkan `from_chars` untuk berbagai teks:
 
     text          error      value  characters read
     [42]          ok         42     2
@@ -169,10 +214,6 @@ menunjukkan apa yang dilaporkannya untuk berbagai teks:
 - Untuk `99999999999`, error-nya `result_out_of_range`: angkanya tidak
   muat di `int`. Semua digitnya terbaca, dan `value` dibiarkan seperti
   semula.
-
-`auto [stopped, error] = ...` adalah structured binding, seperti di Bab
-15: `from_chars` mengembalikan struct kecil dengan dua member, dan baris
-itu memberi nama pada keduanya.
 
 Sebaliknya, `std::stoi("12abc")` mengembalikan 12 tanpa protes.
 `exercises/27/06-stoi.cpp` menunjukkan seberapa banyak yang diterimanya:
@@ -333,6 +374,8 @@ untuk `std::exception`.
 
 ### Urutan blok catch
 
+*Detail; bagian ini boleh kamu lewati pada bacaan pertama.*
+
 Sebuah `try` bisa punya beberapa blok `catch`. Blok-blok itu dicoba dari
 atas ke bawah, dan yang pertama cocok yang menang. `catch` untuk
 `std::exception` cocok dengan setiap exception standar, karena semuanya
@@ -354,6 +397,8 @@ Aturannya: tipe yang paling spesifik lebih dulu, `std::exception`
 paling akhir.
 
 ### Tipe exception buatan sendiri
+
+*Detail; bagian ini boleh kamu lewati pada bacaan pertama.*
 
 Exception bisa membawa lebih dari sekadar pesan. Turunkan sebuah class
 dari `std::runtime_error` dan tambahkan member.
@@ -523,7 +568,19 @@ Buka `exercises/27/homework/04-calculator.cpp`. Hitung baris seperti
 `3 + 4 * 2` dari kiri ke kanan, jadi tanpa mendahulukan `*`.
 `std::istringstream` dari `<sstream>` memungkinkan kamu membaca dari
 string dengan `>>`, seolah-olah string itu `std::cin`. Kesalahan
-menghasilkan pesan, dan programnya tetap berjalan:
+menghasilkan pesan, dan programnya tetap berjalan. Ctrl+D di baris
+kosong mengakhirinya.
+
+Input:
+
+```text
+3 + 4 * 2
+8 / 0
+5 +
+2 ? 3
+```
+
+Output:
 
     > 3 + 4 * 2
     14

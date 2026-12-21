@@ -46,6 +46,18 @@ std::cout << std::boolalpha << (target == Point{3, 3}) << "\n";
 
 `operator+` takes two points and returns a new one. It changes neither.
 
+The other two functions are new too. You do not have to write them
+yourself yet; each one gets its own section below:
+
+- `bool operator==(const Point&) const = default;` is a member function
+  inside the struct, as in Chapter 18, with `const` because it only
+  reads. `= default` asks the compiler to write its body: two points are
+  equal when all their members are. The parameter has no name, because
+  you write no body that would use it. "Comparing" below says more.
+- `operator<<` is what `std::cout << player` calls. `std::ostream&` is
+  the type of `std::cout`, taken and returned as a reference. "Printing"
+  below explains it line by line. Until then, copy it as a pattern.
+
 When the compiler sees `player + step` and both are `Point`s, it looks
 for a function `operator+` that accepts two `Point`s, and calls it. The
 line means exactly the same as `operator+(player, step)`. Operators do
@@ -212,7 +224,6 @@ std::cout << "(as Version)\n";
 
     1.10.0  1.2.5  1.9.0  (as text)
     1.2.5  1.9.0  1.10.0  (as Version)
-    less: true, equal: false, greater: false
 
 As text, "1.10.0" comes first, because at the third character `'1'` is
 smaller than `'2'` and `'9'`. The rest of the text is not looked at. As
@@ -231,7 +242,9 @@ std::cout << "less: " << (result < 0) << ", equal: " << (result == 0)
           << ", greater: " << (result > 0) << "\n";
 ```
 
-The last line of the output above shows the result. You rarely write
+    less: true, equal: false, greater: false
+
+You rarely write
 `<=>` yourself. The compiler uses it to answer `a < b`, `a >= b` and
 the rest. You define it once and get the other four.
 
@@ -389,8 +402,12 @@ Add `operator-` for `Point`, and print the distance in x and y between
 
 ::: try-this
 In `exercises/19/06-map-key.cpp`, swap the order of `x` and `y` in the
-struct. Run it again and look at the order of the pieces. Then think
-about which order a chess program would want.
+struct. Careful: braces fill the members in order, so after the swap
+`{4, 0}` sets `y` to 4 and `x` to 0, and every piece moves to another
+square. To keep the squares, also write each key with names, in the new
+order of the members: `pieces[{.y = 0, .x = 4}]`, and the same in the
+`contains` call. Run it again and look at the order of the pieces. Then
+think about which order a chess program would want.
 :::
 
 ## Homework

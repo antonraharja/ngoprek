@@ -14,6 +14,9 @@ word typed, ask whether it is a key. If it is, read its value with
 without changing the map, and `at` reads without changing it.
 
 ```cpp
+const std::map<std::string, std::string> dictionary = {
+    {"cat", "kucing"}, {"house", "rumah"}, {"water", "air"}};
+
 std::string word;
 while (std::cin >> word) {
     if (dictionary.contains(word)) {
@@ -23,6 +26,19 @@ while (std::cin >> word) {
     }
 }
 ```
+
+Each translation appears as soon as you press Enter. Press Ctrl + D on
+an empty line to end the input.
+
+Input:
+
+```text
+cat
+dog
+water
+```
+
+Output:
 
     cat
     cat = kucing
@@ -55,6 +71,16 @@ while (std::cin >> word) {
 }
 std::cout << dictionary.size() << " entries now\n";
 ```
+
+Type the words on one line, then press Ctrl + D on an empty line.
+
+Input:
+
+```text
+cat dog fish water
+```
+
+Output:
 
     cat dog fish water
     cat = kucing
@@ -90,6 +116,14 @@ for (const auto& [letter, count] : counts) {
 }
 ```
 
+Input:
+
+```text
+banana bread
+```
+
+Output:
+
     banana bread
     a: ****
     b: **
@@ -114,23 +148,29 @@ would be counted.
 
 - Forgetting to skip the spaces:
 
-```
+Input:
+
+```text
 cat dog fish water
- : ***
-a: **
-c: *
-d: *
-e: *
-f: *
-g: *
-h: *
-i: *
-o: *
-r: *
-s: *
-t: **
-w: *
 ```
+
+Output:
+
+    cat dog fish water
+     : ***
+    a: **
+    c: *
+    d: *
+    e: *
+    f: *
+    g: *
+    h: *
+    i: *
+    o: *
+    r: *
+    s: *
+    t: **
+    w: *
 
 The first line of output looks empty, but it is the space: three spaces
 in the input, three stars. The space has a smaller code than every

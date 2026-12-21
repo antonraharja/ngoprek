@@ -144,9 +144,12 @@ bawahnya.
 
 Menghitung dengan mata bisa saja, tetapi sebuah perintah bisa
 menghitungkannya untukmu. Di sini perintah itu memeriksa versi yang
-sudah selesai:
+sudah selesai. Perintah compile di bagian atas `finished.cpp` juga
+menamai programnya `banner`, jadi program itu menggantikan `banner`
+milikmu:
 
 ```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o banner projects/00-banner/finished.cpp
 ./banner | awk '{ print length }'
 ```
 
@@ -165,8 +168,11 @@ Output:
 `|` di antara kedua perintah mengirim output `./banner` ke `awk`, alat
 pengolah teks kecil yang tersedia di Linux, dan `{ print length }`
 menyuruhnya mencetak panjang setiap baris. Setiap baris banner ini
-panjangnya 32 karakter, jadi sisi-sisinya lurus. Kalau ada angka yang
-berbeda, baris itulah yang harus diperbaiki, dan selisihnya
+panjangnya 32 karakter, jadi sisi-sisinya lurus.
+
+Untuk memeriksa banner-mu sendiri, compile lagi `starter.cpp` dengan
+perintah di bagian "File" dan jalankan baris `awk` yang sama. Kalau ada
+angka yang berbeda, baris itulah yang harus diperbaiki, dan selisihnya
 menunjukkan berapa karakter.
 
 ## Pilihan desain

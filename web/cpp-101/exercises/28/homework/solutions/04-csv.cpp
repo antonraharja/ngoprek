@@ -1,7 +1,7 @@
 // Homework 28, problem 4 -- solution: CSV report.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o csv exercises/28/homework/solutions/04-csv.cpp
-// Run:     ./csv
+// Run:     ./csv exercises/28/homework/sales.csv
 
 #include <charconv>
 #include <format>
@@ -23,11 +23,15 @@ std::optional<int> parse_int(std::string_view text) {
     return value;
 }
 
-int main() {
-    const std::string path = "exercises/28/homework/sales.csv";
+int main(int argc, char* argv[]) {
+    if (argc != 2) {
+        std::cerr << "usage: " << argv[0] << " FILE\n";
+        return 1;
+    }
+    const std::string path = argv[1];
     std::ifstream file(path);
     if (!file) {
-        std::cerr << "cannot open " << path << "\n";
+        std::cerr << argv[0] << ": cannot open " << path << "\n";
         return 1;
     }
 

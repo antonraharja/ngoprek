@@ -12,7 +12,8 @@ public:
     // new price. False if the quantity or the price is not valid.
     bool add(const std::string& name, int quantity, long long price);
 
-    // Takes pieces out. False if there are not enough.
+    // Takes pieces out; an item that reaches 0 is erased. False for an
+    // unknown name, a quantity of 0 or less, or more than there is.
     bool remove(const std::string& name, int quantity);
 
     long long total_value() const;

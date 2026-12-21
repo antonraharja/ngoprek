@@ -287,8 +287,8 @@ signed types such as <code>int</code>, overflow is undefined behaviour.
 The fix is a larger type: <code>long long</code> holds up to about 9.2 ×
 10^18, enough for 20!.</p>
 <p><a class="src-link" href="../exercises/24/03-out-of-bounds.cpp" target="_blank" rel="noopener"><code>exercises/24/03-out-of-bounds.cpp</code></a> adds up three scores,
-but its loop uses <code>&lt;=</code> and reads a fourth. What you see
-depends on the compiler:</p>
+10, 20 and 30, but its loop uses <code>&lt;=</code> and reads a fourth.
+What you see depends on the compiler:</p>
 <ul>
 <li><strong>g++ 15 and later</strong> check <code>[]</code> in the
 library when you compile without optimisation. The program stops with
@@ -350,9 +350,16 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href=
 <p>Output:</p>
 <pre><code>Breakpoint 1 at 0x1299: file exercises/24/04-debug-me.cpp, line 9.</code></pre>
 <p>Input:</p>
-<pre class="text"><code>run</code></pre>
+<pre class="text"><code>run
+n</code></pre>
 <p>Output:</p>
 <pre><code>Starting program: /home/budi/cpp-work/debug-me
+
+This GDB supports auto-downloading debuginfo from the following URLs:
+  &lt;https://debuginfod.ubuntu.com&gt;
+Enable debuginfod for this session? (y or [n]) n
+Debuginfod has been disabled.
+To make this setting permanent, add &#39;set debuginfod enabled off&#39; to .gdbinit.
 [Thread debugging using libthread_db enabled]
 Using host libthread_db library &quot;/usr/lib/x86_64-linux-gnu/libthread_db.so.1&quot;.
 
@@ -384,7 +391,8 @@ Breakpoint 1, highest (values=std::vector of length 3, capacity 3 = {...})
 <p>Output:</p>
 <pre><code>$3 = 0</code></pre>
 <p>Input:</p>
-<pre class="text"><code>quit</code></pre>
+<pre class="text"><code>quit
+y</code></pre>
 <p>Output:</p>
 <pre><code>A debugging session is active.
 
@@ -397,6 +405,17 @@ yet, so <code>best</code> held an arbitrary number. Later it is 0. The
 first value, -5, is not above 0, and neither are the others. That is the
 bug: the starting value should be the first element, as Chapter 11
 said.</p>
+<p>gdb asks two questions in this session, and the <code>Input:</code>
+blocks hold the answers. After <code>run</code>, gdb on Ubuntu offers to
+download debugging information for the system libraries from the
+internet. You do not need it: answer <code>n</code>, or press Enter,
+which picks the answer in brackets. After <code>quit</code>, it asks
+whether to stop the program that is still running: answer
+<code>y</code>. To stop the debuginfod question for good, add the line
+that gdb names to the file <code>.gdbinit</code> in your home
+folder:</p>
+<div class="sourceCode" id="cb38"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="bu">echo</span> <span class="st">&#39;set debuginfod enabled off&#39;</span> <span class="op">&gt;&gt;</span> ~/.gdbinit</span></code></pre></div>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -459,19 +478,22 @@ run in gdb, but you see only addresses.</p>
 see the line of the crash at once.
 <a class="src-link" href="../exercises/24/08-crash.cpp" target="_blank" rel="noopener"><code>exercises/24/08-crash.cpp</code></a> prints the scores of two players,
 and the second one is not in the list:</p>
-<div class="sourceCode" id="cb38"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_score<span class="op">(</span><span class="at">const</span> Player<span class="op">*</span> player<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> player<span class="op">-&gt;</span>score <span class="op">&lt;&lt;</span> <span class="st">&quot; points for &quot;</span> <span class="op">&lt;&lt;</span> player<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
-<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>Player<span class="op">&gt;</span> players <span class="op">=</span> <span class="op">{{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">70</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="dv">95</span><span class="op">}};</span></span>
-<span id="cb38-7"><a href="#cb38-7" aria-hidden="true" tabindex="-1"></a>    print_score<span class="op">(</span>find_player<span class="op">(</span>players<span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">));</span></span>
-<span id="cb38-8"><a href="#cb38-8" aria-hidden="true" tabindex="-1"></a>    print_score<span class="op">(</span>find_player<span class="op">(</span>players<span class="op">,</span> <span class="st">&quot;Sari&quot;</span><span class="op">));</span></span></code></pre></div>
-<p>Compile it with <code>-g</code> and run it in gdb:</p>
 <div class="sourceCode" id="cb39"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-pedantic</span> <span class="at">-g</span> <span class="at">-o</span> crash exercises/24/08-crash.cpp</span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="fu">gdb</span> <span class="at">-q</span> ./crash</span></code></pre></div>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_score<span class="op">(</span><span class="at">const</span> Player<span class="op">*</span> player<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> player<span class="op">-&gt;</span>score <span class="op">&lt;&lt;</span> <span class="st">&quot; points for &quot;</span> <span class="op">&lt;&lt;</span> player<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb39-5"><a href="#cb39-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb39-6"><a href="#cb39-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>Player<span class="op">&gt;</span> players <span class="op">=</span> <span class="op">{{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">70</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="dv">95</span><span class="op">}};</span></span>
+<span id="cb39-7"><a href="#cb39-7" aria-hidden="true" tabindex="-1"></a>    print_score<span class="op">(</span>find_player<span class="op">(</span>players<span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">));</span></span>
+<span id="cb39-8"><a href="#cb39-8" aria-hidden="true" tabindex="-1"></a>    print_score<span class="op">(</span>find_player<span class="op">(</span>players<span class="op">,</span> <span class="st">&quot;Sari&quot;</span><span class="op">));</span></span></code></pre></div>
+<p>Compile it with <code>-g</code> and run it in gdb. This session
+assumes that you added the <code>.gdbinit</code> line. Without it, gdb
+asks about debuginfod again after <code>run</code>; answer
+<code>n</code>.</p>
+<div class="sourceCode" id="cb40"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-pedantic</span> <span class="at">-g</span> <span class="at">-o</span> crash exercises/24/08-crash.cpp</span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="fu">gdb</span> <span class="at">-q</span> ./crash</span></code></pre></div>
 <p>Output:</p>
 <pre><code>Reading symbols from ./crash...</code></pre>
 <p>Input:</p>
@@ -492,7 +514,8 @@ Program received signal SIGSEGV, Segmentation fault.
     at exercises/24/08-crash.cpp:25
 #1  0x0000555555556679 in main () at exercises/24/08-crash.cpp:31</code></pre>
 <p>Input:</p>
-<pre class="text"><code>quit</code></pre>
+<pre class="text"><code>quit
+y</code></pre>
 <p>Output:</p>
 <pre><code>A debugging session is active.
 
@@ -517,27 +540,27 @@ compare them with what you expect. Write such lines to
 <code>std::cerr</code>, the error stream. It is not buffered, so a line
 appears even if the program crashes right after it, and you can separate
 it from the normal output:</p>
-<div class="sourceCode" id="cb47"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> highest<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> best <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> <span class="st">&quot;value &quot;</span> <span class="op">&lt;&lt;</span> value <span class="op">&lt;&lt;</span> <span class="st">&quot;, best &quot;</span> <span class="op">&lt;&lt;</span> best <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>value <span class="op">&gt;</span> best<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a>            best <span class="op">=</span> value<span class="op">;</span></span>
-<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb47-8"><a href="#cb47-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb47-9"><a href="#cb47-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> best<span class="op">;</span></span>
-<span id="cb47-10"><a href="#cb47-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <div class="sourceCode" id="cb48"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-pedantic</span> <span class="at">-o</span> print-debug exercises/24/09-print-debug.cpp</span>
-<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./print-debug</span></span></code></pre></div>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> highest<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb48-2"><a href="#cb48-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> best <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb48-3"><a href="#cb48-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb48-4"><a href="#cb48-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> <span class="st">&quot;value &quot;</span> <span class="op">&lt;&lt;</span> value <span class="op">&lt;&lt;</span> <span class="st">&quot;, best &quot;</span> <span class="op">&lt;&lt;</span> best <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb48-5"><a href="#cb48-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>value <span class="op">&gt;</span> best<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb48-6"><a href="#cb48-6" aria-hidden="true" tabindex="-1"></a>            best <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb48-7"><a href="#cb48-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb48-8"><a href="#cb48-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb48-9"><a href="#cb48-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> best<span class="op">;</span></span>
+<span id="cb48-10"><a href="#cb48-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb49"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-pedantic</span> <span class="at">-o</span> print-debug exercises/24/09-print-debug.cpp</span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./print-debug</span></span></code></pre></div>
 <p>Output:</p>
 <pre><code>value -5, best 0
 value -2, best 0
 value -9, best 0
 0</code></pre>
-<div class="sourceCode" id="cb50"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./print-debug</span> <span class="dv">2</span><span class="op">&gt;</span>/dev/null</span></code></pre></div>
+<div class="sourceCode" id="cb51"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./print-debug</span> <span class="dv">2</span><span class="op">&gt;</span>/dev/null</span></code></pre></div>
 <p>Output:</p>
 <pre><code>0</code></pre>
 <p>The three debug lines show at once that <code>best</code> never
@@ -588,15 +611,19 @@ when the bug is fixed.</p>
 <h2 id="assert">assert</h2>
 <p>An <strong>assertion</strong> states what must be true at this
 point:</p>
-<div class="sourceCode" id="cb52"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> average<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a>    <span class="ot">assert</span><span class="op">(!</span>values<span class="op">.</span>empty<span class="op">());</span></span>
-<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>        sum <span class="op">+=</span> value<span class="op">;</span></span>
-<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb52-7"><a href="#cb52-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> sum <span class="op">/</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span>values<span class="op">.</span>size<span class="op">());</span></span>
-<span id="cb52-8"><a href="#cb52-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb53"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> average<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb53-2"><a href="#cb53-2" aria-hidden="true" tabindex="-1"></a>    <span class="ot">assert</span><span class="op">(!</span>values<span class="op">.</span>empty<span class="op">());</span></span>
+<span id="cb53-3"><a href="#cb53-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb53-4"><a href="#cb53-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb53-5"><a href="#cb53-5" aria-hidden="true" tabindex="-1"></a>        sum <span class="op">+=</span> value<span class="op">;</span></span>
+<span id="cb53-6"><a href="#cb53-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb53-7"><a href="#cb53-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> sum <span class="op">/</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span>values<span class="op">.</span>size<span class="op">());</span></span>
+<span id="cb53-8"><a href="#cb53-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb53-9"><a href="#cb53-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb53-10"><a href="#cb53-10" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb53-11"><a href="#cb53-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> average<span class="op">({</span><span class="dv">4</span><span class="op">,</span> <span class="dv">6</span><span class="op">})</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb53-12"><a href="#cb53-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> average<span class="op">({})</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>5
 assert: exercises/24/05-assert.cpp:11: double average(const std::vector&lt;int&gt;&amp;): Assertion `!values.empty()&#39; failed.
 Aborted (core dumped)</code></pre>
@@ -610,9 +637,9 @@ message instead.</p>
 the job of whoever calls it.</p>
 <p>Release builds usually define <code>NDEBUG</code>, and then every
 <code>assert</code> is removed from the program:</p>
-<div class="sourceCode" id="cb54"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb54-1"><a href="#cb54-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-DNDEBUG</span> <span class="at">-o</span> assert-off exercises/24/05-assert.cpp</span>
-<span id="cb54-2"><a href="#cb54-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./assert-off</span></span></code></pre></div>
+<div class="sourceCode" id="cb55"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-DNDEBUG</span> <span class="at">-o</span> assert-off exercises/24/05-assert.cpp</span>
+<span id="cb55-2"><a href="#cb55-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./assert-off</span></span></code></pre></div>
 <p>Output:</p>
 <pre><code>5
 -nan</code></pre>

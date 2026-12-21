@@ -128,6 +128,17 @@ menyentuh bentuk. Menambahkan segitiga berarti mencari dan mengubah
 semua tempat itu. Terlewat satu saja, segitiganya diam-diam diperlakukan
 sebagai bentuk lain. Dengan pewarisan, bentuk baru adalah class baru,
 dan kode yang memakai bentuk tidak berubah.</p>
+<p>Bab ini punya empat gagasan yang kamu perlukan untuk sisa buku: base
+class dengan fungsi <code>virtual</code> dan class turunan yang
+meng-<code>override</code> fungsi itu, panggilan lewat reference atau
+pointer yang sampai ke versi milik tipe sebenarnya,
+<code>std::vector</code> berisi <code>std::unique_ptr&lt;Base&gt;</code>
+untuk object dari class yang berbeda-beda, dan destructor virtual di
+setiap base class. Bab 27 membangun exception-nya di atas gagasan yang
+sama. Dua bagian hanya menambah detail: paragraf tentang ukuran pointer
+tersembunyi dan bagian "Cara lain: std::variant". Keduanya diberi tanda;
+lewati saja pada bacaan pertama kalau bab ini terasa berat. PR-nya tidak
+memerlukan keduanya.</p>
 <h2 id="sebuah-interface">Sebuah interface</h2>
 <p><strong>Base class</strong> (class dasar) menyatakan apa yang bisa
 dilakukan semua bentuk:</p>
@@ -316,8 +327,12 @@ class itu: satu tabel untuk <code>Circle</code>, satu untuk
 pointer tersembunyi ke tabel class-nya sendiri. Panggilan virtual
 mengikuti pointer itu dan memanggil fungsi yang ditemukannya di
 sana.</p>
-<p>Pointer tersembunyi itu memakan tempat. Di Linux 64-bit, sebuah
-pointer berukuran 8 byte:</p>
+<p><em>Detail; paragraf ini boleh kamu lewati pada bacaan pertama.</em>
+Pointer tersembunyi itu memakan tempat.
+<a class="src-link" href="../exercises/25/10-hidden-pointer.cpp" target="_blank" rel="noopener"><code>exercises/25/10-hidden-pointer.cpp</code></a> mencetak ukuran dua
+class, <code>Plain</code> dan <code>WithVirtual</code>, dengan
+<code>sizeof</code> dari Bab 21. Di Linux 64-bit, sebuah pointer
+berukuran 8 byte:</p>
 <pre><code>Plain:       8 bytes
 WithVirtual: 16 bytes</code></pre>
 <p>Kedua class menyimpan satu <code>double</code>. Yang punya fungsi
@@ -393,7 +408,18 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#
 <span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
 <span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>    Dragon<span class="op">()</span> <span class="op">:</span> Monster<span class="op">(</span><span class="st">&quot;Dragon&quot;</span><span class="op">,</span> <span class="dv">120</span><span class="op">)</span> <span class="op">{}</span></span>
 <span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> attack<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">4</span> <span class="op">*</span> Monster<span class="op">::</span>attack<span class="op">();</span> <span class="op">}</span></span>
-<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Monster<span class="op">&gt;&gt;</span> monsters<span class="op">;</span></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a>    monsters<span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>make_unique<span class="op">&lt;</span>Slime<span class="op">&gt;());</span></span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a>    monsters<span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>make_unique<span class="op">&lt;</span>Dragon<span class="op">&gt;());</span></span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> monster <span class="op">:</span> monsters<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a>        monster<span class="op">-&gt;</span>hurt<span class="op">(</span><span class="dv">30</span><span class="op">);</span></span>
+<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> monster<span class="op">-&gt;</span>name<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; attacks with &quot;</span> <span class="op">&lt;&lt;</span> monster<span class="op">-&gt;</span>attack<span class="op">()</span></span>
+<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a>                  <span class="op">&lt;&lt;</span> <span class="op">(</span>monster<span class="op">-&gt;</span>alive<span class="op">()</span> <span class="op">?</span> <span class="st">&quot;&quot;</span> <span class="op">:</span> <span class="st">&quot;, but it is defeated&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb14-37"><a href="#cb14-37" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
 <pre><code>Slime attacks with 5, but it is defeated
 Dragon attacks with 20</code></pre>
 <ul>
@@ -512,6 +538,9 @@ pada object turunannya, dengan hasil yang dijanjikan base class?
 <code>Square</code> yang mewarisi dari <code>Rectangle</code> yang punya
 <code>set_width</code> gagal dalam uji ini, karena mengubah lebarnya
 saja membuat persegi tidak lagi persegi.</p>
+<h3 id="cara-lain-stdvariant">Cara lain: std::variant</h3>
+<p><em>Detail; bagian ini boleh kamu lewati pada bacaan
+pertama.</em></p>
 <p>Kalau semua tipenya sudah diketahui sebelumnya, ada cara lain.
 <code>std::variant&lt;Circle, Rectangle&gt;</code> menyimpan tepat satu
 dari tipe-tipe yang disebutkan, tanpa base class dan tanpa pointer.
@@ -542,10 +571,12 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#
 <p><code>std::visit</code> melihat tipe mana yang sedang disimpan
 variant itu, lalu memanggil lambda-nya dengan nilai tersebut. Lambda-nya
 punya parameter <code>auto</code>, jadi ia bekerja untuk keduanya, dan
-<code>area</code> yang benar dipilih lewat overload. Setiap elemen
-vector sebesar tipe terbesar di daftar, ditambah sebuah angka kecil yang
-menyatakan tipe mana yang disimpannya. Tidak perlu heap dan tidak perlu
-<code>unique_ptr</code>.</p>
+<code>area</code> yang benar dipilih lewat overload. Bab 26 menunjukkan
+bahwa lambda seperti itu adalah template: compiler menulis satu versinya
+untuk <code>Circle</code> dan satu untuk <code>Rectangle</code>. Setiap
+elemen vector sebesar tipe terbesar di daftar, ditambah sebuah angka
+kecil yang menyatakan tipe mana yang disimpannya. Tidak perlu heap dan
+tidak perlu <code>unique_ptr</code>.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -598,7 +629,8 @@ Compile dan jalankan. Baris output mana yang berubah? Lalu tambahkan
 sekarang diperbolehkan.</p>
 </div>
 <div class="try-this">
-<p>Di <a class="src-link" href="../exercises/25/10-hidden-pointer.cpp" target="_blank" rel="noopener"><code>exercises/25/10-hidden-pointer.cpp</code></a>, tambahkan fungsi
+<p>Yang ini terkait dengan paragraf detail tentang ukuran. Di
+<a class="src-link" href="../exercises/25/10-hidden-pointer.cpp" target="_blank" rel="noopener"><code>exercises/25/10-hidden-pointer.cpp</code></a>, tambahkan fungsi
 virtual kedua ke <code>WithVirtual</code>. Apakah ukurannya berubah?
 Pikirkan di mana alamat fungsi-fungsi itu disimpan.</p>
 </div>

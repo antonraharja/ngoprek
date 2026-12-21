@@ -191,9 +191,9 @@ tipe bertanda seperti `int`, overflow adalah undefined behaviour.
 Perbaikannya adalah tipe yang lebih besar: `long long` menampung sampai
 sekitar 9,2 × 10^18, cukup untuk 20!.
 
-`exercises/24/03-out-of-bounds.cpp` menjumlahkan tiga skor, tetapi
-loop-nya memakai `<=` dan membaca skor keempat. Apa yang kamu lihat
-bergantung pada compiler-nya:
+`exercises/24/03-out-of-bounds.cpp` menjumlahkan tiga skor, 10, 20,
+dan 30, tetapi loop-nya memakai `<=` dan membaca skor keempat. Apa
+yang kamu lihat bergantung pada compiler-nya:
 
 - **g++ 15 dan yang lebih baru** memeriksa `[]` di dalam library kalau
   kamu meng-compile tanpa optimisasi. Program berhenti dengan
@@ -283,11 +283,18 @@ Input:
 
 ```text
 run
+n
 ```
 
 Output:
 
     Starting program: /home/budi/cpp-work/debug-me
+
+    This GDB supports auto-downloading debuginfo from the following URLs:
+      <https://debuginfod.ubuntu.com>
+    Enable debuginfod for this session? (y or [n]) n
+    Debuginfod has been disabled.
+    To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
     [Thread debugging using libthread_db enabled]
     Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
 
@@ -359,6 +366,7 @@ Input:
 
 ```text
 quit
+y
 ```
 
 Output:
@@ -374,6 +382,19 @@ gdb menampilkan baris yang akan dijalankan **berikutnya**. Pada
 `best` berisi angka sembarang. Kemudian isinya 0. Nilai pertama, -5,
 tidak lebih besar dari 0, begitu juga yang lain. Itulah bug-nya: nilai
 awalnya seharusnya elemen pertama, seperti yang dikatakan Bab 11.
+
+gdb mengajukan dua pertanyaan di sesi ini, dan blok `Input:` berisi
+jawabannya. Setelah `run`, gdb di Ubuntu menawarkan untuk mengunduh
+informasi debugging bagi library sistem dari internet. Kamu tidak
+membutuhkannya: jawab `n`, atau tekan Enter, yang memilih jawaban di
+dalam kurung siku. Setelah `quit`, gdb bertanya apakah program yang
+masih berjalan boleh dihentikan: jawab `y`. Supaya pertanyaan
+debuginfod tidak muncul lagi, tambahkan baris yang disebutkan gdb ke
+file `.gdbinit` di folder home-mu:
+
+```bash
+echo 'set debuginfod enabled off' >> ~/.gdbinit
+```
 
 | Perintah | Singkatan | Fungsinya |
 |---|---|---|
@@ -409,7 +430,9 @@ int main() {
     print_score(find_player(players, "Sari"));
 ```
 
-Compile dengan `-g` dan jalankan di gdb:
+Compile dengan `-g` dan jalankan di gdb. Sesi ini menganggap kamu
+sudah menambahkan baris `.gdbinit` tadi. Tanpa baris itu, gdb bertanya
+lagi soal debuginfod setelah `run`; jawab `n`.
 
 ```bash
 g++ -std=c++20 -Wall -Wextra -pedantic -g -o crash exercises/24/08-crash.cpp
@@ -453,6 +476,7 @@ Input:
 
 ```text
 quit
+y
 ```
 
 Output:
@@ -544,6 +568,10 @@ double average(const std::vector<int>& values) {
     }
     return sum / static_cast<double>(values.size());
 }
+
+int main() {
+    std::cout << average({4, 6}) << "\n";
+    std::cout << average({}) << "\n";
 ```
 
     5

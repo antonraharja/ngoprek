@@ -141,9 +141,14 @@ disimpan hanya satu kali.
 
 **Kesalahan umum.**
 
-- `--i` setelah penghapusan. Dengan `i` bernilai 0 dan bilangan pertama
-  genap, `i` akan turun di bawah 0. `std::size_t` tidak bisa negatif,
-  jadi nilainya berputar menjadi angka yang sangat besar.
+- Berjalan mundur dengan
+  `for (std::size_t i = numbers.size() - 1; i >= 0; --i)`. Berjalan
+  mundur itu ide yang bagus, karena penghapusan hanya menggeser elemen
+  yang sudah diperiksa. Tetapi `std::size_t` tidak bisa negatif, jadi
+  `i >= 0` selalu benar, dan `-Wextra` mengatakannya: `comparison of
+  unsigned expression in ‘>= 0’ is always true`. Setelah 0, `--i`
+  berputar menjadi angka yang sangat besar, dan `numbers[i]` membaca
+  jauh di luar vector.
 - Range-based `for` yang menghapus. Penghapusan membuat iterator yang
   dipakai loop menjadi tidak valid, dan itu undefined behaviour.
 
@@ -193,6 +198,13 @@ biasa:
 std::string make_name(int number) {
     return "a fairly long name, number " + std::to_string(number);
 }
+
+int main() {
+    std::size_t total = 0;
+    for (int i = 0; i < 3; ++i) {
+        total += make_name(i).size();
+    }
+    std::cout << total << "\n";
 ```
 
     84
@@ -281,6 +293,12 @@ int position_of(const std::vector<int>& sorted, int wanted) {
     }
     return -1;
 }
+
+int main() {
+    std::vector<int> numbers = {1, 3, 5, 7, 9};
+    for (int wanted : {5, 1, 4, 9}) {
+        std::cout << wanted << ": " << position_of(numbers, wanted) << "\n";
+    }
 ```
 
     5: 2

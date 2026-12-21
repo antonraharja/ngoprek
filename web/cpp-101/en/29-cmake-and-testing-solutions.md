@@ -125,21 +125,27 @@ check(median({7}) == 7);
 ```
 
 The second and third check fail with the original function. It neither
-sorts nor averages. Run against the original `median.cpp`, the new
-checks report:
+sorts nor averages. Add the three new checks below the first one in
+`exercises/29/homework/02-find-the-bug/median_test.cpp`, so that they
+are lines 8 to 10, and leave `median.cpp` as it is. Then configure,
+build and test:
 
 ```bash
 cd exercises/29/homework/02-find-the-bug
+cmake -S . -B build
+cmake --build build
 ctest --test-dir build --output-on-failure
 ```
+
+The output of the two `cmake` commands is left out:
 
 Output:
 
     Test project /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/build
         Start 1: median
     1/1 Test #1: median ...........................***Failed    0.00 sec
-    /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/median_test.cpp:7: check failed
     /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/median_test.cpp:8: check failed
+    /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/median_test.cpp:9: check failed
 
 
     0% tests passed, 1 tests failed out of 1
@@ -159,10 +165,10 @@ Trace the original, which returns the element at position
 
 | Check | Values | `size / 2` | Returned | Expected |
 |---|---|---|---|---|
-| line 6 | `{1, 2, 3}` | 1 | 2 | 2 |
-| line 7 | `{3, 1, 2}` | 1 | 1 | 2 |
-| line 8 | `{4, 1, 3, 2}` | 2 | 3 | 2.5 |
-| line 9 | `{7}` | 0 | 7 | 7 |
+| line 7 | `{1, 2, 3}` | 1 | 2 | 2 |
+| line 8 | `{3, 1, 2}` | 1 | 1 | 2 |
+| line 9 | `{4, 1, 3, 2}` | 2 | 3 | 2.5 |
+| line 10 | `{7}` | 0 | 7 | 7 |
 
 The first check passes by luck: the values were already sorted and
 odd in number. The repaired version:

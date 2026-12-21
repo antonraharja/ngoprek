@@ -125,6 +125,14 @@ a vector of strings. Copying it and replacing <code>int</code> with
 <code>std::string</code> works, but then a bug fixed in one copy stays
 in the other. A template is the function written once, with the type
 left open.</p>
+<p>The chapter has four ideas you need for the rest of the book: a
+function template with <code>template &lt;typename T&gt;</code>, a
+concept that says which types a template accepts, the short form with
+<code>auto</code> in a parameter list, and a class template such as
+<code>Stack&lt;T&gt;</code>. Two parts only add detail: the section "A
+concept of your own" and the section "Letting the compiler find T for a
+class". Both are marked; skip them on a first reading if the chapter
+feels like a lot. The homework does not need them.</p>
 <h2 id="function-templates">Function templates</h2>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o template exercises/26/01-template.cpp</span></span>
@@ -274,7 +282,11 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#c
 <span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> value<span class="op">;</span></span>
 <span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total<span class="op">;</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> names <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">};</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> sum<span class="op">(</span>names<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>terminate called after throwing an instance of &#39;std::logic_error&#39;
   what():  basic_string: construction from null is not valid</code></pre>
 <p>It compiles without a warning. <code>T total = 0;</code> becomes
@@ -295,7 +307,11 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#
 <span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> value<span class="op">;</span></span>
 <span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total<span class="op">;</span></span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> sum<span class="op">(</span><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">})</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> sum<span class="op">(</span><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;{</span><span class="fl">1.5</span><span class="op">,</span> <span class="fl">2.25</span><span class="op">})</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>6
 3.75</code></pre>
 <p><code>Number</code> is true for all whole and floating point types.
@@ -373,7 +389,15 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#
 <span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>value <span class="op">==</span> wanted<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
 <span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-18"><a href="#cb13-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>Point<span class="op">&gt;</span> points <span class="op">=</span> <span class="op">{{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">},</span> <span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">}};</span></span>
+<span id="cb13-19"><a href="#cb13-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha<span class="op">;</span></span>
+<span id="cb13-20"><a href="#cb13-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> contains<span class="op">(</span>points<span class="op">,</span> Point<span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">})</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb13-21"><a href="#cb13-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> contains<span class="op">(</span>points<span class="op">,</span> Point<span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">3</span><span class="op">})</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>true
 false</code></pre>
 <p><code>bool operator==(const Point&amp;) const = default;</code> asks
@@ -381,30 +405,51 @@ the compiler to write <code>==</code> for you, comparing the members one
 by one, as in Chapter 19. Remove that line, and the error is at the call
 again, with a note that <code>Point</code> does not satisfy
 <code>equality_comparable</code>.</p>
+<h3 id="the-short-form-with-auto">The short form with auto</h3>
+<p>A concept can stand in front of <code>auto</code> in a parameter
+list:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_all<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>ranges::range <span class="kw">auto</span><span class="op">&amp;</span> values<span class="op">);</span></span></code></pre></div>
+<p>This is a template too, without the <code>template</code> line. Each
+<code>auto</code> in a parameter list is a new type parameter, and the
+concept in front of it is the requirement: <code>print_all</code>
+accepts anything you can loop over. Without a concept,
+<code>const auto&amp;</code> accepts every type. A lambda can have
+<code>auto</code> parameters in the same way, such as
+<code>[](const auto&amp; a, const auto&amp; b)</code> in the Chapter 16
+solutions: such a lambda is a template, and the compiler writes one
+version for each type it is called with.</p>
 <h3 id="a-concept-of-your-own">A concept of your own</h3>
+<p><em>Detail; you can skip this section on a first reading.</em></p>
 <p>A concept can also list what you want to write with a type. That is a
 <strong>requires expression</strong>.
 <a class="src-link" href="../exercises/26/09-requires.cpp" target="_blank" rel="noopener"><code>exercises/26/09-requires.cpp</code></a> accepts anything with an
-<code>area()</code> that gives a number:</p>
-<div class="sourceCode" id="cb15"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">concept</span> HasArea <span class="op">=</span> <span class="kw">requires</span><span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> shape<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span> shape<span class="op">.</span>area<span class="op">()</span> <span class="op">}</span> <span class="op">-&gt;</span> <span class="bu">std::</span>convertible_to<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;;</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Circle <span class="op">{</span></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> radius <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> area<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="bu">std::</span>numbers::pi <span class="op">*</span> radius <span class="op">*</span> radius<span class="op">;</span> <span class="op">}</span></span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Square <span class="op">{</span></span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> side <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> area<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> side <span class="op">*</span> side<span class="op">;</span> <span class="op">}</span></span>
-<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_area<span class="op">(</span><span class="at">const</span> HasArea <span class="kw">auto</span><span class="op">&amp;</span> shape<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;area: &quot;</span> <span class="op">&lt;&lt;</span> shape<span class="op">.</span>area<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<code>area()</code> that gives a number. <code>print_area</code> uses
+the short form from the previous section, with <code>HasArea</code> in
+front of <code>auto</code>:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="kw">concept</span> HasArea <span class="op">=</span> <span class="kw">requires</span><span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> shape<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span> shape<span class="op">.</span>area<span class="op">()</span> <span class="op">}</span> <span class="op">-&gt;</span> <span class="bu">std::</span>convertible_to<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;;</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Circle <span class="op">{</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> radius <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> area<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="bu">std::</span>numbers::pi <span class="op">*</span> radius <span class="op">*</span> radius<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Square <span class="op">{</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> side <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> area<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> side <span class="op">*</span> side<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_area<span class="op">(</span><span class="at">const</span> HasArea <span class="kw">auto</span><span class="op">&amp;</span> shape<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;area: &quot;</span> <span class="op">&lt;&lt;</span> shape<span class="op">.</span>area<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>    print_area<span class="op">(</span>Circle<span class="op">{</span><span class="dv">1</span><span class="op">});</span></span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>    print_area<span class="op">(</span>Square<span class="op">{</span><span class="dv">3</span><span class="op">});</span></span></code></pre></div>
 <pre><code>area: 3.14159
 area: 9</code></pre>
 <p>Read the concept as: "take a <code>const T</code> called
@@ -412,20 +457,21 @@ area: 9</code></pre>
 <code>shape.area()</code>, and the result must convert to a
 <code>double</code>." The body of a requires expression is never run.
 The compiler only checks whether it would compile.</p>
-<p>There is a short form with <code>auto</code>, used for
-<code>print_area</code> above:</p>
-<div class="sourceCode" id="cb17"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_all<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>ranges::range <span class="kw">auto</span><span class="op">&amp;</span> values<span class="op">);</span></span></code></pre></div>
-<p>This is a template too. Each <code>auto</code> in a parameter list is
-a new type parameter, and the concept in front of it is the requirement.
-The lambdas with <code>auto</code> parameters that you wrote in Chapter
-16 work the same way.</p>
+<p>The line
+<code>{ shape.area() } -&gt; std::convertible_to&lt;double&gt;;</code>
+has two parts. The braces hold an expression that must compile. After
+the <code>-&gt;</code> comes a concept that the type of its result must
+satisfy. <code>std::convertible_to&lt;double&gt;</code>, from
+<code>&lt;concepts&gt;</code>, is true for every type that converts to a
+<code>double</code>: <code>double</code> itself, <code>int</code>,
+<code>float</code>. A line with only <code>shape.area();</code> and no
+braces would check that the call compiles, whatever it returns.</p>
 <h3 id="templates-or-virtual-functions">Templates or virtual
 functions?</h3>
-<p><code>print_area</code> looks like <code>print</code> in Chapter 25:
-one function for many shapes. <code>Circle</code> and
-<code>Square</code> here have no base class. Both tools give "one piece
-of code, many types", but they decide at different times:</p>
+<p>A template such as <code>sum</code> or <code>print_all</code> looks
+like <code>print</code> in Chapter 25: one function for many types. The
+types need no common base class. Both tools give "one piece of code,
+many types", but they decide at different times:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -532,6 +578,9 @@ a function to refuse work it cannot do.</li>
 <li>The member functions are written inside the class. That keeps the
 template in one place, which matters, as the next section shows.</li>
 </ul>
+<h3 id="letting-the-compiler-find-t-for-a-class">Letting the compiler
+find T for a class</h3>
+<p><em>Detail; you can skip this section on a first reading.</em></p>
 <p>When the constructor has an argument of type <code>T</code>, the
 compiler can find <code>T</code> itself, as for functions. This is
 called <strong>class template argument deduction</strong>.

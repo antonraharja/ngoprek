@@ -175,6 +175,7 @@ Range-based `for` memberimu setiap karakter, tetapi tidak posisinya.
 Kalau kamu butuh posisinya, hitung sendiri:
 
 ```cpp
+std::string word = "loop";
 for (std::size_t i = 0; i < word.size(); ++i) {
     std::cout << i << ": " << word[i] << "\n";
 }
@@ -234,9 +235,11 @@ Perbaikannya adalah membiarkan `i` berjalan dari ukuran string turun
 sampai 1, dan memakai `i - 1` sebagai posisinya:
 
 ```cpp
+std::string word = "stressed";
 for (std::size_t i = word.size(); i > 0; --i) {
     std::cout << word[i - 1];
 }
+std::cout << "\n";
 ```
 
     desserts
@@ -298,6 +301,8 @@ Ada juga `do { ... } while (condition);`, yang memeriksa kondisinya
 setelah setiap putaran, jadi bloknya dijalankan setidaknya sekali:
 
 ```cpp
+int count = 0;
+
 std::cout << "while:\n";
 while (count > 0) {
     std::cout << "  count is " << count << "\n";
@@ -338,6 +343,16 @@ while (std::cin >> number) {
 std::cout << "Sum: " << sum << "\n";
 ```
 
+Input:
+
+```text
+4
+10
+6
+```
+
+Output:
+
     Numbers, then Ctrl+D:
     4
     10
@@ -346,6 +361,14 @@ std::cout << "Sum: " << sum << "\n";
 
 **Ctrl + D** di baris kosong memberi tahu program bahwa tidak ada input
 lagi. Loop itu juga berakhir pada teks pertama yang bukan angka:
+
+Input:
+
+```text
+4 x 10
+```
+
+Output:
 
     Numbers, then Ctrl+D:
     4 x 10
@@ -368,6 +391,7 @@ Ini menyelesaikan masalah dari Bab 8, ketika satu jawaban salah merusak
 semua pembacaan berikutnya:
 
 ```cpp
+int level = 0;
 while (true) {
     std::cout << "Level (1-5): ";
     if (std::cin >> level && level >= 1 && level <= 5) {
@@ -381,7 +405,18 @@ while (true) {
     std::cin.clear();
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 }
+std::cout << "Starting level " << level << "\n";
 ```
+
+Input:
+
+```text
+nine
+9
+3
+```
+
+Output:
 
     Level (1-5): nine
     Please type a number from 1 to 5.
@@ -420,7 +455,10 @@ berikutnya langsung gagal. Tanpa `ignore`, pembacaan berikutnya melihat
 `nine` yang sama lagi, gagal lagi, dan program mencetak "Please type a
 number" selamanya.
 
-Saat input berakhir, dengan Ctrl + D, loop-nya juga berhenti:
+Saat input berakhir, loop-nya juga berhenti. Di sini Ctrl + D ditekan
+di pertanyaan pertama, tanpa mengetik apa pun:
+
+Output:
 
     Level (1-5):
     No more input.
@@ -464,6 +502,14 @@ Buka `exercises/10/homework/04-collatz.cpp`. Ambil sebuah bilangan.
 Kalau genap, bagi dua. Kalau ganjil, kalikan 3 dan tambah 1. Ulangi
 sampai bilangannya 1. Cetak setiap bilangan, jumlah langkahnya, dan
 nilai tertingginya:
+
+Input:
+
+```text
+6
+```
+
+Output:
 
     Start: 6
     6 3 10 5 16 8 4 2 1

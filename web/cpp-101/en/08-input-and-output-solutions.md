@@ -30,7 +30,15 @@ will overwrite them. If a read fails, the variable has a known value
 instead of garbage.
 
 **A wrong attempt.** The same program with `int` sizes, from
-`exercises/08/10-rectangle-int.cpp`, with `4.5` typed as the width:
+`exercises/08/10-rectangle-int.cpp`, with `4.5` typed as the width.
+
+Input:
+
+```text
+4.5
+```
+
+Output:
 
     Width: 4.5
     Height: Area: 0
@@ -58,8 +66,16 @@ in the second.
 **How to think about it.** The newline after the age is still waiting,
 and `getline` takes it as an empty line. Skip it with `std::ws`.
 
-First run the original and watch what happens. With `16` typed as the
-age:
+First run the original and watch what happens, with `16` typed as the
+age.
+
+Input:
+
+```text
+16
+```
+
+Output:
 
     Age: 16
     City: 16, from
@@ -71,6 +87,15 @@ chapter shows the same steps with `1999`. Then the fix:
 ```cpp
 std::getline(std::cin >> std::ws, city);
 ```
+
+Input:
+
+```text
+16
+Banda Aceh
+```
+
+Output:
 
     Age: 16
     City: Banda Aceh
@@ -87,9 +112,16 @@ space included.
 
 ## Problem 3 — Receipt
 
-**How to think about it.** Two columns: 12 wide to the left, 10 wide to
-the right with two decimals. The line of dashes is an empty string
-filled up with `-` to 22, the total width.
+**How to think about it.** Calculate in cents, then turn each amount
+into text with two digits after the dot, and put that text in a column.
+Two columns: 12 wide to the left, 10 wide to the right. The line of
+dashes is an empty string filled up with `-` to 22, the total width.
+
+2 noodles at 1250 cents are 2500 cents. `2500 / 100` is 25, the whole
+part, and `2500 % 100` is 0, the cents, as in Chapter 6. Printed with
+`{}.{:02}`, the cents always get two digits, so 0 becomes `00` and the
+text is `25.00`. Chapter 6 left exactly this gap open: without the
+`:02`, 5 cents would print as `.5`.
 
 Plan the widths from the longest value in each column. The longest
 label is `Iced tea x1`, 11 characters, so 12 leaves at least one space.
@@ -97,39 +129,61 @@ The largest amount is the total, 33.50, which is 5 characters. 10 gives
 room for larger totals. 12 + 10 = 22 is the width of the ruler line.
 
 ```cpp
-double noodles = 2 * 12.5;
-double tea = 8.5;
+int noodle_price = 1250;
+int tea_price = 850;
+int noodle_count = 2;
+int tea_count = 1;
 
-std::cout << std::format("{:<12}{:>10.2f}\n", "Noodles x2", noodles);
-std::cout << std::format("{:<12}{:>10.2f}\n", "Iced tea x1", tea);
+int noodles = noodle_count * noodle_price;
+int tea = tea_count * tea_price;
+int total = noodles + tea;
+
+std::string noodles_label = std::format("Noodles x{}", noodle_count);
+std::string tea_label = std::format("Iced tea x{}", tea_count);
+
+std::string noodles_amount = std::format("{}.{:02}", noodles / 100, noodles % 100);
+std::string tea_amount = std::format("{}.{:02}", tea / 100, tea % 100);
+std::string total_amount = std::format("{}.{:02}", total / 100, total % 100);
+
+std::cout << std::format("{:<12}{:>10}\n", noodles_label, noodles_amount);
+std::cout << std::format("{:<12}{:>10}\n", tea_label, tea_amount);
 std::cout << std::format("{:-<22}\n", "");
-std::cout << std::format("{:<12}{:>10.2f}\n", "Total", noodles + tea);
+std::cout << std::format("{:<12}{:>10}\n", "Total", total_amount);
 ```
 
-The amounts are calculated from the prices, so a change in a price
-changes the total too. The ruler is `std::format("{:-<22}", "")`: an
+This is the two-step formatting from the chapter: first build a piece
+of text, then put the whole piece into a column. The amounts are
+calculated from the prices and the counts, so a change in either
+changes the total too. The labels use the counts as well, so the `2`
+is written only once. The ruler is `std::format("{:-<22}", "")`: an
 empty value, left-aligned in 22 characters, with `-` as the fill.
+
+**A wrong attempt.** The cents without `:02`, from
+`exercises/08/13-receipt-no-zero.cpp`:
+
+```cpp
+std::string noodles_amount = std::format("{}.{}", noodles / 100, noodles % 100);
+```
+
+    [      25.0]
+    [      8.50]
+    [     33.50]
+
+2500 % 100 is 0, and `{}` prints it as one digit, so 25.00 becomes
+`25.0`. The other two amounts happen to have two-digit cents and look
+right. That is why the test values should include a whole amount.
 
 **Common mistakes.**
 
-- `{:10.2}` without the `f`. That means two *significant* digits, so 25
-  is fine but 33.5 becomes 34. From `exercises/08/11-receipt-no-f.cpp`:
-
-```
-[        25]
-[        34]
-[     33.50]
-```
-
-  The first two look like whole numbers. Without a type letter, the
-  precision counts all digits, before and after the dot. With `f`, it
-  counts only the digits after the dot. This mistake hides well, because
-  some values look right.
-
+- Storing the prices as `double`s, such as `12.5`. For these prices the
+  result looks the same, but the habit from Chapter 6 is that money
+  that must add up exactly is kept in whole cents.
 - Typing `25.00` and `33.50` as text. The receipt looks right, but the
   program does no calculation, and a price change would not show up.
 - Different widths on different lines, so the total does not line up
   with the amounts above it.
+- Writing `2` in the label and again in the calculation. When the
+  count changes, one of them is easily forgotten.
 
 ## Challenge — Temperature
 
@@ -170,6 +224,14 @@ double wrong = celsius * (9 / 5) + 32;
 double right = celsius * 9 / 5 + 32;
 ```
 
+Input:
+
+```text
+31.5
+```
+
+Output:
+
     Celsius: 31.5
     wrong 63.5, right 88.7
 
@@ -185,3 +247,15 @@ operators go from left to right: `celsius * 9` is a `double`, and that
   is already a `double`.
 - Reading the temperature into an `int`. Then `31.5` stops at the dot,
   as in Problem 1, and the result is for 31 degrees.
+- `{:>8.1}` without the `f`. That means one *significant* digit, so
+  31.5 is shown as `3e+01`. With two digits the mistake hides better.
+  From `exercises/08/11-receipt-no-f.cpp`, which prints 25.0, 33.5 and
+  33.5 again with `{:10.2}`, `{:10.2}` and `{:10.2f}`:
+
+      [        25]
+      [        34]
+      [     33.50]
+
+  The first two look like whole numbers. Without a type letter, the
+  precision counts all digits, before and after the dot. With `f`, it
+  counts only the digits after the dot.

@@ -315,6 +315,15 @@ line 3, fix it, and try again.</p>
 <p><code>Ledger::load</code> takes a <code>std::istream&amp;</code> and
 not a file name. The program gives it a file, and the tests give it a
 <code>std::istringstream</code>. So the tests do not need any files.</p>
+<p>In <code>ledger.h</code>, <code>load</code> is declared as
+<code>static Ledger load(std::istream&amp; in);</code>. Chapter 18 used
+<code>static</code> for a constant that belongs to the class and not to
+one object. A <strong>static member function</strong> is the same idea
+for a function: it is called on the class name,
+<code>Ledger::load(file)</code>, with no object in front, so there is no
+<code>this</code> and no members of an object to use. That fits
+<code>load</code>: before loading there is no ledger yet. The function
+makes one, fills it, and returns it.</p>
 <p>The split follows one rule: the further down, the less a part knows
 about the world. <code>Expense</code> knows nothing about files or the
 command line. <code>Ledger</code> knows about lines of text, but not
@@ -424,9 +433,16 @@ date in the wrong form.</p>
 <p><code>std::chrono::year_month_day</code> is built from a
 <code>std::chrono::year</code>, a <code>std::chrono::month</code> and a
 <code>std::chrono::day</code>, and <code>ok()</code> says whether that
-day exists. If that is too much new library at once, your
-<code>days_in_month</code> and <code>is_leap</code> from Chapter 27 do
-the same job.</p>
+day exists. 2026 is not a leap year:</p>
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>chrono::year_month_day date<span class="op">{</span><span class="bu">std::</span>chrono::year<span class="op">{</span><span class="dv">2026</span><span class="op">},</span> <span class="bu">std::</span>chrono::month<span class="op">{</span><span class="dv">2</span><span class="op">},</span> <span class="bu">std::</span>chrono::day<span class="op">{</span><span class="dv">29</span><span class="op">}};</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> date<span class="op">.</span>ok<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>false</code></pre>
+<p>In <code>is_date</code>, the three numbers come from the text, as
+<code>int</code> for the year and <code>unsigned</code> for the month
+and the day, the types these constructors take. If that is too much new
+library at once, your <code>days_in_month</code> and
+<code>is_leap</code> from Chapter 27 do the same job.</p>
 <p>Done when: the failures no longer include the lines of
 <code>test_is_date</code>.</p>
 <h3 id="stage-3-one-line-of-text">Stage 3: one line of text</h3>
@@ -523,13 +539,13 @@ each by hand before writing the next. A plan for trying them:</p>
 something, and <code>echo $?</code> after each one that should fail.
 When everything works, the finished version, built at the top of this
 page, passes the same tests:</p>
-<div class="sourceCode" id="cb27"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../finished</span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./build/ledger_test</span></span></code></pre></div>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../finished</span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./build/ledger_test</span></span></code></pre></div>
 <p>Output:</p>
 <pre><code>all checks passed</code></pre>
-<div class="sourceCode" id="cb29"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ctest</span> <span class="at">--test-dir</span> build</span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="ex">ctest</span> <span class="at">--test-dir</span> build</span></code></pre></div>
 <p>Output:</p>
 <pre><code>Test project /home/budi/cpp-work/projects/06-expense-tracker/finished/build
     Start 1: ledger

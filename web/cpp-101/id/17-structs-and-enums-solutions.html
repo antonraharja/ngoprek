@@ -198,6 +198,11 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#c
 <span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> <span class="dt">int</span> days_per_week <span class="op">=</span> <span class="dv">7</span><span class="op">;</span></span>
 <span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">static_cast</span><span class="op">&lt;</span>Day<span class="op">&gt;((</span><span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>day<span class="op">)</span> <span class="op">+</span> <span class="dv">1</span><span class="op">)</span> <span class="op">%</span> days_per_week<span class="op">);</span></span>
 <span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha<span class="op">;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;friday: &quot;</span> <span class="op">&lt;&lt;</span> is_weekend<span class="op">(</span>Day<span class="op">::</span>friday<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after friday: &quot;</span> <span class="op">&lt;&lt;</span> is_weekend<span class="op">(</span>next_day<span class="op">(</span>Day<span class="op">::</span>friday<span class="op">))</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;sunday, then monday: &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>next_day<span class="op">(</span>Day<span class="op">::</span>sunday<span class="op">)</span> <span class="op">==</span> Day<span class="op">::</span>monday<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>friday: false
 after friday: true
 sunday, then monday: true</code></pre>
@@ -232,13 +237,17 @@ sunday, then monday: true</code></pre>
 <p><code>% 7</code> itulah yang mengubah 7 kembali menjadi 0. Tanpanya,
 Minggu akan menjadi <code>static_cast&lt;Day&gt;(7)</code>, yang bisa
 di-compile tetapi bukan salah satu dari tujuh hari.</p>
-<p>Solusi ini bergantung pada urutan nilai di dalam enum. Kalau nanti
-seseorang menulis hari-harinya mulai dari Minggu, <code>next_day</code>
-tetap berjalan, tetapi <code>is_weekend</code> juga harus tetap menyebut
-dua hari yang benar. Komentar di atas enum, atau versi dengan
-<code>switch</code>, melindungi dari hal itu. <code>switch</code> memang
-lebih panjang, tetapi compiler memberi warning kalau ada hari yang
-terlewat.</p>
+<p><code>next_day</code> ini bergantung pada cara nilai-nilainya diberi
+nomor: tujuh nilai, 0 sampai 6, sesuai urutan minggu. Menulis daftarnya
+mulai dari Minggu tetap aman, karena setiap hari masih diikuti hari
+berikutnya. Memberi nomor sendiri pada nilainya merusaknya tanpa
+warning. Dengan <code>monday = 1</code>, Sabtu bernilai 6, dan
+<code>(6 + 1) % 7</code> adalah 0, yang bukan hari mana pun.
+<code>is_weekend</code> menyebut kedua harinya, jadi nomornya tidak
+berpengaruh baginya. Komentar di atas enum, atau <code>next_day</code>
+yang ditulis sebagai <code>switch</code>, melindungi dari hal itu.
+<code>switch</code> memang lebih panjang, tetapi tidak bergantung pada
+nomornya, dan compiler memberi warning kalau ada hari yang terlewat.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li><code>day + 1</code> tanpa konversi. <code>enum class</code> tidak
@@ -268,15 +277,18 @@ hari yang kamu maksud.</li>
 dengan <code>if</code>. Untuk bagian kedua,
 <code>std::ranges::max</code> dengan projection membandingkan
 berdasarkan umur dan mengembalikan seluruh kontaknya.</p>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Contact<span class="op">&amp;</span> contact <span class="op">:</span> contacts<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>contact<span class="op">.</span>city <span class="op">==</span> <span class="st">&quot;Bandung&quot;</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> contact<span class="op">.</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> Contact<span class="op">&amp;</span> oldest <span class="op">=</span> <span class="bu">std::</span>ranges::max<span class="op">(</span>contacts<span class="op">,</span> <span class="op">{},</span> <span class="op">&amp;</span>Contact<span class="op">::</span>age<span class="op">);</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;oldest: &quot;</span> <span class="op">&lt;&lt;</span> oldest<span class="op">.</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span>Contact<span class="op">&gt;</span> contacts <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Bandung&quot;</span><span class="op">,</span> <span class="dv">16</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="st">&quot;Medan&quot;</span><span class="op">,</span> <span class="dv">19</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;Sari&quot;</span><span class="op">,</span> <span class="st">&quot;Bandung&quot;</span><span class="op">,</span> <span class="dv">18</span><span class="op">}};</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Contact<span class="op">&amp;</span> contact <span class="op">:</span> contacts<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>contact<span class="op">.</span>city <span class="op">==</span> <span class="st">&quot;Bandung&quot;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> contact<span class="op">.</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> Contact<span class="op">&amp;</span> oldest <span class="op">=</span> <span class="bu">std::</span>ranges::max<span class="op">(</span>contacts<span class="op">,</span> <span class="op">{},</span> <span class="op">&amp;</span>Contact<span class="op">::</span>age<span class="op">);</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;oldest: &quot;</span> <span class="op">&lt;&lt;</span> oldest<span class="op">.</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>Keiko
 Sari
 oldest: Arif</code></pre>
@@ -292,9 +304,15 @@ memberi tahu pembaca apa yang dilakukannya.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li><code>std::ranges::max(contacts)</code> tanpa projection. Compiler
-tidak tahu cara membandingkan dua kontak, dan pesan error-nya panjang.
-Cari baris dengan <code>error:</code> dan
-<code>operator&lt;</code>.</li>
+tidak tahu cara membandingkan dua kontak, dan pesannya sekitar 40 baris.
+Baris <code>error:</code>-nya berbunyi
+<code>no match for call to ‘(const std::ranges::__max_fn) (std::vector&lt;Contact&gt;&amp;)’</code>:
+tidak ada versi <code>max</code> yang menerima vector ini apa adanya.
+Lebih ke bawah, sebuah <code>note:</code> menyebut
+<code>std::ranges::less</code> dan
+<code>{Contact&amp;, Contact&amp;}</code>: <code>max</code> mencoba
+membandingkan dua kontak dengan <code>&lt;</code>, dan tidak ada
+<code>&lt;</code> untuk keduanya.</li>
 <li><code>std::ranges::max(contacts, {}, &amp;Contact::age)</code> pada
 vector kosong. Saat itu tidak ada kontak yang tertua, dan hasilnya
 adalah undefined behaviour. Di program sungguhan, periksa
@@ -313,25 +331,25 @@ adalah jenis dan nilai kartu sekaligus, jadi ia sebuah struct. Nilai
 kartu (rank) tetap berupa <code>int</code> dari 1 sampai 13, karena kamu
 menghitung dengannya dan nilainya punya urutan alami. Hanya nama untuk
 1, 11, 12, dan 13 yang butuh teks khusus.</p>
-<div class="sourceCode" id="cb10"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span>Card<span class="op">&gt;</span> make_deck<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>Card<span class="op">&gt;</span> deck<span class="op">;</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span>Suit suit <span class="op">:</span> <span class="op">{</span>Suit<span class="op">::</span>clubs<span class="op">,</span> Suit<span class="op">::</span>diamonds<span class="op">,</span> Suit<span class="op">::</span>hearts<span class="op">,</span> Suit<span class="op">::</span>spades<span class="op">})</span> <span class="op">{</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> rank <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> rank <span class="op">&lt;=</span> <span class="dv">13</span><span class="op">;</span> <span class="op">++</span>rank<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>            deck<span class="op">.</span>push_back<span class="op">({</span>suit<span class="op">,</span> rank<span class="op">});</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> deck<span class="op">;</span></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <div class="sourceCode" id="cb11"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span>Card<span class="op">&gt;</span> deck <span class="op">=</span> make_deck<span class="op">();</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>random_device seed<span class="op">;</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>mt19937 generator<span class="op">(</span>seed<span class="op">());</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::shuffle<span class="op">(</span>deck<span class="op">,</span> generator<span class="op">);</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Card<span class="op">&amp;</span> card <span class="op">:</span> deck <span class="op">|</span> <span class="bu">std::</span>views::take<span class="op">(</span><span class="dv">5</span><span class="op">))</span> <span class="op">{</span></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> to_string<span class="op">(</span>card<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span>Card<span class="op">&gt;</span> make_deck<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>Card<span class="op">&gt;</span> deck<span class="op">;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span>Suit suit <span class="op">:</span> <span class="op">{</span>Suit<span class="op">::</span>clubs<span class="op">,</span> Suit<span class="op">::</span>diamonds<span class="op">,</span> Suit<span class="op">::</span>hearts<span class="op">,</span> Suit<span class="op">::</span>spades<span class="op">})</span> <span class="op">{</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> rank <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> rank <span class="op">&lt;=</span> <span class="dv">13</span><span class="op">;</span> <span class="op">++</span>rank<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>            deck<span class="op">.</span>push_back<span class="op">({</span>suit<span class="op">,</span> rank<span class="op">});</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> deck<span class="op">;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span>Card<span class="op">&gt;</span> deck <span class="op">=</span> make_deck<span class="op">();</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>random_device device<span class="op">;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>mt19937 generator<span class="op">(</span>device<span class="op">());</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::shuffle<span class="op">(</span>deck<span class="op">,</span> generator<span class="op">);</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Card<span class="op">&amp;</span> card <span class="op">:</span> deck <span class="op">|</span> <span class="bu">std::</span>views::take<span class="op">(</span><span class="dv">5</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> to_string<span class="op">(</span>card<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Salah satu kemungkinan hasilnya:</p>
 <pre><code>4 of spades
 5 of spades
@@ -356,17 +374,19 @@ di dua overload milikmu.</p>
 setelah setiap case. Tanpanya, program terus jatuh ke case berikutnya
 (fall through). Dari <a class="src-link" href="../exercises/17/15-fallthrough.cpp" target="_blank" rel="noopener"><code>exercises/17/15-fallthrough.cpp</code></a>, yang
 <code>case 1</code>-nya tidak punya <code>break</code>:</p>
-<div class="sourceCode" id="cb13"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="cf">switch</span> <span class="op">(</span>rank<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="cf">case</span> <span class="dv">1</span><span class="op">:</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> <span class="st">&quot;ace&quot;</span><span class="op">;</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="cf">case</span> <span class="dv">11</span><span class="op">:</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> <span class="st">&quot;jack&quot;</span><span class="op">;</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">break</span><span class="op">;</span></span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="cf">default</span><span class="op">:</span></span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> <span class="bu">std::</span>to_string<span class="op">(</span>rank<span class="op">);</span></span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">break</span><span class="op">;</span></span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="cf">switch</span> <span class="op">(</span>rank<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="cf">case</span> <span class="dv">1</span><span class="op">:</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> <span class="st">&quot;ace&quot;</span><span class="op">;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="cf">case</span> <span class="dv">11</span><span class="op">:</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> <span class="st">&quot;jack&quot;</span><span class="op">;</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="cf">default</span><span class="op">:</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    name <span class="op">=</span> <span class="bu">std::</span>to_string<span class="op">(</span>rank<span class="op">);</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> rank_name<span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> rank_name<span class="op">(</span><span class="dv">11</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> rank_name<span class="op">(</span><span class="dv">7</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>exercises/17/15-fallthrough.cpp: In function ‘std::string rank_name(int)’:
 exercises/17/15-fallthrough.cpp:14:16: warning: this statement may fall through [-Wimplicit-fallthrough=]
    14 |         name = &quot;ace&quot;;

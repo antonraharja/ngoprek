@@ -137,9 +137,14 @@ kept element only once.
 
 **Common mistakes.**
 
-- `--i` after the erase. With `i` at 0 and an even first number, `i`
-  would go below 0. A `std::size_t` cannot be negative, so it wraps
-  around to a huge number.
+- Walking backwards with
+  `for (std::size_t i = numbers.size() - 1; i >= 0; --i)`. Going
+  backwards is a good idea, because an erase only moves elements that
+  were already checked. But a `std::size_t` cannot be negative, so
+  `i >= 0` is always true, and `-Wextra` says so: `comparison of
+  unsigned expression in ‘>= 0’ is always true`. After 0, `--i` wraps
+  around to a huge number, and `numbers[i]` reads far outside the
+  vector.
 - A range-based `for` that erases. Erasing invalidates the iterators
   that the loop uses, which is undefined behaviour.
 
@@ -186,6 +191,13 @@ caller, as a normal value:
 std::string make_name(int number) {
     return "a fairly long name, number " + std::to_string(number);
 }
+
+int main() {
+    std::size_t total = 0;
+    for (int i = 0; i < 3; ++i) {
+        total += make_name(i).size();
+    }
+    std::cout << total << "\n";
 ```
 
     84
@@ -270,6 +282,12 @@ int position_of(const std::vector<int>& sorted, int wanted) {
     }
     return -1;
 }
+
+int main() {
+    std::vector<int> numbers = {1, 3, 5, 7, 9};
+    for (int wanted : {5, 1, 4, 9}) {
+        std::cout << wanted << ": " << position_of(numbers, wanted) << "\n";
+    }
 ```
 
     5: 2

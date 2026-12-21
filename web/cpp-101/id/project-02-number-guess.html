@@ -126,7 +126,14 @@ besar sehingga membangun semuanya sekaligus lalu baru menguji biasanya
 gagal. Bangun secara bertahap.</p>
 <h2 id="apa-yang-harus-dibuat">Apa yang harus dibuat</h2>
 <p>Satu permainan bisa terlihat seperti ini, dengan input seperti
-<code>abc</code> ditangani dengan benar:</p>
+<code>abc</code> ditangani dengan benar.</p>
+<p>Input:</p>
+<pre class="text"><code>50
+abc
+25
+37
+n</code></pre>
+<p>Output:</p>
 <pre><code>I picked a number from 1 to 100. You have 7 guesses.
 Guess 1: 50
 Too high.
@@ -150,9 +157,9 @@ jatah tebakan.</li>
 <p><a class="src-link" href="../projects/02-number-guess/" target="_blank" rel="noopener"><code>projects/02-number-guess/</code></a> berisi
 <code>starter.cpp</code>, yang memilih angkanya, dan
 <code>finished.cpp</code>.</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-pedantic</span> <span class="at">-o</span> number-guess projects/02-number-guess/starter.cpp</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./number-guess</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-pedantic</span> <span class="at">-o</span> number-guess projects/02-number-guess/starter.cpp</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./number-guess</span></span></code></pre></div>
 <p>Starter-nya sudah membuat generator dan memilih <code>secret</code>.
 Starter itu juga mencetak angka rahasianya, supaya kamu bisa menguji
 petunjukmu. Hapus baris itu kalau game-nya sudah bekerja.</p>
@@ -191,8 +198,13 @@ strukturnya:</p>
 </tr>
 <tr>
 <td><code>again</code></td>
-<td>jawaban untuk "Again?"</td>
-<td>sekali, sebelum loop luar</td>
+<td>apakah ada permainan berikutnya</td>
+<td>sekali, sebelum loop luar, sebagai <code>true</code></td>
+</tr>
+<tr>
+<td><code>answer</code></td>
+<td>kata yang diketik sesudah "Again?"</td>
+<td>di akhir setiap permainan</td>
 </tr>
 </tbody>
 </table></div>
@@ -261,13 +273,26 @@ valid), dan dengan Ctrl + D, yang harus mengakhiri program dengan rapi
 alih-alih berputar terus.</p>
 <h3 id="langkah-5-main-lagi">Langkah 5: main lagi</h3>
 <p>Masukkan seluruh permainan ke dalam loop luar yang berjalan selama
-jawabannya <code>y</code>. Semua yang menjadi milik satu permainan
-pindah ke dalamnya: angka rahasia yang baru, <code>used</code>,
-<code>found</code>, dan loop dalam. Tanyakan "Again?" di bagian paling
-akhir loop luar.</p>
+<code>again</code> bernilai true. Mulai <code>again</code> sebagai
+<code>true</code>, supaya permainan pertama dimainkan. Semua yang
+menjadi milik satu permainan pindah ke dalamnya: angka rahasia yang
+baru, <code>used</code>, <code>found</code>, dan loop dalam. Tanyakan
+"Again?" di bagian paling akhir loop luar.</p>
+<p>Baca jawabannya ke dalam <code>std::string</code>, bukan
+<code>char</code>. Sebuah <code>char</code> hanya mengambil satu
+karakter: sesudah <code>yes</code>, huruf <code>y</code> memulai
+permainan baru dan <code>es</code> tersisa, jadi tebakan pertama
+permainan itu membaca <code>es</code> dan mencetak "That is not a
+number". Dengan string, seluruh katanya terbaca. Lalu lihat karakter
+pertamanya, supaya <code>y</code>, <code>Y</code>, dan <code>yes</code>
+semuanya berarti ya, dan buang sisa barisnya dengan <code>ignore</code>,
+seperti di langkah 4. Pembacaan itu juga bisa gagal saat input berakhir.
+Tangani seperti di loop tebakan: cetak <code>No more input.</code> dan
+akhiri programnya.</p>
 <p>Uji dua permainan berturut-turut. Permainan kedua harus punya angka
-rahasia baru dan tujuh tebakan yang masih utuh. Lalu jawab
-<code>n</code>, dan coba juga Ctrl + D di pertanyaan "Again?".</p>
+rahasia baru dan tujuh tebakan yang masih utuh. Jawab <code>yes</code>
+sekali dan <code>Y</code> sekali, lalu <code>n</code>, dan coba juga
+Ctrl + D di pertanyaan "Again?".</p>
 <h2 id="petunjuk">Petunjuk</h2>
 <ul>
 <li>Ada dua hal yang bisa mengakhiri loop dalam: angkanya ditemukan,
@@ -321,8 +346,14 @@ Setiap baris menguji satu persyaratan:</p>
 <td>diterima, dengan petunjuk</td>
 </tr>
 <tr>
-<td><code>y</code> sesudah permainan</td>
-<td>permainan baru dengan angka rahasia baru</td>
+<td><code>y</code>, <code>Y</code>, atau <code>yes</code> sesudah
+permainan</td>
+<td>permainan baru dengan angka rahasia baru, dan "Guess 1" menunggu
+input</td>
+</tr>
+<tr>
+<td><code>n</code> sesudah permainan</td>
+<td>program berakhir</td>
 </tr>
 <tr>
 <td>Ctrl + D di pertanyaan mana pun</td>

@@ -245,6 +245,16 @@ private:
     std::string text_;
     std::vector<std::string> history_;
 };
+
+int main() {
+    Editor editor;
+    editor.type("Hello");
+    editor.type(", world");
+    editor.type("!!!");
+    std::cout << editor.text() << "\n";
+    while (editor.undo()) {
+        std::cout << "[" << editor.text() << "]\n";
+    }
 ```
 
     Hello, world!!!

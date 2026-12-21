@@ -199,6 +199,14 @@ user can then open the file at line 3, fix it, and try again.
 gives it a file, and the tests give it a `std::istringstream`. So the
 tests do not need any files.
 
+In `ledger.h`, `load` is declared as `static Ledger load(std::istream& in);`.
+Chapter 18 used `static` for a constant that belongs to the class and
+not to one object. A **static member function** is the same idea for a
+function: it is called on the class name, `Ledger::load(file)`, with no
+object in front, so there is no `this` and no members of an object to
+use. That fits `load`: before loading there is no ledger yet. The
+function makes one, fills it, and returns it.
+
 The split follows one rule: the further down, the less a part knows
 about the world. `Expense` knows nothing about files or the command
 line. `Ledger` knows about lines of text, but not where they come from.
@@ -317,7 +325,18 @@ form.
 
 `std::chrono::year_month_day` is built from a `std::chrono::year`, a
 `std::chrono::month` and a `std::chrono::day`, and `ok()` says whether
-that day exists. If that is too much new library at once, your
+that day exists. 2026 is not a leap year:
+
+```cpp
+std::chrono::year_month_day date{std::chrono::year{2026}, std::chrono::month{2}, std::chrono::day{29}};
+std::cout << std::boolalpha << date.ok() << "\n";
+```
+
+    false
+
+In `is_date`, the three numbers come from the text, as `int` for the
+year and `unsigned` for the month and the day, the types these
+constructors take. If that is too much new library at once, your
 `days_in_month` and `is_leap` from Chapter 27 do the same job.
 
 Done when: the failures no longer include the lines of

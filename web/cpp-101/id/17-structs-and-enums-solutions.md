@@ -92,6 +92,13 @@ Day next_day(Day day) {
 }
 ```
 
+```cpp
+std::cout << std::boolalpha;
+std::cout << "friday: " << is_weekend(Day::friday) << "\n";
+std::cout << "after friday: " << is_weekend(next_day(Day::friday)) << "\n";
+std::cout << "sunday, then monday: " << (next_day(Day::sunday) == Day::monday) << "\n";
+```
+
     friday: false
     after friday: true
     sunday, then monday: true
@@ -107,11 +114,15 @@ Perhitungan di `next_day` untuk dua hari:
 menjadi `static_cast<Day>(7)`, yang bisa di-compile tetapi bukan salah
 satu dari tujuh hari.
 
-Solusi ini bergantung pada urutan nilai di dalam enum. Kalau nanti
-seseorang menulis hari-harinya mulai dari Minggu, `next_day` tetap
-berjalan, tetapi `is_weekend` juga harus tetap menyebut dua hari yang
-benar. Komentar di atas enum, atau versi dengan `switch`, melindungi
-dari hal itu. `switch` memang lebih panjang, tetapi compiler memberi
+`next_day` ini bergantung pada cara nilai-nilainya diberi nomor: tujuh
+nilai, 0 sampai 6, sesuai urutan minggu. Menulis daftarnya mulai dari
+Minggu tetap aman, karena setiap hari masih diikuti hari berikutnya.
+Memberi nomor sendiri pada nilainya merusaknya tanpa warning. Dengan
+`monday = 1`, Sabtu bernilai 6, dan `(6 + 1) % 7` adalah 0, yang bukan
+hari mana pun. `is_weekend` menyebut kedua harinya, jadi nomornya tidak
+berpengaruh baginya. Komentar di atas enum, atau `next_day` yang ditulis
+sebagai `switch`, melindungi dari hal itu. `switch` memang lebih
+panjang, tetapi tidak bergantung pada nomornya, dan compiler memberi
 warning kalau ada hari yang terlewat.
 
 **Kesalahan umum.**
@@ -144,6 +155,9 @@ bagian kedua, `std::ranges::max` dengan projection membandingkan
 berdasarkan umur dan mengembalikan seluruh kontaknya.
 
 ```cpp
+std::vector<Contact> contacts = {
+    {"Keiko", "Bandung", 16}, {"Arif", "Medan", 19}, {"Sari", "Bandung", 18}};
+
 for (const Contact& contact : contacts) {
     if (contact.city == "Bandung") {
         std::cout << contact.name << "\n";
@@ -171,8 +185,13 @@ dilakukannya.
 **Kesalahan umum.**
 
 - `std::ranges::max(contacts)` tanpa projection. Compiler tidak tahu
-  cara membandingkan dua kontak, dan pesan error-nya panjang. Cari baris
-  dengan `error:` dan `operator<`.
+  cara membandingkan dua kontak, dan pesannya sekitar 40 baris. Baris
+  `error:`-nya berbunyi
+  `no match for call to ‘(const std::ranges::__max_fn) (std::vector<Contact>&)’`:
+  tidak ada versi `max` yang menerima vector ini apa adanya. Lebih ke
+  bawah, sebuah `note:` menyebut `std::ranges::less` dan
+  `{Contact&, Contact&}`: `max` mencoba membandingkan dua kontak dengan
+  `<`, dan tidak ada `<` untuk keduanya.
 - `std::ranges::max(contacts, {}, &Contact::age)` pada vector kosong.
   Saat itu tidak ada kontak yang tertua, dan hasilnya adalah undefined
   behaviour. Di program sungguhan, periksa `contacts.empty()` lebih
@@ -208,8 +227,8 @@ std::vector<Card> make_deck() {
 
 ```cpp
 std::vector<Card> deck = make_deck();
-std::random_device seed;
-std::mt19937 generator(seed());
+std::random_device device;
+std::mt19937 generator(device());
 std::ranges::shuffle(deck, generator);
 
 for (const Card& card : deck | std::views::take(5)) {
@@ -257,6 +276,10 @@ default:
     name = std::to_string(rank);
     break;
 }
+```
+
+```cpp
+std::cout << rank_name(1) << " " << rank_name(11) << " " << rank_name(7) << "\n";
 ```
 
     exercises/17/15-fallthrough.cpp: In function ‘std::string rank_name(int)’:

@@ -127,6 +127,16 @@ that touches a shape. Adding a triangle would then mean finding and
 changing all of those places. Miss one, and the triangle is silently
 treated as something else. With inheritance, a new shape is a new class,
 and the code that uses shapes does not change.</p>
+<p>The chapter has four ideas you need for the rest of the book: a base
+class with <code>virtual</code> functions and derived classes that
+<code>override</code> them, calls through a reference or a pointer that
+reach the version of the real type, a <code>std::vector</code> of
+<code>std::unique_ptr&lt;Base&gt;</code> for objects of different
+classes, and a virtual destructor in every base class. Chapter 27 builds
+its exceptions on the same idea. Two parts only add detail: the
+paragraph on the size of the hidden pointer and the section "Another
+way: std::variant". Both are marked; skip them on a first reading if the
+chapter feels like a lot. The homework does not need them.</p>
 <h2 id="an-interface">An interface</h2>
 <p>A <strong>base class</strong> says what all shapes can do:</p>
 <div class="sourceCode" id="cb1"><pre
@@ -304,7 +314,11 @@ small table with the addresses of that class's versions: one table for
 such a class gets a hidden pointer to the table of its own class. A
 virtual call follows that pointer and calls the function it finds
 there.</p>
-<p>The hidden pointer takes space. On 64-bit Linux, a pointer is 8
+<p><em>Detail; you can skip this paragraph on a first reading.</em> The
+hidden pointer takes space.
+<a class="src-link" href="../exercises/25/10-hidden-pointer.cpp" target="_blank" rel="noopener"><code>exercises/25/10-hidden-pointer.cpp</code></a> prints the size of two
+classes, <code>Plain</code> and <code>WithVirtual</code>, with
+<code>sizeof</code> from Chapter 21. On 64-bit Linux, a pointer is 8
 bytes:</p>
 <pre><code>Plain:       8 bytes
 WithVirtual: 16 bytes</code></pre>
@@ -380,7 +394,18 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#
 <span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
 <span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>    Dragon<span class="op">()</span> <span class="op">:</span> Monster<span class="op">(</span><span class="st">&quot;Dragon&quot;</span><span class="op">,</span> <span class="dv">120</span><span class="op">)</span> <span class="op">{}</span></span>
 <span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> attack<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">4</span> <span class="op">*</span> Monster<span class="op">::</span>attack<span class="op">();</span> <span class="op">}</span></span>
-<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Monster<span class="op">&gt;&gt;</span> monsters<span class="op">;</span></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a>    monsters<span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>make_unique<span class="op">&lt;</span>Slime<span class="op">&gt;());</span></span>
+<span id="cb14-31"><a href="#cb14-31" aria-hidden="true" tabindex="-1"></a>    monsters<span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>make_unique<span class="op">&lt;</span>Dragon<span class="op">&gt;());</span></span>
+<span id="cb14-32"><a href="#cb14-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-33"><a href="#cb14-33" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> monster <span class="op">:</span> monsters<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-34"><a href="#cb14-34" aria-hidden="true" tabindex="-1"></a>        monster<span class="op">-&gt;</span>hurt<span class="op">(</span><span class="dv">30</span><span class="op">);</span></span>
+<span id="cb14-35"><a href="#cb14-35" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> monster<span class="op">-&gt;</span>name<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; attacks with &quot;</span> <span class="op">&lt;&lt;</span> monster<span class="op">-&gt;</span>attack<span class="op">()</span></span>
+<span id="cb14-36"><a href="#cb14-36" aria-hidden="true" tabindex="-1"></a>                  <span class="op">&lt;&lt;</span> <span class="op">(</span>monster<span class="op">-&gt;</span>alive<span class="op">()</span> <span class="op">?</span> <span class="st">&quot;&quot;</span> <span class="op">:</span> <span class="st">&quot;, but it is defeated&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb14-37"><a href="#cb14-37" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
 <pre><code>Slime attacks with 5, but it is defeated
 Dragon attacks with 20</code></pre>
 <ul>
@@ -495,6 +520,8 @@ the derived object, with the result the base class promises? A
 <code>Square</code> that inherits from a <code>Rectangle</code> with
 <code>set_width</code> fails it, because changing only the width of a
 square makes it stop being a square.</p>
+<h3 id="another-way-stdvariant">Another way: std::variant</h3>
+<p><em>Detail; you can skip this section on a first reading.</em></p>
 <p>When all the types are known beforehand, there is another way.
 <code>std::variant&lt;Circle, Rectangle&gt;</code> holds exactly one of
 the listed types, with no base class and no pointers. See
@@ -525,9 +552,12 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#
 <p><code>std::visit</code> looks at which type the variant holds right
 now and calls the lambda with it. The lambda has an <code>auto</code>
 parameter, so it works for both, and the right <code>area</code> is
-chosen by overloading. Each element of the vector is as large as the
-largest type in the list, plus a small number that says which one it
-holds. No heap and no <code>unique_ptr</code> are needed.</p>
+chosen by overloading. Chapter 26 shows that such a lambda is a
+template: the compiler writes one version of it for <code>Circle</code>
+and one for <code>Rectangle</code>. Each element of the vector is as
+large as the largest type in the list, plus a small number that says
+which one it holds. No heap and no <code>unique_ptr</code> are
+needed.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -580,9 +610,10 @@ Compile and run it. Which line of the output changes? Then add
 is now allowed.</p>
 </div>
 <div class="try-this">
-<p>In <a class="src-link" href="../exercises/25/10-hidden-pointer.cpp" target="_blank" rel="noopener"><code>exercises/25/10-hidden-pointer.cpp</code></a>, add a second
-virtual function to <code>WithVirtual</code>. Does the size change?
-Think about where the addresses of the functions are stored.</p>
+<p>This one goes with the detail paragraph on size. In
+<a class="src-link" href="../exercises/25/10-hidden-pointer.cpp" target="_blank" rel="noopener"><code>exercises/25/10-hidden-pointer.cpp</code></a>, add a second virtual
+function to <code>WithVirtual</code>. Does the size change? Think about
+where the addresses of the functions are stored.</p>
 </div>
 <h2 id="homework">Homework</h2>
 <div class="homework">

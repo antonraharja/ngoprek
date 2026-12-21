@@ -251,6 +251,7 @@ long, so row 1 starts at position 4, and `map.at(1, 2)` is position
 `1 * 4 + 2 = 6`.
 
 ```cpp
+template <typename T>
 class Grid {
 public:
     Grid(int rows, int columns, const T& start)
@@ -274,6 +275,28 @@ private:
     int columns_;
     std::vector<T> cells_;
 };
+
+template <typename T>
+std::ostream& operator<<(std::ostream& out, const Grid<T>& grid) {
+    for (int row = 0; row < grid.rows(); ++row) {
+        for (int column = 0; column < grid.columns(); ++column) {
+            out << grid.at(row, column) << " ";
+        }
+        out << "\n";
+    }
+    return out;
+}
+
+int main() {
+    Grid<char> map(2, 4, '.');
+    map.at(1, 2) = '#';
+    std::cout << map;
+
+    Grid<int> counts(2, 2, 0);
+    counts.at(0, 1) += 5;
+    std::cout << counts;
+    return 0;
+}
 ```
 
     . . . .

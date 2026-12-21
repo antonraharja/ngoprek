@@ -208,12 +208,23 @@ char letter_grade(int score) {
     }
     return 'D';
 }
+
+int main() {
+    for (int score : {95, 80, 79, 12}) {
+        std::cout << score << " -> " << letter_grade(score) << "\n";
+    }
+    return 0;
+}
 ```
 
     95 -> A
     80 -> B
     79 -> C
     12 -> D
+
+`for (int score : {95, 80, 79, 12})` menjalankan loop sekali untuk
+setiap nilai di dalam kurung kurawal, seperti range-based `for` untuk
+huruf-huruf sebuah string.
 
 Untuk 80, tes pertama gagal dan tes kedua berhasil, jadi fungsinya
 mengembalikan `'B'` dan baris-baris sisanya tidak pernah dijalankan.
@@ -387,7 +398,18 @@ int read_number(const std::string& prompt, int lowest, int highest) {
 ```cpp
 int day = read_number("Day: ", 1, 31);
 int month = read_number("Month: ", 1, 12);
+std::cout << day << "/" << month << "\n";
 ```
+
+Input:
+
+```text
+45
+17
+8
+```
+
+Output:
 
     Day: 45
     Please type a number from 1 to 31.
@@ -422,6 +444,19 @@ std::string larger(const std::string& a, const std::string& b) {
 }
 
 void cheer(const std::string& name, int times = 2) {
+    for (int i = 0; i < times; ++i) {
+        std::cout << "Go " << name << "! ";
+    }
+    std::cout << "\n";
+}
+
+int main() {
+    std::cout << larger(4, 9) << "\n";
+    std::cout << larger("pear", "banana") << "\n";
+    cheer("Arif");
+    cheer("Keiko", 3);
+    return 0;
+}
 ```
 
 Beberapa fungsi boleh punya nama yang sama kalau parameternya berbeda.
@@ -518,6 +553,12 @@ int factorial(int n, int depth) {
     std::cout << indent << "returns " << result << "\n";
     return result;
 }
+
+int main() {
+    int result = factorial(4, 0);
+    std::cout << "4! = " << result << "\n";
+    return 0;
+}
 ```
 
     factorial(4)
@@ -567,6 +608,11 @@ int sum_digits(int number) {
         return number;
     }
     return number % 10 + sum_digits(number / 10);
+}
+
+int main() {
+    std::cout << sum_digits_loop(4096) << " " << sum_digits(4096) << "\n";
+    return 0;
 }
 ```
 

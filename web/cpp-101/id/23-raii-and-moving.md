@@ -81,25 +81,26 @@ pemanggilannya di setiap jalan keluar.
 
 Sumber daya tidak harus berupa memori. Apa pun yang harus dikembalikan
 seperti semula termasuk. `std::cout.precision(n)` mengatur berapa digit
-yang didapat sebuah `double`, dan pengaturan itu bertahan sampai ada
+yang didapat sebuah `double`, dengan menghitung digit di depan dan di
+belakang titik bersama-sama, dan pengaturan itu bertahan sampai ada
 yang mengubahnya kembali. Fungsi yang mengubahnya untuk output-nya
 sendiri sebaiknya memulihkannya. Penjaga ini melakukannya:
 
 ```cpp
-class Decimals {
+class Precision {
 public:
-    explicit Decimals(int digits) : old_(std::cout.precision(digits)) {}
-    ~Decimals() { std::cout.precision(old_); }
+    explicit Precision(int digits) : old_(std::cout.precision(digits)) {}
+    ~Precision() { std::cout.precision(old_); }
 
-    Decimals(const Decimals&) = delete;
-    Decimals& operator=(const Decimals&) = delete;
+    Precision(const Precision&) = delete;
+    Precision& operator=(const Precision&) = delete;
 
 private:
     std::streamsize old_;
 };
 
 void print_price(double price) {
-    Decimals guard(4);
+    Precision guard(4);
     std::cout << "price: " << price << "\n";
 }
 
@@ -116,7 +117,9 @@ int main() {
 
 `std::cout.precision(digits)` memasang nilai baru dan mengembalikan
 nilai lama, yang disimpan constructor di `old_`. Destructor
-memasangnya kembali. Tanpa penjaga itu, baris terakhir akan mencetak
+memasangnya kembali. Dengan 4 digit, 12.3456 menjadi `12.35`: dua digit
+di depan titik dan dua di belakangnya. Nilai bawaannya 6, yang
+menghasilkan `3.14159`. Tanpa penjaga itu, baris terakhir akan mencetak
 `3.142`, karena pengaturan dari `print_price` masih berlaku. Pemanggil
 akan melihat perubahan yang tidak pernah dimintanya.
 
@@ -157,11 +160,15 @@ tahu cara menyalin dirinya sendiri, dan penyalinan `Team` buatan
 compiler hanya meminta setiap member menyalin dirinya.
 
 Fungsi yang melakukannya adalah **copy constructor**,
-`Section(const Section&)`, dan untuk object yang sudah ada, **copy
-assignment**, `operator=`. Mana yang berjalan bergantung pada apakah
-tujuannya sudah ada:
+`Note(const Note&)` untuk class `Note`, dan untuk object yang sudah
+ada, **copy assignment**, `operator=`. Mana yang berjalan bergantung
+pada apakah tujuannya sudah ada:
 
 ```cpp
+class Note {
+public:
+    explicit Note(std::string text) : text_(std::move(text)) {}
+
     Note(const Note& other) : text_(other.text_) {
         std::cout << "copy constructor: " << text_ << "\n";
     }
@@ -221,6 +228,13 @@ int main() {
     return 0;
 }  // both destructors delete the same memory
 ```
+
+`new int[count]{}` meminta `count` buah `int` berdampingan dari heap,
+semuanya diisi 0 oleh `{}`, dan mengembalikan pointer ke yang pertama.
+`data_[index]` mencapai elemen di posisi itu, seperti pada vector,
+tetapi tanpa pemeriksaan apa pun. Memori dari `new[]` harus
+dikembalikan dengan `delete[]`, lengkap dengan kurung sikunya. Ini gaya
+lama dari Bab 22; kamu cukup mengenalinya.
 
 ```bash
 g++ -std=c++20 -Wall -Wextra -pedantic -o shallow-copy exercises/23/07-shallow-copy.cpp
@@ -288,7 +302,8 @@ Perbedaan waktunya, untuk 50 juta angka di satu komputer:
     move: 0.045 microseconds
 
 Fungsi yang melakukan ini adalah **move constructor**, `Name(Name&&)`,
-dan **move assignment**, `operator=(Name&&)`. `&&` berarti "reference ke
+dan **move assignment**, `operator=(Name&&)`, dengan `Name` sebagai nama
+class-nya. `&&` berarti "reference ke
 sesuatu yang boleh dibongkar". Kamu akan jarang menulis keduanya
 sendiri. Tipe-tipe standard library sudah memilikinya, dan compiler
 menuliskannya untuk class buatanmu dengan me-move setiap member.
@@ -306,7 +321,8 @@ dan berjanji tidak akan memakainya.
 |---|---|
 | variabel bernama, `b = a` | salin |
 | `b = std::move(a)` | pindahkan |
-| nilai sementara, `b = make_names()` | pindahkan, atau tidak ada sama sekali |
+| nilai sementara ke object baru, `auto b = make_names();` | tidak ada sama sekali |
+| nilai sementara ke object yang sudah ada, `b = make_names();` | pindahkan |
 | variabel lokal di `return result;` | pindahkan, atau tidak ada sama sekali |
 | `std::move` dari object `const` | salin |
 
@@ -320,20 +336,31 @@ bisa dipindahkan. `std::move` tetap bisa di-compile, dan yang berjalan
 justru copy constructor:
 
 ```cpp
-Big normal;
-const Big fixed;
+struct Big {
+    Big() = default;
+    Big(const Big&) { std::cout << "copy\n"; }
+    Big(Big&&) noexcept { std::cout << "move\n"; }
+};
 
-std::vector<Big> box;
-box.reserve(2);
-box.push_back(std::move(normal));
-box.push_back(std::move(fixed));  // const cannot be moved from
+int main() {
+    Big normal;
+    const Big fixed;
+
+    std::vector<Big> box;
+    box.reserve(2);
+    box.push_back(std::move(normal));
+    box.push_back(std::move(fixed));  // const cannot be moved from
 ```
 
     move
     copy
 
-Tidak ada warning. Kalau sebuah move sepertinya tidak berpengaruh pada
-kecepatan, periksa apakah sumbernya `const`.
+`Big` mencetak constructor mana yang berjalan. `noexcept` menjanjikan
+bahwa move-nya tidak bisa gagal. Saat vector membesar, ia hanya
+memindahkan elemennya kalau move elemen itu punya janji tersebut, dan
+menyalinnya kalau tidak. Program lengkapnya ada di
+`exercises/23/08-const-move.cpp`. Tidak ada warning. Kalau sebuah move
+sepertinya tidak berpengaruh pada kecepatan, periksa apakah sumbernya `const`.
 
 ## Kapan menulis std::move
 
@@ -447,6 +474,12 @@ tetapi tidak bisa disalin, karena member-nya tidak bisa disalin.
 Biasanya itulah yang kamu inginkan untuk class yang memiliki sesuatu
 yang unik.
 
+Compiler hanya menuliskan kedua fungsi move kalau kamu tidak menulis
+satu pun dari destructor, copy constructor, dan copy assignment
+sendiri. Tulis salah satu dari ketiganya, dan `std::move` pada class-mu
+diam-diam menyalin, seperti pada object `const` di atas, atau tidak
+bisa di-compile kalau penyalinan dilarang dengan `= delete`.
+
 Kalau kamu memang perlu menulis destructor, pikirkan juga soal
 penyalinan. Larang, seperti yang dilakukan `Section`, atau tulis dengan
 benar. Dalam kasus itu, penyalinan buatan compiler kemungkinan besar
@@ -469,7 +502,7 @@ jalankan.
 :::
 
 ::: try-this
-Di `exercises/23/04-cout-guard.cpp`, hapus baris `Decimals guard(4);`
+Di `exercises/23/04-cout-guard.cpp`, hapus baris `Precision guard(4);`
 dan taruh `std::cout.precision(4);` di tempatnya. Jalankan dan
 bandingkan baris terakhirnya.
 :::

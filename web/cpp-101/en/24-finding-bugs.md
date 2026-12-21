@@ -185,8 +185,9 @@ product, which happen to make 1932053504. For signed types such as
 `int`, overflow is undefined behaviour. The fix is a larger type:
 `long long` holds up to about 9.2 × 10^18, enough for 20!.
 
-`exercises/24/03-out-of-bounds.cpp` adds up three scores, but its loop
-uses `<=` and reads a fourth. What you see depends on the compiler:
+`exercises/24/03-out-of-bounds.cpp` adds up three scores, 10, 20 and
+30, but its loop uses `<=` and reads a fourth. What you see depends on
+the compiler:
 
 - **g++ 15 and later** check `[]` in the library when you compile
   without optimisation. The program stops with
@@ -276,11 +277,18 @@ Input:
 
 ```text
 run
+n
 ```
 
 Output:
 
     Starting program: /home/budi/cpp-work/debug-me
+
+    This GDB supports auto-downloading debuginfo from the following URLs:
+      <https://debuginfod.ubuntu.com>
+    Enable debuginfod for this session? (y or [n]) n
+    Debuginfod has been disabled.
+    To make this setting permanent, add 'set debuginfod enabled off' to .gdbinit.
     [Thread debugging using libthread_db enabled]
     Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
 
@@ -352,6 +360,7 @@ Input:
 
 ```text
 quit
+y
 ```
 
 Output:
@@ -367,6 +376,18 @@ line `int best = 0;` had not run yet, so `best` held an arbitrary
 number. Later it is 0. The first value, -5, is not above 0, and neither
 are the others. That is the bug: the starting value should be the first
 element, as Chapter 11 said.
+
+gdb asks two questions in this session, and the `Input:` blocks hold
+the answers. After `run`, gdb on Ubuntu offers to download debugging
+information for the system libraries from the internet. You do not
+need it: answer `n`, or press Enter, which picks the answer in brackets.
+After `quit`, it asks whether to stop the program that is still
+running: answer `y`. To stop the debuginfod question for good, add the
+line that gdb names to the file `.gdbinit` in your home folder:
+
+```bash
+echo 'set debuginfod enabled off' >> ~/.gdbinit
+```
 
 | Command | Short | Does |
 |---|---|---|
@@ -402,7 +423,9 @@ int main() {
     print_score(find_player(players, "Sari"));
 ```
 
-Compile it with `-g` and run it in gdb:
+Compile it with `-g` and run it in gdb. This session assumes that you
+added the `.gdbinit` line. Without it, gdb asks about debuginfod again
+after `run`; answer `n`.
 
 ```bash
 g++ -std=c++20 -Wall -Wextra -pedantic -g -o crash exercises/24/08-crash.cpp
@@ -446,6 +469,7 @@ Input:
 
 ```text
 quit
+y
 ```
 
 Output:
@@ -534,6 +558,10 @@ double average(const std::vector<int>& values) {
     }
     return sum / static_cast<double>(values.size());
 }
+
+int main() {
+    std::cout << average({4, 6}) << "\n";
+    std::cout << average({}) << "\n";
 ```
 
     5

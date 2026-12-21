@@ -145,6 +145,11 @@ A struct variable holds its members directly. Assigning it to another
 variable copies every member, exactly as with an `int`:
 
 ```cpp
+struct Player {
+    std::string name;
+    int health = 100;
+};
+
 void hit_copy(Player player) {
     player.health -= 30;
 }
@@ -174,6 +179,8 @@ The rules from Chapter 13 apply without change:
 - `hit_copy` gets its own `Player`. It changes the copy, which
   disappears at the end of the function.
 - `hit` gets a reference, so it changes `keiko` itself.
+- `Player keiko{"Keiko"}` sets only the name, so `health` starts at its
+  default, 100.
 - `backup` was copied before the hits. It is a separate player, and it
   still has 100.
 
@@ -209,6 +216,8 @@ Stats summarise(const std::vector<int>& values) {
 ```
 
 ```cpp
+std::vector<int> scores = {72, 95, 64, 88};
+
 Stats stats = summarise(scores);
 std::cout << std::format("lowest {}, highest {}, average {:.1f}\n", stats.lowest,
                          stats.highest, stats.average);
@@ -309,7 +318,12 @@ for (const auto& [name, score] : players) {
     Sari 82
     Keiko 70
 
-`&Player::score` means "the member `score` of a `Player`". The second
+`&Player::score` means "the member `score` of a `Player`". This is a
+new use of the `&` sign. It has nothing to do with the references of
+Chapter 13: written in front of a type name, `::` and a member name, it
+names that member of the type, without naming any one player. `sort`
+then reads that member from each element. You only need it for
+projections. The second
 argument is the comparison. `{}` uses the normal one, smallest first.
 `std::ranges::greater()` turns it around, so the highest score comes
 first.
@@ -364,12 +378,24 @@ Light next(Light light) {
     }
     return Light::red;
 }
+
+int main() {
+    Light light = Light::red;
+    for (int i = 0; i < 4; ++i) {
+        std::cout << to_string(light) << "\n";
+        light = next(light);
+    }
 ```
 
     red
     green
     yellow
     red
+
+`main` starts at red and moves to the next light four times. An enum
+does not print itself, so `exercises/17/02-enum-class.cpp` also has a
+function `to_string`: a `switch` that returns `"red"` for `Light::red`,
+and so on.
 
 You write the type in front of the value: `Light::red`. A misspelled
 value is a compile error.
@@ -406,7 +432,8 @@ With a `default:` in the `switch`, the compiler would assume that you
 had thought of every other value, and there would be no warning. The
 warning is worth more than the `default`.
 
-An enum does not print itself, so the example has its own `to_string`.
+The warning names `to_string`, the function that turns a `Light` into
+text, because that is where the `switch` is.
 
 ::: try-this
 Add a value `flashing` to `Light` in `exercises/17/02-enum-class.cpp`
@@ -523,6 +550,8 @@ std::cout << open << " tasks open\n";
     [ ] Water the plants (low)
     3 tasks open
 
+- `to_string(task.priority)` is a `switch` like the one for `Light`; it
+  is in `exercises/17/12-tasks.cpp`.
 - `{"Buy bread"}` sets only the title. The priority and the done flag
   get their defaults, `medium` and `false`.
 - Because `Priority` values compare by their numbers, `high` is the

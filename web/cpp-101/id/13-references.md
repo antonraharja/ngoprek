@@ -123,6 +123,8 @@ int& player = keiko;
 
 player = arif;
 player += 1;
+
+std::cout << "keiko " << keiko << ", arif " << arif << "\n";
 ```
 
     keiko 21, arif 20
@@ -178,6 +180,13 @@ int count_letter(const std::string& text, char wanted) {
         }
     }
     return count;
+}
+
+int main() {
+    std::string story = "the cat sat on the mat";
+    std::cout << count_letter(story, 't') << "\n";
+    std::cout << count_letter("tattoo", 't') << "\n";
+    return 0;
 }
 ```
 
@@ -293,6 +302,14 @@ mengatakan "teks ini, dari sini sampai sana", siapa pun pemiliknya:
 bool is_command(std::string_view text) {
     return text.starts_with('/');
 }
+
+int main() {
+    std::string typed = "/help me";
+    std::cout << std::boolalpha;
+    std::cout << is_command(typed) << "\n";
+    std::cout << is_command("hello") << "\n";
+    return 0;
+}
 ```
 
     true
@@ -346,7 +363,8 @@ tidak menemukan apa-apa, ide yang sama dengan `std::string::npos` di
 Bab 7.
 
 Ia tidak memiliki teksnya. Pakai untuk parameter. Jangan menyimpannya
-setelah string yang dilihatnya sudah tidak ada.
+setelah string yang dilihatnya sudah tidak ada. Akhir bagian berikutnya
+menunjukkan apa yang terjadi kalau itu dilanggar.
 
 | Kamu ingin | Pakai |
 |---|---|
@@ -403,10 +421,37 @@ reference yang sama itu aman, karena variabel milik pemanggil masih
 ada. Fungsi yang mengembalikan reference ke variabel lokalnya sendiri
 tidak pernah aman.
 
-Masalah yang sama ada pada `std::string_view`. View ke string yang
-sudah dihancurkan adalah dangling view. View ke teks dalam tanda kutip,
-seperti `first_word("single")`, aman, karena teks dalam tanda kutip ada
-selama program berjalan.
+Masalah yang sama ada pada `std::string_view`, dan di sini compiler
+tidak memberi warning. View ke string yang sudah dihancurkan adalah
+**dangling view**. `make_name` mengembalikan string baru. Tidak ada
+yang menyimpan string itu, jadi ia dihancurkan di akhir baris, dan
+`name` tinggal melihat memori yang tidak lagi berisi teksnya:
+
+```cpp
+std::string make_name() {
+    return "Keiko Tanaka, class 10A";
+}
+
+int main() {
+    std::string_view name = make_name();
+    std::cout << "[" << name << "]\n";
+
+    std::string kept = make_name();
+    std::string_view safe = kept;
+    std::cout << "[" << safe << "]\n";
+    return 0;
+}
+```
+
+Program ini ada di `exercises/13/12-dangling-view.cpp`. Di komputer yang
+dipakai untuk buku ini, baris pertama mencetak karakter acak diikuti
+`ass 10A]`, dan bagian acaknya berubah setiap kali dijalankan. Baris
+kedua benar, `[Keiko Tanaka, class 10A]`, karena `kept` masih ada selama
+`safe` dipakai. Aturannya: string-nya harus disimpan di variabel yang
+hidup setidaknya selama view-nya.
+
+View ke teks dalam tanda kutip, seperti `first_word("single")`, aman,
+karena teks dalam tanda kutip ada selama program berjalan.
 
 ::: try-this
 Hapus `&` dari `heal` di `exercises/13/01-copy-or-reference.cpp` dan
@@ -433,7 +478,9 @@ mencetak 150 tetapi mencetak 100. Perbaiki dengan satu karakter.
 
 Buka `exercises/13/homework/02-right-parameter.cpp`. Program ini sudah
 bekerja. Untuk setiap fungsi, putuskan apakah tipe parameternya pilihan
-terbaik, dan ubah yang bukan. Output-nya harus tetap sama.
+terbaik, dan ubah yang bukan. Kalau tipe parameter yang baru
+membutuhkannya, kamu boleh juga mengubah isi fungsinya. Output-nya harus
+tetap sama.
 
 ### Soal 3 — Mengurutkan
 

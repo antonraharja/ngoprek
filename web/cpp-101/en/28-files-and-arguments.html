@@ -134,8 +134,8 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>file <span class="op">&lt;&lt;</span> <span class="st">&quot;Arif 79</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;saved</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <p><code>std::ofstream</code> from <code>&lt;fstream&gt;</code> is an
-output like <code>std::cout</code>, so <code>&lt;&lt;</code> works, also
-the ones you wrote for your own types.</p>
+output like <code>std::cout</code>, so <code>&lt;&lt;</code> works,
+including the ones you wrote for your own types.</p>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-pedantic</span> <span class="at">-o</span> write exercises/28/01-write.cpp</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./write</span></span></code></pre></div>
@@ -260,6 +260,15 @@ and a <code>std::istringstream</code> takes that line apart. With one
 bad line, only that line is lost. If you read the whole file with
 <code>file &gt;&gt; name &gt;&gt; score</code>, everything after the
 first mistake would be gone.</p>
+<p><code>std::istringstream</code>, from the header
+<code>&lt;sstream&gt;</code>, is an input stream that reads from a
+string in place of the keyboard or a file.
+<code>std::istringstream fields(line);</code> makes one that holds a
+copy of <code>line</code>. After that,
+<code>fields &gt;&gt; name &gt;&gt; score</code> works exactly like
+<code>std::cin &gt;&gt; name &gt;&gt; score</code>, and it fails the
+same way when the text does not fit. The program needs
+<code>#include &lt;sstream&gt;</code> for it.</p>
 <p><code>while (std::getline(file, line))</code> works because
 <code>std::getline</code> returns the stream, and a stream in a
 condition is true while it is in a good state. At the end of the file,
@@ -313,6 +322,23 @@ next round reads the next line. Each line gets a new
 <code>fields</code>, so the failure does not carry over.</p>
 <p>A message such as <code>scores.txt:3:</code> names the file and the
 line, exactly like the compiler does.</p>
+<div class="warn">
+<p>A file written by an editor on Windows may end each line with two
+characters, <code>\r\n</code>, in place of <code>\n</code>.
+<code>std::getline</code> removes only the <code>\n</code>, so every
+<code>line</code> ends with an invisible <code>\r</code>.
+<code>&gt;&gt;</code> treats it like a space, so
+<code>02-read.cpp</code> still works, but
+<code>parse_int("12000\r")</code> from Chapter 27 returns nothing, and
+comparing <code>line</code> with <code>"Keiko 88"</code> gives
+<code>false</code>. The CSV report in the homework then skips every line
+of such a file as broken. <code>cat -A scores.txt</code> shows the
+<code>\r</code> as <code>^M</code> before the <code>$</code> that marks
+the end of each line. In VS Code, the status bar shows <code>CRLF</code>
+or <code>LF</code> for the open file; click it, choose <code>LF</code>
+and save. Files you create in the WSL terminal or in VS Code connected
+to WSL use <code>LF</code> already.</p>
+</div>
 <h3 id="the-other-way-and-why-not">The other way, and why not</h3>
 <p><a class="src-link" href="../exercises/28/07-read-words.cpp" target="_blank" rel="noopener"><code>exercises/28/07-read-words.cpp</code></a> reads the same file
 without lines:</p>
@@ -438,8 +464,8 @@ argument: 3</code></pre>
 <p><code>argc</code> is the number of words, including the name of the
 program. <code>argv</code> holds them, in an old C form. The first line
 of the program puts all but the name in a vector of strings, and from
-there on you can forget about <code>argc</code> and
-<code>argv</code>.</p>
+there on the program works with the vector. <code>argv[0]</code> stays
+useful for messages, as the complete tool below shows.</p>
 <p>For <code>./arguments one "two words" 3</code>, the program
 receives:</p>
 <div class="table-wrap"><table>
@@ -700,12 +726,13 @@ not, and 2 for an error.</p>
 <code>./notes "buy milk"</code> adds a line to <code>notes.txt</code>.
 <code>./notes</code> without an argument prints all notes.</p>
 <h3 id="challenge--csv-report">Challenge — CSV report</h3>
-<p>Open <a class="src-link" href="../exercises/28/homework/04-csv.cpp" target="_blank" rel="noopener"><code>exercises/28/homework/04-csv.cpp</code></a>. The file
-<a class="src-link" href="../exercises/28/homework/sales.csv" target="_blank" rel="noopener"><code>exercises/28/homework/sales.csv</code></a> has a product, a quantity
-and a price on each line, after a first line with the column names.
-Print the total for each product. Report broken lines with their number
-and continue. <code>std::getline(in, text, ',')</code> reads up to the
-next comma.</p>
+<p>Open <a class="src-link" href="../exercises/28/homework/04-csv.cpp" target="_blank" rel="noopener"><code>exercises/28/homework/04-csv.cpp</code></a>.
+<code>./csv FILE</code> reads a file such as
+<a class="src-link" href="../exercises/28/homework/sales.csv" target="_blank" rel="noopener"><code>exercises/28/homework/sales.csv</code></a>, which has a product, a
+quantity and a price on each line, after a first line with the column
+names. Print the total for each product. Report broken lines with their
+number and continue. <code>std::getline(in, text, ',')</code> reads up
+to the next comma.</p>
 </div>
 <p>Stuck or finished? Open the <a
 href="28-files-and-arguments-solutions.html">homework solutions

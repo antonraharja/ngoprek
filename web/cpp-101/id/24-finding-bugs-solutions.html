@@ -287,10 +287,15 @@ bilangan genap memindahkan elemen yang sama berulang-ulang.
 satu kali.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
-<li><code>--i</code> setelah penghapusan. Dengan <code>i</code> bernilai
-0 dan bilangan pertama genap, <code>i</code> akan turun di bawah 0.
-<code>std::size_t</code> tidak bisa negatif, jadi nilainya berputar
-menjadi angka yang sangat besar.</li>
+<li>Berjalan mundur dengan
+<code>for (std::size_t i = numbers.size() - 1; i &gt;= 0; --i)</code>.
+Berjalan mundur itu ide yang bagus, karena penghapusan hanya menggeser
+elemen yang sudah diperiksa. Tetapi <code>std::size_t</code> tidak bisa
+negatif, jadi <code>i &gt;= 0</code> selalu benar, dan
+<code>-Wextra</code> mengatakannya:
+<code>comparison of unsigned expression in ‘&gt;= 0’ is always true</code>.
+Setelah 0, <code>--i</code> berputar menjadi angka yang sangat besar,
+dan <code>numbers[i]</code> membaca jauh di luar vector.</li>
 <li>Range-based <code>for</code> yang menghapus. Penghapusan membuat
 iterator yang dipakai loop menjadi tidak valid, dan itu undefined
 behaviour.</li>
@@ -328,7 +333,14 @@ sederhana adalah pemanggilnya, sebagai nilai biasa:</p>
 <div class="sourceCode" id="cb14"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string make_name<span class="op">(</span><span class="dt">int</span> number<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&quot;a fairly long name, number &quot;</span> <span class="op">+</span> <span class="bu">std::</span>to_string<span class="op">(</span>number<span class="op">);</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>size_t total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> make_name<span class="op">(</span>i<span class="op">).</span>size<span class="op">();</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> total <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>84</code></pre>
 <p>Mengembalikan <code>std::string</code> sebagai nilai tidak
 menyalinnya. Hasilnya adalah nilai sementara, dan <code>.size()</code>
@@ -439,7 +451,13 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb18-1"><a href="#
 <span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
 <span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
-<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> numbers <span class="op">=</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">7</span><span class="op">,</span> <span class="dv">9</span><span class="op">};</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> wanted <span class="op">:</span> <span class="op">{</span><span class="dv">5</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">9</span><span class="op">})</span> <span class="op">{</span></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> wanted <span class="op">&lt;&lt;</span> <span class="st">&quot;: &quot;</span> <span class="op">&lt;&lt;</span> position_of<span class="op">(</span>numbers<span class="op">,</span> wanted<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
 <pre><code>5: 2
 1: 0
 4: -1

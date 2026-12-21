@@ -63,7 +63,9 @@ yang berbeda, dan hanya yang kedua yang membuatmu bisa membangun sesuatu.
 - **Ubah contohnya.** Kotak Coba ini memberimu satu perubahan untuk
   dicoba. Tebak dulu apa yang akan terjadi sebelum kamu meng-compile,
   lalu periksa. Tebakan yang salah menunjukkan bagian mana yang perlu
-  kamu baca lagi.
+  kamu baca lagi. Kotak Coba ini tidak punya halaman jawaban: output
+  program yang sudah diubah itulah jawabannya. Kotak di Bab 1, yang
+  dikerjakan di kertas, dijawab di akhir halaman solusinya.
 - **Ketik kodemu sendiri, jangan menyalinnya.** Mengetik membuatmu
   memperhatikan setiap titik koma dan kurung kurawal, dan di situlah
   sebagian besar kesalahan awal terjadi.

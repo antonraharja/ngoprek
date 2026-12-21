@@ -91,6 +91,16 @@ for (std::size_t i = words.size(); i > 0; --i) {
 }
 ```
 
+Type the words, then press Ctrl + D on an empty line.
+
+Input:
+
+```text
+one two three
+```
+
+Output:
+
     one two three
     three two one
 

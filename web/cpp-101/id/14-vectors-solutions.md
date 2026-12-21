@@ -94,6 +94,16 @@ for (std::size_t i = words.size(); i > 0; --i) {
 }
 ```
 
+Ketik kata-katanya, lalu tekan Ctrl + D di baris kosong.
+
+Input:
+
+```text
+one two three
+```
+
+Output:
+
     one two three
     three two one
 

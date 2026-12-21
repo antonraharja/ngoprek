@@ -23,7 +23,10 @@ Output:
     Hello, world!
 
 Setiap file contoh memuat perintah compile-nya sendiri di komentar paling
-atas, jadi kamu bisa menyalinnya.
+atas, jadi kamu bisa menyalinnya. Kode yang ditampilkan di buku tidak
+menyertakan komentar itu, jadi nomor baris di pesan compiler lebih besar
+daripada letak baris itu di kode yang ditampilkan. Bab 4 menunjukkan
+cara menemukan barisnya.
 
 Mencetak satu baris memang hasil yang kecil, tetapi program ini sudah
 punya bagian-bagian yang dimiliki setiap program C++ di buku ini: baris
@@ -31,7 +34,17 @@ punya bagian-bagian yang dimiliki setiap program C++ di buku ini: baris
 `return`. Bab ini membahas masing-masing, lalu menunjukkan cara
 mencetak lebih dari satu baris dan karakter yang sulit diketik.
 
+Bab ini punya empat gagasan yang kamu butuhkan untuk sisa buku:
+bagian-bagian program yang disebut di atas, meng-compile lagi setelah
+setiap perubahan, mencetak dengan `<<` dan `\n`, serta escape sequence
+seperti `\"` dan `\\`. Dua bagian hanya menambah detail: bagian "Apa
+yang dibuat compiler" dan paragraf tentang raw string yang diakhiri
+karakter pilihanmu sendiri. Keduanya ditandai; lewati saja pada bacaan
+pertama kalau bab ini terasa berat. PR-nya tidak membutuhkannya.
+
 ## Apa yang dibuat compiler
+
+*Detail; bagian ini boleh kamu lewati pada bacaan pertama.*
 
 Perintah compile tadi membaca satu file dan menulis file lain.
 Bandingkan ukuran keduanya dengan `wc -c`, yang menghitung jumlah byte
@@ -100,6 +113,38 @@ pertama kali diperiksa: apakah file-nya sudah disimpan, dan apakah
 sudah di-compile lagi? Menekan **panah atas** dua kali di terminal
 memunculkan lagi perintah compile-nya, jadi kebiasaan ini hanya makan
 beberapa tekanan tombol.
+
+## File milikmu sendiri
+
+Contoh-contohnya adalah file yang datang bersama zip. Program milikmu
+sendiri adalah file baru yang kamu buat. Buat satu di `cpp-work`, di
+sebelah folder-folder tadi:
+
+```bash
+code my-hello.cpp
+```
+
+VS Code membuka tab kosong bernama `my-hello.cpp`. File-nya baru muncul
+di disk saat pertama kali kamu menyimpannya. **File > New File** atau
+tombol **New File** di bagian atas panel Explorer melakukan hal yang
+sama; beri file itu nama yang diakhiri `.cpp`.
+
+Ketik program dari awal bab ini ke tab itu, simpan dengan **Ctrl + S**,
+lalu compile dengan namanya sendiri:
+
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o my-hello my-hello.cpp
+./my-hello
+```
+
+Output:
+
+    Hello, world!
+
+Ketik kodenya, jangan menyalinnya dari dokumen, chat, atau PDF. Tempat
+seperti itu sering mengubah `"` menjadi tanda kutip miring, `“` dan
+`”`, yang tampak hampir sama tetapi tidak diterima g++. Bab 4
+menunjukkan pesannya.
 
 ## Baris demi baris
 
@@ -360,7 +405,8 @@ int main() {
 }
 ```
 
-g++ memberi warning:
+g++ memberi warning. Baris 10 di file itu adalah baris `std::cout`;
+komentar di bagian atas file memakan baris-baris sebelumnya.
 
     exercises/03/06-unknown-escape.cpp: In function ‘int main()’:
     exercises/03/06-unknown-escape.cpp:10:18: warning: unknown escape sequence: ‘\G’
@@ -409,7 +455,8 @@ Output:
 Baris-baris gambarnya dimulai di tepi kiri file. Spasi yang kamu taruh
 di depannya untuk mengindentasi kode juga akan ikut dicetak.
 
-Raw string berakhir di `)"` yang pertama. Kalau teksnya sendiri berisi
+*Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* Raw
+string berakhir di `)"` yang pertama. Kalau teksnya sendiri berisi
 `)"`, taruh beberapa karakter pilihanmu di antara `"` dan `(`, dan
 karakter yang sama di antara `)` dan `"` penutup. Di pernyataan kedua
 karakternya `x`, jadi string itu baru berakhir di `)x"`.

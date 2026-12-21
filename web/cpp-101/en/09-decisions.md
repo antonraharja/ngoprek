@@ -24,6 +24,14 @@ if (age < 0) {
 }
 ```
 
+Input:
+
+```text
+9
+```
+
+Output:
+
     Age: 9
     Child ticket: 20000
 
@@ -48,6 +56,14 @@ ticket program those are 0 and 12. Most mistakes sit right at an edge,
 for example `<` where `<=` was meant. So test the edge itself and the
 value next to it:
 
+Input:
+
+```text
+12
+```
+
+Output:
+
     Age: 12
     Adult ticket: 40000
 
@@ -61,6 +77,14 @@ value next to it:
 
 There is one more input worth trying, which the program does not
 handle well:
+
+Input:
+
+```text
+abc
+```
+
+Output:
 
     Age: abc
     Child ticket: 20000
@@ -247,16 +271,34 @@ if (count != 0 && total / count > 5) {
 }
 ```
 
+Input:
+
+```text
+30 0
+```
+
+Output:
+
     Total and count: 30 0
     No items, so no average.
+
+Input:
+
+```text
+30 4
+```
+
+Output:
 
     Total and count: 30 4
     The average is above 5.
 
 With a count of 0, `count != 0` is false, so `total / count` is never
-calculated. Swap the two sides and the program divides by zero, which
-for whole numbers usually stops it with an error. The order of the two
-sides matters.
+calculated. Swap the two sides and the program divides a whole number
+by zero. C++ does not define what happens then: on Linux the program
+usually stops with `Floating point exception`, but the compiler may also
+produce code that does something else. The order of the two sides
+matters.
 
 ### Ranges
 
@@ -292,8 +334,24 @@ here, makes it look like the number line: 0, then `x`, then 10.
 
 ## A variable inside the if
 
-A variable can be created in the `if` itself. It only exists inside the
-`if` and its `else`:
+Chapter 7 promised a check for `npos`, the value `find` gives when it
+finds nothing. The plain way is to store the position in a variable
+first and then test it:
+
+```cpp
+auto at = email.find('@');
+if (at != std::string::npos) {
+    std::cout << "user: " << email.substr(0, at) << "\n";
+} else {
+    std::cout << "there is no @ in it\n";
+}
+```
+
+This works, but `at` stays around after the `if`, where it holds a
+position that may be `npos` and is easy to use by mistake. C++ can also
+create the variable in the `if` itself. Then it only exists inside the
+`if` and its `else`. This is the form in
+`exercises/09/04-find-checked.cpp`:
 
 ```cpp
 if (auto at = email.find('@'); at != std::string::npos) {
@@ -303,18 +361,32 @@ if (auto at = email.find('@'); at != std::string::npos) {
 }
 ```
 
+Input:
+
+```text
+budi.example.com
+```
+
+Output:
+
     Email: budi.example.com
     there is no @ in it
+
+Input:
+
+```text
+budi@example.com
+```
+
+Output:
 
     Email: budi@example.com
     user: budi
 
-This is the check for `npos` that Chapter 7 promised. The part before
-the `;` creates `at`, and the part after it is the condition. Without
-this form you would write the variable on its own line before the `if`.
-That works too, but then `at` stays around after the `if`, where it
-holds a position that may be `npos` and is easy to use by mistake.
-Keeping a variable's life short is a good habit.
+The part before the `;` creates `at`, and the part after it is the
+condition. Both versions print the same. The second one ends the life
+of `at` at the closing brace of the `else`. Keeping a variable's life
+short is a good habit.
 
 ## switch
 
@@ -339,8 +411,24 @@ default:
 }
 ```
 
+Input:
+
+```text
+a
+```
+
+Output:
+
     Move (w/a/s/d): a
     sideways
+
+Input:
+
+```text
+x
+```
+
+Output:
 
     Move (w/a/s/d): x
     unknown key
@@ -373,6 +461,14 @@ default:
     std::cout << "unknown key\n";
 }
 ```
+
+Input:
+
+```text
+w
+```
+
+Output:
 
     Move (w/a/s/d): w
     up
@@ -476,6 +572,14 @@ std::cout << "You have " << apples << " " << word << ".\n";
 std::cout << "That is " << (apples > 10 ? "a lot" : "not many") << ".\n";
 ```
 
+Input:
+
+```text
+1
+```
+
+Output:
+
     Apples: 1
     You have 1 apple.
     That is not many.
@@ -490,9 +594,11 @@ do than pick a value, write an `if`.
 
 ::: try-this
 Add a senior ticket to `exercises/09/01-ticket.cpp`: 30000 from age 60.
-Where must the new `else if` go? Test 11, 12, 59 and 60. Then put the
-new branch in the wrong place, directly after `if (age < 0)`, and test
-again. Which ages now get the wrong ticket?
+Keep the style of the chain, where each `else if` tests an upper limit
+with `<`: add `else if (age < 60)` for the adult ticket, and let the
+`else` print the senior ticket. Test 11, 12, 59 and 60. Then move the
+`age < 60` branch to the wrong place, directly after `if (age < 0)`, and
+test again. Which ages now get the wrong ticket?
 :::
 
 ::: try-this

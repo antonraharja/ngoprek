@@ -23,7 +23,14 @@ int main() {
 }
 ```
 
-A run, where `Keiko` and `16` were typed:
+Input:
+
+```text
+Keiko
+16
+```
+
+Output:
 
     Name: Keiko
     Age: 16
@@ -62,8 +69,25 @@ then with Enter after each:
 std::cin >> width >> height;
 ```
 
+Input:
+
+```text
+3 4
+```
+
+Output:
+
     Width and height: 3 4
     Area: 12
+
+Input:
+
+```text
+3
+4
+```
+
+Output:
 
     Width and height: 3
     4
@@ -102,11 +126,22 @@ std::getline(std::cin >> std::ws, title);
 std::cout << title << " (" << year << ")\n";
 ```
 
+Input:
+
+```text
+1999
+The Iron Giant
+```
+
+Output:
+
     Year: 1999
     Title: The Iron Giant
     The Iron Giant (1999)
 
-Follow the buffer step by step. `\n` stands for the newline from Enter:
+To see the trap, follow the buffer step by step for the same code
+**without** `std::ws`, that is with `std::getline(std::cin, title)`.
+`\n` stands for the newline from Enter:
 
 | Step | Buffer before | Takes | Buffer after |
 |---|---|---|---|
@@ -306,7 +341,15 @@ program seems to rush through its remaining questions. Chapter 10 shows
 how to detect this and ask again. Until then, type what the program
 expects.
 
-From `exercises/08/06-bad-input.cpp`, which asks for two numbers:
+From `exercises/08/06-bad-input.cpp`, which asks for two numbers.
+
+Input:
+
+```text
+abc
+```
+
+Output:
 
     First number: abc
     Second number: 0 + 0 = 0
@@ -316,7 +359,15 @@ The second question was not even waited for. After a failed read,
 program clears it. The `abc` is also still in the buffer, because it
 was never read.
 
-Input that starts with a number is read partly:
+Input that starts with a number is read partly.
+
+Input:
+
+```text
+12abc
+```
+
+Output:
 
     First number: 12abc
     Second number: 12 + 0 = 12
@@ -368,7 +419,16 @@ buffer table above to explain it.
 ### Problem 1 — Rectangle
 
 Open `exercises/08/homework/01-rectangle.cpp`. Ask for a width and a
-height, and print the area and the perimeter:
+height, and print the area and the perimeter.
+
+Input:
+
+```text
+4.5
+2
+```
+
+Output:
 
     Width: 4.5
     Height: 2
@@ -383,8 +443,10 @@ their name work too.
 
 ### Problem 3 — Receipt
 
-Open `exercises/08/homework/03-receipt.cpp`. Print this receipt. Let the
-program calculate the amounts:
+Open `exercises/08/homework/03-receipt.cpp`. Noodles cost 12.50 each and
+iced tea 8.50. The starter keeps the prices in cents, as Chapter 6
+recommends for money, and the counts: 2 noodles and 1 iced tea. Print
+this receipt, and let the program calculate the amounts:
 
     Noodles x2       25.00
     Iced tea x1       8.50
@@ -396,6 +458,14 @@ program calculate the amounts:
 Open `exercises/08/homework/04-temperature.cpp`. Read a temperature in
 Celsius and print it in three scales, with one decimal. Fahrenheit is
 Celsius times 9/5 plus 32. Kelvin is Celsius plus 273.15.
+
+Input:
+
+```text
+31.5
+```
+
+Output:
 
     Celsius: 31.5
     Celsius         31.5

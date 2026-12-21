@@ -11,7 +11,19 @@ it all at once and then testing usually goes wrong. Build it in stages.
 
 ## What to build
 
-A game might look like this, with input such as `abc` handled properly:
+A game might look like this, with input such as `abc` handled properly.
+
+Input:
+
+```text
+50
+abc
+25
+37
+n
+```
+
+Output:
 
     I picked a number from 1 to 100. You have 7 guesses.
     Guess 1: 50
@@ -57,7 +69,8 @@ one is created. That decides a lot of the structure:
 | `guess` | the number just typed | in each round |
 | `used` | how many guesses count so far | at the start of each game |
 | `found` | whether the number was found | at the start of each game |
-| `again` | the answer to "Again?" | once, before the outer loop |
+| `again` | whether to play another game | once, before the outer loop, as `true` |
+| `answer` | the word typed after "Again?" | at the end of each game |
 
 The rule from Chapter 11 applies: a variable that must start fresh for
 each game is created inside the outer loop, at the top. If `used` were
@@ -128,14 +141,24 @@ instead of looping.
 
 ### Step 5: play again
 
-Put the whole game in an outer loop that runs while the answer is `y`.
-Everything that belongs to one game moves inside it: the new secret,
-`used`, `found`, and the inner loop. Ask "Again?" at the very end of
-the outer loop.
+Put the whole game in an outer loop that runs while `again` is true.
+Start `again` as `true`, so that the first game is played. Everything
+that belongs to one game moves inside it: the new secret, `used`,
+`found`, and the inner loop. Ask "Again?" at the very end of the outer
+loop.
+
+Read the answer into a `std::string`, not a `char`. A `char` takes only
+one character: after `yes`, the `y` starts a new game and `es` is left
+over, so the first guess of that game reads `es` and prints "That is
+not a number". With a string, the whole word is read. Then look at its
+first character, so that `y`, `Y` and `yes` all mean yes, and drop the
+rest of the line with `ignore`, as in step 4. The read can also fail
+when the input ends. Handle that as in the guess loop: print
+`No more input.` and end the program.
 
 Test two games in a row. The second must have a new secret and seven
-fresh guesses. Then answer `n`, and also try Ctrl + D at the "Again?"
-question.
+fresh guesses. Answer `yes` once and `Y` once, then `n`, and also try
+Ctrl + D at the "Again?" question.
 
 ## Hints
 
@@ -163,7 +186,8 @@ tests one requirement:
 | `abc` | "not a number", the guess number stays the same |
 | `0` and `101` | "out of range", the guess number stays the same |
 | `1` and `100` | accepted, with a hint |
-| `y` after a game | a new game with a new secret |
+| `y`, `Y` or `yes` after a game | a new game with a new secret, and "Guess 1" waits for input |
+| `n` after a game | the program ends |
 | Ctrl + D at any question | the program ends without looping |
 
 The first line shows a small flaw in `finished.cpp`: it prints

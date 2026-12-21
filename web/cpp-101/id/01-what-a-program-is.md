@@ -202,11 +202,6 @@ keduanya.
 
 Kamu akan menulis permainan ini dalam C++ di akhir Bagian 3.
 
-::: try-this
-Ubah pseudocode-nya supaya pemain hanya mendapat lima tebakan. Baris apa
-yang kamu tambahkan, dan di mana letaknya?
-:::
-
 ## Nilai yang punya nama
 
 Program harus mengingat sesuatu selama bekerja: angka rahasia, tebakan
@@ -225,6 +220,12 @@ lama itu hilang.
 Nama-nama inilah yang membuat penelusuran bisa dilakukan, seperti yang
 ditunjukkan bagian berikutnya. Di C++ nilai bernama ini disebut
 **variabel**, dan Bab 5 menunjukkan cara membuatnya.
+
+::: try-this
+Kembali ke pseudocode permainan tebak angka tadi dan ubah supaya pemain
+hanya mendapat lima tebakan. Pakai nilai bernama untuk menghitung
+tebakannya. Baris apa yang kamu tambahkan, dan di mana letaknya?
+:::
 
 ## Menelusuri program
 

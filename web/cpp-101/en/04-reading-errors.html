@@ -428,6 +428,37 @@ mistake, and compile again. Often all of them disappear together.</p>
 reads the text of the line before it checks what the names mean, so the
 problems with characters (the backslash, the quote) come first, and the
 unknown name last.</p>
+<h3 id="curly-quotes">Curly quotes</h3>
+<p>Code copied from a word processor, a chat or a PDF often has curly
+quotes, <code>“</code> and <code>”</code>, in place of the straight
+<code>"</code>. They look almost the same on screen, but to the compiler
+they are not quotes at all.
+<a class="src-link" href="../exercises/04/08-curly-quotes.cpp" target="_blank" rel="noopener"><code>exercises/04/08-curly-quotes.cpp</code></a>:</p>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> “Ready<span class="op">.</span>\n”<span class="op">;</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>exercises/04/08-curly-quotes.cpp:10:18: error: extended character “ is not valid in an identifier
+   10 |     std::cout &lt;&lt; “Ready.\n”;
+      |                  ^
+exercises/04/08-curly-quotes.cpp:10:25: error: stray ‘\’ in program
+   10 |     std::cout &lt;&lt; “Ready.\n”;
+      |                         ^
+exercises/04/08-curly-quotes.cpp:10:26: error: extended character ” is not valid in an identifier
+   10 |     std::cout &lt;&lt; “Ready.\n”;
+      |                          ^
+exercises/04/08-curly-quotes.cpp: In function ‘int main()’:
+exercises/04/08-curly-quotes.cpp:10:18: error: ‘“Ready’ was not declared in this scope
+   10 |     std::cout &lt;&lt; “Ready.\n”;
+      |                  ^~~~~~</code></pre>
+<p>g++ sees no string here. It takes <code>“Ready</code> for a name,
+which is why the last message calls it undeclared. The fix is to delete
+each curly quote and type <code>"</code> again in VS Code. When several
+lines were copied, search for <code>“</code> and <code>”</code> with
+<strong>Ctrl + F</strong>.</p>
 <h2 id="a-method-that-works">A method that works</h2>
 <ol type="1">
 <li><strong>Scroll up to the first error.</strong> One mistake can cause
@@ -482,14 +513,31 @@ same for everyone.</p>
 before <code>&lt;&lt;</code></td>
 </tr>
 <tr>
+<td><code>extended character “ is not valid in an identifier</code></td>
+<td>curly quotes from copied code; type <code>"</code> again</td>
+</tr>
+<tr>
 <td><code>undefined reference to</code></td>
-<td>no line number: the program is missing a part; see the Challenge in
-the homework</td>
+<td>no line number: the linker could not find a part of the program,
+such as <code>main</code></td>
 </tr>
 </tbody>
 </table></div>
 <p>Most early mistakes are one of these. After a few weeks you recognise
 the message before you finish reading it.</p>
+<p>The last row comes from a different step. Building a program has two
+steps, and <code>g++</code> runs both. First the
+<strong>compiler</strong> turns your source file into machine code; all
+the other messages in this chapter come from it, with a file and line
+number. Then the <strong>linker</strong> joins that machine code with
+the standard library's code into one program. A linker message has no
+line number of yours and ends with
+<code>collect2: error: ld returned 1 exit status</code> (<code>ld</code>
+is the linker). The first one you are likely to meet is
+<code>undefined reference to 'main'</code>: the file compiled, but it
+has no function called <code>main</code>, for example because it says
+<code>Main</code>. The Challenge in the homework shows it. Chapter 20
+comes back to the linker when a program has several files.</p>
 <div class="try-this">
 <p>Take <a class="src-link" href="../exercises/03/01-hello.cpp" target="_blank" rel="noopener"><code>exercises/03/01-hello.cpp</code></a>, make one of the mistakes
 from the table on purpose, compile, and check that you get the message
@@ -504,14 +552,14 @@ use tracing from Chapter 1, or print values along the way to see where
 they go wrong.</p>
 <p><a class="src-link" href="../exercises/04/07-logic-error.cpp" target="_blank" rel="noopener"><code>exercises/04/07-logic-error.cpp</code></a> compiles without a
 warning:</p>
-<div class="sourceCode" id="cb26"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">// A minute has 60 seconds.</span></span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Seconds in 3 minutes: &quot;</span> <span class="op">&lt;&lt;</span> <span class="dv">3</span> <span class="op">+</span> <span class="dv">60</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">// A minute has 60 seconds.</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Seconds in 3 minutes: &quot;</span> <span class="op">&lt;&lt;</span> <span class="dv">3</span> <span class="op">+</span> <span class="dv">60</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>Seconds in 3 minutes: 63</code></pre>
 <p>Three minutes have 180 seconds, not 63. The comment even says what a
 minute has, but the code adds instead of multiplying. C++ writes

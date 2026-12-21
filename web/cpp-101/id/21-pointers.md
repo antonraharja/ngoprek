@@ -120,9 +120,13 @@ second = &score;
           |              ^~~~~~
           |              |
           |              int*
+    exercises/21/06-declare-error.cpp:11:14: note: possible fix: dereference with ‘*’
+       11 |     second = &score;
+          |              ^~~~~~
+          |              *
 
 Hanya `first` yang berupa pointer. `second` adalah `int` biasa, jadi ia
-tidak bisa menerima alamat. Catatan `possible fix: dereference with '*'`
+tidak bisa menerima alamat. Catatan `possible fix: dereference with ‘*’`
 adalah tebakan compiler, dan di sini tebakannya salah. Perbaikan yang
 benar adalah satu definisi per baris, yang memang sudah menjadi aturan
 di buku ini.
@@ -196,11 +200,15 @@ Player* find_player(std::vector<Player>& players, const std::string& name) {
 ```
 
 ```cpp
-if (Player* player = find_player(players, name)) {
-    player->score += 5;
-    std::cout << player->name << " now has " << player->score << "\n";
-} else {
-    std::cout << name << " is not playing\n";
+std::vector<Player> players = {{"Keiko", 70}, {"Arif", 95}};
+
+for (const std::string name : {"Arif", "Sari"}) {
+    if (Player* player = find_player(players, name)) {
+        player->score += 5;
+        std::cout << player->name << " now has " << player->score << "\n";
+    } else {
+        std::cout << name << " is not playing\n";
+    }
 }
 ```
 
@@ -437,8 +445,14 @@ int* make_number() {
     exercises/21/10-return-local.cpp:11:12: warning: address of local variable ‘number’ returned [-Wreturn-local-addr]
        11 |     return &number;
           |            ^~~~~~~
+    exercises/21/10-return-local.cpp:10:9: note: declared here
+       10 |     int number = 5;
+          |         ^~~~~~
 
-`-Wall` menyalakan warning ini. Perlakukan warning ini sebagai error.
+g++ memberi warning ini bahkan tanpa `-Wall`. Perlakukan warning ini
+sebagai error. Kalau programnya tetap kamu jalankan, ia mencetak
+`null`: g++ membuat fungsi itu mengembalikan `nullptr`, bukan alamat
+yang sudah mati. Compiler lain bisa mengembalikan alamat lama itu.
 Compiler hanya melihat kasus sederhana seperti ini. Kalau alamatnya
 lewat variabel lain atau fungsi lain lebih dulu, tidak ada warning.
 
@@ -503,8 +517,9 @@ hidup cukup lama. Dalam praktiknya, itu berarti tiga kebiasaan:
 Bab 24 menunjukkan alat yang menemukan kesalahan seperti ini.
 
 ::: try-this
-Di `exercises/21/11-grow.cpp`, tambahkan `numbers.reserve(20);` sebelum
-loop. Tebak output-nya, lalu jalankan. Berapa baris yang tersisa, dan
+Di `exercises/21/11-grow.cpp`, tambahkan `numbers.reserve(20);` di baris
+baru antara `const int* place = numbers.data();` dan loop `for`.
+Tebak output-nya, lalu jalankan. Berapa baris yang tersisa, dan
 mengapa masih ada satu?
 :::
 

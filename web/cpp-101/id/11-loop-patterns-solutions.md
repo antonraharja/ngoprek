@@ -25,6 +25,14 @@ for (char letter : text) {
 }
 ```
 
+Input:
+
+```text
+Programming In C++
+```
+
+Output:
+
     Text: Programming In C++
     4 vowels
 

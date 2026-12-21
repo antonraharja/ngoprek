@@ -27,6 +27,14 @@ if (age < 0) {
 }
 ```
 
+Input:
+
+```text
+9
+```
+
+Output:
+
     Age: 9
     Child ticket: 20000
 
@@ -51,6 +59,14 @@ Untuk program tiket, tepinya adalah 0 dan 12. Kebanyakan kesalahan ada
 tepat di tepi, misalnya `<` padahal yang dimaksud `<=`. Jadi uji nilai
 tepi itu sendiri dan nilai di sebelahnya:
 
+Input:
+
+```text
+12
+```
+
+Output:
+
     Age: 12
     Adult ticket: 40000
 
@@ -64,6 +80,14 @@ tepi itu sendiri dan nilai di sebelahnya:
 
 Ada satu input lagi yang layak dicoba, dan program ini tidak
 menanganinya dengan baik:
+
+Input:
+
+```text
+abc
+```
+
+Output:
 
     Age: abc
     Child ticket: 20000
@@ -259,15 +283,33 @@ if (count != 0 && total / count > 5) {
 }
 ```
 
+Input:
+
+```text
+30 0
+```
+
+Output:
+
     Total and count: 30 0
     No items, so no average.
+
+Input:
+
+```text
+30 4
+```
+
+Output:
 
     Total and count: 30 4
     The average is above 5.
 
 Dengan count 0, `count != 0` salah, jadi `total / count` tidak pernah
-dihitung. Tukar kedua sisinya dan program akan membagi dengan nol, yang
-untuk bilangan bulat biasanya menghentikan program dengan error. Urutan
+dihitung. Tukar kedua sisinya dan program akan membagi bilangan bulat
+dengan nol. C++ tidak menentukan apa yang terjadi saat itu: di Linux
+program biasanya berhenti dengan `Floating point exception`, tetapi
+compiler juga boleh menghasilkan kode yang melakukan hal lain. Urutan
 kedua sisi itu berpengaruh.
 
 ### Rentang
@@ -304,8 +346,24 @@ sini, bentuknya mirip garis bilangan: 0, lalu `x`, lalu 10.
 
 ## Variabel di dalam if
 
-Variabel bisa dibuat di dalam `if` itu sendiri. Variabel itu hanya ada
-di dalam `if` dan `else`-nya:
+Bab 7 menjanjikan pemeriksaan `npos`, nilai yang diberikan `find` saat
+tidak menemukan apa-apa. Cara yang sederhana adalah menyimpan posisinya
+di variabel dulu, lalu mengujinya:
+
+```cpp
+auto at = email.find('@');
+if (at != std::string::npos) {
+    std::cout << "user: " << email.substr(0, at) << "\n";
+} else {
+    std::cout << "there is no @ in it\n";
+}
+```
+
+Ini berjalan, tetapi `at` tetap ada sesudah `if`, berisi posisi yang
+mungkin `npos` dan mudah terpakai tanpa sengaja. C++ juga bisa membuat
+variabelnya di dalam `if` itu sendiri. Variabel itu lalu hanya ada di
+dalam `if` dan `else`-nya. Bentuk inilah yang ada di
+`exercises/09/04-find-checked.cpp`:
 
 ```cpp
 if (auto at = email.find('@'); at != std::string::npos) {
@@ -315,17 +373,31 @@ if (auto at = email.find('@'); at != std::string::npos) {
 }
 ```
 
+Input:
+
+```text
+budi.example.com
+```
+
+Output:
+
     Email: budi.example.com
     there is no @ in it
+
+Input:
+
+```text
+budi@example.com
+```
+
+Output:
 
     Email: budi@example.com
     user: budi
 
-Inilah pemeriksaan `npos` yang dijanjikan Bab 7. Bagian sebelum `;`
-membuat `at`, dan bagian sesudahnya adalah kondisinya. Tanpa bentuk
-ini, kamu akan menulis variabelnya di baris sendiri sebelum `if`. Itu
-juga bisa, tetapi `at` lalu tetap ada sesudah `if`, berisi posisi yang
-mungkin `npos` dan mudah terpakai tanpa sengaja. Membuat umur variabel
+Bagian sebelum `;` membuat `at`, dan bagian sesudahnya adalah
+kondisinya. Kedua versi mencetak hal yang sama. Versi kedua mengakhiri
+umur `at` di kurung kurawal penutup `else`. Membuat umur variabel
 sependek mungkin adalah kebiasaan yang baik.
 
 ## switch
@@ -351,8 +423,24 @@ default:
 }
 ```
 
+Input:
+
+```text
+a
+```
+
+Output:
+
     Move (w/a/s/d): a
     sideways
+
+Input:
+
+```text
+x
+```
+
+Output:
 
     Move (w/a/s/d): x
     unknown key
@@ -387,6 +475,14 @@ default:
     std::cout << "unknown key\n";
 }
 ```
+
+Input:
+
+```text
+w
+```
+
+Output:
 
     Move (w/a/s/d): w
     up
@@ -491,6 +587,14 @@ std::cout << "You have " << apples << " " << word << ".\n";
 std::cout << "That is " << (apples > 10 ? "a lot" : "not many") << ".\n";
 ```
 
+Input:
+
+```text
+1
+```
+
+Output:
+
     Apples: 1
     You have 1 apple.
     That is not many.
@@ -506,8 +610,10 @@ ada yang harus dikerjakan selain memilih nilai, tulis `if`.
 
 ::: try-this
 Tambahkan tiket lansia ke `exercises/09/01-ticket.cpp`: 30000 mulai umur
-60. Di mana `else if` yang baru harus diletakkan? Uji 11, 12, 59, dan
-60. Lalu letakkan cabang baru itu di tempat yang salah, langsung sesudah
+60. Pertahankan gaya rantainya, di mana setiap `else if` menguji batas
+atas dengan `<`: tambahkan `else if (age < 60)` untuk tiket dewasa, dan
+biarkan `else` mencetak tiket lansia. Uji 11, 12, 59, dan 60. Lalu
+pindahkan cabang `age < 60` ke tempat yang salah, langsung sesudah
 `if (age < 0)`, dan uji lagi. Umur berapa saja yang sekarang mendapat
 tiket yang salah?
 :::

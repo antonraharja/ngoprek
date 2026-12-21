@@ -13,6 +13,17 @@ finding and changing all of those places. Miss one, and the triangle is
 silently treated as something else. With inheritance, a new shape is a
 new class, and the code that uses shapes does not change.
 
+The chapter has four ideas you need for the rest of the book: a base
+class with `virtual` functions and derived classes that `override`
+them, calls through a reference or a pointer that reach the version of
+the real type, a `std::vector` of `std::unique_ptr<Base>` for objects
+of different classes, and a virtual destructor in every base class.
+Chapter 27 builds its exceptions on the same idea. Two parts only add
+detail: the paragraph on the size of the hidden pointer and the section
+"Another way: std::variant". Both are marked; skip them on a first
+reading if the chapter feels like a lot. The homework does not need
+them.
+
 ## An interface
 
 A **base class** says what all shapes can do:
@@ -185,7 +196,11 @@ one for `Rectangle`. Every object of such a class gets a hidden pointer
 to the table of its own class. A virtual call follows that pointer and
 calls the function it finds there.
 
-The hidden pointer takes space. On 64-bit Linux, a pointer is 8 bytes:
+*Detail; you can skip this paragraph on a first reading.* The hidden
+pointer takes space. `exercises/25/10-hidden-pointer.cpp` prints the
+size of two classes, `Plain` and `WithVirtual`, with `sizeof` from
+Chapter 21. On 64-bit Linux, a pointer is 8
+bytes:
 
     Plain:       8 bytes
     WithVirtual: 16 bytes
@@ -269,6 +284,17 @@ public:
     Dragon() : Monster("Dragon", 120) {}
     int attack() const override { return 4 * Monster::attack(); }
 };
+
+int main() {
+    std::vector<std::unique_ptr<Monster>> monsters;
+    monsters.push_back(std::make_unique<Slime>());
+    monsters.push_back(std::make_unique<Dragon>());
+
+    for (const auto& monster : monsters) {
+        monster->hurt(30);
+        std::cout << monster->name() << " attacks with " << monster->attack()
+                  << (monster->alive() ? "" : ", but it is defeated") << "\n";
+    }
 ```
 
     Slime attacks with 5, but it is defeated
@@ -369,6 +395,10 @@ derived object, with the result the base class promises? A `Square`
 that inherits from a `Rectangle` with `set_width` fails it, because
 changing only the width of a square makes it stop being a square.
 
+### Another way: std::variant
+
+*Detail; you can skip this section on a first reading.*
+
 When all the types are known beforehand, there is another way.
 `std::variant<Circle, Rectangle>` holds exactly one of the listed types,
 with no base class and no pointers. See `exercises/25/03-variant.cpp`
@@ -401,7 +431,9 @@ int main() {
 
 `std::visit` looks at which type the variant holds right now and calls
 the lambda with it. The lambda has an `auto` parameter, so it works for
-both, and the right `area` is chosen by overloading. Each element of the
+both, and the right `area` is chosen by overloading. Chapter 26 shows
+that such a lambda is a template: the compiler writes one version of it
+for `Circle` and one for `Rectangle`. Each element of the
 vector is as large as the largest type in the list, plus a small number
 that says which one it holds. No heap and no `unique_ptr` are needed.
 
@@ -429,7 +461,8 @@ add `override` to `kind` in `Circle`, which is now allowed.
 :::
 
 ::: try-this
-In `exercises/25/10-hidden-pointer.cpp`, add a second virtual function
+This one goes with the detail paragraph on size. In
+`exercises/25/10-hidden-pointer.cpp`, add a second virtual function
 to `WithVirtual`. Does the size change? Think about where the addresses
 of the functions are stored.
 :::

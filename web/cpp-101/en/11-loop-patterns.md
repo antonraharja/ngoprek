@@ -11,6 +11,8 @@ before the loop, what to do inside it, and what to print after it.
 ## Count, sum, largest, search
 
 ```cpp
+std::string digits = "4092716";
+
 int count = 0;
 int sum = 0;
 char largest = digits[0];
@@ -45,6 +47,11 @@ Why before? A variable created inside the loop is created again in
 every round, with its starting value. A sum created inside the loop
 would be set back to 0 each time and could never add up anything. And
 a variable created inside cannot be used after the loop at all.
+
+`largest` starts as `digits[0]`, the first character. That only works
+when the string is not empty: `digits[0]` on an empty string reads a
+character that is not part of the text. When the text comes from the
+user, check `digits.empty()` first.
 
 In `digit - '0'` a character becomes a number. Characters are stored as
 numbers, and those of `'0'` to `'9'` follow each other. So `'7' - '0'`
@@ -82,6 +89,14 @@ while (std::cin >> number) {
 std::cout << "Largest: " << largest << "\n";
 ```
 
+Input:
+
+```text
+-5 -2 -9
+```
+
+Output:
+
     Numbers, then Ctrl+D:
     -5 -2 -9
     Largest: 0
@@ -110,11 +125,25 @@ if (count == 0) {
     return 0;
 }
 double average = static_cast<double>(sum) / count;
+std::cout << std::format("{} numbers, sum {}, smallest {}, largest {}, average {:.2f}\n",
+                         count, sum, smallest, largest, average);
 ```
+
+Input:
+
+```text
+-5 -2 -9
+```
+
+Output:
 
     Numbers, then Ctrl+D:
     -5 -2 -9
     3 numbers, sum -16, smallest -9, largest -2, average -5.33
+
+With Ctrl + D pressed at once, before any number:
+
+Output:
 
     Numbers, then Ctrl+D:
     No numbers.
@@ -136,6 +165,10 @@ To use the position afterwards, keep it in a variable created before
 the loop:
 
 ```cpp
+std::string text;
+std::cout << "Text: ";
+std::getline(std::cin, text);
+
 bool found = false;
 std::size_t position = 0;
 for (std::size_t i = 0; i < text.size(); ++i) {
@@ -145,10 +178,32 @@ for (std::size_t i = 0; i < text.size(); ++i) {
         break;
     }
 }
+
+if (found) {
+    std::cout << "first word: " << text.substr(0, position) << "\n";
+} else {
+    std::cout << "only one word\n";
+}
 ```
+
+Input:
+
+```text
+hello world again
+```
+
+Output:
 
     Text: hello world again
     first word: hello
+
+Input:
+
+```text
+hello
+```
+
+Output:
 
     Text: hello
     only one word
@@ -169,6 +224,7 @@ A string can grow inside a loop, one character at a time. This is the
 sum pattern with text: start with an empty string, add with `+=`.
 
 ```cpp
+std::string text = "Hello, World 2024";
 std::string digits;
 std::string shout;
 for (char letter : text) {
@@ -275,10 +331,11 @@ for (int row = 1; row <= 4; ++row) {
     ***
     ****
 
-Row 1 has 1 star, row 2 has 2, and so on. The total work grows faster
-than in the grid: 1 + 2 + 3 + 4 is 10 stars for 4 rows, and 100 rows
-would take 5050. Nested loops multiply, which is worth remembering when
-the numbers get large.
+Row 1 has 1 star, row 2 has 2, and so on: 1 + 2 + 3 + 4 is 10 stars
+for 4 rows. For 100 rows it is 5050 stars, about half of a full 100 by
+100 grid with its 10000. Half is still a lot: double the rows and the
+stars become about four times as many, as in a square grid. Nested
+loops multiply, which is worth remembering when the numbers get large.
 
 ### Leaving both loops
 
@@ -310,11 +367,13 @@ it with `return`.
 ## Random numbers
 
 Games need numbers that nobody can predict. The `<random>` header splits
-the job into three parts:
+the job into three parts. Treat the first three lines below as a recipe:
+copy them as they are, and change only the name `die` and the range.
+This is `exercises/11/04-dice.cpp`:
 
 ```cpp
-std::random_device seed;
-std::mt19937 generator(seed());
+std::random_device device;
+std::mt19937 generator(device());
 std::uniform_int_distribution<int> die(1, 6);
 
 for (int i = 0; i < 5; ++i) {
@@ -326,12 +385,25 @@ One possible output:
 
     1 2 2 4 2
 
-- `std::random_device` gives a starting value, the **seed**, from the
-  operating system.
-- `std::mt19937` is the generator. It turns the seed into a long series
-  of numbers. Create it **once**, not inside the loop.
-- `std::uniform_int_distribution<int> die(1, 6)` turns those numbers
-  into values from 1 to 6, each equally likely. Both ends are included.
+- `std::random_device device;` creates a variable `device` that can ask
+  the operating system for a starting value, the **seed**. `device()`,
+  with empty parentheses, asks for one.
+- `std::mt19937 generator(device());` creates the generator. The value
+  in parentheses after the name is what it starts from, here the seed
+  from `device()`. It turns the seed into a long series of numbers.
+  Create it **once**, not inside the loop.
+- `std::uniform_int_distribution<int> die(1, 6);` creates `die`, which
+  turns those numbers into values from 1 to 6, each equally likely.
+  Both ends are included. `<int>` says which type of number it gives,
+  with the same angle brackets as `static_cast<double>` in Chapter 6.
+
+`die(generator)` gives one throw. `device`, `die` and `generator` are
+variables, yet `device()` and `die(generator)` are written like function
+calls. These types are made to be used that way: each call gives the
+next value. Creating a variable with values in parentheses after its
+name is explained with constructors in Chapter 18, and the angle
+brackets with templates in Chapter 26. Until then, the recipe is
+enough.
 
 The generator does not produce random numbers in the true sense. It
 calculates them, and the same seed always gives the same series. They

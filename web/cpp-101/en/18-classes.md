@@ -100,6 +100,19 @@ What is new:
   with a dot and can use the private members directly.
 - The names of private members end in `_`. That is a convention of this
   book, so you can tell them from parameters.
+- `Account(std::string owner) : owner_(std::move(owner)) {}` is the
+  **constructor**: it runs when an account is created, and the part
+  after the `:` gives `owner_` its first value. `explicit` in front of
+  it and `std::move` inside it are explained further down, in "The
+  constructor" and "explicit". For now, read the line as "an account is
+  created with the name of its owner".
+- The `const` after `balance()` and `owner()` promises that these
+  functions only read the account. "const member functions" below
+  explains why that matters.
+- `owner()` returns `const std::string&`, a `const` reference to the
+  member `owner_`, so the caller can read the name without a copy but
+  cannot change it through the result. That is safe here because the
+  name lives as long as the account.
 
 The only ways to change the balance are `deposit` and `withdraw`, and
 both check the amount. So the balance can never be negative. A rule that
@@ -168,8 +181,10 @@ void report(const Counter& counter) {
 
 The message needs some translation:
 
-- **`this`** is the object a member function is called on. In
-  `counter.value()`, `this` is `counter`.
+- **`this`** stands for the object a member function is called on. In
+  `counter.value()`, it stands for `counter`. Strictly, `this` is a
+  pointer to that object; Chapter 19 uses it as `*this`, and Chapter 21
+  explains pointers. For reading this message, "the object" is enough.
 - **"discards qualifiers"** means that calling the function would drop
   the `const`. The compiler cannot know that `value` only reads, because
   it was not promised. So it refuses.

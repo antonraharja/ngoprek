@@ -154,6 +154,21 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#c
 true</code></pre>
 <p><code>operator+</code> takes two points and returns a new one. It
 changes neither.</p>
+<p>The other two functions are new too. You do not have to write them
+yourself yet; each one gets its own section below:</p>
+<ul>
+<li><code>bool operator==(const Point&amp;) const = default;</code> is a
+member function inside the struct, as in Chapter 18, with
+<code>const</code> because it only reads. <code>= default</code> asks
+the compiler to write its body: two points are equal when all their
+members are. The parameter has no name, because you write no body that
+would use it. "Comparing" below says more.</li>
+<li><code>operator&lt;&lt;</code> is what
+<code>std::cout &lt;&lt; player</code> calls.
+<code>std::ostream&amp;</code> is the type of <code>std::cout</code>,
+taken and returned as a reference. "Printing" below explains it line by
+line. Until then, copy it as a pattern.</li>
+</ul>
 <p>When the compiler sees <code>player + step</code> and both are
 <code>Point</code>s, it looks for a function <code>operator+</code> that
 accepts two <code>Point</code>s, and calls it. The line means exactly
@@ -328,8 +343,7 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#
 <span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
 <span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;(as Version)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>1.10.0  1.2.5  1.9.0  (as text)
-1.2.5  1.9.0  1.10.0  (as Version)
-less: true, equal: false, greater: false</code></pre>
+1.2.5  1.9.0  1.10.0  (as Version)</code></pre>
 <p>As text, "1.10.0" comes first, because at the third character
 <code>'1'</code> is smaller than <code>'2'</code> and <code>'9'</code>.
 The rest of the text is not looked at. As a <code>Version</code>, 10 is
@@ -344,34 +358,34 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#
 <span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha<span class="op">;</span></span>
 <span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;less: &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>result <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;, equal: &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>result <span class="op">==</span> <span class="dv">0</span><span class="op">)</span></span>
 <span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>          <span class="op">&lt;&lt;</span> <span class="st">&quot;, greater: &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>result <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
-<p>The last line of the output above shows the result. You rarely write
-<code>&lt;=&gt;</code> yourself. The compiler uses it to answer
-<code>a &lt; b</code>, <code>a &gt;= b</code> and the rest. You define
-it once and get the other four.</p>
+<pre><code>less: true, equal: false, greater: false</code></pre>
+<p>You rarely write <code>&lt;=&gt;</code> yourself. The compiler uses
+it to answer <code>a &lt; b</code>, <code>a &gt;= b</code> and the rest.
+You define it once and get the other four.</p>
 <h2 id="sets-and-maps-of-your-own-type">Sets and maps of your own
 type</h2>
 <p>With an order, your type can be sorted, and it can be the key of a
 <code>std::map</code> or an element of a <code>std::set</code>. A map
 keeps its keys sorted, so it must be able to compare two keys:</p>
-<div class="sourceCode" id="cb15"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Point <span class="op">{</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> x <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> y <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> <span class="kw">operator</span><span class="op">&lt;=&gt;(</span><span class="at">const</span> Point<span class="op">&amp;)</span> <span class="at">const</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>map<span class="op">&lt;</span>Point<span class="op">,</span> <span class="bu">std::</span>string<span class="op">&gt;</span> pieces<span class="op">;</span></span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    pieces<span class="op">[{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">0</span><span class="op">}]</span> <span class="op">=</span> <span class="st">&quot;king&quot;</span><span class="op">;</span></span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    pieces<span class="op">[{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">}]</span> <span class="op">=</span> <span class="st">&quot;rook&quot;</span><span class="op">;</span></span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    pieces<span class="op">[{</span><span class="dv">3</span><span class="op">,</span> <span class="dv">0</span><span class="op">}]</span> <span class="op">=</span> <span class="st">&quot;queen&quot;</span><span class="op">;</span></span>
-<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    pieces<span class="op">[{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">}]</span> <span class="op">=</span> <span class="st">&quot;pawn&quot;</span><span class="op">;</span></span>
-<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>square<span class="op">,</span> piece<span class="op">]</span> <span class="op">:</span> pieces<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;(&quot;</span> <span class="op">&lt;&lt;</span> square<span class="op">.</span>x <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span> <span class="op">&lt;&lt;</span> square<span class="op">.</span>y <span class="op">&lt;&lt;</span> <span class="st">&quot;) &quot;</span> <span class="op">&lt;&lt;</span> piece <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> pieces<span class="op">.</span>contains<span class="op">({</span><span class="dv">3</span><span class="op">,</span> <span class="dv">0</span><span class="op">})</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Point <span class="op">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> x <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> y <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> <span class="kw">operator</span><span class="op">&lt;=&gt;(</span><span class="at">const</span> Point<span class="op">&amp;)</span> <span class="at">const</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>map<span class="op">&lt;</span>Point<span class="op">,</span> <span class="bu">std::</span>string<span class="op">&gt;</span> pieces<span class="op">;</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    pieces<span class="op">[{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">0</span><span class="op">}]</span> <span class="op">=</span> <span class="st">&quot;king&quot;</span><span class="op">;</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    pieces<span class="op">[{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">}]</span> <span class="op">=</span> <span class="st">&quot;rook&quot;</span><span class="op">;</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    pieces<span class="op">[{</span><span class="dv">3</span><span class="op">,</span> <span class="dv">0</span><span class="op">}]</span> <span class="op">=</span> <span class="st">&quot;queen&quot;</span><span class="op">;</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    pieces<span class="op">[{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">}]</span> <span class="op">=</span> <span class="st">&quot;pawn&quot;</span><span class="op">;</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>square<span class="op">,</span> piece<span class="op">]</span> <span class="op">:</span> pieces<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;(&quot;</span> <span class="op">&lt;&lt;</span> square<span class="op">.</span>x <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span> <span class="op">&lt;&lt;</span> square<span class="op">.</span>y <span class="op">&lt;&lt;</span> <span class="st">&quot;) &quot;</span> <span class="op">&lt;&lt;</span> piece <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> pieces<span class="op">.</span>contains<span class="op">({</span><span class="dv">3</span><span class="op">,</span> <span class="dv">0</span><span class="op">})</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>(0, 0) rook
 (0, 1) pawn
 (3, 0) queen
@@ -414,10 +428,10 @@ the library. The mistake is almost never there.</p>
 <p><code>std::cout &lt;&lt; point</code> calls
 <code>operator&lt;&lt;</code> with two arguments: the output and the
 point.</p>
-<div class="sourceCode" id="cb18"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ostream<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">&lt;&lt;(</span><span class="bu">std::</span>ostream<span class="op">&amp;</span> out<span class="op">,</span> <span class="at">const</span> Point<span class="op">&amp;</span> point<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out <span class="op">&lt;&lt;</span> <span class="st">&quot;(&quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>x <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>y <span class="op">&lt;&lt;</span> <span class="st">&quot;)&quot;</span><span class="op">;</span></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ostream<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">&lt;&lt;(</span><span class="bu">std::</span>ostream<span class="op">&amp;</span> out<span class="op">,</span> <span class="at">const</span> Point<span class="op">&amp;</span> point<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out <span class="op">&lt;&lt;</span> <span class="st">&quot;(&quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>x <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>y <span class="op">&lt;&lt;</span> <span class="st">&quot;)&quot;</span><span class="op">;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p><code>std::ostream</code> is the type of <code>std::cout</code>. The
 parameter is a reference, because an output cannot be copied. The
 function returns the same output, which is what makes
@@ -441,10 +455,10 @@ side, and here the left side is the output. So it is written outside the
 struct, with the output first.</p>
 <p>Here is what happens without the two <code>&amp;</code>. From
 <a class="src-link" href="../exercises/19/08-ostream-copy.cpp" target="_blank" rel="noopener"><code>exercises/19/08-ostream-copy.cpp</code></a>:</p>
-<div class="sourceCode" id="cb19"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ostream <span class="kw">operator</span><span class="op">&lt;&lt;(</span><span class="bu">std::</span>ostream out<span class="op">,</span> <span class="at">const</span> Point<span class="op">&amp;</span> point<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out <span class="op">&lt;&lt;</span> <span class="st">&quot;(&quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>x <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>y <span class="op">&lt;&lt;</span> <span class="st">&quot;)&quot;</span><span class="op">;</span></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ostream <span class="kw">operator</span><span class="op">&lt;&lt;(</span><span class="bu">std::</span>ostream out<span class="op">,</span> <span class="at">const</span> Point<span class="op">&amp;</span> point<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out <span class="op">&lt;&lt;</span> <span class="st">&quot;(&quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>x <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>y <span class="op">&lt;&lt;</span> <span class="st">&quot;)&quot;</span><span class="op">;</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>exercises/19/08-ostream-copy.cpp: In function ‘std::ostream operator&lt;&lt;(std::ostream, const Point&amp;)’:
 exercises/19/08-ostream-copy.cpp:15:53: error: use of deleted function ‘std::basic_ostream&lt;_CharT, _Traits&gt;::b...</code></pre>
 <p>A "deleted function" is one that the type forbids.
@@ -519,9 +533,14 @@ distance in x and y between <code>target</code> and
 </div>
 <div class="try-this">
 <p>In <a class="src-link" href="../exercises/19/06-map-key.cpp" target="_blank" rel="noopener"><code>exercises/19/06-map-key.cpp</code></a>, swap the order of
-<code>x</code> and <code>y</code> in the struct. Run it again and look
-at the order of the pieces. Then think about which order a chess program
-would want.</p>
+<code>x</code> and <code>y</code> in the struct. Careful: braces fill
+the members in order, so after the swap <code>{4, 0}</code> sets
+<code>y</code> to 4 and <code>x</code> to 0, and every piece moves to
+another square. To keep the squares, also write each key with names, in
+the new order of the members: <code>pieces[{.y = 0, .x = 4}]</code>, and
+the same in the <code>contains</code> call. Run it again and look at the
+order of the pieces. Then think about which order a chess program would
+want.</p>
 </div>
 <h2 id="homework">Homework</h2>
 <div class="homework">

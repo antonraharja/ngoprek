@@ -100,6 +100,19 @@ Yang baru:
   dengan titik dan bisa memakai member private secara langsung.
 - Nama member private diakhiri `_`. Itu konvensi buku ini, supaya kamu
   bisa membedakannya dari parameter.
+- `Account(std::string owner) : owner_(std::move(owner)) {}` adalah
+  **constructor**: fungsi ini berjalan saat sebuah rekening dibuat, dan
+  bagian setelah `:` memberi `owner_` nilai pertamanya. `explicit` di
+  depannya dan `std::move` di dalamnya dijelaskan lebih jauh di bawah,
+  di "Constructor" dan "explicit". Untuk sekarang, baca baris itu
+  sebagai "rekening dibuat dengan nama pemiliknya".
+- `const` setelah `balance()` dan `owner()` menjanjikan bahwa
+  fungsi-fungsi itu hanya membaca rekeningnya. "Member function const"
+  di bawah menjelaskan mengapa hal itu penting.
+- `owner()` mengembalikan `const std::string&`, sebuah reference `const`
+  ke member `owner_`, jadi pemanggilnya bisa membaca nama itu tanpa
+  salinan, tetapi tidak bisa mengubahnya lewat hasil tersebut. Itu aman
+  di sini karena namanya hidup selama rekeningnya hidup.
 
 Satu-satunya cara mengubah saldo adalah `deposit` dan `withdraw`, dan
 keduanya memeriksa jumlahnya. Jadi saldonya tidak pernah bisa negatif.
@@ -171,8 +184,11 @@ void report(const Counter& counter) {
 
 Pesan ini perlu sedikit diterjemahkan:
 
-- **`this`** adalah object tempat member function dipanggil. Di
-  `counter.value()`, `this` adalah `counter`.
+- **`this`** mewakili object tempat member function dipanggil. Di
+  `counter.value()`, `this` mewakili `counter`. Tepatnya, `this` adalah
+  pointer ke object itu; Bab 19 memakainya sebagai `*this`, dan Bab 21
+  menjelaskan pointer. Untuk membaca pesan ini, "object-nya" sudah
+  cukup.
 - **"discards qualifiers"** artinya memanggil fungsi itu akan membuang
   `const`-nya. Compiler tidak bisa tahu bahwa `value` hanya membaca,
   karena hal itu tidak dijanjikan. Jadi compiler menolak.

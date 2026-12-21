@@ -146,6 +146,7 @@ std::cout << "tea: " << stock.at("tea") << "\n";
 std::cout << "coffee: " << stock.at("coffee") << "\n";
 ```
 
+    tea: 4
     terminate called after throwing an instance of 'std::out_of_range'
       what():  map::at
 
@@ -182,6 +183,16 @@ for (const auto& [text, count] : counts) {
     std::cout << text << " " << count << "\n";
 }
 ```
+
+Ketik barisnya, lalu tekan Ctrl + D di baris kosong.
+
+Input:
+
+```text
+the cat and the dog and the bird
+```
+
+Output:
 
     the cat and the dog and the bird
     and 2
@@ -230,6 +241,15 @@ std::pair<int, int> min_and_max(int a, int b, int c) {
         }
     }
     return {low, high};
+}
+
+int main() {
+    std::pair<std::string, int> entry = {"Keiko", 88};
+    std::cout << entry.first << " scored " << entry.second << "\n";
+
+    auto [low, high] = min_and_max(7, 2, 9);
+    std::cout << "low " << low << ", high " << high << "\n";
+    return 0;
 }
 ```
 
@@ -404,7 +424,15 @@ tidak ada di kamus.
 
 Buka `exercises/15/homework/02-letter-count.cpp`. Hitung setiap huruf
 dalam satu baris, tanpa spasi, dan cetak satu bintang untuk
-masing-masing:
+masing-masing.
+
+Input:
+
+```text
+banana bread
+```
+
+Output:
 
     banana bread
     a: ****

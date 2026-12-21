@@ -12,6 +12,13 @@ read them, and which operations make sense. Because C++ knows all types
 while compiling, it can refuse a program that, for example, multiplies a
 name by a number, before that program ever runs.
 
+The chapter has five ideas you need for the rest of the book: creating a
+variable with a type and a starting value, assignment, `const`, `auto`,
+and what happens when number types do not match. Two parts only add
+detail: the section on how much memory a type uses, and calculating
+with `char` and `bool`. Both are marked; skip them on a first reading
+if the chapter feels like a lot. The homework does not need them.
+
 ## Creating variables
 
 ```cpp
@@ -77,6 +84,8 @@ send it once, near the top.
 
 ## How much memory a type uses
 
+*Detail; you can skip this section on a first reading.*
+
 `sizeof` tells how many bytes a type takes. From
 `exercises/05/05-sizes.cpp`:
 
@@ -98,13 +107,18 @@ may differ. Two things are worth noticing:
   of memory that the string manages for you. Chapter 22 calls that
   memory the heap.
 
-## A char is a number, and so is a bool
+## A char is a number
 
 A `char` is stored as a small whole number: the character's code. In
 the table that computers use for English letters, `'A'` is 65, `'B'` is
 66, and so on. `std::cout` prints a `char` as a letter, but in a
-calculation it becomes a number. From
-`exercises/05/06-char-and-bool.cpp`:
+calculation it becomes a number.
+
+### Calculating with char and bool
+
+*Detail; you can skip this section on a first reading.*
+
+From `exercises/05/06-char-and-bool.cpp`:
 
 ```cpp
 char letter = 'A';
@@ -155,6 +169,13 @@ variables, the way a formula in a spreadsheet does. From
 ```cpp
 int price = 2000;
 int total = price * 3;
+std::cout << "total " << total << "\n";
+
+price = 5000;
+std::cout << "price " << price << ", total " << total << "\n";
+
+total = price * 3;
+std::cout << "total " << total << "\n";
 ```
 
     total 6000
@@ -218,6 +239,9 @@ int c{};
 double d{};
 bool e{};
 std::string f{};
+
+std::cout << a << " " << b << " " << c << " " << d << " " << e << "\n";
+std::cout << "[" << f << "]\n";
 ```
 
     3 3 0 0 0

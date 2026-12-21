@@ -120,6 +120,8 @@ int& player = keiko;
 
 player = arif;
 player += 1;
+
+std::cout << "keiko " << keiko << ", arif " << arif << "\n";
 ```
 
     keiko 21, arif 20
@@ -175,6 +177,13 @@ int count_letter(const std::string& text, char wanted) {
         }
     }
     return count;
+}
+
+int main() {
+    std::string story = "the cat sat on the mat";
+    std::cout << count_letter(story, 't') << "\n";
+    std::cout << count_letter("tattoo", 't') << "\n";
+    return 0;
 }
 ```
 
@@ -286,6 +295,14 @@ says "this text, from here to there", whoever owns it:
 bool is_command(std::string_view text) {
     return text.starts_with('/');
 }
+
+int main() {
+    std::string typed = "/help me";
+    std::cout << std::boolalpha;
+    std::cout << is_command(typed) << "\n";
+    std::cout << is_command("hello") << "\n";
+    return 0;
+}
 ```
 
     true
@@ -336,7 +353,8 @@ the characters, and adding the `!` does not affect `line`.
 nothing, the same idea as `std::string::npos` in Chapter 7.
 
 It does not own the text. Use it for parameters. Do not keep one after
-the string it looks at is gone.
+the string it looks at is gone. The end of the next section shows what
+happens then.
 
 | You want to | Use |
 |---|---|
@@ -391,10 +409,37 @@ reference is safe, because the caller's variable still exists. A
 function that returns a reference to its own local variable is never
 safe.
 
-The same problem exists for `std::string_view`. A view of a string that
-has been destroyed is a dangling view. A view of quoted text, such as
-`first_word("single")`, is safe, because quoted text exists for the
-whole run of the program.
+The same problem exists for `std::string_view`, and here the compiler
+does not warn. A view of a string that has been destroyed is a
+**dangling view**. `make_name` returns a new string. Nothing keeps that
+string, so it is destroyed at the end of the line, and `name` is left
+looking at memory that no longer holds the text:
+
+```cpp
+std::string make_name() {
+    return "Keiko Tanaka, class 10A";
+}
+
+int main() {
+    std::string_view name = make_name();
+    std::cout << "[" << name << "]\n";
+
+    std::string kept = make_name();
+    std::string_view safe = kept;
+    std::cout << "[" << safe << "]\n";
+    return 0;
+}
+```
+
+`exercises/13/12-dangling-view.cpp` is this program. On the machine used
+for this book, the first line printed random characters followed by
+`ass 10A]`, and the random part changed on every run. The second line is
+correct, `[Keiko Tanaka, class 10A]`, because `kept` still exists while
+`safe` is used. The rule: the string must be stored in a variable that
+lives at least as long as the view.
+
+A view of quoted text, such as `first_word("single")`, is safe, because
+quoted text exists for the whole run of the program.
 
 ::: try-this
 Remove the `&` from `heal` in `exercises/13/01-copy-or-reference.cpp`
@@ -420,7 +465,8 @@ prints 100. Fix it with one character.
 
 Open `exercises/13/homework/02-right-parameter.cpp`. It works. Decide
 for each function whether its parameter type is the best choice, and
-change those that are not. The output must stay the same.
+change those that are not. If a new parameter type needs it, you may
+also change the body of the function. The output must stay the same.
 
 ### Problem 3 — Put in order
 

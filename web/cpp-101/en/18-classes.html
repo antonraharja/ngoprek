@@ -203,6 +203,21 @@ They are called with a dot and can use the private members
 directly.</li>
 <li>The names of private members end in <code>_</code>. That is a
 convention of this book, so you can tell them from parameters.</li>
+<li><code>Account(std::string owner) : owner_(std::move(owner)) {}</code>
+is the <strong>constructor</strong>: it runs when an account is created,
+and the part after the <code>:</code> gives <code>owner_</code> its
+first value. <code>explicit</code> in front of it and
+<code>std::move</code> inside it are explained further down, in "The
+constructor" and "explicit". For now, read the line as "an account is
+created with the name of its owner".</li>
+<li>The <code>const</code> after <code>balance()</code> and
+<code>owner()</code> promises that these functions only read the
+account. "const member functions" below explains why that matters.</li>
+<li><code>owner()</code> returns <code>const std::string&amp;</code>, a
+<code>const</code> reference to the member <code>owner_</code>, so the
+caller can read the name without a copy but cannot change it through the
+result. That is safe here because the name lives as long as the
+account.</li>
 </ul>
 <p>The only ways to change the balance are <code>deposit</code> and
 <code>withdraw</code>, and both check the amount. So the balance can
@@ -264,9 +279,12 @@ exercises/18/05-const-error.cpp:12:9: note:   in call to ‘int Counter::value()
       |         ^~~~~</code></pre>
 <p>The message needs some translation:</p>
 <ul>
-<li><strong><code>this</code></strong> is the object a member function
-is called on. In <code>counter.value()</code>, <code>this</code> is
-<code>counter</code>.</li>
+<li><strong><code>this</code></strong> stands for the object a member
+function is called on. In <code>counter.value()</code>, it stands for
+<code>counter</code>. Strictly, <code>this</code> is a pointer to that
+object; Chapter 19 uses it as <code>*this</code>, and Chapter 21
+explains pointers. For reading this message, "the object" is
+enough.</li>
 <li><strong>"discards qualifiers"</strong> means that calling the
 function would drop the <code>const</code>. The compiler cannot know
 that <code>value</code> only reads, because it was not promised. So it

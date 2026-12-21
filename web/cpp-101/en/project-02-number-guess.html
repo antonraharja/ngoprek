@@ -126,7 +126,14 @@ it all at once and then testing usually goes wrong. Build it in
 stages.</p>
 <h2 id="what-to-build">What to build</h2>
 <p>A game might look like this, with input such as <code>abc</code>
-handled properly:</p>
+handled properly.</p>
+<p>Input:</p>
+<pre class="text"><code>50
+abc
+25
+37
+n</code></pre>
+<p>Output:</p>
 <pre><code>I picked a number from 1 to 100. You have 7 guesses.
 Guess 1: 50
 Too high.
@@ -148,9 +155,9 @@ Again? (y/n): n</code></pre>
 <h2 id="files">Files</h2>
 <p><a class="src-link" href="../projects/02-number-guess/" target="_blank" rel="noopener"><code>projects/02-number-guess/</code></a> has <code>starter.cpp</code>,
 which picks the number, and <code>finished.cpp</code>.</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-pedantic</span> <span class="at">-o</span> number-guess projects/02-number-guess/starter.cpp</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./number-guess</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-pedantic</span> <span class="at">-o</span> number-guess projects/02-number-guess/starter.cpp</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./number-guess</span></span></code></pre></div>
 <p>The starter already creates the generator and picks
 <code>secret</code>. It also prints the secret, so that you can test
 your hints. Remove that line when the game works.</p>
@@ -188,8 +195,13 @@ each one is created. That decides a lot of the structure:</p>
 </tr>
 <tr>
 <td><code>again</code></td>
-<td>the answer to "Again?"</td>
-<td>once, before the outer loop</td>
+<td>whether to play another game</td>
+<td>once, before the outer loop, as <code>true</code></td>
+</tr>
+<tr>
+<td><code>answer</code></td>
+<td>the word typed after "Again?"</td>
+<td>at the end of each game</td>
 </tr>
 </tbody>
 </table></div>
@@ -250,13 +262,25 @@ checks, not before.</p>
 which are valid), and with Ctrl + D, which must end the program cleanly
 instead of looping.</p>
 <h3 id="step-5-play-again">Step 5: play again</h3>
-<p>Put the whole game in an outer loop that runs while the answer is
-<code>y</code>. Everything that belongs to one game moves inside it: the
-new secret, <code>used</code>, <code>found</code>, and the inner loop.
-Ask "Again?" at the very end of the outer loop.</p>
+<p>Put the whole game in an outer loop that runs while
+<code>again</code> is true. Start <code>again</code> as
+<code>true</code>, so that the first game is played. Everything that
+belongs to one game moves inside it: the new secret, <code>used</code>,
+<code>found</code>, and the inner loop. Ask "Again?" at the very end of
+the outer loop.</p>
+<p>Read the answer into a <code>std::string</code>, not a
+<code>char</code>. A <code>char</code> takes only one character: after
+<code>yes</code>, the <code>y</code> starts a new game and
+<code>es</code> is left over, so the first guess of that game reads
+<code>es</code> and prints "That is not a number". With a string, the
+whole word is read. Then look at its first character, so that
+<code>y</code>, <code>Y</code> and <code>yes</code> all mean yes, and
+drop the rest of the line with <code>ignore</code>, as in step 4. The
+read can also fail when the input ends. Handle that as in the guess
+loop: print <code>No more input.</code> and end the program.</p>
 <p>Test two games in a row. The second must have a new secret and seven
-fresh guesses. Then answer <code>n</code>, and also try Ctrl + D at the
-"Again?" question.</p>
+fresh guesses. Answer <code>yes</code> once and <code>Y</code> once,
+then <code>n</code>, and also try Ctrl + D at the "Again?" question.</p>
 <h2 id="hints">Hints</h2>
 <ul>
 <li>Two things can end the inner loop: the number was found, or the
@@ -308,8 +332,12 @@ tests one requirement:</p>
 <td>accepted, with a hint</td>
 </tr>
 <tr>
-<td><code>y</code> after a game</td>
-<td>a new game with a new secret</td>
+<td><code>y</code>, <code>Y</code> or <code>yes</code> after a game</td>
+<td>a new game with a new secret, and "Guess 1" waits for input</td>
+</tr>
+<tr>
+<td><code>n</code> after a game</td>
+<td>the program ends</td>
 </tr>
 <tr>
 <td>Ctrl + D at any question</td>

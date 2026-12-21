@@ -14,6 +14,14 @@ C++ mengetahui semua tipe saat meng-compile, compiler bisa menolak
 program yang, misalnya, mengalikan sebuah nama dengan angka, sebelum
 program itu sempat dijalankan.
 
+Bab ini punya lima gagasan yang kamu perlukan untuk sisa buku: membuat
+variabel dengan tipe dan nilai awal, assignment, `const`, `auto`, dan
+apa yang terjadi saat tipe angka tidak cocok. Dua bagian hanya menambah
+detail: bagian tentang berapa banyak memori yang dipakai sebuah tipe,
+dan berhitung dengan `char` dan `bool`. Keduanya diberi tanda; lewati
+saja pada bacaan pertama kalau bab ini terasa berat. PR-nya tidak
+memerlukan keduanya.
+
 ## Membuat variabel
 
 ```cpp
@@ -79,6 +87,8 @@ itulah file solusi di bab ini mengirimnya sekali, di dekat bagian atas.
 
 ## Berapa banyak memori yang dipakai sebuah tipe
 
+*Detail; bagian ini boleh kamu lewati pada bacaan pertama.*
+
 `sizeof` memberi tahu berapa byte yang dipakai sebuah tipe. Dari
 `exercises/05/05-sizes.cpp`:
 
@@ -100,13 +110,18 @@ lain bisa berbeda. Ada dua hal yang perlu diperhatikan:
   teksnya panjang, karakternya disimpan di bagian memori terpisah yang
   diurus oleh string itu untukmu. Bab 22 menyebut memori itu heap.
 
-## char adalah angka, begitu juga bool
+## char adalah angka
 
 `char` disimpan sebagai bilangan bulat kecil: kode karakternya. Di tabel
 yang dipakai komputer untuk huruf Inggris, `'A'` adalah 65, `'B'` adalah
 66, dan seterusnya. `std::cout` mencetak `char` sebagai huruf, tetapi di
-dalam perhitungan ia menjadi angka. Dari
-`exercises/05/06-char-and-bool.cpp`:
+dalam perhitungan ia menjadi angka.
+
+### Berhitung dengan char dan bool
+
+*Detail; bagian ini boleh kamu lewati pada bacaan pertama.*
+
+Dari `exercises/05/06-char-and-bool.cpp`:
 
 ```cpp
 char letter = 'A';
@@ -159,6 +174,13 @@ kedua variabel, seperti rumus di spreadsheet. Dari
 ```cpp
 int price = 2000;
 int total = price * 3;
+std::cout << "total " << total << "\n";
+
+price = 5000;
+std::cout << "price " << price << ", total " << total << "\n";
+
+total = price * 3;
+std::cout << "total " << total << "\n";
 ```
 
     total 6000
@@ -224,6 +246,9 @@ int c{};
 double d{};
 bool e{};
 std::string f{};
+
+std::cout << a << " " << b << " " << c << " " << d << " " << e << "\n";
+std::cout << "[" << f << "]\n";
 ```
 
     3 3 0 0 0

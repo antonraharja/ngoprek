@@ -93,13 +93,37 @@ try {
 }
 ```
 
-Output untuk tiga kali menjalankan:
+Tiga kali menjalankan, masing-masing dengan satu baris input:
+
+Input:
+
+```text
+16
+```
+
+Output:
 
     Age: 16
     Next year: 17
 
+Input:
+
+```text
+sixteen
+```
+
+Output:
+
     Age: sixteen
     That is not a number.
+
+Input:
+
+```text
+99999999999
+```
+
+Output:
 
     Age: 99999999999
     That number is too large.
@@ -110,6 +134,14 @@ tidak perlu diberi nama. Nama hanya diperlukan untuk memanggil `what()`.
 
 `std::stoi` tidak ketat, seperti yang ditunjukkan di bab ini. Berikut
 hasil menjalankannya dengan sebuah kata setelah angka:
+
+Input:
+
+```text
+16 years
+```
+
+Output:
 
     Age: 16 years
     Next year: 17
@@ -137,6 +169,14 @@ try {
     std::cout << "That is not a number.\n";
 }
 ```
+
+Input:
+
+```text
+sixteen
+```
+
+Output:
 
     Age: sixteen
     Next year: That is not a number.
@@ -323,6 +363,16 @@ yang ingin memberi pesan harus memeriksanya sendiri.
 Pengurainya punya batas. `>>` ke dalam `double` berhenti di karakter
 pertama yang tidak mungkin menjadi bagian dari angka, jadi spasi boleh
 tidak ada, dan baris kosong tidak punya angka:
+
+Input:
+
+```text
+3+4*2
+
+1 2
+```
+
+Output:
 
     > 3+4*2
     14

@@ -11,6 +11,16 @@ C++ cepat. Harganya, kamu harus tahu apa yang dilakukan instruksi itu di
 batas-batasnya: saat pembagian punya sisa, saat angka menjadi terlalu
 besar, dan saat bilangan desimal tidak bisa disimpan dengan persis.
 
+Gagasan yang kamu perlukan untuk sisa buku adalah: operator dan
+urutannya, pembagian bilangan bulat dan `static_cast`, kegunaan `%`,
+bentuk singkat seperti `+=`, fungsi-fungsi `<cmath>`, dan batas `int`
+dan `double`. Beberapa paragraf hanya menjelaskan asal sebuah aturan:
+bit di balik `^`, di balik `int` terbesar dan di balik kesalahan pada
+`double`, dan apa yang terjadi pada overflow saat optimisasi
+dinyalakan.
+Paragraf-paragraf itu diberi tanda; lewati saja pada bacaan pertama
+kalau bab ini terasa berat. PR-nya tidak memerlukannya.
+
 ## Operator
 
 ```cpp
@@ -147,6 +157,42 @@ konversi yang ditolak `static_cast`, dan sulit dicari. Buku ini memakai
 `static_cast`.
 :::
 
+### Membagi dengan nol
+
+Dari `exercises/06/15-divide-by-zero.cpp`:
+
+```cpp
+double cost = 120.0;
+double nobody = 0.0;
+std::cout << "120.0 / 0.0 = " << cost / nobody << "\n";
+
+int total = 120;
+int people = 0;
+int share = total / people;
+std::cout << "120 / 0 = " << share << "\n";
+```
+
+    120.0 / 0.0 = inf
+    Floating point exception (core dumped)
+
+- `double` yang dibagi nol memberi `inf`, singkatan dari infinity (tak
+  hingga), dan programnya berjalan terus. Angka negatif memberi `-inf`,
+  dan `0.0 / 0.0` memberi `nan`, "not a number" (bukan angka), yang
+  dicetak g++ di Linux sebagai `-nan`. Setiap perhitungan berikutnya
+  dengan nilai seperti itu memberi `inf` atau `nan` lagi, jadi nilai
+  yang salah sampai ke output.
+- Pembagian bilangan bulat dengan nol adalah undefined behaviour,
+  seperti overflow yang dibahas nanti di bab ini. Di Linux programnya
+  biasanya berhenti, seperti di sini, dan baris terakhir tidak pernah
+  dicetak. Pesannya berasal dari shell. Walaupun namanya begitu, itulah
+  yang dilaporkan Linux untuk kesalahan pembagian bilangan bulat. `%`
+  dengan nol sama saja.
+
+Kalau nolnya ditulis di kode, seperti `7 / 0`, g++ memberi warning
+`division by zero [-Wdiv-by-zero]`. Biasanya nolnya berasal dari input,
+dan saat itu tidak ada yang memperingatkanmu. Bab 9 menunjukkan cara
+memeriksa sebuah nilai sebelum membagi dengannya.
+
 ## Kegunaan %
 
 - `n % 2` bernilai 0 untuk bilangan genap.
@@ -170,6 +216,7 @@ std::cout << seconds / 60 << " min " << seconds % 60 << " s\n";
 
 int hour = 22;
 int later = (hour + 5) % 24;
+std::cout << "5 hours after 22:00 is " << later << ":00\n";
 ```
 
     17 % 2 = 1 (odd)
@@ -216,6 +263,13 @@ std::cout << "a " << a << ", b " << b << "\n";
 int c = 5;
 int d = ++c;
 std::cout << "c " << c << ", d " << d << "\n";
+
+int score = 10;
+score += 5;
+score *= 2;
+score -= 1;
+score /= 2;
+std::cout << "score " << score << "\n";
 ```
 
     a 6, b 5
@@ -227,7 +281,7 @@ lebih dulu dan memberi nilai barunya. Mencampur `++` ke dalam ekspresi
 yang lebih panjang membuat kode sulit dibaca, jadi buku ini hanya
 menulis `++x` sebagai pernyataan tersendiri.
 
-Bagian file selanjutnya memakai empat bentuk singkat berturut-turut.
+Baris-baris terakhir memakai empat bentuk singkat berturut-turut.
 Ikuti nilai `score`: 10, lalu 15, lalu 30, lalu 29, dan `29 / 2` adalah
 14 dalam bilangan bulat.
 
@@ -301,7 +355,8 @@ itu. Tulis `x * x` atau `std::pow(x, 2)`. Dari
     x * x:          25
     std::pow(x, 2): 25
 
-`^` adalah "exclusive or" (atau-eksklusif) dari bit-bitnya. 5 adalah 101
+*Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* `^`
+adalah "exclusive or" (atau-eksklusif) dari bit-bitnya. 5 adalah 101
 dalam biner dan 2 adalah 010, jadi hasilnya 111, yaitu 7. Compiler tidak
 memberi warning, karena ekspresinya sah. Artinya saja yang lain.
 
@@ -321,6 +376,12 @@ std::cout << std::boolalpha << "0.1 + 0.2 == 0.3: " << (sum == 0.3) << "\n";
     people: 8000000000
     0.1 + 0.2 == 0.3: false
 
+`==` menanyakan apakah dua nilai sama. Tanda ini terdiri dari dua tanda
+sama dengan: satu `=` saja adalah assignment dari Bab 5. Jawabannya
+sebuah `bool`, jadi dengan `std::boolalpha` jawabannya dicetak sebagai
+`true` atau `false`. Bab 7 membandingkan string dengannya, dan Bab 9
+menunjukkan semua perbandingan.
+
 **`int` punya nilai terbesar**, sekitar 2,1 miliar di sistem yang dipakai
 buku ini. Melewatinya disebut **overflow**. Untuk `int` itu undefined
 behaviour, jadi hasilnya tidak bisa dipercaya. Untuk angka yang lebih
@@ -328,7 +389,8 @@ besar pakai `std::int64_t` dari `<cstdint>`, yang mencapai sekitar 9
 kuintiliun (angka 9 diikuti 18 nol). Tanda `'` di `8'000'000'000` hanya
 membantu pembaca.
 
-Dari mana angka 2,1 miliar itu? `int` punya 32 bit. Satu bit dipakai
+*Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* Dari mana
+angka 2,1 miliar itu? `int` punya 32 bit. Satu bit dipakai
 untuk tanda, sehingga tersisa 31 untuk nilainya, dan 2 pangkat 31 adalah
 2.147.483.648. Karena 0 juga butuh salah satu nilai itu, `int` terbesar
 adalah 2.147.483.647. `std::int64_t` punya 64 bit, jadi batasnya 2
@@ -350,13 +412,16 @@ Kalau compiler bisa melihat sebuah overflow, compiler memberi warning.
 
 Nilai yang disebutnya, -2147483648, adalah hasil yang akan diberikan
 prosesor: angkanya berputar ke `int` yang paling negatif. Tetapi standar
-tidak menjanjikan itu. Karena overflow tidak terdefinisi, compiler boleh
-menganggap overflow tidak pernah terjadi dan mengoptimalkan program
-berdasarkan anggapan itu, jadi kalau optimisasi dinyalakan, perhitungan
-yang mengalami overflow bisa memberi hasil yang sama sekali tidak masuk
-akal. Kebanyakan overflow terjadi pada nilai yang tidak bisa dilihat
-compiler, seperti input, dan saat itu tidak ada warning. Satu-satunya
-perlindungan yang sungguhan adalah memilih tipe yang cukup besar.
+tidak menjanjikan itu. Kebanyakan overflow terjadi pada nilai yang tidak
+bisa dilihat compiler, seperti input, dan saat itu tidak ada warning.
+Satu-satunya perlindungan yang sungguhan adalah memilih tipe yang cukup
+besar.
+
+*Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* Karena
+overflow tidak terdefinisi, compiler boleh menganggap overflow tidak
+pernah terjadi dan mengoptimalkan program berdasarkan anggapan itu. Jadi
+kalau optimisasi dinyalakan, perhitungan yang mengalami overflow bisa
+memberi hasil yang sama sekali tidak masuk akal.
 
 **`double` tidak persis.** Tipe ini punya sekitar 16 digit penting dan
 tidak bisa menyimpan 0.1 dengan persis, sama seperti kamu tidak bisa
@@ -364,8 +429,11 @@ menulis 1/3 dengan persis dalam desimal. Jadi `0.1 + 0.2` tidak persis
 `0.3`. Ada dua kebiasaan yang mengikutinya:
 
 - Jangan membandingkan `double` dengan `==`.
-- Simpan uang sebagai bilangan bulat dari satuan terkecilnya, seperti
-  rupiah atau sen.
+- Simpan uang yang harus dijumlahkan dengan persis, seperti harga dan
+  total di sebuah struk, sebagai bilangan bulat dari satuan terkecilnya:
+  rupiah, atau sen. `double` boleh dipakai untuk perkiraan yang hanya
+  dibulatkan saat dicetak, seperti biaya bahan bakar per orang di proyek di
+  akhir bagian ini.
 
 ### Melihat kesalahan di dalam double
 
@@ -380,6 +448,11 @@ std::cout << 0.1 + 0.2 << "\n";
 
 double big = 10'000'000'000'000'000.0;
 std::cout << std::boolalpha << "big + 1 == big: " << (big + 1 == big) << "\n";
+
+int price_cents = 1999;
+int count = 3;
+int total_cents = price_cents * count;
+std::cout << "total: " << total_cents / 100 << "." << total_cents % 100 << "\n";
 ```
 
     0.1
@@ -388,18 +461,20 @@ std::cout << std::boolalpha << "big + 1 == big: " << (big + 1 == big) << "\n";
     big + 1 == big: true
     total: 59.97
 
-`double` menyimpan angka dalam biner. Dalam biner, 1/10 punya bagian
-yang berulang tanpa akhir, seperti 1/3 = 0.333... dalam desimal.
-`double` menyimpan 53 digit biner pertama dan membuang sisanya, jadi
-nilai yang tersimpan sangat dekat dengan 0.1, tetapi tidak sama.
-Kesalahan kecil di 0.1 dan 0.2 bertambah, dan jumlahnya mendarat di
-sebelah 0.3, bukan tepat di atasnya.
+Baris keempat menunjukkan batas sekitar 16 digit penting itu. 10
+kuadriliun punya 17 digit. Menambahkan 1 akan mengubah digit ke-17,
+yang tidak disimpan oleh `double`, jadi `big + 1` adalah angka yang sama
+dengan `big`.
 
-Batas yang sama menyebabkan baris keempat. 10 kuadriliun punya 17 digit.
-Menambahkan 1 akan mengubah digit ke-17, yang tidak disimpan oleh
-`double`, jadi `big + 1` adalah angka yang sama dengan `big`.
+*Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* `double`
+menyimpan angka dalam biner. Dalam biner, 1/10 punya bagian yang
+berulang tanpa akhir, seperti 1/3 = 0.333... dalam desimal. `double`
+menyimpan 53 digit biner pertama dan membuang sisanya, jadi nilai yang
+tersimpan sangat dekat dengan 0.1, tetapi tidak sama. Kesalahan kecil
+di 0.1 dan 0.2 bertambah, dan jumlahnya mendarat di sebelah 0.3, bukan
+tepat di atasnya.
 
-Untuk uang, baris-baris terakhir file itu menyimpan sen di `int`. 1999
+Untuk uang, baris-baris terakhir menyimpan sen di `int`. 1999
 sen dikali 3 tepat 5997 sen. `/ 100` memberi 59 dan `% 100` memberi 97.
 Masih ada satu celah: 5 sen akan dicetak sebagai `.5`, bukan `.05`.
 Bab 8 menunjukkan cara mencetak angka dengan jumlah digit yang tetap.

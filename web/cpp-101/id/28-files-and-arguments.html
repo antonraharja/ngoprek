@@ -262,6 +262,15 @@ Kalau ada satu baris yang rusak, hanya baris itu yang hilang. Kalau
 seluruh file dibaca dengan
 <code>file &gt;&gt; name &gt;&gt; score</code>, semua yang ada setelah
 kesalahan pertama akan hilang.</p>
+<p><code>std::istringstream</code>, dari header
+<code>&lt;sstream&gt;</code>, adalah input stream yang membaca dari
+sebuah string, bukan dari keyboard atau file.
+<code>std::istringstream fields(line);</code> membuat stream yang
+menyimpan salinan <code>line</code>. Setelah itu,
+<code>fields &gt;&gt; name &gt;&gt; score</code> bekerja persis seperti
+<code>std::cin &gt;&gt; name &gt;&gt; score</code>, dan gagal dengan
+cara yang sama kalau teksnya tidak cocok. Program memerlukan
+<code>#include &lt;sstream&gt;</code> untuknya.</p>
 <p><code>while (std::getline(file, line))</code> bekerja karena
 <code>std::getline</code> mengembalikan stream-nya, dan stream di dalam
 kondisi bernilai benar selama ia dalam keadaan baik. Di akhir file,
@@ -315,6 +324,24 @@ saja, jadi ronde berikutnya membaca baris berikutnya. Setiap baris
 mendapat <code>fields</code> baru, jadi kegagalannya tidak terbawa.</p>
 <p>Pesan seperti <code>scores.txt:3:</code> menyebutkan file dan
 barisnya, persis seperti yang dilakukan compiler.</p>
+<div class="warn">
+<p>File yang ditulis oleh editor di Windows bisa mengakhiri setiap baris
+dengan dua karakter, <code>\r\n</code>, bukan <code>\n</code>.
+<code>std::getline</code> hanya membuang <code>\n</code>, jadi setiap
+<code>line</code> berakhir dengan <code>\r</code> yang tidak terlihat.
+<code>&gt;&gt;</code> memperlakukannya seperti spasi, jadi
+<code>02-read.cpp</code> tetap bekerja, tetapi
+<code>parse_int("12000\r")</code> dari Bab 27 tidak mengembalikan
+apa-apa, dan membandingkan <code>line</code> dengan
+<code>"Keiko 88"</code> memberi <code>false</code>. Laporan CSV di PR
+kemudian melewati setiap baris file seperti itu sebagai baris rusak.
+<code>cat -A scores.txt</code> menampilkan <code>\r</code> sebagai
+<code>^M</code> sebelum <code>$</code> yang menandai akhir setiap baris.
+Di VS Code, status bar menampilkan <code>CRLF</code> atau
+<code>LF</code> untuk file yang sedang dibuka; klik, pilih
+<code>LF</code>, lalu simpan. File yang kamu buat di terminal WSL atau
+di VS Code yang terhubung ke WSL sudah memakai <code>LF</code>.</p>
+</div>
 <h3 id="cara-lain-dan-kenapa-tidak">Cara lain, dan kenapa tidak</h3>
 <p><a class="src-link" href="../exercises/28/07-read-words.cpp" target="_blank" rel="noopener"><code>exercises/28/07-read-words.cpp</code></a> membaca file yang sama
 tanpa memakai baris:</p>
@@ -443,8 +470,9 @@ argument: 3</code></pre>
 <p><code>argc</code> adalah jumlah kata, termasuk nama programnya.
 <code>argv</code> menyimpan kata-kata itu, dalam bentuk lama dari C.
 Baris pertama program menaruh semuanya kecuali nama program ke dalam
-vector berisi string, dan sejak itu kamu bisa melupakan
-<code>argc</code> dan <code>argv</code>.</p>
+vector berisi string, dan sejak itu program bekerja dengan vector
+tersebut. <code>argv[0]</code> tetap berguna untuk pesan, seperti yang
+ditunjukkan tool lengkap di bawah.</p>
 <p>Untuk <code>./arguments one "two words" 3</code>, program
 menerima:</p>
 <div class="table-wrap"><table>
@@ -712,12 +740,14 @@ kalau tidak, dan 2 kalau terjadi error.</p>
 <code>notes.txt</code>. <code>./notes</code> tanpa argumen mencetak
 semua catatan.</p>
 <h3 id="tantangan--laporan-csv">Tantangan — Laporan CSV</h3>
-<p>Buka <a class="src-link" href="../exercises/28/homework/04-csv.cpp" target="_blank" rel="noopener"><code>exercises/28/homework/04-csv.cpp</code></a>. File
-<a class="src-link" href="../exercises/28/homework/sales.csv" target="_blank" rel="noopener"><code>exercises/28/homework/sales.csv</code></a> berisi produk, jumlah, dan
-harga di setiap barisnya, setelah baris pertama yang berisi nama kolom.
-Cetak total untuk setiap produk. Laporkan baris yang rusak beserta
-nomornya, lalu lanjutkan. <code>std::getline(in, text, ',')</code>
-membaca sampai koma berikutnya.</p>
+<p>Buka <a class="src-link" href="../exercises/28/homework/04-csv.cpp" target="_blank" rel="noopener"><code>exercises/28/homework/04-csv.cpp</code></a>.
+<code>./csv FILE</code> membaca file seperti
+<a class="src-link" href="../exercises/28/homework/sales.csv" target="_blank" rel="noopener"><code>exercises/28/homework/sales.csv</code></a>, yang berisi produk,
+jumlah, dan harga di setiap barisnya, setelah baris pertama yang berisi
+nama kolom. Cetak total untuk setiap produk. Laporkan baris yang rusak
+beserta nomornya, lalu lanjutkan.
+<code>std::getline(in, text, ',')</code> membaca sampai koma
+berikutnya.</p>
 </div>
 <p>Macet atau sudah selesai? Buka <a
 href="28-files-and-arguments-solutions.html">halaman solusi PR</a>.</p>

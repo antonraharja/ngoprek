@@ -12,6 +12,8 @@ tantangannya.
 sudah punya yang siap pakai, yaitu `std::greater()` dari `<functional>`.
 
 ```cpp
+std::vector<int> scores = {72, 95, 58, 88, 61};
+
 std::ranges::sort(scores, std::greater());
 for (int score : scores | std::views::take(3)) {
     std::cout << score << " ";
@@ -68,6 +70,15 @@ bool is_strong(const std::string& password) {
     return password.size() >= 8 && std::ranges::any_of(password, is_digit) &&
            std::ranges::none_of(password, is_space);
 }
+
+int main() {
+    std::cout << std::boolalpha;
+    std::cout << is_strong("dragon77") << "\n";
+    std::cout << is_strong("dragonfly") << "\n";
+    std::cout << is_strong("dragon 77") << "\n";
+    std::cout << is_strong("d7") << "\n";
+    return 0;
+}
 ```
 
     true
@@ -121,9 +132,13 @@ Yang pertama menghitung elemen yang cocok dengan sebuah kondisi:
 menjumlahkannya: `accumulate`. Setiap nama itu adalah sebuah algoritma.
 
 ```cpp
+std::vector<int> ages = {15, 12, 18, 21, 9};
+
 auto adults = std::ranges::count_if(ages, [](int age) { return age >= 18; });
 int youngest = std::ranges::min(ages);
 int sum = std::accumulate(ages.begin(), ages.end(), 0);
+
+std::cout << adults << " " << youngest << " " << sum << "\n";
 ```
 
     2 9 75
@@ -168,6 +183,12 @@ tingkat. Pertama menurut jumlah, yang tertinggi dulu. Hanya kalau
 jumlahnya sama, menurut kata.
 
 ```cpp
+std::map<std::string, int> counts;
+std::string word;
+while (std::cin >> word) {
+    ++counts[word];
+}
+
 std::vector<std::pair<std::string, int>> entries(counts.begin(), counts.end());
 std::ranges::sort(entries, [](const auto& a, const auto& b) {
     if (a.second != b.second) {
@@ -180,6 +201,16 @@ for (const auto& [text, count] : entries | std::views::take(3)) {
     std::cout << text << " " << count << "\n";
 }
 ```
+
+Ketik barisnya, lalu tekan Ctrl + D di baris kosong.
+
+Input:
+
+```text
+the cat and the dog and the bird
+```
+
+Output:
 
     the cat and the dog and the bird
     the 3
@@ -211,6 +242,14 @@ std::ranges::stable_sort(entries, [](const auto& a, const auto& b) {
     return a.second > b.second;
 });
 ```
+
+Input:
+
+```text
+the cat and the dog and the bird
+```
+
+Output:
 
     the cat and the dog and the bird
     the 3

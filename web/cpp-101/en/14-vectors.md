@@ -65,17 +65,28 @@ empty vector: there is no last element to remove or read.
 There are several ways to start a vector, and one of them is a trap:
 
 ```cpp
-std::vector<int> empty;
-std::vector<int> listed = {4, 8, 15};
-std::vector<int> zeros(4);
-std::vector<int> sevens(3, 7);
-std::vector<int> braces{3, 7};
+void print(const std::string& label, const std::vector<int>& numbers) {
+    std::cout << label << " (" << numbers.size() << "):";
+    for (int number : numbers) {
+        std::cout << " " << number;
+    }
+    std::cout << "\n";
+}
 
-print("empty", empty);
-print("listed", listed);
-print("zeros", zeros);
-print("sevens", sevens);
-print("braces", braces);
+int main() {
+    std::vector<int> empty;
+    std::vector<int> listed = {4, 8, 15};
+    std::vector<int> zeros(4);
+    std::vector<int> sevens(3, 7);
+    std::vector<int> braces{3, 7};
+
+    print("empty", empty);
+    print("listed", listed);
+    print("zeros", zeros);
+    print("sevens", sevens);
+    print("braces", braces);
+    return 0;
+}
 ```
 
     empty (0):
@@ -145,8 +156,9 @@ first change, from 0 to 1, had nothing to move: five moves in all. Most
 You do not need to manage this. It explains two things, though. First,
 `push_back` is fast on average even though it sometimes copies
 everything. Second, after the vector moves, anything that pointed into
-the old block points to memory that was given back. Chapter 24 shows
-what happens then. For now: do not add to a vector while a loop is
+the old block points to memory that was given back. Chapter 21 explains
+which references are affected, and Chapter 24 shows what happens when
+one is used. For now: do not add to a vector while a loop is
 going over it.
 
 ## Adding and removing in the middle
@@ -190,6 +202,8 @@ Use a range-based `for`, and decide between copy and reference just as
 for parameters:
 
 ```cpp
+std::vector<int> prices = {100, 250, 80};
+
 for (int price : prices) {
     price *= 2;
 }
@@ -273,7 +287,29 @@ double average(const std::vector<double>& values) {
     }
     return sum / static_cast<double>(values.size());
 }
+
+int main() {
+    std::vector<double> temperatures;
+    double value = 0;
+    while (std::cin >> value) {
+        temperatures.push_back(value);
+    }
+    std::cout << std::format("{} values, average {:.1f}\n",
+                             temperatures.size(), average(temperatures));
+    return 0;
+}
 ```
+
+Type the values, then press Ctrl + D on an empty line to end the input,
+as in Chapter 10.
+
+Input:
+
+```text
+30.5 32 29
+```
+
+Output:
 
     30.5 32 29
     3 values, average 30.5
@@ -282,12 +318,23 @@ Always think of the empty vector. Here it would divide by zero.
 
 The loop in `main` reads until `std::cin >> value` fails. That happens
 at the end of the input, but also at the first thing that is not a
-number. Both stop the loop, and the values read so far are kept:
+number. Both stop the loop, and the values read so far are kept.
+
+Input:
+
+```text
+30 31 x
+```
+
+Output:
 
     30 31 x
     2 values, average 30.5
 
-With no values at all, `average` returns 0 instead of dividing by zero:
+With no values at all, `average` returns 0 instead of dividing by zero.
+Press Ctrl + D at once, without typing a value.
+
+Output:
 
     0 values, average 0.0
 
@@ -322,6 +369,20 @@ std::vector<int> squares(int count) {
         result.push_back(i * i);
     }
     return result;
+}
+
+int main() {
+    std::vector<int> numbers = {1, 2, 3};
+    add_copy(numbers);
+    std::cout << "after add_copy: " << numbers.size() << " elements\n";
+    add(numbers);
+    std::cout << "after add: " << numbers.size() << " elements, total " << total(numbers) << "\n";
+
+    for (int square : squares(5)) {
+        std::cout << square << " ";
+    }
+    std::cout << "\n";
+    return 0;
 }
 ```
 
