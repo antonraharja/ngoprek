@@ -263,7 +263,7 @@ Most starters already have the three parts and one placeholder line,
 `fmt.Println("TODO: replace this line")`. They run as they are and print
 that line. Replace it with your own code. The placeholder is there because
 Go refuses to compile a file that imports `fmt` without using it. Chapter
-08 explains this.
+8 explains this.
 
 ::: homework
 ### Problem 1 — Greet yourself

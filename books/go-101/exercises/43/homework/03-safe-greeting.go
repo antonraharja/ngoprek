@@ -2,8 +2,8 @@
 //
 // GET /greet?name=Keiko shows "Hello, Keiko!" on an HTML page. Use a template,
 // so that a name such as <b>Keiko</b> shows up as text and not as bold. Check it
-// with curl.exe, and look for &lt; in the reply. A missing or empty name replies
-// with status 400.
+// with curl.exe (curl on Ubuntu), and look for &lt; in the reply. A missing or empty
+// name replies with status 400.
 //
 // Run with: go run exercises/43/homework/03-safe-greeting.go
 

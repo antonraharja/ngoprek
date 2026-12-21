@@ -355,4 +355,4 @@ tie-break puts them in alphabetical order, so the output is the same on every ru
 You can now spot a data race, protect shared data with a mutex inside a struct, and
 spread work over a fixed number of workers. One question is left: how do you stop
 goroutines that are taking too long, or when the user has had enough? The next chapter,
-**select, timeouts and context**, answers it.
+**select and timeouts**, and Chapter 39a after it, answer it.

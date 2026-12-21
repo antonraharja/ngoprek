@@ -370,3 +370,5 @@ lain juga.
 :::
 
 Buntu atau sudah selesai? Buka [halaman solusi PR](47b-shipping-solutions.html).
+
+Itulah akhir Bab 47. Bab berikutnya adalah [Bab 48 — Menyusun program yang lebih besar](48-structuring-a-program.html).

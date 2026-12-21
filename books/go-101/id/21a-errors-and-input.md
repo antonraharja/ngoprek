@@ -436,7 +436,7 @@ cara gagal:
 - Kalau PIN-nya tidak tepat 4 karakter, fungsi ini mengembalikan error dari `fmt.Errorf`
   yang memuat panjangnya: `PIN must have 4 digits, not 2`.
 - Kalau `strconv.Atoi` tidak bisa mengubahnya, fungsi ini mengembalikan
-  `PIN must contain only digits`, dari `errors.New`.
+  `PIN must be a number`, dari `errors.New`.
 
 Selain itu, fungsi ini mengembalikan `nil`. Periksa `"1234"`, `"12"`, dan `"12ab"`, lalu
 cetak `<pin>: OK` atau `<pin>: <error-nya>` untuk masing-masing.
@@ -453,3 +453,5 @@ mencetak hasilnya. Panggil `report` dengan `"85"`, `"abc"`, dan `"150"`.
 :::
 
 Buntu atau sudah selesai? Buka [halaman solusi PR](21a-errors-and-input-solutions.html).
+
+Itulah akhir Bab 21. Bab berikutnya adalah [Bab 22 — Slice](22-slices.html).

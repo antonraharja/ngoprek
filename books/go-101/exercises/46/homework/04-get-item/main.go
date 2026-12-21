@@ -4,7 +4,7 @@
 //   go run . get 4
 //   4: Soap, quantity 3
 // Write the client's Get method in client.go, then the get case in run here,
-// then TestGet and TestGetNotFound in client_test.go. Start the Chapter 45
+// then TestGet and TestGetNotFound in client_test.go. Start the Chapter 45a
 // items server first, in another terminal, to try the command.
 //
 // Run from this folder:

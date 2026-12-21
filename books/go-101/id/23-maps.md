@@ -226,6 +226,13 @@ func main() {
 }
 ```
 
+::: try-this
+Buka `exercises/23/01-map.go`. Tambahkan key `"xp"` dengan nilai `250`, dan hapus
+`"mana"`. Jalankan lagi: loop terurut di bagian akhir menampilkan key yang baru tanpa
+perubahan lain. Lalu cari `"coins"` dengan bentuk `v, ok` dan cetak kedua nilainya. Key itu
+sudah dihapus, jadi hasilnya `0 false`.
+:::
+
 ## Map bersarang
 
 Nilai map bisa berupa map lain, atau slice. Tipenya menyatakan hal itu:

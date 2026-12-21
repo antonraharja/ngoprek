@@ -371,3 +371,5 @@ file-file skor dan melaporkan setiap baris yang salah di setiap file, dikumpulka
 :::
 
 Buntu atau sudah selesai? Buka [halaman solusi PR](33a-error-types-solutions.html).
+
+Itulah akhir Bab 33. Bab berikutnya adalah [Bab 34 — Testing dengan go test](34-testing.html).

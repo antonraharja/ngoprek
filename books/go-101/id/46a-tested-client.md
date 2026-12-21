@@ -57,7 +57,7 @@ Tanpa argumen, program ini memeriksa lima URL di komputermu sendiri:
 go run exercises/46/04-check-urls.go
 ```
 
-Waktunya berbeda di setiap kali jalan.
+Waktunya berbeda di setiap kali jalan, dan di komputermu bisa jauh lebih lama.
 
 Output:
 
@@ -322,3 +322,5 @@ sebuah item, dan satu di mana fake server menjawab 404 dengan pesan error.
 :::
 
 Buntu atau sudah selesai? Buka [halaman solusi PR](46a-tested-client-solutions.html).
+
+Itulah akhir Bab 46. Bab berikutnya adalah [Bab 47 — Logging dan pengaturan](47-logging-config-shipping.html).

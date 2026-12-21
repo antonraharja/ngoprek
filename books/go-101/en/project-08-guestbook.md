@@ -170,7 +170,8 @@ any other folder gives this.
 
 Output:
 
-    Could not read the template: open templates/home.html: The system cannot find the path specified.    Run this program from its own folder, and check the template.
+    Could not read the template: open templates/home.html: The system cannot find the path specified.
+    Run this program from its own folder, and check the template.
 
 On Ubuntu, the first line ends in `no such file or directory`.
 

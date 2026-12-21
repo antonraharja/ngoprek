@@ -59,7 +59,7 @@ With no arguments, it checks five URLs on your own computer:
 go run exercises/46/04-check-urls.go
 ```
 
-The times differ on every run.
+The times differ on every run, and on your computer they can be much longer.
 
 Output:
 
@@ -338,3 +338,5 @@ replies 404 with an error message.
 :::
 
 Stuck or done? Open the [homework solutions page](46a-tested-client-solutions.html).
+
+That is the end of Chapter 46. The next chapter is [Chapter 47 — Logging and settings](47-logging-config-shipping.html).

@@ -292,8 +292,9 @@ di sana untuk membukanya, dan klik sebuah file untuk membukanya di editor.
 
 Setiap bab yang punya kode mendapat folder tersendiri di bawah `exercises/`,
 **diberi nomor sesuai bab**: kode Bab 7 ada di `exercises/07/`, Bab 20 ada di
-`exercises/20/`, dan seterusnya. (Bagian 1 semuanya di atas kertas, jadi kode
-dimulai dari Bab 7.) Mini-proyek ada terpisah di `projects/`.
+`exercises/20/`, dan seterusnya. (Bagian 1 semuanya di atas kertas dan Bab 6
+adalah persiapan, jadi kode dimulai dari Bab 7.) Mini-proyek ada terpisah di
+`projects/`.
 
 Folder setiap bab menyimpan tiga jenis file:
 

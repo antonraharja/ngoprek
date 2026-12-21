@@ -367,3 +367,5 @@ exit with `0`, `1` or `2`. Try it on `exercises/33/homework/messy-scores.txt`.
 :::
 
 Stuck or done? Open the [homework solutions page](33a-error-types-solutions.html).
+
+That is the end of Chapter 33. The next chapter is [Chapter 34 — Testing with go test](34-testing.html).

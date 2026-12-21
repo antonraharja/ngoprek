@@ -131,7 +131,7 @@ func checkPIN(pin string) error {
 	}
 	_, err := strconv.Atoi(pin)
 	if err != nil {
-		return errors.New("PIN must contain only digits")
+		return errors.New("PIN must be a number")
 	}
 	return nil
 }
@@ -148,7 +148,7 @@ func report(pin string) {
 func main() {
 	report("1234") // 1234: OK
 	report("12")   // 12: PIN must have 4 digits, not 2
-	report("12ab") // 12ab: PIN must contain only digits
+	report("12ab") // 12ab: PIN must be a number
 }
 ```
 
@@ -156,7 +156,7 @@ Output:
 
     1234: OK
     12: PIN must have 4 digits, not 2
-    12ab: PIN must contain only digits
+    12ab: PIN must be a number
 
 **Common mistakes.**
 
@@ -166,6 +166,9 @@ Output:
   `errors.New` takes only a message, so Go stops with
   `too many arguments in call to errors.New`. Use `fmt.Errorf` to put a value in
   the message.
+- Expecting `strconv.Atoi` to reject everything that is not a digit. It accepts
+  a leading `+` or `-`, so `"+123"` passes as a good PIN. That is why the
+  message says that the PIN must be a number, not that it holds only digits.
 
 ## Challenge — Percent
 

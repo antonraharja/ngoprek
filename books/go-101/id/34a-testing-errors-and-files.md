@@ -111,8 +111,13 @@ menemukan `ErrOutOfRange` di dalamnya. Kamu bisa saja membandingkan teks error-n
 test-nya lalu rusak setiap kali ada yang mengubah kata-kata pesannya. Sentinel itulah yang
 diperiksa pemanggil, jadi itu juga yang diperiksa test.
 
-Sekarang rusak `Parse`: hapus baris dengan `strings.TrimSuffix`, lalu jalankan `go test` dari
-foldernya.
+Sekarang rusak `Parse`: hapus baris dengan `strings.TrimSuffix`. Lalu masuk ke foldernya dari
+folder `Go`-mu, dan jalankan test-nya:
+
+```bash
+cd exercises/34/examples/03-testing-errors
+go test
+```
 
 Output:
 
@@ -218,7 +223,13 @@ func TestLoadMissingFile(t *testing.T) {
 - `TestLoadMissingFile` memakai nama di dalam folder kosong, jadi filenya pasti tidak ada.
   Pemeriksaan `os.ErrNotExist` sama dengan yang di Bab 31.
 
-Jalankan dari foldernya:
+Kembali dulu ke folder `Go`-mu. `03-testing-errors` berada empat tingkat di bawah:
+
+```bash
+cd ../../../..
+```
+
+Lalu jalankan dari folder contoh ini:
 
 ```bash
 cd exercises/34/examples/04-temp-dir
@@ -316,3 +327,5 @@ dan cari tahu baris mana yang tidak dicapai test mana pun, dengan halaman cakupa
 :::
 
 Buntu atau sudah selesai? Buka [halaman solusi PR](34a-testing-errors-and-files-solutions.html).
+
+Itulah akhir Bab 34. Bab berikutnya adalah [Bab 35 — Waktu dan tanggal](35-time-and-dates.html).

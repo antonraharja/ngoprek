@@ -1,4 +1,4 @@
-// Chapter 39 example: the worker pool from Chapter 38, with a time limit. When
+// Chapter 39a example: the worker pool from Chapter 38, with a time limit. When
 // the time is up, the sender stops sending, and each worker stops, even in the
 // middle of a job.
 // Run with: go run exercises/39/07-pool-with-context.go

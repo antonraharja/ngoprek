@@ -270,3 +270,5 @@ tambahkan test dengan store yang `Add`-nya selalu gagal: API harus menjawab 500 
 :::
 
 Buntu atau sudah selesai? Buka [halaman solusi PR](48a-interfaces-and-a-thin-main-solutions.html).
+
+Itulah akhir Bab 48. Berikutnya adalah [Proyek akhir: Pencatat Pengeluaran](project-09-expense-tracker.html).

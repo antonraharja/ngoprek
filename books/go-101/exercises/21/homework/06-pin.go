@@ -3,7 +3,7 @@
 // Define checkPIN(pin string) error. It returns:
 //   - an error made with fmt.Errorf, "PIN must have 4 digits, not <n>", when
 //     the PIN does not have exactly 4 characters;
-//   - an error made with errors.New, "PIN must contain only digits", when
+//   - an error made with errors.New, "PIN must be a number", when
 //     strconv.Atoi cannot convert it;
 //   - nil when the PIN is good.
 //

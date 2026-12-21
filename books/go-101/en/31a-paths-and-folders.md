@@ -302,3 +302,5 @@ the largest file. Print the three results.
 :::
 
 Stuck or done? Open the [homework solutions page](31a-paths-and-folders-solutions.html).
+
+That is the end of Chapter 31. The next chapter is [Chapter 32 — Command-line arguments](32-command-line-arguments.html).

@@ -15,9 +15,10 @@ up again and again:
 - How does the caller find out what *kind* of error it got, to decide what to do?
 - Which function should print the error, and which should only pass it on?
 
-This chapter answers the first two, with wrapping and sentinel errors. Chapter 33a
-answers the other two, and ends with the tidy way to turn an error into a message and
-an exit code that Chapter 32 promised.
+This chapter answers the first two with wrapping, and starts on the third with
+sentinel errors. Chapter 33a finishes the third with error types of your own, answers
+the fourth, and ends with the tidy way to turn an error into a message and an exit code
+that Chapter 32 promised.
 
 ## An error should say what and where
 

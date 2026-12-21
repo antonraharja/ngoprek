@@ -89,7 +89,7 @@ go run .
 Untuk menjalankan versi yang sudah selesai:
 
 ```bash
-cd projects/05-inventory/finished
+cd ../finished
 go run .
 ```
 

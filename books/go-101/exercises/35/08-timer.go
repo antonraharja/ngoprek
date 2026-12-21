@@ -1,4 +1,4 @@
-// Chapter 35 example: a duration flag and time.Sleep.
+// Chapter 35a example: a duration flag and time.Sleep.
 // Run with: go run exercises/35/08-timer.go -wait 2s
 
 package main

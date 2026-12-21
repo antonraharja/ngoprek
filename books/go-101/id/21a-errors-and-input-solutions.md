@@ -130,7 +130,7 @@ func checkPIN(pin string) error {
 	}
 	_, err := strconv.Atoi(pin)
 	if err != nil {
-		return errors.New("PIN must contain only digits")
+		return errors.New("PIN must be a number")
 	}
 	return nil
 }
@@ -147,7 +147,7 @@ func report(pin string) {
 func main() {
 	report("1234") // 1234: OK
 	report("12")   // 12: PIN must have 4 digits, not 2
-	report("12ab") // 12ab: PIN must contain only digits
+	report("12ab") // 12ab: PIN must be a number
 }
 ```
 
@@ -155,7 +155,7 @@ Output:
 
     1234: OK
     12: PIN must have 4 digits, not 2
-    12ab: PIN must contain only digits
+    12ab: PIN must be a number
 
 **Kesalahan umum.**
 
@@ -164,6 +164,9 @@ Output:
 - Menulis `errors.New("PIN must have 4 digits, not %d", len(pin))`. `errors.New` hanya
   menerima pesan, jadi Go berhenti dengan `too many arguments in call to errors.New`. Pakai
   `fmt.Errorf` untuk memasukkan nilai ke dalam pesan.
+- Mengira `strconv.Atoi` menolak semua yang bukan digit. Fungsi ini menerima `+` atau `-`
+  di depan, jadi `"+123"` lolos sebagai PIN yang baik. Itulah sebabnya pesannya mengatakan
+  bahwa PIN harus berupa angka, bukan bahwa PIN hanya berisi digit.
 
 ## Tantangan — Persen
 

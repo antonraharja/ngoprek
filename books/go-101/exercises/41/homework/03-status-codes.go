@@ -5,7 +5,8 @@
 //   GET  /gone   replies with http.NotFound
 //   GET  /locked replies with http.Error, the text "Locked." and status 403
 //
-// Check the status of each one with curl.exe -i, as the chapter shows.
+// Check the status of each one with curl.exe -i (curl -i on Ubuntu), as the chapter
+// shows.
 //
 // Run with: go run exercises/41/homework/03-status-codes.go
 

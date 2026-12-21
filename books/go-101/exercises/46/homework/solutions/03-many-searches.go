@@ -1,6 +1,6 @@
 // Homework 46a, problem 1: Many searches at once. Solution.
 //
-// Start the Chapter 45 items server first, in another terminal:
+// Start the Chapter 45a items server first, in another terminal:
 //   cd exercises/45/03-items-api
 //   go run .
 //

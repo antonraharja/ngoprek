@@ -294,7 +294,7 @@ a folder there to open it, and click a file to open it in the editor.
 Every chapter with code gets a matching folder under `exercises/`,
 **numbered to match the chapter**: Chapter 7's code is in
 `exercises/07/`, Chapter 20's is in `exercises/20/`, and so on. (Part 1
-is all on paper, so the code begins at Chapter 7.) The mini-projects are
+is all on paper and Chapter 6 is setup, so the code begins at Chapter 7.) The mini-projects are
 separate, in `projects/`.
 
 Each chapter's folder holds three kinds of file:

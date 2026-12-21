@@ -10,7 +10,7 @@ kamu menekan Ctrl+C, output yang ditampilkan adalah salah satu kemungkinan hasil
 berhenti ketika context itu selesai.
 
 **Cara berpikir.** Tiga perubahan, masing-masing dari bab tadi. Flag-nya adalah
-`flag.Duration`, seperti di Bab 35. Context-nya berasal dari `context.WithTimeout`, dengan
+`flag.Duration`, seperti di Bab 35a. Context-nya berasal dari `context.WithTimeout`, dengan
 `defer cancel()` tepat sesudahnya. Dan `download` menerima `ctx` sebagai parameter
 pertamanya, dan `time.Sleep`-nya menjadi `select` antara `ctx.Done()` dan `time.After`,
 persis seperti `countSlowly` di `exercises/39/05-with-timeout.go`. Error-nya ditulis ke

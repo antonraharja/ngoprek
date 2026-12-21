@@ -232,7 +232,7 @@ type listPage struct {
   slices, the empty value counts as false, so `{{if .Error}}` asks whether there is an
   error message to show.
 
-Both routes in this program use the same template. Blank lines are left out here:
+Both routes in this program use the same template. Only the heading and the list are shown, without blank lines:
 
 Windows:
 

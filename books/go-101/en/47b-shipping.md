@@ -398,3 +398,5 @@ run it from there, and build a version for the other system too.
 :::
 
 Stuck or done? Open the [homework solutions page](47b-shipping-solutions.html).
+
+That is the end of Chapter 47. The next chapter is [Chapter 48 — Structuring a larger program](48-structuring-a-program.html).

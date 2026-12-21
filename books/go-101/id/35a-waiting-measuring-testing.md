@@ -33,6 +33,12 @@ Baris kedua muncul dua detik sesudah yang pertama. `flag.Duration` membaca nilai
 `time.ParseDuration`, jadi `-wait "2 seconds"` ditolak dengan bantuan yang sama seperti
 `-times abc` di Bab 32.
 
+::: try-this
+Jalankan `exercises/35/08-timer.go` dengan `-wait 1500ms`, lalu dengan `-wait 1m` dan tekan
+Ctrl+C sebelum satu menit lewat. Bagaimana program mencetak 1500 milidetik? Lalu jalankan
+dengan `-wait "2 seconds"` dan baca bantuan yang dicetaknya.
+:::
+
 ## Mengukur
 
 Untuk mengetahui berapa lama sebuah pekerjaan, catat waktunya sebelum mulai, lalu tanyakan
@@ -74,6 +80,12 @@ Hitungannya selalu sama. Waktunya berbeda di setiap kali jalan, dan di setiap ko
   dibaca.
 - `2_000_000` adalah dua juta. Go membolehkan `_` di antara digit supaya angka panjang mudah
   dibaca. Tanda itu tidak mengubah apa pun.
+
+::: try-this
+Di `exercises/35/09-measure.go`, hitung bilangan prima di bawah satu juta saja, dan jalankan
+beberapa kali. Apakah waktunya menjadi setengah? Lalu bulatkan ke `100*time.Millisecond` dan
+bandingkan baris `Rounded:` dari beberapa kali jalan.
+:::
 
 ## Men-test kode yang memakai jam
 
@@ -166,6 +178,12 @@ waktunya. Test-nya lulus di jam berapa pun, dan memang itulah intinya. Kembali d
 Daftar tugas di mini-proyek bekerja dengan cara yang sama. Package `tasks`-nya tidak pernah
 memanggil `time.Now()`. `main.go` yang memanggilnya, lalu memberikan waktunya.
 
+::: try-this
+Di `exercises/35/10-greeting/greeting/greeting.go`, ubah `hour < 12` menjadi `hour <= 12`,
+lalu jalankan `go test ./...` di folder module-nya. Baris mana yang gagal, dan apa kata
+pesannya? Kembalikan baris itu seperti semula sesudahnya.
+:::
+
 ## PR
 
 Starter PR ada di `exercises/35/homework/`. Dua soalnya adalah file tunggal yang dijalankan
@@ -218,3 +236,5 @@ jadi tulis kasus terakhir itu sebagai fungsi test tersendiri.
 :::
 
 Buntu atau sudah selesai? Buka [halaman solusi PR](35a-waiting-measuring-testing-solutions.html).
+
+Itulah akhir Bab 35. Berikutnya adalah [Mini-proyek: Alat Daftar Tugas](project-06-todo-cli.html).

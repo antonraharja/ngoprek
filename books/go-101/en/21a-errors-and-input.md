@@ -435,7 +435,7 @@ which has two ways to fail:
 - If the PIN does not have exactly 4 characters, it returns an error from
   `fmt.Errorf` with the length in it: `PIN must have 4 digits, not 2`.
 - If `strconv.Atoi` cannot convert it, it returns
-  `PIN must contain only digits`, from `errors.New`.
+  `PIN must be a number`, from `errors.New`.
 
 Otherwise it returns `nil`. Check `"1234"`, `"12"` and `"12ab"`, and print
 `<pin>: OK` or `<pin>: <the error>` for each.
@@ -453,3 +453,5 @@ calls it, checks the error at once, and prints the result. Call `report` with
 
 Stuck or finished? Open the [homework solutions
 page](21a-errors-and-input-solutions.html).
+
+That is the end of Chapter 21. The next chapter is [Chapter 22 — Slices](22-slices.html).

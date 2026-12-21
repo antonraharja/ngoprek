@@ -82,7 +82,8 @@ it prints `2.5s`, `1.5s` and `500ms`: the countdown still works, just not on who
 tenth of a second is 100 milliseconds, so round with `Round(100*time.Millisecond)`. For the
 speed, `elapsed.Seconds()` gives the time as a `float64`, but `len(sentence)` is an `int`:
 turn it into a `float64` before dividing, as in Chapter 13. `ReadString` keeps the Enter
-at the end of the text, so trim it before you compare.
+at the end of the text, so trim it before you compare. If the input ends with nothing
+typed, the error check from Chapter 21a stops the program before it divides.
 
 **Worked solution.**
 
@@ -96,10 +97,14 @@ func main() {
 	fmt.Println(sentence)
 
 	start := time.Now()
-	text, _ := reader.ReadString('\n')
+	text, err := reader.ReadString('\n')
 	elapsed := time.Since(start)
 
 	typed := strings.TrimSpace(text)
+	if err != nil && typed == "" {
+		fmt.Println("Nothing was typed.")
+		return
+	}
 	speed := float64(len(sentence)) / elapsed.Seconds()
 
 	fmt.Println("Time:", elapsed.Round(100*time.Millisecond))
@@ -155,9 +160,9 @@ Output:
 
     --- FAIL: TestLabel (0.00s)
         --- FAIL: TestLabel/tomorrow (0.00s)
-            due_test.go:34: Label(Aug 18 09:00) = "TODO", want "due tomorrow"
+            due_test.go:36: Label(Aug 18 09:00) = "TODO", want "due tomorrow"
         --- FAIL: TestLabel/in_five_days (0.00s)
-            due_test.go:34: Label(Aug 22 12:00) = "TODO", want "due in 5 days"
+            due_test.go:36: Label(Aug 22 12:00) = "TODO", want "due in 5 days"
 
 The work is in two parts. First, a number: how many calendar days from `now` to `due`.
 The end of "Date math" in Chapter 35 gives the method: copy each time to midnight UTC on

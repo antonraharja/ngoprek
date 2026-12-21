@@ -172,3 +172,5 @@ dengan type assertion, lalu cetak `You need <need> more gold.`
 :::
 
 Buntu atau sudah selesai? Buka [halaman solusi PR](29a-errors-as-interfaces-solutions.html).
+
+Itulah akhir Bab 29. Bab berikutnya adalah [Bab 30 — Merancang tipe kecil](30-designing-a-type.html).

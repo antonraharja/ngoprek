@@ -162,7 +162,8 @@ Kedua path di program ini relatif terhadap folder tempat dia berjalan: dia memba
 
 Output:
 
-    Could not read the template: open templates/home.html: The system cannot find the path specified.    Run this program from its own folder, and check the template.
+    Could not read the template: open templates/home.html: The system cannot find the path specified.
+    Run this program from its own folder, and check the template.
 
 Di Ubuntu, baris pertama diakhiri dengan `no such file or directory`.
 

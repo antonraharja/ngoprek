@@ -130,13 +130,6 @@ Output:
 menemukan test dari namanya: setiap fungsi `Test` di setiap file `_test.go` dalam
 folder itu. Kamu tidak pernah memanggilnya sendiri.
 
-Kalau sudah selesai di folder ini, kembali ke folder `Go`-mu. Folder ini berada empat tingkat di
-bawah:
-
-```bash
-cd ../../../..
-```
-
 ## Test yang gagal
 
 Test hanya berguna kalau dia gagal ketika kodenya salah. Buat kodenya salah dengan
@@ -165,6 +158,13 @@ Rusak `Count` saja: ubah supaya mengembalikan `len(strings.Split(s, " "))`. Jala
 `go test`. Pemeriksaan mana di `TestCount` yang gagal, dan kenapa yang satunya lulus?
 Kembalikan seperti semula sesudahnya.
 :::
+
+Kalau sudah selesai di folder ini, kembali ke folder `Go`-mu. Folder ini berada empat tingkat di
+bawah:
+
+```bash
+cd ../../../..
+```
 
 ## Test berbentuk tabel
 
@@ -230,7 +230,7 @@ mengisi field-nya secara berurutan: `{"lowest A", 90, "A"}` mengisi `name`, `sco
 `want`. Variabel loop-nya biasanya dinamai `tc`, singkatan dari "test case".
 
 **`t.Run`** menjalankan satu baris sebagai **subtest**, dengan namanya sendiri. Test-nya
-adalah function literal, seperti di Bab 31. Parameternya juga dinamai `t`: di dalamnya, `t`
+adalah function literal, seperti di Bab 31a. Parameternya juga dinamai `t`: di dalamnya, `t`
 berarti subtest itu. Setiap baris lulus atau gagal sendiri-sendiri, dan namanya muncul di
 output:
 

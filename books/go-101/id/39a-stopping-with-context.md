@@ -373,7 +373,7 @@ bisa langsung dijalankan, tetapi belum ada yang bisa dihentikan lebih awal.
 ### Soal 1 — Unduhan dengan timeout
 
 Buka `exercises/39/homework/02-download.go`. Unduhannya butuh 2,4 detik. Tambahkan flag
-`-timeout` dengan `flag.Duration`, seperti di Bab 35, dengan nilai bawaan satu detik. Buat
+`-timeout` dengan `flag.Duration`, seperti di Bab 35a, dengan nilai bawaan satu detik. Buat
 context dengan timeout itu, teruskan ke `download` sebagai parameter pertamanya, dan
 berhenti ketika context-nya selesai. Kalau berhasil, cetak `Download complete.` Kalau
 dihentikan, cetak `Download stopped: ` dan error-nya ke stderr, lalu keluar dengan kode 1.
@@ -395,3 +395,5 @@ Ctrl+C menghentikan para worker, bahkan di tengah pekerjaan, dan `main` mencetak
 :::
 
 Buntu atau sudah selesai? Buka [halaman solusi PR](39a-stopping-with-context-solutions.html).
+
+Itulah akhir Bab 39. Berikutnya adalah [Mini-proyek: Pencari Duplikat](project-07-duplicate-finder.html).

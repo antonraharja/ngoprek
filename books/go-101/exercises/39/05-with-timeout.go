@@ -1,4 +1,4 @@
-// Chapter 39 example: a context with a time limit. countSlowly watches
+// Chapter 39a example: a context with a time limit. countSlowly watches
 // ctx.Done(), and stops when the time is up.
 // Run with: go run exercises/39/05-with-timeout.go
 

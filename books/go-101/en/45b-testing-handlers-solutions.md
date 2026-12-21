@@ -103,8 +103,8 @@ Output:
 line in the *test* that called `readValue`, not the line inside the helper, which is the
 line you want to see.
 
-To check that the tests really test something, break the server: change `by < 1` to
-`by < 0` in `handleAdd`. The `zero` subtest must now fail.
+To check that the tests really test something, break the server: change `input.By < 1` to
+`input.By < 0` in `handleAdd`. The `zero` subtest must now fail.
 
 **Common mistakes.**
 

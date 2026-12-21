@@ -1,4 +1,4 @@
-// Chapter 46 example: asking the Chapter 45 server for its items.
+// Chapter 46 example: asking the Chapter 45a server for its items.
 // Start the server first, in another terminal:
 //   cd exercises/45/03-items-api
 //   go run .

@@ -100,7 +100,7 @@ go run .
 To work on the starter:
 
 ```bash
-cd projects/04-text-adventure/starter
+cd ../starter
 go run .
 ```
 

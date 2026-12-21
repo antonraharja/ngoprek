@@ -1,5 +1,5 @@
 // Chapter 46 example: sending JSON with POST, and reading the server's error.
-// Start the Chapter 45 server first, in another terminal.
+// Start the Chapter 45a server first, in another terminal.
 // Run with: go run exercises/46/03-add-item.go -name Rice -quantity 2
 
 package main

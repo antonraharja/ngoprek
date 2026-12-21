@@ -1,4 +1,4 @@
-// Chapter 35 example: a program that passes the current time in.
+// Chapter 35a example: a program that passes the current time in.
 //
 // Run from this folder:
 //   cd exercises/35/10-greeting

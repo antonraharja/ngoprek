@@ -99,7 +99,7 @@ go run .
 Untuk mengerjakan starter:
 
 ```bash
-cd projects/04-text-adventure/starter
+cd ../starter
 go run .
 ```
 

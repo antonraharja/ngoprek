@@ -33,6 +33,12 @@ The second line comes two seconds after the first. `flag.Duration` reads the val
 `time.ParseDuration`, so `-wait "2 seconds"` is refused with the same kind of help as
 `-times abc` was in Chapter 32.
 
+::: try-this
+Run `exercises/35/08-timer.go` with `-wait 1500ms`, then with `-wait 1m` and press
+Ctrl+C before the minute is up. How does the program print 1500 milliseconds? Then
+run it with `-wait "2 seconds"` and read the help it prints.
+:::
+
 ## Measuring
 
 To find out how long some work takes, note the time before, and ask how much has passed
@@ -72,6 +78,12 @@ The count is always the same. The time is different on every run, and on every c
   read.
 - `2_000_000` is two million. Go lets you put `_` between digits to make long numbers
   readable. It changes nothing else.
+
+::: try-this
+In `exercises/35/09-measure.go`, count the primes below one million instead, and run it a
+few times. Does the time halve? Then round to `100*time.Millisecond` and compare the
+`Rounded:` lines of several runs.
+:::
 
 ## Testing code that uses the clock
 
@@ -162,6 +174,12 @@ tests pass at any time of day, which is the whole point. Go back with `cd ../../
 The to-do list in the mini-project works the same way. Its `tasks` package never calls
 `time.Now()`. `main.go` does, and passes the time in.
 
+::: try-this
+In `exercises/35/10-greeting/greeting/greeting.go`, change `hour < 12` to `hour <= 12`,
+and run `go test ./...` in the module's folder. Which row fails, and what does its message
+say? Put the line back afterwards.
+:::
+
 ## Homework
 
 Homework starters are in `exercises/35/homework/`. The two problems are single files that
@@ -212,3 +230,5 @@ as a test function of its own.
 :::
 
 Stuck or done? Open the [homework solutions page](35a-waiting-measuring-testing-solutions.html).
+
+That is the end of Chapter 35. Next is the [Mini-project: To-do Tool](project-06-todo-cli.html).

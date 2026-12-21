@@ -16,9 +16,10 @@ berulang kali:
   dilakukan?
 - Fungsi mana yang sebaiknya mencetak error, dan mana yang hanya meneruskannya?
 
-Bab ini menjawab dua pertanyaan pertama, dengan membungkus error dan error sentinel. Bab
-33a menjawab dua sisanya, dan diakhiri dengan cara rapi untuk mengubah error menjadi pesan
-dan kode keluar, seperti yang dijanjikan Bab 32.
+Bab ini menjawab dua pertanyaan pertama dengan membungkus error, dan mulai menjawab
+pertanyaan ketiga dengan error sentinel. Bab 33a menyelesaikan pertanyaan ketiga dengan
+tipe error buatanmu sendiri, menjawab pertanyaan keempat, dan diakhiri dengan cara rapi
+untuk mengubah error menjadi pesan dan kode keluar, seperti yang dijanjikan Bab 32.
 
 ## Error sebaiknya mengatakan apa dan di mana
 

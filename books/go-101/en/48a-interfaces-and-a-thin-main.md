@@ -286,3 +286,5 @@ store whose `Add` always fails: the API must answer 500 with an error.
 :::
 
 Stuck or done? Open the [homework solutions page](48a-interfaces-and-a-thin-main-solutions.html).
+
+That is the end of Chapter 48. Next is the [Final project: Expense Tracker](project-09-expense-tracker.html).

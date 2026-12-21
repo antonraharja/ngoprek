@@ -5,6 +5,53 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.10] - 2026-12-21
+
+### Fixed
+
+- The last page of each split chapter (21a, 29a, 31a, 33a, 34a, 35a, 39a, 46a,
+  47b, 48a) ends with a link to the next chapter or project.
+- Output blocks: two lines printed by separate `Println` calls were shown as one
+  (Chapter 40 solutions, Guestbook project); the 35a solutions show
+  `due_test.go:36`; Chapter 38 shows `Found 2 data race(s)` and says the count
+  can differ between runs.
+- Chapter 47: the `-h` output follows the command that prints it.
+- Commands that ran from the wrong folder: Chapter 34 returns to the working
+  folder after the failing-test section, Chapter 34a goes into
+  `03-testing-errors` and back, the Text Adventure and Inventory projects use
+  `cd ../starter` and `cd ../finished`.
+- Code shown on a page matches the file it names: Chapter 13 random comments,
+  `strings.Repeat("ab", 3)` in `exercises/14/02-case-and-repeat.go`, the
+  sharing and remove examples in `exercises/22/03-sharing.go`.
+- References to topics on continuation pages name the page: function literals
+  (31a), `flag.Duration` (35a), select on a context (39a, duplicate finder
+  starter), time limits (47a), the items server (45a, 45b).
+- Header comments of the examples and homework used on 21a, 35a, 39a, 45a,
+  45b and 46 name their page; the Ubuntu `curl` form is given next to
+  `curl.exe` in two homework files.
+- Chapter 45b solutions name the code as `input.By < 1`.
+- Chapter 43: the text says the Output blocks show only the heading and the
+  list.
+- Chapter 38 solutions use the new title of Chapter 39.
+- Chapter 33 intro: Chapter 33 answers the first two questions and starts on
+  the third.
+- Setup: the code starts at Chapter 7 because Part 1 is on paper and Chapter 6
+  is setup. Chapter 7 writes "Chapter 8".
+- Homework 29a age error: "an age field, an int".
+
+### Changed
+
+- 21a PIN check: the error is "PIN must be a number", and Common mistakes notes
+  that `strconv.Atoi` accepts a leading `+` or `-`.
+- 35a typing timer solution handles the `ReadString` error.
+- Chapter 36 refers to Chapter 31a for function literals in place of teaching
+  them again.
+- Chapter 46a: request times differ between runs and computers.
+
+### Added
+
+- Try this in Chapter 23 and in Chapter 35a.
+
 ## [1.1.9] - 2026-12-21
 
 ### Changed

@@ -1,4 +1,4 @@
-// Chapter 39 example: one cancel call stops three workers.
+// Chapter 39a example: one cancel call stops three workers.
 // Run with: go run exercises/39/06-cancel.go
 
 package main

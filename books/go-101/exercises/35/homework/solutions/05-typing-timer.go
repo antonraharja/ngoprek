@@ -21,10 +21,14 @@ func main() {
 	fmt.Println(sentence)
 
 	start := time.Now()
-	text, _ := reader.ReadString('\n')
+	text, err := reader.ReadString('\n')
 	elapsed := time.Since(start)
 
 	typed := strings.TrimSpace(text)
+	if err != nil && typed == "" {
+		fmt.Println("Nothing was typed.")
+		return
+	}
 	speed := float64(len(sentence)) / elapsed.Seconds()
 
 	fmt.Println("Time:", elapsed.Round(100*time.Millisecond))

@@ -303,3 +303,5 @@ file terbesar. Cetak ketiga hasilnya.
 :::
 
 Buntu atau sudah selesai? Buka [halaman solusi PR](31a-paths-and-folders-solutions.html).
+
+Itulah akhir Bab 31. Bab berikutnya adalah [Bab 32 — Argumen baris perintah](32-command-line-arguments.html).

@@ -366,7 +366,7 @@ one runs as it is, but none of them can be stopped early yet.
 ### Problem 1 — A download with a time limit
 
 Open `exercises/39/homework/02-download.go`. The download takes 2.4 seconds. Add a
-`-timeout` flag with `flag.Duration`, as in Chapter 35, defaulting to one second. Make a
+`-timeout` flag with `flag.Duration`, as in Chapter 35a, defaulting to one second. Make a
 context with that timeout, pass it to `download` as its first parameter, and stop when it
 is done. On success, print `Download complete.` When stopped, print
 `Download stopped: ` and the error to stderr, and exit with code 1.
@@ -387,3 +387,5 @@ Ctrl+C stops the workers, even in the middle of a job, and `main` prints
 :::
 
 Stuck or finished? Open the [homework solutions page](39a-stopping-with-context-solutions.html).
+
+That is the end of Chapter 39. Next is the [Mini-project: Duplicate Finder](project-07-duplicate-finder.html).

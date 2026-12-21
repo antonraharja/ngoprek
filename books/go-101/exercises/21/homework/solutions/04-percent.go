@@ -1,4 +1,4 @@
-// Homework 21, challenge: Percent. Solution.
+// Homework 21a, challenge: Percent. Solution.
 //
 // Run with: go run exercises/21/homework/solutions/04-percent.go
 

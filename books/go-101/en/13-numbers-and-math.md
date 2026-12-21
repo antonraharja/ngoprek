@@ -143,9 +143,9 @@ import (
   six-sided die, add one: `rand.IntN(6) + 1`.
 
 ```go
-fmt.Println(rand.Float64())     // for example 0.6238...
-fmt.Println(rand.IntN(6) + 1)   // for example 4
-fmt.Println(rand.IntN(100) + 1) // for example 73
+fmt.Println(rand.Float64())     // a decimal from 0.0 up to, but not including, 1.0
+fmt.Println(rand.IntN(6) + 1)   // whole number from 1 to 6
+fmt.Println(rand.IntN(100) + 1) // whole number from 1 to 100
 ```
 
 These lines are in `exercises/13/03-random.go`.

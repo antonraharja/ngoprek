@@ -1,6 +1,6 @@
 // Homework 29a, problem 1: Age error.
 //
-// Define an ageError struct with an age field, both an int, and give it an
+// Define an ageError struct with an age field, an int, and give it an
 // Error() string method:
 //   "age <age> is below 0"     when age is below 0
 //   "age <age> is above 150"   otherwise

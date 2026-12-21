@@ -91,7 +91,7 @@ go run .
 To run the finished version:
 
 ```bash
-cd projects/05-inventory/finished
+cd ../finished
 go run .
 ```
 

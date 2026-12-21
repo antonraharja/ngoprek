@@ -218,11 +218,11 @@ Buka `exercises/36/04-waitgroup.go` dan jalankan beberapa kali. Apakah urutan na
 berubah? Tambahkan sapaan keempat, dan periksa bahwa `All done` tetap datang terakhir.
 :::
 
-## Fungsi tanpa nama
+## Membungkus pemanggilannya
 
 `wg.Go` menginginkan fungsi yang tidak menerima apa-apa dan tidak mengembalikan apa-apa.
 `greet` menerima sebuah nama, jadi tidak cocok. Kode itu membungkus pemanggilannya dalam
-**function literal**: fungsi tanpa nama, yang ditulis tepat di tempat dia dipakai.
+function literal, fungsi tanpa nama dari Bab 31a:
 
 ```go
 func() {
@@ -230,13 +230,9 @@ func() {
 }
 ```
 
-Ini sama dengan fungsi yang akan kamu tulis di bagian atas file, hanya tanpa nama. Bab 24
-memberikan fungsi bernama ke `slices.SortFunc`. Function literal diberikan dengan cara yang
-sama, tetapi ditulis di tempat. Fungsi test yang diberikan ke `t.Run` di Bab 34 juga
-function literal.
-
-Function literal bisa memakai variabel di sekitarnya. Di contoh berikutnya, literal itu
-memakai `name`, variabel loop, yang tidak pernah diberikan kepadanya sebagai argumen.
+Seperti yang ditunjukkan Bab 31a, function literal bisa memakai variabel di sekitarnya. Di
+contoh berikutnya, literal itu memakai `name`, variabel loop, yang tidak pernah diberikan
+kepadanya sebagai argumen.
 
 ## Tiga unduhan sekaligus
 

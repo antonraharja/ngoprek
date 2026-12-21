@@ -280,7 +280,14 @@ Output:
     exit status 1
 
 `-h` lists the flags, and each default shows the environment variable when it is set.
-The help text names the variables, so users can find them. Part of what `-h` prints.
+The help text names the variables, so users can find them. With `NOTES_ADDR` still set from
+above, ask for the help text:
+
+```bash
+go run exercises/47/03-config.go -h
+```
+
+Part of what it prints:
 
 Output:
 

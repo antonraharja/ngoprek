@@ -139,7 +139,7 @@ Output:
 
 **Soal.** Embed template-nya, ambil alamat dari pengaturan, tambahkan versi, dan build programnya untuk Windows dan Ubuntu.
 
-**Cara berpikir.** Empat perubahan kecil, masing-masing dari satu bagian Bab 47 atau 47b. Template yang di-embed mengganti
+**Cara berpikir.** Empat perubahan kecil, masing-masing dari satu bagian Bab 47, 47a, atau 47b. Template yang di-embed mengganti
 `template.ParseFiles` dengan `template.ParseFS`. Alamatnya adalah satu flag dengan `envOr`. Versinya adalah `var` yang bisa
 diganti `-ldflags`, diberikan ke template menggantikan `"TODO"`. `-version` adalah flag bool, diperiksa langsung setelah
 `flag.Parse`, sebelum hal lain terjadi. Server-nya juga mendapat router dan timeout sendiri, seperti seharusnya sekarang.

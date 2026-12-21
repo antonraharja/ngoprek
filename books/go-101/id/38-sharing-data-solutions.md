@@ -361,4 +361,4 @@ menambahkan ke tally yang sama.
 Sekarang kamu bisa mengenali data race, melindungi data bersama dengan mutex di dalam
 struct, dan membagi pekerjaan ke sejumlah worker yang tetap. Tinggal satu pertanyaan:
 bagaimana menghentikan goroutine yang terlalu lama, atau ketika pengguna sudah tidak mau
-menunggu? Bab berikutnya, **select, timeout, dan context**, menjawabnya.
+menunggu? Bab berikutnya, **select dan timeout**, bersama Bab 39a sesudahnya, menjawabnya.

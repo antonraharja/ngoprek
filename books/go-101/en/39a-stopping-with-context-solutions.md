@@ -10,7 +10,7 @@ press Ctrl+C, the output shown is one possible run.
 when it is done.
 
 **How to think about it.** Three changes, each one from the chapter. The flag is a
-`flag.Duration`, as in Chapter 35. The context comes from `context.WithTimeout`, with
+`flag.Duration`, as in Chapter 35a. The context comes from `context.WithTimeout`, with
 `defer cancel()` straight after. And `download` takes `ctx` as its first parameter, and
 its `time.Sleep` becomes a `select` between `ctx.Done()` and `time.After`, exactly like
 `countSlowly` in `exercises/39/05-with-timeout.go`. The error goes to stderr with an exit

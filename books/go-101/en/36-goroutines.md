@@ -214,11 +214,11 @@ Open `exercises/36/04-waitgroup.go` and run it several times. Does the order of 
 names change? Add a fourth greeting, and check that `All done` still comes last.
 :::
 
-## A function with no name
+## Wrapping the call
 
 `wg.Go` wants a function that takes nothing and returns nothing. `greet` takes a name,
-so it does not fit. The code wraps the call in a **function literal**: a function with
-no name, written right where it is used.
+so it does not fit. The code wraps the call in a function literal, the function with no
+name from Chapter 31a:
 
 ```go
 func() {
@@ -226,13 +226,9 @@ func() {
 }
 ```
 
-It is the same as a function you would write at the top of the file, without the name.
-Chapter 24 handed a named function to `slices.SortFunc`. A function literal is handed
-over in the same way, but is written on the spot. The test functions passed to `t.Run`
-in Chapter 34 were function literals too.
-
-A function literal can use the variables around it. In the next example the literal
-uses `name`, the loop variable, which was never passed to it as an argument.
+As Chapter 31a showed, a function literal can use the variables around it. In the next
+example the literal uses `name`, the loop variable, which was never passed to it as an
+argument.
 
 ## Three downloads at once
 

@@ -12,7 +12,7 @@ func checkPIN(pin string) error {
 	}
 	_, err := strconv.Atoi(pin)
 	if err != nil {
-		return errors.New("PIN must contain only digits")
+		return errors.New("PIN must be a number")
 	}
 	return nil
 }
@@ -29,5 +29,5 @@ func report(pin string) {
 func main() {
 	report("1234") // 1234: OK
 	report("12")   // 12: PIN must have 4 digits, not 2
-	report("12ab") // 12ab: PIN must contain only digits
+	report("12ab") // 12ab: PIN must be a number
 }

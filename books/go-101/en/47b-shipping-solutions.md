@@ -149,7 +149,7 @@ Output:
 **Problem.** Embed the template, take the address from settings, add a version, and
 build the program for Windows and Ubuntu.
 
-**How to think about it.** Four small changes, each from one section of Chapter 47 or 47b.
+**How to think about it.** Four small changes, each from one section of Chapters 47, 47a or 47b.
 The embedded template replaces `template.ParseFiles` with `template.ParseFS`. The
 address is one flag with `envOr`. The version is a `var` that `-ldflags` can replace,
 passed to the template in place of `"TODO"`. `-version` is a bool flag, checked straight

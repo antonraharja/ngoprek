@@ -101,7 +101,7 @@ Output:
 **`t.Helper()`** menandai `readValue` sebagai helper. Ketika `t.Fatalf`-nya gagal, Go melaporkan baris di test yang memanggil
 `readValue`, bukan baris di dalam helper, dan baris itulah yang ingin kamu lihat.
 
-Untuk memastikan test-nya benar-benar men-test sesuatu, rusak server-nya: ubah `by < 1` menjadi `by < 0` di `handleAdd`.
+Untuk memastikan test-nya benar-benar men-test sesuatu, rusak server-nya: ubah `input.By < 1` menjadi `input.By < 0` di `handleAdd`.
 Subtest `zero` sekarang harus gagal.
 
 **Kesalahan umum.**

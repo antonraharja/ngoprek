@@ -224,7 +224,7 @@ type listPage struct {
 - **`{{if .Rare}}`** menampilkan isinya ketika nilainya true. Untuk string, angka, dan slice, nilai kosong dianggap
   false, jadi `{{if .Error}}` bertanya apakah ada pesan error yang perlu ditampilkan.
 
-Kedua route di program ini memakai template yang sama. Baris kosong dilewatkan di sini:
+Kedua route di program ini memakai template yang sama. Yang ditampilkan hanya judul dan daftarnya, tanpa baris kosong:
 
 Windows:
 

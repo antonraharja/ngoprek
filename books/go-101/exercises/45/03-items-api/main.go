@@ -1,4 +1,4 @@
-// Chapter 45 example: a JSON API for a shopping list. It reads and writes
+// Chapter 45a example: a JSON API for a shopping list. It reads and writes
 // items.json in this folder.
 //
 // Run from this folder:

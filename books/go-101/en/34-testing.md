@@ -126,13 +126,6 @@ Output:
 by their names: every `Test` function in every `_test.go` file of the folder. You never
 call them yourself.
 
-When you are done in this folder, go back up to your `Go` folder. The folder is four
-levels down:
-
-```bash
-cd ../../../..
-```
-
 ## A failing test
 
 A test is only useful if it fails when the code is wrong. Make it wrong on purpose. In
@@ -161,6 +154,13 @@ Break `Count` instead: change it to return `len(strings.Split(s, " "))`. Run `go
 Which of the two checks in `TestCount` fails, and why does the other one pass? Put it back
 afterwards.
 :::
+
+When you are done in this folder, go back up to your `Go` folder. The folder is four
+levels down:
+
+```bash
+cd ../../../..
+```
 
 ## Table-driven tests
 
@@ -226,7 +226,7 @@ order: `{"lowest A", 90, "A"}` sets `name`, `score` and `want`. The loop variabl
 usually called `tc`, for "test case".
 
 **`t.Run`** runs one row as a **subtest**, with its own name. The test itself is a
-function literal, as in Chapter 31. Its parameter is also called `t`: inside, `t` means
+function literal, as in Chapter 31a. Its parameter is also called `t`: inside, `t` means
 the subtest. Each row passes or fails on its own, and its name shows up in the output:
 
 ```bash

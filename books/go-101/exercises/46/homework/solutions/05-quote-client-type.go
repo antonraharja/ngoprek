@@ -1,6 +1,6 @@
 // Homework 46a, problem 2: A quotes client type. Solution.
 //
-// Start the quotes server from homework 45 first, in another terminal:
+// Start the quotes server from homework 45a first, in another terminal:
 //   go run exercises/45/homework/solutions/01-quotes-api.go
 //
 // Run with: go run exercises/46/homework/solutions/05-quote-client-type.go

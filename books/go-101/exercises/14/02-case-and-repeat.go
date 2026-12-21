@@ -15,5 +15,6 @@ func main() {
 	fmt.Println(name) // still the original
 
 	fmt.Println(strings.Repeat("-", 20))
+	fmt.Println(strings.Repeat("ab", 3))
 	fmt.Println(strings.Repeat("=", 4) + " TITLE " + strings.Repeat("=", 4))
 }

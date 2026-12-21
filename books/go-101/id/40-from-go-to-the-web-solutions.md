@@ -183,7 +183,8 @@ Output:
     Server running at http://localhost:8080
     Press Ctrl+C to stop it.
     Could not start the server on localhost:8080.
-    Is another copy still running?    listen tcp 127.0.0.1:8080: bind: Only one usage of each socket address (protocol/network address/port) is normally permitted.
+    Is another copy still running?
+    listen tcp 127.0.0.1:8080: bind: Only one usage of each socket address (protocol/network address/port) is normally permitted.
 
 Di Ubuntu, baris terakhir diakhiri dengan `bind: address already in use`.
 

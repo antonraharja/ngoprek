@@ -94,10 +94,12 @@ Laporannya berakhir seperti ini.
 
 Output:
 
-    Found 1 data race(s)
+    Found 2 data race(s)
     exit status 66
 
-`WARNING: DATA RACE` mengatakan apa yang ditemukan. Baris-baris di bawahnya mengatakan di
+Jumlahnya bisa berbeda di setiap kali jalan: di sini satu goroutine membaca `count`
+sementara goroutine lain menulisnya, dan dua goroutine juga menulisnya bersamaan, jadi
+pendeteksi melaporkan dua race. `WARNING: DATA RACE` mengatakan apa yang ditemukan. Baris-baris di bawahnya mengatakan di
 mana: dua goroutine yang berbeda memakai memori yang sama, keduanya di baris 20, baris
 `count = count + 1`. `main.main.func1` adalah nama yang diberikan Go untuk function literal pertama di dalam `main`. Di Ubuntu, path-nya diawali `/home/` dan nama penggunamu, sebagai ganti `C:/`.
 

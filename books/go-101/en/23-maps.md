@@ -229,6 +229,13 @@ func main() {
 }
 ```
 
+::: try-this
+Open `exercises/23/01-map.go`. Add a key `"xp"` with the value `250`, and
+delete `"mana"`. Run it again: the sorted loop at the end shows the new keys
+with no other change. Then look up `"coins"` with the `v, ok` form and print
+both values. The key was deleted, so you get `0 false`.
+:::
+
 ## Nested maps
 
 A map's value can be another map, or a slice. The type says so:

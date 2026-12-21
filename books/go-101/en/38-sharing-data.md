@@ -92,10 +92,12 @@ The report ends like this.
 
 Output:
 
-    Found 1 data race(s)
+    Found 2 data race(s)
     exit status 66
 
-`WARNING: DATA RACE` says what was found. The lines below it say where: two different
+The count can differ between runs: here one goroutine read `count` while another wrote
+it, and two goroutines also wrote it at the same time, so the detector reported two
+races. `WARNING: DATA RACE` says what was found. The lines below it say where: two different
 goroutines used the same memory, both at line 20, the `count = count + 1` line.
 `main.main.func1` is Go's name for the first function literal inside `main`. On Ubuntu,
 the paths start with `/home/` and your user name, in place of `C:/`.

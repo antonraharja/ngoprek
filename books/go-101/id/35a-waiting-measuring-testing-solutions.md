@@ -84,7 +84,8 @@ hanya saja tidak pada detik yang bulat.
 milidetik, jadi bulatkan dengan `Round(100*time.Millisecond)`. Untuk kecepatannya,
 `elapsed.Seconds()` memberi waktunya sebagai `float64`, tetapi `len(sentence)` adalah `int`:
 ubah menjadi `float64` sebelum membagi, seperti di Bab 13. `ReadString` menyimpan Enter di
-ujung teksnya, jadi buang dulu sebelum membandingkan.
+ujung teksnya, jadi buang dulu sebelum membandingkan. Kalau input berakhir tanpa ada yang
+diketik, pemeriksaan error dari Bab 21a menghentikan program sebelum membagi.
 
 **Solusi yang dikerjakan.**
 
@@ -98,10 +99,14 @@ func main() {
 	fmt.Println(sentence)
 
 	start := time.Now()
-	text, _ := reader.ReadString('\n')
+	text, err := reader.ReadString('\n')
 	elapsed := time.Since(start)
 
 	typed := strings.TrimSpace(text)
+	if err != nil && typed == "" {
+		fmt.Println("Nothing was typed.")
+		return
+	}
 	speed := float64(len(sentence)) / elapsed.Seconds()
 
 	fmt.Println("Time:", elapsed.Round(100*time.Millisecond))
@@ -158,9 +163,9 @@ Output:
 
     --- FAIL: TestLabel (0.00s)
         --- FAIL: TestLabel/tomorrow (0.00s)
-            due_test.go:34: Label(Aug 18 09:00) = "TODO", want "due tomorrow"
+            due_test.go:36: Label(Aug 18 09:00) = "TODO", want "due tomorrow"
         --- FAIL: TestLabel/in_five_days (0.00s)
-            due_test.go:34: Label(Aug 22 12:00) = "TODO", want "due in 5 days"
+            due_test.go:36: Label(Aug 22 12:00) = "TODO", want "due in 5 days"
 
 Pekerjaannya ada dua bagian. Pertama, sebuah angka: berapa hari kalender dari `now` sampai
 `due`. Bagian akhir "Hitungan tanggal" di Bab 35 memberi caranya: salin setiap waktu ke tengah

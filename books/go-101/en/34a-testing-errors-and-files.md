@@ -111,8 +111,13 @@ finds `ErrOutOfRange` inside it. You could compare the error's text instead, but
 test breaks whenever someone rewords the message. The sentinel is what callers check, so
 it is what the test checks.
 
-Now break `Parse`: delete the line with `strings.TrimSuffix`, and run `go test` from the
-folder.
+Now break `Parse`: delete the line with `strings.TrimSuffix`. Then go into the folder from
+your `Go` folder, and run the tests:
+
+```bash
+cd exercises/34/examples/03-testing-errors
+go test
+```
 
 Output:
 
@@ -215,7 +220,13 @@ func TestLoadMissingFile(t *testing.T) {
 - `TestLoadMissingFile` uses a name inside an empty folder, so the file is certain not
   to exist. The `os.ErrNotExist` check is the one from Chapter 31.
 
-Run them from the folder:
+Go back up to your `Go` folder first. `03-testing-errors` is four levels down:
+
+```bash
+cd ../../../..
+```
+
+Then run them from this example's folder:
 
 ```bash
 cd exercises/34/examples/04-temp-dir
@@ -308,3 +319,5 @@ test reached, with the coverage page from "How much is tested?".
 :::
 
 Stuck or done? Open the [homework solutions page](34a-testing-errors-and-files-solutions.html).
+
+That is the end of Chapter 34. The next chapter is [Chapter 35 — Time and dates](35-time-and-dates.html).

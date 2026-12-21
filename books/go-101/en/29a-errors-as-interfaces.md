@@ -176,3 +176,5 @@ type assertion, and print `You need <need> more gold.`
 
 Stuck or finished? Open the [homework solutions
 page](29a-errors-as-interfaces-solutions.html).
+
+That is the end of Chapter 29. The next chapter is [Chapter 30 — Designing a small type](30-designing-a-type.html).

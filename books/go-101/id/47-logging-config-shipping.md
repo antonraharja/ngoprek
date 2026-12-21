@@ -267,7 +267,14 @@ Output:
     exit status 1
 
 `-h` menampilkan daftar flag, dan setiap nilai default menunjukkan environment variable-nya kalau diatur. Teks bantuannya menyebut
-nama variabel-variabelnya, supaya pengguna bisa menemukannya. Sebagian dari yang dicetak `-h`.
+nama variabel-variabelnya, supaya pengguna bisa menemukannya. Dengan `NOTES_ADDR` yang masih diatur dari atas, minta teks
+bantuannya:
+
+```bash
+go run exercises/47/03-config.go -h
+```
+
+Sebagian dari yang dicetaknya:
 
 Output:
 
