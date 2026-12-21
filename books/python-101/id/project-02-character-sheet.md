@@ -95,12 +95,15 @@ python projects/02-character-sheet/starter.py
   spec (Bab 12). `"| Name : "` panjangnya 9 karakter dan `" |"` 2, jadi
   nilainya mendapat 40 - 9 - 2 = 29: `f"| Name : {name:29} |"`. Angka
   secara bawaan ke kanan; `{hp:<29}` menaruhnya di kiri seperti teks.
+  Baris judul tidak punya label: isinya `"| "` ditambah 36 ditambah
+  `" |"`, jadi judulnya mendapat `{title:36}`.
 
 ## Tambahan
 
 Kalau lembarnya sudah jalan, coba satu atau beberapa dari ini:
 
-- Tambahkan baris **Luck** dengan angka acak dari 1 sampai 6 (Bab 13).
+- Tambahkan baris **Luck** dengan angka acak dari 1 sampai 6 (tambahkan
+  `import random` di bagian atas; Bab 13).
 - Tambahkan baris **Initial** dengan huruf pertama nama dalam huruf
   kapital (Bab 12 dan 14).
 - Cetak class dalam huruf kapital dengan `.upper()`.

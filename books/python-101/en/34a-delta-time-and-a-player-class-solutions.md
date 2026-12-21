@@ -165,9 +165,9 @@ The list uses one line per ball so each one is easy to read and change.
 - Forgetting `self.` inside a method, for example `x += vx * dt`. That
   gives `UnboundLocalError` or `NameError`, because `x` is not a variable
   in the method.
-- Drawing inside `update`. It works, but the screen is filled after the
-  update step and the balls are painted over. Keep moving and drawing in
-  separate methods, called in the update and draw steps.
+- Drawing inside `update`. The screen is filled after the update step,
+  so the balls are painted over and nothing shows. Keep moving and
+  drawing in separate methods, called in the update and draw steps.
 
 ## Challenge: Sprint
 

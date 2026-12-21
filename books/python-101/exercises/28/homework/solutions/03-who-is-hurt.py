@@ -1,4 +1,5 @@
 # Homework 28, problem 3 -- solution.
+# Prints every hero whose hp is below max_hp.
 # Run with: python exercises/28/homework/solutions/03-who-is-hurt.py
 
 # A small Hero class (provided).

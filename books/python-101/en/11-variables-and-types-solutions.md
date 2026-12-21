@@ -42,8 +42,9 @@ The comma form from Chapter 9 works as well: `print("Alive:", alive)`.
 
 **Common mistakes.**
 
-- Quoting `True` or `False`. That makes them strings, so `type()`
-  reports `str` instead of `bool`.
+- Quoting `True` or `False`. Quoting `True` makes it the string
+  `"True"`; it prints the same but is a str, as `type(alive)` would
+  show.
 - Writing `true` or `false` in lower case. Python raises a
   `NameError`, because `true` is not a name it knows.
 
@@ -84,8 +85,9 @@ Output:
 
 ## Problem 3 — Rename and reassign
 
-**Problem.** Rename three poorly named variables, print, give them new
-values, print again.
+**Problem.** Rename three poorly named variables, print them after the
+label `Before:`, give them new values, and print them again after the
+label `After:`.
 
 **How to think about it.** Read the values to find out what each
 variable is for: `a = "Sword of Light"` is an item name, so call it
@@ -169,11 +171,11 @@ After: <class 'str'>
 - Writing `none` in lower case. Python raises a `NameError`; the
   spelling is `None` with a capital N.
 - Thinking `None` is the same as `False` or `0`. They are different
-  values of different types. Chapter 17 shows where they behave
-  alike.
+  values of different types. Chapters 16 and 17 show where they
+  behave alike.
 
 ## Done?
 
-Next, **Strings** looks closely at the type you have used most. Then
+Next, [Chapter 12 — Strings](12-strings.html) looks closely at the type you have used most. Then
 numbers, working with text, keyboard input, and the Part 3
 mini-project.

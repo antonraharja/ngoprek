@@ -16,6 +16,8 @@ Any `.py` file can be a module. There is nothing extra to add. This is
 
 ```python
 # Chapter 25 example: a module with two functions.
+#
+# Run with: python exercises/25/examples/main.py
 # main.py in this folder imports it.
 
 def hello(name):
@@ -136,15 +138,16 @@ from. In a small program either way is fine; in a bigger one,
 
 ## `import module as name`
 
-A long module name can be given a shorter name for this file:
+A module can be given another, usually shorter, name for this file:
 
 ```python
-import math_helpers as mh
+import random as r
 
-print(mh.double(7))
+print(r.randint(1, 6))
 ```
 
-`mh` is now another name for the module `math_helpers`.
+`r` is now another name for the module `random`, so `r.randint` is
+`random.randint`. This prints a random number from 1 to 6.
 
 ## Running a module on its own: `__name__`
 
@@ -173,7 +176,9 @@ import dice
 print("You roll", dice.roll_two())
 ```
 
-Output of the game:
+The game prints the test lines too.
+
+Output:
 
 ```text
 Testing dice.py
@@ -216,7 +221,8 @@ line), and run `game.py` again to see the tests run inside the game.
 
 After you run a script that imports your module, a folder
 `__pycache__` appears next to the module, with a file such as
-`greet.cpython-314.pyc`. Python stores a prepared copy of the module
+`greet.cpython-314.pyc` (the number is your Python version). Python
+stores a prepared copy of the module
 there, so the next import is faster. You do not need to open or edit
 it, and it is safe to delete; Python makes it again when needed.
 
@@ -224,7 +230,7 @@ it, and it is safe to delete; Python makes it again when needed.
 
 A module may have helper functions that only its own functions are
 meant to call. The convention is to start their names with an
-underscore:
+underscore. A module `stats.py` could have:
 
 ```python
 def _clamp(x, lo, hi):
@@ -234,13 +240,13 @@ def _clamp(x, lo, hi):
         return hi
     return x
 
-def double(x):
-    return _clamp(x * 2, -100, 100)
+def heal(hp, amount):
+    return _clamp(hp + amount, 0, 100)
 ```
 
 `_clamp` tells a reader: "used inside this module, do not call it from
-outside". Python does not stop another file from calling
-`math_helpers._clamp`; the underscore is an agreement between
+outside". Another file calls `stats.heal(95, 20)`, which gives `100`.
+Python does not stop it from calling `stats._clamp` as well; the underscore is an agreement between
 programmers, not a lock.
 
 ## This chapter's homework
@@ -255,7 +261,7 @@ python exercises/25/homework/01-greet-module/main.py
 
 Until the module defines the functions, running `main.py` stops with
 an error like `AttributeError: module 'greet' has no attribute
-'hello'`. That is expected: the error goes away once the module has a
+'welcome'`. That is expected: the error goes away once the module has a
 function with that name.
 
 ## Homework
@@ -265,8 +271,13 @@ function with that name.
 
 Folder: `exercises/25/homework/01-greet-module/`.
 
-Finish `greet.py` so it has `hello(name)` and `bye(name)`. The
-`main.py` file is given and already calls both functions.
+Finish `greet.py` so it has two functions:
+
+- `welcome(name)` prints `Welcome, <name>!`.
+- `farewell(name, place)` prints
+  `Goodbye, <name>. See you at the <place>.`
+
+The `main.py` file is given and already calls both functions.
 
 ### Problem 2 — Math helpers
 

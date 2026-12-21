@@ -58,14 +58,14 @@ Bolt plays. Energy: 1
 Nova plays. Energy: 0
 ```
 
-Satu loop, tiga objek, tiga energy terpisah. Simpan sekumpulan objek,
+Satu loop, tiga objek, tiga energi terpisah. Simpan sekumpulan objek,
 kerjakan sebagai kelompok, dan biarkan setiap objek mencatat dirinya
 sendiri.
 
 ::: try-this
 Buka `exercises/28/01-critters.py`. File itu membuat list-nya dan menyuruh
 setiap critter bermain sekali. Tambahkan loop kedua agar masing-masing
-bermain lagi, dan perhatikan energy-nya turun.
+bermain lagi, dan perhatikan energinya turun.
 :::
 
 ## Menghitung objek
@@ -125,7 +125,8 @@ Output:
 ['Bolt', 'Nova']
 ```
 
-Bolt lelah tapi masih ada di list. Loop menelusuri list berdasarkan
+Baris terakhir membuat list berisi nama-nama dengan list comprehension
+(Bab 24). Bolt lelah tapi masih ada di list. Loop menelusuri list berdasarkan
 posisi. Di putaran pertama ia melihat posisi 0, Spark, lalu menghapusnya.
 Semuanya bergeser maju satu tempat: Bolt kini di posisi 0, Nova di 1.
 Putaran kedua melihat posisi 1, yaitu Nova, jadi Bolt terlewat. Python
@@ -166,7 +167,7 @@ biasa di game.
 ::: try-this
 Buka `exercises/28/02-remove-tired.py` dan jalankan. File itu menjalankan
 loop yang salah dan kedua perbaikannya. Tambahkan critter keempat, `Zip`,
-dengan energy `0`, di akhir `make_critters()`, lalu periksa bagian mana
+dengan energi `0`, di akhir `make_critters()`, lalu periksa bagian mana
 yang masih memberi jawaban benar.
 :::
 
@@ -219,14 +220,14 @@ Sparks has 2 critters left.
 ```
 
 Ini disebut **komposisi**: objek besar dibangun dari objek yang lebih
-kecil. Sebuah tim *punya* critter; inventori *punya* item; level game
+kecil. Sebuah tim *punya* critter; inventaris *punya* item; level game
 *punya* musuh dan koin. Bagian program lainnya berbicara dengan `Team`, dan
 `Team` mengurus list-nya. List-nya dibuat di `__init__`, jadi setiap tim
 mendapat miliknya sendiri (Bab 27).
 
 ::: try-this
 Buka `exercises/28/03-team.py`. Tambahkan method `rest_all(self)` yang
-menambah `2` ke energy setiap critter. Panggil sebelum `remove_tired()`
+menambah `2` ke energi setiap critter. Panggil sebelum `remove_tired()`
 dan periksa berapa critter yang tersisa.
 :::
 
@@ -264,9 +265,8 @@ ini, dan ganti saat kamu menemukan yang lebih kuat.
 Buka `exercises/28/homework/05-party-class.py`. Buat kelas `Party` yang
 memiliki list berisi pahlawan, dengan `add(hero)`, `total_hp()`,
 `remove_fallen()` (menghapus setiap pahlawan yang `hp`-nya `0`), dan
-`names()`. Tambahkan empat pahlawan, jadikan HP dua di antaranya `0`, salah
-satunya yang pertama di list, lalu hapus yang gugur dan cetak nama-nama dan
-total HP-nya.
+`names()`. Tambahkan empat pahlawan, jadikan HP dua pahlawan pertama di
+list `0`, lalu hapus yang gugur dan cetak nama-nama dan total HP-nya.
 :::
 
 Buntu atau sudah selesai? Buka

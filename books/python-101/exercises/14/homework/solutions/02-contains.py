@@ -1,9 +1,10 @@
-# Homework 14, problem 2 -- solution: Contains.
+# Homework 14, problem 2 -- solution: Starts with.
 #
-# Checks for "python" in any case by searching a lower-case copy.
+# Checks for "the" at the start in any case by testing a lower-case
+# copy.
 #
 # Run with: python exercises/14/homework/solutions/02-contains.py
 
-sentence = "I am learning Python this year"
+sentence = "The dragon wakes up"
 
-print("python" in sentence.lower())
+print(sentence.lower().startswith("the"))

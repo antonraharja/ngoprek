@@ -136,9 +136,10 @@ Tom is an animal.
 ```
 
 ::: try-this
-Buka `exercises/29/02-override.py`. Tambahkan kelas `Bird` yang
-`describe()`-nya lebih dulu menjalankan `describe()` milik `Animal`, lalu
-mencetak `  It can fly.`.
+Buka `exercises/29/02-override.py` dan jalankan. Lalu tukar dua baris di
+dalam `describe()` milik `Cat`, agar `print` ada sebelum
+`super().describe()`, dan jalankan lagi. Urutan baris di dalam method
+adalah urutan output-nya.
 :::
 
 ## Anak dengan attribute sendiri
@@ -177,7 +178,7 @@ anak menambahkan miliknya.
 
 Pola ini penting nanti. Di pygame, objek game sering merupakan anak dari
 kelas `Sprite` milik pygame, dan `__init__`-nya diawali
-`super().__init__()` sebelum mengisi attribute-nya sendiri. Bab 36 memakai
+`super().__init__()` sebelum mengisi attribute-nya sendiri. Bab 36a memakai
 persis pola itu.
 
 Contoh ini ada di `exercises/29/03-own-attribute.py`. Coba buat anjing
@@ -222,7 +223,8 @@ pada `Dog` pertama dan `Fish`. `__init__` yang hanya memanggil
 ## Catatan samping: `isinstance`
 
 `isinstance(obj, NamaKelas)` mengembalikan `True` jika `obj` dibuat oleh
-kelas itu atau oleh salah satu anaknya:
+kelas itu atau oleh salah satu anaknya. Contoh ini memakai `Dog` yang
+punya trik, dari "Anak dengan attribute sendiri":
 
 ```python
 rex = Dog("Rex", "sit")

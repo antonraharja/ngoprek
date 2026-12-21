@@ -38,7 +38,8 @@ Output:
 
 ## Problem 2 — Insert and remove
 
-**Problem.** Five list changes, printing the list after each one.
+**Problem.** Five list changes, printing the list at the start and after
+each one.
 
 **How to think about it.** Each step is one method call or one `del`.
 Pick the tool by what you know: the end of the list (`append`, `pop()`),

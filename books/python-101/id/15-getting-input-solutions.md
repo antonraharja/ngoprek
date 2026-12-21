@@ -12,12 +12,14 @@ Prompt-nya masuk ke dalam `input()`, dan `.strip()` bisa langsung
 ditaruh setelah `input()` karena `input()` memberi string. Tanda seru
 adalah teks biasa di dalam f-string, setelah nama.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 name = input("First name: ").strip()
 print(f"Hello, {name}!")
 ```
+
+Baris yang diketik adalah dua spasi, `Keiko`, satu spasi.
 
 Input:
 
@@ -49,7 +51,7 @@ Hello, Keiko!
 Baris output mencampur teks biasa (` + ` dan ` = `) dengan tiga nilai,
 jadi f-string dengan tiga slot membuatnya.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 a = int(input("First number:  "))
@@ -91,7 +93,7 @@ Second number: 4
 adalah level tertinggi dikurangi level saat ini: `50 - level`. Simpan
 di variabel dengan nama yang jelas, lalu pakai di f-string.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 level = int(input("Your current level: "))
@@ -116,7 +118,7 @@ Your current level: 7
 **Kesalahan umum.**
 
 - Menulis `level - 50`. Untuk level 7 hasilnya `-43`. Pengurangan
-  bergantung pada urutan: angka yang lebih besar di depan.
+  bergantung pada urutan: level tertinggi di depan, `50 - level`.
 - Lupa `int()`. `50 - "7"` adalah `TypeError`: Python tidak bisa
   mengurangi angka dengan string.
 
@@ -130,7 +132,7 @@ adalah ketiga skor dijumlahkan. Rata-rata adalah total dibagi 3, dan
 `/` selalu memberi float. Hitung totalnya dulu lalu bagi, supaya tidak
 ada keraguan soal urutan operasi. `:.1f` menampilkan satu desimal.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 round1 = int(input("Round 1 score: "))

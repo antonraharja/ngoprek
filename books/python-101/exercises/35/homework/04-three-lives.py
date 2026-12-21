@@ -2,11 +2,13 @@
 #
 # The player (the Player class from Chapter 34a, below) must stay away from
 # three red squares. Write a class Enemy: a 40x40 red square that moves
-# toward the player at 100 pixels per second. When an enemy touches the
-# player, the player loses a life and that enemy respawns at a random
-# place at least 150 pixels away from the player. The score is the number
-# of whole seconds survived. Show "Score: N" and "Lives: N". At 0 lives,
-# show "Game Over" in the center and stop the game.
+# toward the player at 100 pixels per second along each axis, and steps
+# on an axis only when the gap there is larger than one step. When an
+# enemy touches the player, the player loses a life and that enemy
+# respawns at a random place at least 150 pixels away from the player and
+# below the text lines (y from 80). The score is the number of whole
+# seconds survived. Show "Score: N" and "Lives: N". At 0 lives, show
+# "Game Over" in the center and stop the game.
 #
 # Run with: python exercises/35/homework/04-three-lives.py
 

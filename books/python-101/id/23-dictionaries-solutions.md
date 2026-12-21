@@ -9,7 +9,7 @@ key dan value.
 
 **Cara berpikir.** Tulis dictionary-nya dengan satu pasangan
 `key: value` per baris. `len(player)` menghitung key-nya. Loop pada
-`player.items()` memberikan setiap key beserta value-nya; bongkar
+`player.items()` memberikan setiap key beserta value-nya; unpack
 keduanya ke dua variabel loop lalu cetak keduanya.
 
 **Solusi.**
@@ -195,7 +195,8 @@ memberikan `0`, dan `0 + 1` menyimpan `1`.
   pertama kali muncul, `counts[word]` berhenti dengan `KeyError`,
   karena key-nya belum ada.
 - Membuat `counts = {}` di dalam loop. Dictionary-nya dikosongkan untuk
-  setiap kata, dan setiap hitungan berakhir sebagai `1`.
+  setiap kata, jadi di akhir isinya hanya kata terakhir, dengan
+  hitungan 1.
 
 ## Selesai?
 

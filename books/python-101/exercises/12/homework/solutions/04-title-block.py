@@ -6,7 +6,8 @@
 
 title = "INVENTORY"
 
-border = "-" * (len(title) + 6)
+width = len(title) + 6
+border = "-" * width
 middle = f"-- {title} --"
 
 print(border)

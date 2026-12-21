@@ -73,7 +73,8 @@ False
 
 Line by line: opening while locked is refused, the wrong code is
 refused, the right code works, the door opens, locking it while open is
-refused, and after closing it, locking works.
+refused, and after closing it, locking works, and the door is still
+closed.
 
 **Common mistakes.**
 
@@ -260,5 +261,5 @@ None
 
 That is the end of Part 6. You can build classes, make many instances,
 inherit, override, and design a class that protects its own data. Part 6
-has two mini-projects: the Inventory System and a Monster Battle, both
+has two mini-projects: Inventory and Monster Battle, both
 built from cooperating objects.

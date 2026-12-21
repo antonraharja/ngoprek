@@ -1,5 +1,9 @@
 # 09. Perintah cetak — Solusi PR
 
+Coba setiap soal sendiri dulu. PR ini tentang usahanya, bukan jawabannya.
+Kalau sebuah soal tidak berhasil, baca bagian **Cara berpikir** lalu coba
+lagi *sebelum* melihat solusinya.
+
 File solusi `.py` ada di `exercises/09/homework/solutions/`. Kode di bawah
 tidak menyertakan komentar header di awal file.
 
@@ -7,10 +11,10 @@ tidak menyertakan komentar header di awal file.
 
 **Soal.** Cetak tiga nilai dalam satu baris dengan satu `print` dan koma.
 
-**Cara memikirkannya.** Satu `print`, tiga argumen, koma di antaranya.
+**Cara berpikir.** Satu `print`, tiga argumen, koma di antaranya.
 `print` yang menambahkan spasinya.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 print("Keiko", 7, 95)
@@ -33,7 +37,7 @@ Keiko 7 95
 **Soal.** Cetak `Keiko has 95/100 HP at level 7.` persis, dengan angka yang
 ditulis sebagai angka.
 
-**Cara memikirkannya.** Koma akan menaruh spasi di kedua sisi `/` dan sebelum
+**Cara berpikir.** Koma akan menaruh spasi di kedua sisi `/` dan sebelum
 titik, padahal baris itu tidak boleh punya spasi di sana. Jadi tempelkan
 potongan-potongannya dengan `+`, dan tulis setiap spasi yang memang harus ada
 di dalam string. Setiap angka butuh `str()` sebelum bisa ditempel dengan `+`.
@@ -41,7 +45,7 @@ di dalam string. Setiap angka butuh `str()` sebelum bisa ditempel dengan `+`.
 Pecah barisnya menjadi potongan dulu: `"Keiko has "`, `95`, `"/"`, `100`,
 `" HP at level "`, `7`, `"."`.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 print("Keiko has " + str(95) + "/" + str(100) + " HP at level " + str(7) + ".")
@@ -59,6 +63,12 @@ Koma dengan `sep=""` juga bisa, asalkan setiap spasi ada di dalam string:
 print("Keiko has ", 95, "/", 100, " HP at level ", 7, ".", sep="")
 ```
 
+Output:
+
+```text
+Keiko has 95/100 HP at level 7.
+```
+
 **Kesalahan umum.**
 
 - Lupa spasi di dalam string, sehingga hasilnya
@@ -72,10 +82,10 @@ print("Keiko has ", 95, "/", 100, " HP at level ", 7, ".", sep="")
 **Soal.** Tiga baris, satu baris kosong di antara masing-masing, lima
 panggilan `print`.
 
-**Cara memikirkannya.** Baris, kosong, baris, kosong, baris: itulah urutan
+**Cara berpikir.** Baris, kosong, baris, kosong, baris: itulah urutan
 kelima panggilannya.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 print("Line one")
@@ -106,12 +116,12 @@ Line three
 **Soal.** Cetak tiga baris barang, satu baris kosong, lalu total yang
 dihitung Python.
 
-**Cara memikirkannya.** Setiap baris barang adalah label dan angka dengan satu
+**Cara berpikir.** Setiap baris barang adalah label dan angka dengan satu
 spasi di antaranya, dan itulah yang dihasilkan koma. Untuk totalnya, taruh
 penjumlahan `3 + 2 + 4` di dalam `print`: Python menghitungnya dulu, lalu
 mencetak hasilnya.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 print("apple:", 3)

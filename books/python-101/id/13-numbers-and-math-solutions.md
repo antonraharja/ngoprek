@@ -10,7 +10,7 @@ File solusi `.py` ada di `exercises/13/homework/solutions/`.
 di Python. Simpan hasil kalinya di variabel ketiga supaya baris
 `print` tetap pendek, lalu cetak dengan f-string.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 width = 6
@@ -44,7 +44,7 @@ bawahnya, `math.ceil` naik ke bilangan bulat yang sama dengan atau di
 atasnya. Keduanya menghasilkan int. Setiap hasil dicetak dengan
 `print` sendiri.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 import math
@@ -87,7 +87,7 @@ dadu. Dua dadu berarti dua pemanggilan, masing-masing disimpan di
 variabelnya sendiri. Totalnya adalah jumlah kedua variabel itu, bukan
 lemparan ketiga.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 import random
@@ -131,7 +131,7 @@ pangkat sebelum penjumlahan, jadi `a ** 2 + b ** 2` tidak butuh tanda
 kurung tambahan. `math.sqrt` menghasilkan float; `:.2f` menampilkannya
 dengan dua desimal.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 import math
@@ -166,6 +166,6 @@ c = 5.00
 
 ## Selesai?
 
-Dua bab lagi sebelum mini-proyek: **Bekerja dengan teks** membuatmu
+Dua bab lagi sebelum mini-proyek: [Bab 14 — Bekerja dengan teks](14-working-with-text.html) membuatmu
 bisa melihat isi string, dan **Mendapatkan input** mengubah keyboard
 menjadi nilai. Lalu proyek lembar karakter menyatukan Bagian 3.

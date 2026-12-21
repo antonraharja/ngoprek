@@ -7,7 +7,7 @@ File solusi `.py` ada di `exercises/22/homework/solutions/`.
 **Soal.** Cetak daftar bernomor berisi lima game dengan `enumerate`.
 
 **Cara berpikir.** `enumerate(games, 1)` memberikan sebuah nomor,
-mulai dari 1, dan game-nya di setiap putaran loop. Bongkar keduanya ke
+mulai dari 1, dan game-nya di setiap putaran loop. Unpack keduanya ke
 dua variabel loop dan cetak dalam bentuk `1. Minecraft`.
 
 **Solusi.**
@@ -38,8 +38,8 @@ Output:
 
 ## Soal 2 — Sisipkan dan hapus
 
-**Soal.** Lima perubahan pada list, dengan mencetak list setelah
-setiap perubahan.
+**Soal.** Lima perubahan pada list, dengan mencetak list di awal dan
+setelah setiap perubahan.
 
 **Cara berpikir.** Setiap langkah adalah satu pemanggilan method atau
 satu `del`. Pilih alatnya berdasarkan apa yang kamu tahu: ujung list

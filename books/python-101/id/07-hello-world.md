@@ -1,10 +1,10 @@
 # 07. Hello, World
 
 Program pertama yang biasa ditulis dalam bahasa apa pun adalah program yang
-mencetak `Hello, world!` lalu berhenti. Kecil, tapi menulisnya membuktikan
-bahwa Python sudah terinstal, editor sudah siap, dan terminal bisa menjalankan
-file. Bab ini menjalankan program itu, sengaja merusaknya untuk melihat error,
-lalu memperbaikinya.
+mencetak `Hello, world!` lalu berhenti. Kamu sudah menulis dan menjalankannya
+sebagai `hello.py` di Bab 6. Sekarang jalankan salinan dari buku ini dan lihat
+setiap bagiannya. Bab ini juga sengaja merusaknya untuk melihat error, lalu
+memperbaikinya.
 
 ## Buka file-nya
 
@@ -65,7 +65,7 @@ Dalam Python, hal-hal yang kamu berikan ke sebuah fungsi disebut
 ::: try-this
 Ganti teks di dalam tanda kutip dengan namamu sendiri. Simpan file dengan
 **Ctrl + S** lalu jalankan lagi. Terminal sekarang mencetak namamu. Kalau
-masih mencetak teks lama, file-nya belum disimpan: titik putih di sebelah nama
+masih mencetak teks lama, file-nya belum disimpan: titik (●) di sebelah nama
 file di bagian atas editor berarti ada perubahan yang belum disimpan.
 :::
 
@@ -159,15 +159,17 @@ karena `+` tidak menambahkan apa-apa. Baris ketiga punya spasi lagi, karena
 spasinya ada di dalam string pertama, setelah `Game`.
 
 ::: try-this
-Buat `print` menampilkan **tiga** hal dalam satu baris, dipisahkan koma: teks
+Tambahkan satu baris di akhir `exercises/07/02-multiple-arguments.py` yang
+membuat `print` menampilkan **tiga** hal dalam satu baris, dipisahkan koma: teks
 `I have`, angka `3`, dan teks `lives`. Jalankan. Angkanya tercetak walaupun
 tidak diberi tanda kutip. Angka bukan string, jadi tidak perlu tanda kutip.
 :::
 
 ## Membuat dan membaca error
 
-Sekarang sengaja rusak programnya. Di `01-hello.py`, hapus tanda kutip sebelum
-`)` sehingga baris terakhirnya menjadi:
+Sekarang sengaja rusak programnya. Di `01-hello.py`, hapus tanda kutip
+penutup, yaitu yang tepat sebelum `)`. Kalau teksnya masih `Hello, world!`,
+baris terakhirnya sekarang menjadi:
 
 ```python
 print("Hello, world!)
@@ -217,11 +219,13 @@ pesannya? *(Tidak perlu menulis jawabannya. Perhatikan saja.)*
 
 ## Spasi dan huruf besar
 
-Python **memperhatikan** spasi di awal baris (disebut **indentasi**). Bab 16
-menjelaskan alasannya. Untuk sekarang, mulai setiap baris di tepi kiri,
-kecuali buku ini menampilkannya menjorok.
+Spasi di antara bagian-bagian sebuah baris umumnya tidak berpengaruh:
+`print( "Hello" )` sama saja dengan `print("Hello")`. Spasi di awal baris
+(disebut **indentasi**) berpengaruh. Bab 16 menjelaskan alasannya. Untuk
+sekarang, mulai setiap baris di tepi kiri, kecuali buku ini menampilkannya
+menjorok.
 
-Python **memperhatikan** huruf besar. `print` adalah kata yang berbeda dari
+Huruf besar juga berpengaruh. `print` adalah kata yang berbeda dari
 `Print` dan `PRINT`, dan hanya `print` (semuanya huruf kecil) yang ada.
 
 ## Pekerjaan Rumah

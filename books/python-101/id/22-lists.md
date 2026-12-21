@@ -24,7 +24,7 @@ Output:
 
 Setiap nilai di dalam list disebut **item**. `len` memberikan jumlah
 item, sama seperti `len` memberikan jumlah karakter sebuah string
-(Bab 14). Sebuah list bisa berisi angka, string, `True` dan `False`,
+(Bab 12). Sebuah list bisa berisi angka, string, `True` dan `False`,
 atau campuran.
 
 `[]` adalah **list kosong**, list yang belum punya item. `len([])`
@@ -84,9 +84,9 @@ Traceback (most recent call last):
 IndexError: list index out of range
 ```
 
-Di Windows, path-nya diawali `C:\Workspace\Python\`. `index out of range` berarti
-posisinya melewati akhir list (atau sebelum awal, untuk posisi
-negatif).
+Di Windows, path-nya diawali `C:\Workspace\Python\`, dengan `\` di
+antara folder. `index out of range` berarti posisinya melewati akhir
+list (atau sebelum awal, untuk posisi negatif).
 
 ::: try-this
 Jalankan `exercises/22/04-index-error.py` dan baca error-nya. Ganti `3`
@@ -133,7 +133,7 @@ cherry
 ```
 
 Kalau kamu juga butuh posisinya, pakai `enumerate`. Di setiap putaran
-ia memberikan sepasang nilai, posisi dan item, yang dibongkar oleh
+ia memberikan sepasang nilai, posisi dan item, yang di-unpack oleh
 loop ke dua variabel (unpacking ada di Bab 21a). Argumen kedua
 menentukan angka pertama; `1` memberi penomoran untuk manusia:
 
@@ -286,8 +286,7 @@ masing-masing sebagai `1. Minecraft`, `2. Roblox`, dan seterusnya.
 ### Soal 2 — Sisipkan dan hapus
 
 Buka `exercises/22/homework/03-insert-remove.py`. Starter-nya berisi
-list pendek. Lakukan langkah-langkah ini, dan cetak seluruh list
-setelah setiap langkah:
+list pendek. Cetak list-nya di awal dan setelah setiap langkah:
 
 1. Append satu item baru.
 2. Sisipkan item lain di posisi 0.

@@ -13,7 +13,7 @@
     - [04 Solusi PR](04-tracing-by-hand-solutions.md)
 - [05 Penamaan dan dekomposisi](05-naming-and-decomposition.md)
     - [05 Solusi PR](05-naming-and-decomposition-solutions.md)
-- [Mini-proyek: Diagram Alir](project-00-flowchart.md)
+- [Mini-proyek: Flowchart](project-00-flowchart.md)
 
 ## Bagian 2 — Memulai
 - [06 Persiapan](06-setup.md)
@@ -99,8 +99,8 @@
 - [35 Skor dan teks](35-score-and-text.md)
     - [35 Solusi PR](35-score-and-text-solutions.md)
 - [Mini-proyek: Pengumpul Koin](project-06-coin-collector.md)
-- [36 Gambar, suara, dan sprite](36-images-sound-and-sprites.md)
+- [36 Gambar, suara, dan game state](36-images-sound-and-sprites.md)
     - [36 Solusi PR](36-images-sound-and-sprites-solutions.md)
     - [36a Sprite dan group](36a-sprites-and-groups.md)
     - [36a Solusi PR](36a-sprites-and-groups-solutions.md)
-- [Mini-proyek: Kumpulkan Semua Koin](project-06a-collect-all-coins.md)
+- [Proyek akhir: Kumpulkan Semua Koin](project-06a-collect-all-coins.md)

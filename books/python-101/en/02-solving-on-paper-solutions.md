@@ -1,4 +1,4 @@
-# 02. Solving problems on paper first — Homework solutions
+# 02. Solving problems on paper — Homework solutions
 
 The flowcharts below are sample answers. Yours can be drawn by hand
 with the same shapes — ovals, rectangles, diamonds, arrows.
@@ -7,6 +7,10 @@ with the same shapes — ovals, rectangles, diamonds, arrows.
 
 **Problem.** A straight-line flowchart with no questions and no
 loops.
+
+**How to think about it.** Do the routine in your head, or for real,
+and list what your hands do, in order. Each thing your hands do is
+one box. If a box needs the word *and*, split it.
 
 **Sample answer.**
 
@@ -42,13 +46,17 @@ E g h
 **Problem.** One diamond. The yes-branch loops back; the no-branch
 ends with *press play*.
 
+**How to think about it.** Ask which step has to happen again when
+the answer is *yes*. You do not open the app again; you pick another
+episode. That step is where the back arrow points.
+
 **Sample answer.**
 
 ```flowchart
 N s oval 0 1 Start
 N open action 1 1 Open the streaming app
-N pick action 2 1 Pick a show that looks good
-N q decision 3 1 Have I seen this episode?
+N pick action 2 1 Pick an episode
+N q decision 3 1 Have I seen this|episode before?
 N play action 4 2 Press play
 N done oval 5 2 Done
 E s open
@@ -59,18 +67,22 @@ E play done
 E q pick label=yes route=back
 ```
 
-The `yes` branch loops back to *pick a show*, so the program tries
+The `yes` branch loops back to *pick an episode*, so the program tries
 again.
 
 **Common mistakes.**
 
 - Looping back to *open the app*. It is already open. The loop should
-  return to the first step that *changes* — picking a show, not
+  return to the first step that *changes* — picking an episode, not
   opening the app.
 
 ## Problem 3 — What to wear
 
 **Problem.** At least two diamonds. The paths join at the end.
+
+**How to think about it.** Each diamond splits the path in two. Both
+paths have to join again before the next question, so the second
+question is asked whichever way the first one went.
 
 **Sample answer.**
 
@@ -124,10 +136,10 @@ question.
 ```flowchart
 N s oval 0 1 Start
 N set action 1 1 Set counter to 0
-N q decision 2 1 Is counter equal to 10?
+N q decision 2 1 Is counter 10?
 N done oval 2 2 Done
 N do action 3 1 Do one push-up
-N add action 4 1 Add 1 to the counter
+N add action 4 1 Add 1 to counter
 E s set
 E set q
 E q done label=yes
@@ -149,14 +161,14 @@ is that picture written down.
 
 **Common mistakes.**
 
-- Forgetting the *add 1 to the counter* box. The counter stays at 0
+- Forgetting the *add 1 to counter* box. The counter stays at 0
   forever and you do push-ups for the rest of your life — an
   **infinite loop**, a real bug in real code.
 - Asking *is the counter greater than 10?* instead. After the tenth
   push-up the counter is 10, which is not greater than 10, so you do
   an eleventh push-up before the loop stops. A loop that runs one time
-  too many (or too few) has an **off-by-one** bug. *Equal to 10*, with
-  the add 1 *after* the push-up, stops at exactly ten.
+  too many (or too few) has an **off-by-one** bug. *Is counter 10?*,
+  with the add 1 *after* the push-up, stops at exactly ten.
 
 ## Done?
 

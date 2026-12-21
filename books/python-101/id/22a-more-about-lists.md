@@ -223,8 +223,8 @@ Buka `exercises/22/homework/04-reverse.py`. Definisikan fungsi
 `reverse(lst)` yang mengembalikan list *baru* dengan item dalam urutan
 terbalik, dibangun dengan loop (bukan dengan `[::-1]`). List aslinya
 tidak boleh berubah. Cetak list asli, list yang sudah dibalik, lalu
-list asli sekali lagi. Akhiri dengan mencetak `lst[::-1]` untuk
-mengecek jawabanmu.
+list asli sekali lagi. Akhiri dengan mencetak list aslimu yang
+di-slice dengan `[::-1]` untuk mengecek jawabanmu.
 :::
 
 Bingung atau sudah selesai? Buka

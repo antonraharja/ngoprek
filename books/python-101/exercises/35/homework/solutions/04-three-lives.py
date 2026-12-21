@@ -47,10 +47,11 @@ class Enemy:
     def respawn(self, player_rect):
         # A rect 150 pixels bigger than the player on every side
         safe_zone = player_rect.inflate(300, 300)
-        # Pick places until one is outside the safe zone
+        # Pick places until one is outside the safe zone; y starts at 80,
+        # under the two text lines
         while True:
             self.x = random.randint(0, WIDTH - self.rect.width)
-            self.y = random.randint(0, HEIGHT - self.rect.height)
+            self.y = random.randint(80, HEIGHT - self.rect.height)
             self.rect.x = self.x
             self.rect.y = self.y
             if not self.rect.colliderect(safe_zone):
@@ -58,13 +59,17 @@ class Enemy:
 
     def update(self, dt, player_rect):
         step = self.speed * dt
-        if self.rect.centerx < player_rect.centerx:
+        # Step only when the gap is larger than one step, so the enemy
+        # does not jump back and forth over the player's center
+        gap_x = player_rect.centerx - self.rect.centerx
+        gap_y = player_rect.centery - self.rect.centery
+        if gap_x > step:
             self.x += step
-        elif self.rect.centerx > player_rect.centerx:
+        elif gap_x < -step:
             self.x -= step
-        if self.rect.centery < player_rect.centery:
+        if gap_y > step:
             self.y += step
-        elif self.rect.centery > player_rect.centery:
+        elif gap_y < -step:
             self.y -= step
         self.rect.x = round(self.x)
         self.rect.y = round(self.y)

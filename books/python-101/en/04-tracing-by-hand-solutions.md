@@ -29,6 +29,14 @@ Output:
 
 It is just 5 + 4 + 3 + 2 + 1.
 
+**Common mistakes.**
+
+- Stopping at 0, or adding 0 as a sixth round. `range(5, 0, -1)` stops
+  *before* 0, so the last round has `i` as 1. Adding 0 changes nothing
+  here, but in other loops the extra round is a real bug.
+- Starting at 4. The first number in `range` is included: the first
+  round has `i` as 5.
+
 ## Problem 2 — Building a string
 
 **Problem.** Trace the string being glued together three times.
@@ -50,8 +58,12 @@ Output:
 hahaha
 ```
 
-**Common mistake.** Writing `ha ha ha` with spaces. The program has
-none — `+` glues the pieces with nothing between.
+**Common mistakes.**
+
+- Writing `ha ha ha` with spaces. The program has none — `+` glues the
+  pieces with nothing between.
+- Writing `hahahaha` (four times). `range(3)` gives three rounds: 0, 1
+  and 2.
 
 ## Problem 3 — The swap
 
@@ -81,33 +93,50 @@ Output:
 **What `temp` does.** It is a holding spot. Without it, `a = b`
 overwrites `a` before the old `a` reaches `b`, so both end up as 7.
 
+**Common mistakes.**
+
+- Doing the lines in the wrong order, for example `a = b` before
+  `temp = a`. Then `temp` copies the new `a` (7), the 2 is lost, and
+  the output is `7 7`.
+- Answering `2 7`. The swap does change both values: read the last two
+  rows of the table.
+
 ## Challenge — Spot the surprise
 
-**Problem.** Trace the discount program.
+**Problem.** Trace the discount program, where `price` and `discount`
+each change more than once.
 
-**How to think about it.** `final` is worked out on its own line, using
-the value `discount` had *at that moment* (20). Changing `discount` later
-does not redo `final`.
+**How to think about it.** Each line uses the values the names hold
+*at that moment*, which is the last value written in their column.
+`price = price - discount` reads the current `price`, subtracts, and
+writes the result back into `price`.
 
 **Worked trace.**
 
-| Line                       | price | discount | final |
-|----------------------------|-------|----------|-------|
-| `price = 100`              | 100   |          |       |
-| `discount = 20`            | 100   | 20       |       |
-| `final = price - discount` | 100   | 20       | 80    |
-| `discount = 50`            | 100   | 50       | 80    |
+| Line                         | price | discount |
+|------------------------------|-------|----------|
+| `price = 100`                | 100   |          |
+| `discount = 20`              | 100   | 20       |
+| `price = price - discount`   | 80    | 20       |
+| `discount = discount + 10`   | 80    | 30       |
+| `price = price - discount`   | 50    | 30       |
 
 Output:
 
 ```text
-80
+50
 ```
 
-**Why.** `final` was set once, while `discount` was 20, so it became 80
-and stayed there. `discount = 50` changes only `discount`. A variable
-does not remember the formula that made it, only its value. Same trap as
-the worked example at the top of the chapter, new costume.
+**Why.** The second subtraction used 30, because `discount` had
+become 30 on the line before it. It also started from 80, not 100,
+because the first subtraction had already changed `price`.
+
+**Common mistakes.**
+
+- Answering 70: subtracting 30 from 100, forgetting that `price` had
+  already dropped to 80.
+- Answering 60: subtracting 20 twice, forgetting that `discount` had
+  changed to 30.
 
 ## Done?
 

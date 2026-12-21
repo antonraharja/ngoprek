@@ -1,4 +1,4 @@
-# 36. Images, sound and sprites: Homework solutions
+# 36. Images, sound and game states: Homework solutions
 
 Run a solution from your working folder with the path from its
 `Run with:` line, for example:
@@ -9,6 +9,41 @@ python exercises/36/homework/solutions/01-coin-row.py
 
 The pictures and the sound are loaded with paths that start with
 `exercises/36/`, so the command must run in the working folder.
+
+## Try this: Escape only on the title screen
+
+**How to think about it.** A key's meaning depends on the state, as
+with Space. Add a second `KEYDOWN` check for Escape in the event loop,
+and end the program only when `state == "title"`. In the other states
+the check matches nothing, so Escape does nothing.
+
+**One possible answer** for the event step:
+
+```python
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+            if state == "title":
+                score = 0
+                time_left = ROUND_TIME
+                state = "play"
+            elif state == "play":
+                score += 1
+            elif state == "game_over":
+                state = "title"
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            if state == "title":
+                running = False
+```
+
+**Common mistakes.**
+
+- Putting the Escape check inside the Space check. `event.key` cannot
+  be both keys, so the code never runs.
+- Writing `pygame.quit()` in the Escape check. The loop then keeps
+  running and the next draw fails; set `running = False` and let the
+  loop end.
 
 ## Problem 1: A row of coins
 
@@ -50,11 +85,11 @@ pygame.quit()
 **Common mistakes.**
 
 - Loading the picture inside the `for` loop or the game loop. It works,
-  but reads the file 600 times per second.
+  but reads the file up to 600 times per second.
 - Writing the step as 40 by hand. If you replace `coin.png` with a
   bigger picture, the coins overlap.
 
-## Problem 2: Click to place coins
+## Problem 2: Click sound and coins
 
 **Problem.** Each left click plays a sound and leaves a coin where the
 mouse was.
@@ -71,7 +106,7 @@ import pygame
 
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Click sound")
+pygame.display.set_caption("Click sound and coins")
 clock = pygame.time.Clock()
 
 coin_image = pygame.image.load("exercises/36/coin.png").convert_alpha()

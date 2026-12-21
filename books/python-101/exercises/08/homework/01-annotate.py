@@ -1,7 +1,7 @@
 # Homework 8, problem 1: Annotate a program.
 #
 # Replace these header lines with your own: what the file prints and
-# what it is for. Then add at least two end-of-line comments that
+# what it is for. Keep the "Run with:" line. Then add at least two end-of-line comments that
 # explain WHY a line is there, not what it does.
 # The output must not change.
 #

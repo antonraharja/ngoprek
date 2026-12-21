@@ -1,5 +1,10 @@
 # 09. The print toolkit — Homework solutions
 
+Try every problem on your own first. The homework is about the
+struggle, not the answer. If a problem won't work, read its **How to
+think about it** section and try again *before* looking at the worked
+solution.
+
 The `.py` solution files are in `exercises/09/homework/solutions/`.
 The code below leaves out the header comments the files start with.
 
@@ -35,7 +40,7 @@ Keiko 7 95
 numbers written as numbers.
 
 **How to think about it.** Commas would put a space on both sides of the
-`/` and before the full stop, which the line must not have. So glue the
+`/` and before the period, which the line must not have. So glue the
 pieces with `+`, and write every space that should be there inside a
 string. Each number needs `str()` before `+` can glue it.
 
@@ -59,6 +64,12 @@ string:
 
 ```python
 print("Keiko has ", 95, "/", 100, " HP at level ", 7, ".", sep="")
+```
+
+Output:
+
+```text
+Keiko has 95/100 HP at level 7.
 ```
 
 **Common mistakes.**

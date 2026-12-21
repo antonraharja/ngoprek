@@ -7,8 +7,8 @@
 #   remove_fallen()    -- removes every hero whose hp is 0
 #   names()            -- returns a list of the heroes' names
 #
-# Add four heroes, set two of them to hp 0 (one of them first in the
-# list), call remove_fallen(), then print names() and total_hp().
+# Add four heroes, set the first two heroes in the list to hp 0, call
+# remove_fallen(), then print names() and total_hp().
 # Do not remove from a list while looping over it.
 #
 # Run with: python exercises/28/homework/05-party-class.py

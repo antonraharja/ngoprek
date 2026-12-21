@@ -128,7 +128,8 @@ stop `-1` is not included, so the last position used is `0`.
 **Common mistakes.**
 
 - Changing `lst` itself, for example with `lst.pop()` in a loop. The
-  parameter is another name for the caller's list (Chapter 22a), so
+  parameter is another name for the caller's list (see "Two names, one
+  list"), so
   the caller's `fruits` is emptied.
 - Writing `result = lst` and then changing `result`. That is an alias,
   not a new list, so the original changes too.

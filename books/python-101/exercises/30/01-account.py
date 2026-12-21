@@ -10,6 +10,8 @@ class Account:
     def deposit(self, amount):
         if amount > 0:
             self._balance = self._balance + amount
+            return True
+        return False
 
     def withdraw(self, amount):
         if amount > 0 and amount <= self._balance:

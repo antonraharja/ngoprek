@@ -1,17 +1,19 @@
-# Homework 20, challenge -- solution: Range stats in one pass.
+# Homework 20, challenge -- solution: Stats of five typed numbers.
 #
 # Run with: python exercises/20/homework/solutions/04-stats.py
 
 total = 0
-evens = 0
-has_nine = False
+negatives = 0
+has_zero = False
 
-for i in range(1, 21):
-    total = total + i
-    if i % 2 == 0:
-        evens = evens + 1
-    if i % 9 == 0:
-        has_nine = True
+for _ in range(5):
+    n = int(input("Number: "))
+    total = total + n
+    if n < 0:
+        negatives = negatives + 1
+    if n == 0:
+        has_zero = True
+
 print("total", total)
-print("evens", evens)
-print("divisible by 9", has_nine)
+print("negative", negatives)
+print("any zero", has_zero)

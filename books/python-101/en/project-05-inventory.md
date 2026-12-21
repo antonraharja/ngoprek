@@ -1,4 +1,4 @@
-# Part 6 mini-project: Inventory System
+# Part 6 mini-project: Inventory
 
 This project uses chapters 26 to 30: classes, `__init__`, methods, a
 list of objects inside another object, and, as an optional last step,
@@ -14,7 +14,7 @@ Two classes in one module file:
 - Attributes: `name` (string), `weight` (number, in kg), `value` (number,
   in gold).
 - `describe()`: returns a one-line summary such as
-  `"sword (3.5kg, 50g)"`.
+  `"sword (3.5kg, 50 gold)"`.
 
 **`Inventory`**: a container of items.
 
@@ -42,17 +42,17 @@ Output:
 
 ```text
 Inventory (3 items):
-  - sword (3.5kg, 50g)
-  - shield (5.0kg, 30g)
-  - potion (0.2kg, 5g)
-  Totals: 8.70kg, 85g
+  - sword (3.5kg, 50 gold)
+  - shield (5.0kg, 30 gold)
+  - potion (0.2kg, 5 gold)
+  Totals: 8.70kg, 85 gold
 
 (removed sword)
 
 Inventory (2 items):
-  - shield (5.0kg, 30g)
-  - potion (0.2kg, 5g)
-  Totals: 5.20kg, 35g
+  - shield (5.0kg, 30 gold)
+  - potion (0.2kg, 5 gold)
+  Totals: 5.20kg, 35 gold
 ```
 
 ## Files
@@ -79,11 +79,17 @@ That is expected: `show()` does nothing yet, and `remove()` returns
 `None`, so `(removed sword)` is not printed. As you fill in the methods,
 the output grows into the one above.
 
-Build in this order, running `main.py` after each step:
+Build in this order, running `main.py` after each step. Steps 1 to 3
+change nothing on screen, because only `show` prints. For those steps,
+add a temporary line at the end of `main.py` to check your work, and
+delete it when `show` works:
 
-1. `Item.__init__` and `Item.describe`.
-2. `Inventory.__init__` and `Inventory.add`.
-3. `total_weight` and `total_value`.
+1. `Item.__init__` and `Item.describe`. Temporary line:
+   `print(sword.describe())`, which prints `sword (3.5kg, 50 gold)`.
+2. `Inventory.__init__` and `Inventory.add`. Temporary line:
+   `print(len(bag.items))`, which prints `3`.
+3. `total_weight` and `total_value`. Temporary line:
+   `print(bag.total_weight(), bag.total_value())`, which prints `8.7 85`.
 4. `show`.
 5. `remove`.
 
@@ -96,7 +102,7 @@ Build in this order, running `main.py` after each step:
   `print("  - " + item.describe())`.
 - `{self.weight:.1f}` shows one decimal place (Chapter 12).
 - The totals line:
-  `f"  Totals: {self.total_weight():.2f}kg, {self.total_value()}g"`.
+  `f"  Totals: {self.total_weight():.2f}kg, {self.total_value()} gold"`.
 - `Inventory.remove(name)` loops with `for i, item in enumerate(self.items):`.
   When `item.name == name`, `return self.items.pop(i)` removes it and
   returns it in one step. The `return` ends the loop right away, so the
@@ -128,10 +134,10 @@ Output:
 
 ```text
 Inventory (3 items):
-  - sword (3.5kg, 50g), 8 damage
-  - shield (5.0kg, 30g)
-  - potion (0.2kg, 5g)
-  Totals: 8.70kg, 85g
+  - sword (3.5kg, 50 gold), 8 damage
+  - shield (5.0kg, 30 gold)
+  - potion (0.2kg, 5 gold)
+  Totals: 8.70kg, 85 gold
 ```
 
 ## What is fair game

@@ -12,7 +12,7 @@ karakter pertama ada di indeks 0: `first[0]` dan `last[0]`. Output-nya
 huruf, titik, huruf, titik, jadi f-string dengan dua slot dan dua titik
 membuatnya dalam satu baris.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 first = "Keiko"
@@ -34,22 +34,25 @@ K.R.
 - Menulis `first[0:1]`. Slice itu juga bisa, tapi `first[0]` lebih
   langsung berarti "satu karakter".
 
-## Soal 2 — Mengandung
+## Soal 2 — Diawali dengan
 
 **Soal.** Cetak `True` atau `False` untuk apakah sebuah kalimat
-mengandung `python`, apa pun huruf besar-kecilnya.
+diawali `the`, apa pun huruf besar-kecilnya.
 
-**Cara berpikir.** `in` memberi `True` atau `False`, jadi jawabannya
-bisa langsung masuk ke `print`. Tapi `in` itu case-sensitive, dan
-kalimatnya menulis `Python`. Samakan hurufnya di kedua sisi: cari kata
-berhuruf kecil di salinan kalimat yang berhuruf kecil.
+**Cara berpikir.** `.startswith()` memberi `True` atau `False`, jadi
+jawabannya bisa langsung masuk ke `print`. Tapi method ini
+case-sensitive, sama seperti `in`, dan kalimatnya diawali `The`.
+Samakan hurufnya di kedua sisi: buat salinan kalimat berhuruf kecil
+dengan `.lower()`, lalu panggil `.startswith("the")` pada salinan itu.
+Dua method bisa dirangkai: `sentence.lower()` memberi sebuah string,
+dan `.startswith()` berjalan pada string itu.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
-sentence = "I am learning Python this year"
+sentence = "The dragon wakes up"
 
-print("python" in sentence.lower())
+print(sentence.lower().startswith("the"))
 ```
 
 Output:
@@ -60,12 +63,12 @@ True
 
 **Kesalahan umum.**
 
-- Menulis `"python" in sentence`. Hasilnya `False`, karena `Python`
-  dengan P kapital adalah teks berbeda.
-- Menulis `"Python" in sentence.lower()`. Salinannya semua huruf kecil,
-  jadi kata dengan huruf kapital tidak akan pernah ditemukan.
-- Mencetak `sentence.find("python")`. Itu mencetak sebuah posisi (`-1`
-  di sini, karena P kapital), bukan `True` atau `False`.
+- Menulis `sentence.startswith("the")`. Hasilnya `False`, karena `The`
+  dengan T kapital adalah teks berbeda.
+- Menulis `sentence.lower().startswith("The")`. Salinannya semua huruf
+  kecil, jadi teks dengan huruf kapital tidak akan pernah cocok.
+- Menulis `"the" in sentence.lower()`. Itu `True` kalau `the` ada di
+  mana saja di kalimat, bukan hanya di awal.
 
 ## Soal 3 — Sensor
 
@@ -75,7 +78,7 @@ True
 satu pemanggilan sudah menangani kedua `darn`. Hasilnya string baru,
 jadi simpan dengan nama baru lalu cetak nama itu.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 message = "this darn door is darn stuck"
@@ -110,7 +113,7 @@ berlaku untuk kata sepanjang apa pun. Huruf terakhir adalah indeks
 slice dari awal yang berhenti *sebelum* indeks `-1`: `[:-1]`.
 Panjangnya `len(word)`.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 word = "programming"
@@ -143,5 +146,5 @@ Ubah `word` menjadi `"dragon"` dan setiap baris tetap cocok: `n`,
 ## Selesai?
 
 Sekarang kamu bisa membongkar string, mencarinya, dan mengubahnya. Bab
-terakhir Bagian 3, **Mendapatkan input**, membaca apa yang diketik
+terakhir Bagian 3, [Bab 15 — Mendapatkan input](15-getting-input.html), membaca apa yang diketik
 pemain, yang datang sebagai string untuk dibersihkan dan diperiksa.

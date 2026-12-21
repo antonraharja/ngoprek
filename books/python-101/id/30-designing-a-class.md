@@ -23,6 +23,8 @@ class Account:
     def deposit(self, amount):
         if amount > 0:
             self._balance = self._balance + amount
+            return True
+        return False
 
     def withdraw(self, amount):
         if amount > 0 and amount <= self._balance:
@@ -51,8 +53,8 @@ False
 70
 ```
 
-`withdraw` mengembalikan `True` saat berhasil dan `False` saat menolak,
-jadi pemanggilnya tahu apa yang terjadi. Penarikan yang ditolak membiarkan
+`deposit` dan `withdraw` mengembalikan `True` saat berhasil dan `False`
+saat menolak, jadi pemanggilnya tahu apa yang terjadi. Penarikan yang ditolak membiarkan
 saldo tetap `70`.
 
 Selama setiap perubahan lewat method yang memeriksa dulu, rekening itu
@@ -95,8 +97,10 @@ beri nama dengan kata benda: `balance`, `name`, `hp`. `acc.withdraw(30)`
 terbaca seperti perintah, dan memang itu perintah.
 
 Jangan pakai nama fungsi bawaan, seperti `max`, `min`, `sum`, `list`, atau
-`round`, untuk parameter, attribute, atau method. Parameter bernama `max`
-menutupi fungsi `max()` di dalam method itu. Tulis `max_hp` atau `limit`.
+`round`, untuk variabel atau parameter. Parameter bernama `max` menutupi
+fungsi `max()` di dalam method itu. Tulis `max_hp` atau `limit`. Nama
+method berbeda: `door.open()` tidak masalah, karena dipanggil lewat
+objeknya dan tidak menutupi fungsi bawaan `open()`.
 
 ::: try-this
 Buka `exercises/30/01-account.py`. Tambahkan method `can_afford(amount)`
@@ -120,8 +124,8 @@ mengikuti.
 
 ## Pekerjaan Rumah
 
-File pekerjaan rumah: `exercises/30/homework/`. Simpan keadaan objek di
-attribute yang diawali garis bawah.
+File pekerjaan rumah: `exercises/30/homework/`. Simpan keadaan yang
+berubah di attribute yang diawali garis bawah.
 
 ::: homework
 ### Soal 1 — Pintu terkunci
@@ -139,7 +143,8 @@ terkunci tidak pernah terbuka.
 Buka `exercises/30/homework/02-health.py`. Rancang kelas `Health` dengan
 `max_hp`. `heal(n)` menaikkan health tapi tidak pernah di atas `max_hp`;
 `damage(n)` menurunkannya tapi tidak pernah di bawah `0`; `get()`
-membacanya. Aturan yang dijaga: health tetap di antara `0` dan `max_hp`.
+membacanya. Keduanya mengabaikan `n` yang negatif. Aturan yang dijaga:
+health tetap di antara `0` dan `max_hp`.
 
 ### Soal 3 — Saklar lampu
 

@@ -4,7 +4,8 @@ Sampai sekarang setiap nilai diketik langsung di dalam pemanggilan
 `print`. Nilai yang dibutuhkan di tiga tempat harus diketik tiga kali,
 dan untuk mengubahnya kamu harus mencari ketiganya. **Variabel**
 mengatasi itu: variabel adalah nama yang mewakili sebuah nilai, jadi
-kamu menulis nilainya sekali dan memakai namanya di tempat lain.
+kamu menulis nilainya sekali dan memakai namanya di tempat lain. Bab 4
+melacak variabel di kertas; sekarang kamu membuatnya di kode.
 
 ## Membuat variabel
 
@@ -23,7 +24,7 @@ Ada dua hal di baris pertama:
 
 - `name` adalah nama variabelnya. Kamu yang memilih.
 - `=` adalah operator **assignment** (pemberian nilai). Ia menyimpan
-  nilai di sebelah kanan dengan nama di sebelah kiri. Ini **bukan**
+  nilai di sebelah kanan ke dalam nama di sebelah kiri. Ini **bukan**
   berarti "sama dengan" seperti di matematika. Baca
   `name = "Keiko"` sebagai "name mendapat nilai Keiko".
 
@@ -83,6 +84,13 @@ menambah 5, lalu menyimpan hasilnya (15) kembali ke `coins`. Di
 matematika `coins = coins + 5` mustahil; di Python artinya "coins
 mendapat nilai lamanya ditambah 5".
 
+Langkah yang sama sebagai trace table dari Bab 4:
+
+| Baris               | coins |
+|---------------------|-------|
+| `coins = 10`        | 10    |
+| `coins = coins + 5` | 15    |
+
 ::: try-this
 Buka `exercises/11/04-add-to-score.py`. Program itu menambah 5 koin dua
 kali. Tambahkan satu baris yang mengurangi 3 koin, lalu cetak
@@ -123,16 +131,20 @@ lagi.
 
 ## Tipe
 
-Setiap nilai punya **tipe**, yang menyatakan jenis nilainya. Lima tipe
+Setiap nilai punya **tipe**, yang menyatakan jenis nilainya. Empat tipe
 yang kamu butuhkan sekarang:
 
-- **str**: teks, ditulis di antara tanda kutip: `"hello"`, `'a'`, `""`
-  (string kosong).
-- **int**: bilangan bulat tanpa titik desimal: `0`, `-7`, `42`.
+- **str** (singkatan dari string): teks, ditulis di antara tanda
+  kutip: `"hello"`, `'a'`, `""` (string kosong).
+- **int** (singkatan dari integer): bilangan bulat tanpa titik desimal:
+  `0`, `-7`, `42`.
 - **float**: bilangan dengan titik desimal: `3.14`, `0.5`, `-1.0`.
-- **bool**: tepat dua nilai, `True` dan `False`, tanpa tanda kutip dan
-  dengan huruf kapital. `true` dengan huruf kecil adalah `NameError`.
-- **NoneType**: tipe dari `None`, nilai yang berarti "tidak ada nilai".
+- **bool**: nilai ya/tidak. Hanya ada dua nilai, `True` dan `False`,
+  tanpa tanda kutip dan dengan huruf kapital. `true` dengan huruf kecil
+  adalah `NameError`. Bab 16 memakainya untuk membuat keputusan.
+
+Satu nilai lagi: `None` berarti "tidak ada nilai", dan tipenya
+`NoneType`.
 
 `type()` adalah fungsi bawaan yang memberi tahu tipe sebuah nilai:
 
@@ -234,7 +246,7 @@ antara nilai untukmu; di f-string kamu menulis setiap spasi sendiri.
 ::: try-this
 Buka `exercises/11/06-f-strings.py`. Tambahkan variabel `hp` dengan
 nilai `95` dan satu baris yang mencetak `Keiko has 95 HP` dengan
-f-string. Sekali, lupakan `f`-nya dengan sengaja dan lihat apa yang
+f-string. Lalu, sekali saja, sengaja hapus `f`-nya dan lihat apa yang
 tercetak.
 :::
 
@@ -254,28 +266,11 @@ Output:
 Keiko 7
 ```
 
-Bentuk yang sama menukar dua variabel dalam satu langkah:
-
-```python
-a, b = 1, 2
-a, b = b, a
-print(a, b)
-```
-
-Output:
-
-```text
-2 1
-```
-
-Python menghitung seluruh sisi kanan lebih dulu (`b` saat ini, lalu
-`a` saat ini), baru kemudian menyimpannya, jadi nilainya bertukar
-tempat.
+Jumlah nama di kiri harus sama dengan jumlah nilai di kanan.
 
 ::: try-this
-Buka `exercises/11/03-multi-assignment.py`. Tambahkan variabel ketiga
-`c = 3` dan putar ketiganya dalam satu baris, jadi `a` mendapat `b`,
-`b` mendapat `c`, dan `c` mendapat `a`.
+Buka `exercises/11/03-multi-assignment.py`. Tambahkan nama ketiga `hp`
+dan nilai ketiga `95` ke baris yang sama, lalu cetak ketiganya.
 :::
 
 ## Pekerjaan Rumah
@@ -306,8 +301,9 @@ mencetak tipe masing-masing dari lima nilai ini, satu per baris:
 
 Buka `exercises/11/homework/03-rename-and-reassign.py`. File starter
 punya tiga variabel `a`, `b`, dan `c`. Ganti namanya menjadi nama yang
-bermakna sesuai nilainya, cetak, beri ketiganya nilai baru, lalu cetak
-lagi.
+bermakna sesuai nilainya dan cetak ketiganya dalam satu baris setelah
+label `Before:`. Lalu beri ketiganya nilai baru dan cetak lagi dalam
+satu baris setelah label `After:`.
 
 ### Tantangan — Misteri None
 

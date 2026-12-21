@@ -57,8 +57,8 @@ Membaca key yang tidak ada di dictionary akan menghentikan program.
 `exercises/23/04-key-error.py` membaca key `"email"` yang tidak ada:
 
 ```python
-player = {"name": "Keiko", "level": 7}
-print(player["email"])
+guest = {"name": "Keiko", "level": 7}
+print(guest["email"])
 ```
 
 Output:
@@ -66,14 +66,15 @@ Output:
 ```text
 Traceback (most recent call last):
   File "/home/keiko/Workspace/Python/exercises/23/04-key-error.py", line 8, in <module>
-    print(player["email"])
-          ~~~~~~^^^^^^^^^
+    print(guest["email"])
+          ~~~~~^^^^^^^^^
 KeyError: 'email'
 ```
 
-Di Windows, path-nya diawali `C:\Workspace\Python\`. Baris terakhir menyebut key yang
-tidak ada. Key bersifat case-sensitive: `"Name"` adalah key yang
-berbeda dari `"name"`.
+Di Windows, path-nya diawali `C:\Workspace\Python\`, dengan `\` di
+antara folder. Baris terakhir menyebut key yang tidak ada. Key
+bersifat case-sensitive: `"Name"` adalah key yang berbeda dari
+`"name"`.
 
 ## Menambah, mengubah dan menghapus
 
@@ -157,7 +158,7 @@ Tiga method memberikan isi dictionary dalam bentuk lain:
 - `player.keys()` memberikan key-key-nya.
 - `player.values()` memberikan value-value-nya, tanpa key.
 - `player.items()` memberikan setiap key beserta value-nya, sebagai
-  pasangan. Loop membongkar setiap pasangan ke dua variabel (unpacking
+  pasangan. Loop meng-unpack setiap pasangan ke dua variabel (unpacking
   ada di Bab 21a).
 
 ```python
@@ -187,7 +188,7 @@ tidak masalah.
 :::
 
 ::: try-this
-Buka `exercises/23/01-dict.py` dan jalankan. Tambahkan key `"class"`
+Buka `exercises/23/01-dict.py` dan jalankan. Tambahkan key `"gold"`
 dengan value pilihanmu, ubah level-nya, lalu jalankan lagi. Kemudian
 ubah loop terakhir supaya hanya mencetak value-value-nya.
 

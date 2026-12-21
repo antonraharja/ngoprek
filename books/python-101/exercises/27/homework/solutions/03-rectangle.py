@@ -13,6 +13,7 @@ class Rectangle:
     def perimeter(self):
         return 2 * (self.w + self.h)
 
+
 r1 = Rectangle(3, 4)
 r2 = Rectangle(10, 2)
 

@@ -6,7 +6,7 @@ File solusi `.py` ada di `exercises/16/homework/solutions/`.
 
 **Soal.** Baca sebuah angka; cetak `even` atau `odd`.
 
-**Cara memikirkannya.** `n % 2` bernilai `0` untuk genap dan `1` untuk ganjil
+**Cara berpikir.** `n % 2` bernilai `0` untuk genap dan `1` untuk ganjil
 (bilangan negatif mengikuti aturan yang sama: `-3 % 2` bernilai `1`). Cukup
 satu `if/else`.
 
@@ -49,7 +49,7 @@ odd
 **Soal.** Pesan yang berbeda tergantung persyaratan mana yang tidak dipenuhi
 pemain.
 
-**Cara memikirkannya.** Dua boolean memberikan empat kombinasi, tetapi hanya
+**Cara berpikir.** Dua boolean memberikan empat kombinasi, tetapi hanya
 tiga yang buruk. Tuliskan masing-masing dengan `elif`:
 
 - keduanya ok: masuk
@@ -92,12 +92,20 @@ menguji keempat kombinasi.
 - Lupa bahwa `not has_key` berarti *kuncinya tidak ada*. Ucapkan keras-keras:
   "not has key".
 
-## Soal 3 — Huruf nilai
+## Soal 3 — Nilai dengan plus dan minus
 
-**Soal.** Nilai huruf A/B/C/D/F berdasarkan batas nilai.
+**Soal.** Huruf A/B/C/D/F dari batas nilai, ditambah `+` atau `-` dari
+digit terakhir nilainya.
 
-**Cara memikirkannya.** Setiap cabang memeriksa batas tertinggi yang belum
-tertangkap. Dengan `elif`, begitu satu cabang cocok, sisanya dilewati.
+**Cara berpikir.** Pecah menjadi dua pertanyaan dan jawab masing-masing
+dengan rantainya sendiri. Rantai pertama menyimpan hurufnya di `letter`;
+rantai ini memeriksa batas tertinggi lebih dulu, dan dengan `elif` sisanya
+dilewati begitu satu cabang cocok. Rantai kedua menyimpan tandanya di
+`sign`. `score % 10` adalah digit terakhir: `87 % 10` bernilai `7`. Periksa
+F lebih dulu, karena F tidak pernah diberi tanda. Lalu periksa `+` (termasuk
+100, yang digit terakhirnya `0`), lalu `-`. Terakhir, gabungkan potongannya
+dengan `+`. String kosong `""` tidak menambah apa-apa, jadi `"A" + ""`
+bernilai `"A"`.
 
 **Solusi.**
 
@@ -105,41 +113,62 @@ tertangkap. Dengan `elif`, begitu satu cabang cocok, sisanya dilewati.
 score = int(input("Score (0-100): "))
 
 if score >= 90:
-    print("Grade: A")
+    letter = "A"
 elif score >= 80:
-    print("Grade: B")
+    letter = "B"
 elif score >= 70:
-    print("Grade: C")
+    letter = "C"
 elif score >= 60:
-    print("Grade: D")
+    letter = "D"
 else:
-    print("Grade: F")
+    letter = "F"
+
+last_digit = score % 10
+
+if letter == "F":
+    sign = ""
+elif score == 100 or last_digit >= 7:
+    sign = "+"
+elif last_digit <= 2:
+    sign = "-"
+else:
+    sign = ""
+
+print("Grade: " + letter + sign)
 ```
 
 Input:
 
 ```text
-90
+87
 ```
 
 Output:
 
 ```text
-Score (0-100): 90
-Grade: A
+Score (0-100): 87
+Grade: B+
 ```
+
+Coba 70 (`Grade: C-`), 100 (`Grade: A+`), 94 (`Grade: A`) dan 55
+(`Grade: F`).
 
 **Kesalahan umum.**
 
-- Menyusun kondisi dari rendah ke tinggi. Kalau `score >= 60` diletakkan
-  pertama, setiap nilai lulus, termasuk 95, tertangkap dan semuanya mendapat D.
+- Menyusun kondisi huruf dari rendah ke tinggi. Kalau `score >= 60`
+  diletakkan pertama, setiap nilai lulus, termasuk 95, tertangkap dan
+  semuanya mendapat D.
 - Memakai `>` alih-alih `>=`. Nilai tepat 90 seharusnya A, bukan B.
+- Memeriksa digit terakhir sebelum 100. `100 % 10` bernilai `0`, jadi 100
+  akan mendapat `A-` kecuali `score == 100` diuji di cabang `+` atau
+  sebelumnya.
+- Lupa kasus F. Tanpa itu, 50 mencetak `Grade: F-`.
 
 ## Tantangan — Terbesar dari tiga
 
 **Soal.** Tiga angka, tanpa `max()`, tanpa loop. Cetak yang terbesar.
 
-**Cara memikirkannya.** Bandingkan pasangan demi pasangan. `a >= b` dan
+**Cara berpikir.** Bandingkan pasangan demi pasangan. `a >= b` dan
 `a >= c` berarti `a` adalah yang terbesar, atau sama besar dengan yang
 terbesar. Kalau itu gagal, yang terbesar adalah `b` atau `c`, dan satu
 perbandingan lagi menentukannya. Karena cabangnya berupa satu rantai
@@ -199,6 +228,6 @@ Untuk `a = 12`, `b = 12`, `c = 5`:
 
 ## Selesai?
 
-Bab berikutnya, **Boolean logic secara mendalam**, menggali apa yang
+Bab berikutnya, **Logika boolean secara mendalam**, menggali apa yang
 sebenarnya dilakukan `and`, `or`, dan `not`. Setelah itu datang **loop**, cara
 untuk membuat program mengulang pekerjaan.

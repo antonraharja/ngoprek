@@ -1,4 +1,4 @@
-# Part 2 mini-project: ASCII Name Banner -- starter.
+# Part 2 mini-project: Name Banner -- starter.
 #
 # Finish this file so it prints a rectangular banner. The project
 # page (project-01-name-banner.html) shows the full example.

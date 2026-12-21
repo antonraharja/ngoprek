@@ -134,8 +134,10 @@ clicks: 3
 
 - Leaving out the `event.button == 1` check. A right click and a turn of
   the wheel also create `MOUSEBUTTONDOWN`, and would count.
-- Putting the check outside the `for event` loop. `event` then refers to
-  the last event of the frame only, and clicks are lost.
+- Putting the check outside the `for event` loop. `event` still holds
+  the last event from an earlier frame, so after one click the count
+  goes up in every frame until another event arrives (and a click
+  followed by a mouse move in the same frame is missed).
 
 ## Problem 3: Arrow mover
 
@@ -260,5 +262,5 @@ the circle is drawn where the mouse is in every frame.
 
 ## Done?
 
-Chapter 34 makes objects move on their own, keeps them inside the
+[Chapter 34](34-moving-things.html) makes objects move on their own, keeps them inside the
 window, and checks when two of them touch.

@@ -1,4 +1,5 @@
 # Homework 28, challenge -- solution.
+# A Party class that owns a list of heroes and removes the fallen.
 # Run with: python exercises/28/homework/solutions/05-party-class.py
 
 # A small Hero class (provided).

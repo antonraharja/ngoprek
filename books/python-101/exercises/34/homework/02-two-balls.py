@@ -3,6 +3,7 @@
 # Two balls start at different positions with different velocities. Both
 # bounce off all four walls on their own. Each ball has a different color.
 # The balls are circles stored as a center and a radius, not as Rects.
+# Hint: the ball's left edge is x - radius, its right edge x + radius.
 #
 # Run with: python exercises/34/homework/02-two-balls.py
 

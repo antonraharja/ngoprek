@@ -12,7 +12,7 @@ Jendela terbuka; tutup dengan tombol X.
 
 **Soal.** Buka jendela 1024x768 dengan caption `"Big Window"`.
 
-**Cara memikirkannya.** Hanya dua baris yang berubah dari program
+**Cara berpikir.** Hanya dua baris yang berubah dari program
 minimal: tuple di `set_mode` dan string di `set_caption`.
 
 **Solusi.**
@@ -48,7 +48,7 @@ pygame.quit()
 
 **Soal.** Isi latar dengan warna yang bukan hitam.
 
-**Cara memikirkannya.** `screen.fill` menerima tuple `(R, G, B)`.
+**Cara berpikir.** `screen.fill` menerima tuple `(R, G, B)`.
 Setiap komponen bernilai dari 0 sampai 255. Coba-coba nilainya sampai
 kamu menemukan warna yang kamu suka.
 
@@ -88,7 +88,7 @@ hijau, `(128, 0, 128)` ungu.
 **Soal.** Panggil `screen.fill` dua kali (merah, lalu biru) sebelum
 `flip()`. Amati hasilnya dan jelaskan dalam sebuah komentar.
 
-**Cara memikirkannya.** `screen.fill` menimpa seluruh kanvas. Panggilan
+**Cara berpikir.** `screen.fill` menimpa seluruh kanvas. Panggilan
 kedua menimpa apa yang dicat oleh panggilan pertama. Hanya warna kedua
 yang terlihat saat `flip()` menampilkan frame.
 
@@ -134,7 +134,7 @@ ditampilkan.
 **Soal.** Mulai 500x500. Setiap kali tombol spasi ditekan, jendela
 mengecil 50 di setiap dimensi, minimal 100x100.
 
-**Cara memikirkannya.** Simpan ukuran saat ini di variabel. Saat
+**Cara berpikir.** Simpan ukuran saat ini di variabel. Saat
 `K_SPACE`, kurangi keduanya dengan 50, batasi di 100, lalu panggil
 `pygame.display.set_mode` lagi dengan ukuran baru.
 
@@ -177,8 +177,9 @@ Surface layar, jadi menyimpan ulang ke `screen` membuat kodenya jelas.
 - Tidak menyimpan nilai kembalian `set_mode` ke `screen`. Selalu simpan
   Surface yang dikembalikan `set_mode` dan gambar di Surface itu.
 - Menulis `width - 50` tanpa `max`. Setelah delapan kali tekan ukurannya
-  mencapai 100, lalu 50, lalu 0, dan `set_mode` tidak bisa membuat
-  jendela sekecil itu yang berguna.
+  mencapai 100, lalu 50, lalu 0, dan `set_mode((0, 0))` membuka jendela
+  sebesar layar; satu tekan lagi memberi -50 dan program berhenti dengan
+  `pygame.error: Cannot set negative sized display mode`.
 - Memakai `pygame.KEYUP` dan bukan `pygame.KEYDOWN`. `KEYDOWN` terjadi
   sekali saat tombol ditekan; `KEYUP` terjadi sekali saat tombol
   dilepas. Keduanya bisa dipakai di sini, tetapi `KEYDOWN` adalah
@@ -186,4 +187,4 @@ Surface layar, jadi menyimpan ulang ke `screen` membuat kodenya jelas.
 
 ## Selesai?
 
-Bab 32 menggambar bentuk dan warna di dalam game loop.
+[Bab 32](32-drawing-on-screen.html) menggambar bentuk dan warna di dalam game loop.

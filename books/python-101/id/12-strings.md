@@ -11,46 +11,11 @@ menjalankan method `upper` dari string di dalam `name`.
 
 ## Menggabungkan string dengan `+`
 
-`+` di antara dua string menggabungkannya (disebut
-**concatenation**). Hasilnya satu string baru, dengan string kedua
-ditempel di ujung string pertama:
-
-```python
-first = "Hello, "
-second = "world!"
-print(first + second)
-```
-
-Output:
-
-```text
-Hello, world!
-```
-
-`first` dan `second` tidak berubah; `+` membuat string baru.
-
-`+` tidak mengubah angka menjadi teks. Menggabungkan string dengan
-angka adalah error:
-
-```python
-level = 7
-print("Level " + level)
-```
-
-Output:
-
-```text
-Traceback (most recent call last):
-  File "/home/keiko/Workspace/Python/exercises/12/05-join-error.py", line 8, in <module>
-    print("Level " + level)
-          ~~~~~~~~~^~~~~~~
-TypeError: can only concatenate str (not "int") to str
-```
-
-Baris terakhir menjelaskannya: `+` hanya bisa menggabungkan str dengan
-str lain, sedangkan `level` adalah int. Ada dua cara memperbaikinya.
-Ubah angkanya menjadi teks dengan `str()` (Bab 9), atau pakai f-string
-(Bab 11), yang melakukan pengubahan itu untukmu:
+Bab 9 menempelkan string dengan `+` (disebut **concatenation**), dan
+Bab 10 menunjukkan `TypeError` yang muncul dari `"7" + 1`, karena `+`
+hanya menggabungkan str dengan str lain. Bab 9 memperbaikinya dengan
+`str()`. F-string (Bab 11) adalah cara yang lebih singkat: f-string
+mengubah angkanya menjadi teks untukmu.
 
 ```python
 level = 7
@@ -66,7 +31,7 @@ Level 7 complete
 ```
 
 ::: try-this
-Jalankan `exercises/12/05-join-error.py` dan baca error-nya. Perbaiki
+Jalankan `exercises/12/05-join-error.py` dan baca `TypeError`-nya. Perbaiki
 baris terakhirnya sekali dengan `str()`, jalankan, lalu ubah menjadi
 f-string.
 :::
@@ -139,7 +104,10 @@ ababab
 ==== TITLE ====
 ```
 
-Ini alat yang tepat untuk garis tepi dan garis pemisah.
+`*` adalah tanda perkalian di Python (Bab 13). Python mengerjakan `*`
+sebelum `+`, jadi setiap `"=" * 4` dibuat lebih dulu, baru
+potongan-potongannya digabungkan. Ini alat yang tepat untuk garis tepi
+dan garis pemisah.
 
 ::: try-this
 Buka `exercises/12/03-case-and-rep.py`. Ubah baris judulnya supaya
@@ -156,7 +124,6 @@ titik dua setelah nilai di dalam kurung kurawal, lalu sebuah
 | Format spec | Fungsinya | Contoh | Hasil |
 |-------------|-----------|--------|-------|
 | `{x:.2f}` | angka dengan tepat dua desimal | `{3.14159:.2f}` | `3.14` |
-| `{x:d}` | bilangan bulat; hanya untuk int, float menjadi `ValueError` | `{7:d}` | `7` |
 | `{x:10}` | lebar minimal 10 karakter; teks ke kiri, angka ke kanan | `{"Keiko":10}` | `Keiko     ` |
 | `{x:<10}` | lebar 10, nilai di kiri | `{7:<10}` | `7         ` |
 | `{x:>10}` | lebar 10, nilai di kanan | `{"Keiko":>10}` | `     Keiko` |
@@ -219,8 +186,8 @@ Output:
 Line 1
 Line 2
 Line 3
-Name    Level   HP
-Keiko   7       95
+Name	Level	HP
+Keiko	7	95
 She said "hi" and waved.
 ```
 
@@ -273,6 +240,8 @@ kosong hilang.
 
 ## Pekerjaan Rumah
 
+Starter pekerjaan rumah ada di `exercises/12/homework/`.
+
 ::: homework
 ### Soal 1 — Keras dan pelan
 
@@ -307,7 +276,8 @@ menghasilkan tiga baris.
 Buka `exercises/12/homework/04-title-block.py`. Sebuah variabel berisi
 judul (string apa saja). Cetak blok seperti ini, di mana baris
 tanda strip atas dan bawah sepanjang baris judul, yang punya dua strip
-dan satu spasi di setiap sisi judul:
+dan satu spasi di setiap sisi judul, dengan satu baris teks apa saja
+di antaranya:
 
 ```text
 ---------------

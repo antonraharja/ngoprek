@@ -1,6 +1,6 @@
 # Chapter 20 example: accumulate the sum of 1 to 20.
 # Add the count pattern below it to print how many of those numbers
-# are even.
+# divide evenly by 3.
 #
 # Run with: python exercises/20/01-patterns.py
 

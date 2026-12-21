@@ -84,13 +84,16 @@ di Ubuntu), jalankan:
 python projects/03a-rock-paper-scissors/starter.py
 ```
 
+Buka `starter.py` di VS Code, ganti setiap TODO dengan kode, dan jalankan
+setelah setiap langkah.
+
 ## Petunjuk
 
 - Loop berjalan selama belum ada pemain yang punya 3 poin:
   `while player_score < 3 and computer_score < 3:`. Ketika salah satu skor
   mencapai 3, kondisinya False dan loop berakhir sendiri; tidak perlu `break`.
 - `input(...).strip().lower()` menghapus spasi di kedua ujung, lalu mengubah
-  setiap huruf menjadi huruf kecil (Bab 12 dan 15).
+  setiap huruf menjadi huruf kecil (Bab 12 dan 14).
 - Periksa langkahnya dulu: `player != "rock" and player != "paper" and
   player != "scissors"` bernilai true hanya ketika tidak cocok dengan ketiganya.
   Lalu `continue` (Bab 18) kembali ke awal loop dan bertanya lagi. Karena
@@ -101,7 +104,13 @@ python projects/03a-rock-paper-scissors/starter.py
 - Tes menangnya adalah tiga kasus yang digabung dengan `or`, masing-masing
   berupa `and` dari dua langkah, seperti
   `player == "rock" and computer == "scissors"`.
-- `player_score += 1` (Bab 13) menambah satu ke skor.
+- Perbandingan menghasilkan `True` atau `False`, dan nilai itu bisa disimpan
+  di variabel seperti nilai lainnya: setelah
+  `rock_wins = player == "rock" and computer == "scissors"`, `rock_wins`
+  berisi `True` atau `False`. Tiga variabel seperti itu membuat baris `elif`
+  tetap pendek: `elif rock_wins or paper_wins or scissors_wins:`.
+- `player_score = player_score + 1` menambah satu ke skor, langkah
+  penghitung yang sama seperti di Bab 20.
 
 ## Yang belum bisa kamu gunakan
 

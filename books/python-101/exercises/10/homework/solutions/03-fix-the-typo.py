@@ -1,7 +1,10 @@
 # Homework 10, problem 3: Fix the typo -- solution.
 #
-# prnt -> print, as the error message suggests.
+# The two spaces at the start of the second print line are gone, so
+# every line starts at the left edge.
 #
 # Run with: python exercises/10/homework/solutions/03-fix-the-typo.py
 
-print("Fixed!")
+print("Level 1")
+print("Key found")
+print("Door open")

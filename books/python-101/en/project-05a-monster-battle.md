@@ -12,6 +12,8 @@ A program that, when run:
 1. Defines a `Monster` class with a name, hit points and attack
    strength.
 2. Creates two monsters, a Hero and a Goblin, each with its own numbers.
+   `finished.py` uses a Hero with 30 HP and attack 8, and a Goblin with
+   25 HP and attack 6.
 3. Loops: while both are alive, the first hits the second, then, if it
    still stands, the second hits back. Each hit does random damage from
    `1` up to the attacker's attack strength.

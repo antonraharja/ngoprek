@@ -1,12 +1,11 @@
-# Chapter 9 example: commas versus + glue.
-# Commas put a space between the pieces. + glues them with nothing in
-# between, so the spaces have to be inside the strings. str() turns a
-# number into text, so + can glue it.
+# Chapter 9 example: commas versus + glue, with numbers.
+# Commas take numbers as they are and put a space between the pieces.
+# + only glues strings, so str() turns each number into text first,
+# and the spaces have to be inside the strings.
 #
 # Run with: python exercises/09/01-comma-vs-glue.py
 
-print("Keiko", "Level", 7)
-print("Keiko" + "Level" + str(7))
-print("Keiko" + " Level " + str(7))
-print("HP:", 95)
-print("HP:" + str(95))
+print("Level", 7)
+print("Level " + str(7))
+print("Score:", 1200, "points")
+print("Score: " + str(1200) + " points")

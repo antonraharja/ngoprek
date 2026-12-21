@@ -73,7 +73,7 @@ False
 
 Baris demi baris: membuka saat terkunci ditolak, kode yang salah ditolak,
 kode yang benar berhasil, pintu terbuka, mengunci saat terbuka ditolak,
-dan setelah ditutup, mengunci berhasil.
+dan setelah ditutup, mengunci berhasil, dan pintunya tetap tertutup.
 
 **Kesalahan umum.**
 
@@ -262,5 +262,5 @@ None
 
 Itulah akhir Bagian 6. Kamu bisa membuat kelas, membuat banyak instance,
 memakai inheritance, meng-override, dan merancang kelas yang menjaga
-datanya sendiri. Bagian 6 punya dua mini-proyek: Sistem Inventori dan
-Monster Battle, keduanya dibangun dari objek-objek yang bekerja sama.
+datanya sendiri. Bagian 6 punya dua mini-proyek: Inventaris dan
+Pertempuran Monster, keduanya dibangun dari objek-objek yang bekerja sama.

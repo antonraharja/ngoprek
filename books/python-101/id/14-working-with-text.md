@@ -226,7 +226,7 @@ yang memeriksa apakah `filename` diakhiri `.wav`.
 
 ## Pekerjaan Rumah
 
-File pekerjaan rumah ada di `exercises/14/homework/`.
+Starter pekerjaan rumah ada di `exercises/14/homework/`.
 
 ::: homework
 ### Soal 1 — Inisial
@@ -235,12 +235,11 @@ Buka `exercises/14/homework/01-initials.py`. Dua variabel berisi nama
 depan dan nama belakang. Dengan indexing, cetak inisialnya dengan titik
 setelah setiap huruf, seperti `K.R.` untuk "Keiko Raharja".
 
-### Soal 2 — Mengandung
+### Soal 2 — Diawali dengan
 
 Buka `exercises/14/homework/02-contains.py`. Sebuah variabel berisi
-kalimat. Cetak `True` kalau kalimat itu mengandung kata `python` dengan
-campuran huruf besar-kecil apa pun (`Python`, `PYTHON`), dan `False`
-kalau tidak.
+kalimat. Cetak `True` kalau kalimat itu diawali `the` dengan campuran
+huruf besar-kecil apa pun (`The`, `THE`), dan `False` kalau tidak.
 
 ### Soal 3 — Sensor
 
@@ -254,7 +253,8 @@ Buka `exercises/14/homework/04-last-letter.py`. Sebuah variabel berisi
 sebuah kata. Cetak huruf terakhirnya, tiga huruf terakhirnya dalam huruf
 kapital, kata itu tanpa huruf terakhirnya, dan panjangnya, masing-masing
 di barisnya sendiri. Pakai indeks negatif, supaya program bekerja untuk
-kata apa pun tanpa menghitung manual.
+kata apa pun tanpa menghitung manual. Angka negatif juga bisa dipakai
+sebagai `stop` di slice.
 :::
 
 Buntu atau sudah selesai? Buka

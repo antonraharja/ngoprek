@@ -91,12 +91,19 @@ all four combinations.
 - Forgetting that `not has_key` means *the key is missing*. Say it
   out loud: "not has key".
 
-## Problem 3 — Grade letter
+## Problem 3 — Grade with plus and minus
 
-**Problem.** Standard A/B/C/D/F based on cutoffs.
+**Problem.** A/B/C/D/F from the cutoffs, plus a `+` or `-` from the
+last digit of the score.
 
-**How to think about it.** Each branch checks the highest cutoff not
-yet caught. With `elif`, once a branch matches, the rest are skipped.
+**How to think about it.** Split it into two questions and answer
+each with its own chain. The first chain stores the letter in
+`letter`; it checks the highest cutoff first, and with `elif` the
+rest are skipped once one matches. The second chain stores the sign
+in `sign`. `score % 10` is the last digit: `87 % 10` is `7`. Check F
+first, because an F never gets a sign. Then check `+` (which includes
+100, whose last digit is `0`), then `-`. Last, join the pieces with
+`+`. An empty string `""` adds nothing, so `"A" + ""` is `"A"`.
 
 **Worked solution.**
 
@@ -104,37 +111,57 @@ yet caught. With `elif`, once a branch matches, the rest are skipped.
 score = int(input("Score (0-100): "))
 
 if score >= 90:
-    print("Grade: A")
+    letter = "A"
 elif score >= 80:
-    print("Grade: B")
+    letter = "B"
 elif score >= 70:
-    print("Grade: C")
+    letter = "C"
 elif score >= 60:
-    print("Grade: D")
+    letter = "D"
 else:
-    print("Grade: F")
+    letter = "F"
+
+last_digit = score % 10
+
+if letter == "F":
+    sign = ""
+elif score == 100 or last_digit >= 7:
+    sign = "+"
+elif last_digit <= 2:
+    sign = "-"
+else:
+    sign = ""
+
+print("Grade: " + letter + sign)
 ```
 
 Input:
 
 ```text
-90
+87
 ```
 
 Output:
 
 ```text
-Score (0-100): 90
-Grade: A
+Score (0-100): 87
+Grade: B+
 ```
+
+Try 70 (`Grade: C-`), 100 (`Grade: A+`), 94 (`Grade: A`) and 55
+(`Grade: F`).
 
 **Common mistakes.**
 
-- Listing the conditions from low to high. Putting `score >= 60`
-  first catches every passing score, including 95, and gives them
-  all a D.
+- Listing the letter conditions from low to high. Putting
+  `score >= 60` first catches every passing score, including 95, and
+  gives them all a D.
 - Using `>` instead of `>=`. A score of exactly 90 should be an A,
   not a B.
+- Checking the last digit before 100. `100 % 10` is `0`, so 100
+  would get `A-` unless `score == 100` is tested in the `+` branch or
+  before it.
+- Forgetting the F case. Without it, 50 prints `Grade: F-`.
 
 ## Challenge — Largest of three
 

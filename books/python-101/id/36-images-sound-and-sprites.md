@@ -1,10 +1,9 @@
-# 36. Gambar, suara, dan sprite
+# 36. Gambar, suara, dan game state
 
 Kotak dan lingkaran sudah cukup supaya game berjalan. Bab ini membuatnya
 terlihat dan terdengar seperti game sungguhan: gambar dari file, efek
 suara, dan layar seperti layar judul dan layar game over. Bab 36a
-menambahkan kelas sprite milik pygame dan menunjukkan ke mana setelah
-buku ini.
+menambahkan kelas sprite milik pygame.
 
 ## Gambar dari file
 
@@ -14,9 +13,10 @@ teks.
 
 Folder `exercises/36/` berisi tiga file kecil untuk bab ini:
 `player.png` (40x40 pixel), `coin.png` (30x30) dan `coin.wav` (suara
-pendek). File-nya ada di dalam file zip dari halaman depan buku; kamu
-juga bisa membuat gambar sendiri di program gambar apa pun lalu
-menyimpannya sebagai PNG.
+pendek). Kalau kamu sudah meng-unzip `python-101-files.zip` di Bab 6,
+file-file itu sudah ada di folder kerjamu. Kamu juga bisa membuat gambar
+sendiri di program gambar apa pun lalu menyimpannya sebagai PNG; buat
+gambarnya kecil, sekitar 40x40 pixel, seperti pemain.
 
 ```python
 coin_image = pygame.image.load("exercises/36/coin.png").convert_alpha()
@@ -198,10 +198,13 @@ Simpan state saat ini di sebuah variabel, sebagai string, dan biarkan
 state itu menentukan apa yang dilakukan event, apa yang di-update, dan
 apa yang digambar:
 
-```text
-"title"      Space  ->  "play"
-"play"       time up  ->  "game_over"
-"game_over"  Space  ->  "title"
+```flowchart
+N t oval 0 1 "title"
+N p oval 1 1 "play"
+N g oval 2 1 "game_over"
+E t p label=Space
+E p g label=time_up
+E g t label=Space route=back
 ```
 
 `exercises/36/03-game-states.py` adalah game kecil dengan tiga state
@@ -294,9 +297,13 @@ Cara kerjanya:
   (Bab 12).
 
 ::: try-this
-Di `exercises/36/03-game-states.py`, buat ronde berlangsung 10 detik, dan
-ganti teks judul dengan nama game buatanmu. Lalu buat Escape di layar
-judul mengakhiri program, dan hanya di sana.
+Di `exercises/36/03-game-states.py`, ubah `ROUND_TIME = 5` menjadi
+`ROUND_TIME = 10` dan mainkan satu ronde.
+:::
+
+::: try-this
+Di file yang sama, buat Escape di layar judul mengakhiri program, dan
+hanya di sana.
 :::
 
 ## Pekerjaan Rumah
@@ -309,7 +316,7 @@ Gambar koin itu 10 kali berderet di dekat bagian atas jendela, dengan
 jarak 10 pixel antar koin. Pakai `coin_image.get_width()` untuk
 menghitung langkahnya.
 
-### Soal 2: Klik untuk menaruh koin
+### Soal 2: Suara klik dan koin
 
 Buka `exercises/36/homework/02-click-sound.py`. Setiap klik kiri memutar
 `coin.wav` dan meninggalkan koin yang titik tengahnya di posisi mouse
@@ -327,5 +334,5 @@ menambah skor, dan layar menampilkan `Paused` dan `Press P to go on`.
 Buntu atau sudah selesai? Buka
 [halaman solusi pekerjaan rumah](36-images-sound-and-sprites-solutions.html).
 
-Lalu lanjut ke [Bab 36a](36a-sprites-and-groups.html): sprite, group,
-dan ke mana setelah ini.
+Lalu lanjut ke [Bab 36a](36a-sprites-and-groups.html): sprite dan
+group.

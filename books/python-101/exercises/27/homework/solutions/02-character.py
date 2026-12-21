@@ -24,6 +24,7 @@ class Character:
     def report(self):
         print(f"{self.name}: {self.hp} / {self.max_hp} HP (alive: {self.is_alive()})")
 
+
 c = Character("Keiko", 100)
 c.report()
 c.take_damage(30)

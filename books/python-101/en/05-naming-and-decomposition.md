@@ -42,8 +42,8 @@ for itself the first time you come back and understand it instantly.
 - **Be consistent.** If one score is `player_score`, do not call the
   next `enemyScore`. Pick a style and stick to it in a file.
 
-You do not need the Python rules about names yet — those come in the
-variables chapter. For now, build the habit: before you write a name,
+You do not need the Python rules about names yet — those come in
+Chapter 11. For now, build the habit: before you write a name,
 ask *would a stranger know what this holds?*
 
 ## Decomposition: big job into small steps
@@ -74,7 +74,8 @@ different things. Naming a step is really naming a future function.
 Compare:
 
 - Vague step: *"do the stuff with the numbers"*.
-- Named step: *"work out the total score"* → later, `total_score()`.
+- Named step: *"calculate the total score"* → later,
+  `calculate_total_score()` (the `()` marks a function, Chapter 21).
 
 If you cannot name a step in a short phrase, it is probably two steps in
 a trench coat. Split it until each step has a clear, short name.
@@ -95,8 +96,8 @@ can trust, not the most steps possible.
 
 ## Homework
 
-The last paper homework in the book. After this, you install Python and
-write real code.
+The last paper homework in the book. After this and the Part 1
+mini-project, you install Python and write real code.
 
 ::: homework
 ### Problem 1 — Rename the mystery
@@ -126,9 +127,9 @@ bit"*). Number them in order.
 ### Problem 3 — Name the steps as functions
 
 Take your steps from Problem 2. For any three of them, write the short
-function-style name you would give that step, in the shape `word_word`
-(for example, *"pour the batter"* → `pour_batter`). You are not writing
-code — just practising turning a step into a name.
+function-style name you would give that step: lowercase words joined
+by underscores, like `pour_batter` for *"pour the batter"*. You are not
+writing code — just practicing turning a step into a name.
 
 ### Challenge — Two-level breakdown
 

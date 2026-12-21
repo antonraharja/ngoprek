@@ -54,10 +54,11 @@ class Coin:
         self.move(player_rect)
 
     def move(self, player_rect):
-        # Pick places until one does not touch the player
+        # Pick places until one does not touch the player; y starts at
+        # 40, under the text line
         while True:
             self.rect.x = random.randint(0, WIDTH - self.rect.width)
-            self.rect.y = random.randint(0, HEIGHT - self.rect.height)
+            self.rect.y = random.randint(40, HEIGHT - self.rect.height)
             if not self.rect.colliderect(player_rect):
                 break
 

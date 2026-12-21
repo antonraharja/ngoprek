@@ -9,7 +9,8 @@ values.
 
 Recall from Chapter 16: in a condition, **`False`**, **`None`**, **`0`**,
 **`0.0`**, and **`""`** count as false. Python calls those **falsy** and
-everything else **truthy**. The built-in function `bool()` shows which
+everything else **truthy**. (The empty list `[]`, from Chapter 22, is
+falsy too.) The built-in function `bool()` shows which
 one a value is:
 
 ```python
@@ -65,8 +66,8 @@ same way. When `0` is a real value (zero lives, a score of 0), test with
 `is None` so that `0` is not mistaken for "nothing".
 
 ::: try-this
-Open `exercises/17/02-is-none.py` and run it. One line never prints.
-Before you run it, guess which one.
+Open `exercises/17/02-is-none.py`. Read the file and guess which line
+never prints. Then run it.
 :::
 
 ## Short-circuit: the second side is skipped
@@ -125,7 +126,9 @@ Hello, Keiko
 ```
 
 Press Enter without typing anything and `input()` returns `""`, which is
-falsy, so `name` becomes `"stranger"`:
+falsy, so `name` becomes `"stranger"`.
+
+Output:
 
 ```text
 Name: 
@@ -222,13 +225,16 @@ Open `exercises/17/homework/02-truthy.py`. For each of these values,
 print the value and `bool(value)` on one line: `0`, `""`, `None`,
 `False`, `"hi"`, `1`.
 
-### Problem 3 — Guarded division
+### Problem 3 — Guarded first letter
 
-Open `exercises/17/homework/03-guarded.py`. Two numbers: `total` and
-`count` (which might be `0`). Print the average `total / count` only
-when `count` is greater than `0` and the average is above `20`;
-otherwise print `no data`. The division must never run when `count`
-is `0`. Test it with `count` set to `0` and to `3`.
+Open `exercises/17/homework/03-guarded.py`. `name` holds a player name,
+possibly the empty string `""`. Print `Capital first letter` only when
+`name` is not empty and its first character is an uppercase letter;
+otherwise print `No capital first letter`. The string method
+`.isupper()` answers the second question: `"K".isupper()` is `True`,
+`"k".isupper()` is `False`. `name[0]` must never run when `name` is
+`""`, because an empty string has no index 0 (Chapter 14). Test it
+with `""`, `"keiko"`, and `"Keiko"`.
 
 ### Challenge — First value that exists
 

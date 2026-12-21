@@ -97,8 +97,8 @@ True
 False
 ```
 
-`is` (Chapter 17) asks whether two names point to the very same object.
-`a is c` is `True`: one object, two names, so a change through `c` shows
+Chapter 17 used `is` with `None`. In general, `is` asks whether two
+names point to the very same object. `a is c` is `True`: one object, two names, so a change through `c` shows
 through `a`. `a is b` is `False`: two objects that happen to look alike.
 To get a second, separate point, call the class again: `Point(a.x, a.y)`.
 

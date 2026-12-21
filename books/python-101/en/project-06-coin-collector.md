@@ -81,8 +81,8 @@ Build it in steps, and run the program after each one:
   circle: for a radius of 15, `pygame.Rect(0, 0, 30, 30)`. Draw the
   circle at `self.rect.center`.
 - Moving the coin: pick `self.rect.x` from 0 to `WIDTH -
-  self.rect.width` and `self.rect.y` likewise, with `random.randint`.
-  Repeat while the coin's rect touches the player's rect (Chapter 34
+  self.rect.width` and `self.rect.y` from 40 (under the text line) to
+  `HEIGHT - self.rect.height`, with `random.randint`. Repeat while the coin's rect touches the player's rect (Chapter 34
   challenge).
 - `screen.get_rect()` is the area for `player.update`.
 - Show the seconds with `math.ceil(time_left)` (Chapter 35, Problem 2).

@@ -131,9 +131,10 @@ Tom is an animal.
 ```
 
 ::: try-this
-Open `exercises/29/02-override.py`. Add a `Bird` class whose
-`describe()` first runs `Animal`'s `describe()` and then prints
-`  It can fly.`.
+Open `exercises/29/02-override.py` and run it. Then swap the two lines
+inside `Cat`'s `describe()`, so the `print` comes before
+`super().describe()`, and run it again. The order of the lines in the
+method is the order of the output.
 :::
 
 ## A child with its own attribute
@@ -171,7 +172,7 @@ done before the child adds to it.
 
 This pattern matters later. In pygame, a game object is often a child of
 pygame's `Sprite` class, and its `__init__` starts with
-`super().__init__()` before setting its own attributes. Chapter 36 uses
+`super().__init__()` before setting its own attributes. Chapter 36a uses
 exactly that.
 
 `exercises/29/03-own-attribute.py` holds this example. Try making a
@@ -216,7 +217,8 @@ as in the first `Dog` and in `Fish`. An `__init__` that only calls
 ## Side note: `isinstance`
 
 `isinstance(obj, ClassName)` returns `True` if `obj` was made by that
-class or by one of its children:
+class or by one of its children. This example uses the `Dog` with a
+trick, from "A child with its own attribute":
 
 ```python
 rex = Dog("Rex", "sit")

@@ -93,7 +93,8 @@ pygame.draw.rect(surface, color, (x, y, width, height), thickness)
 - `width`, `height`: the size in pixels.
 - `thickness` is optional. Leave it out (or use `0`) for a filled
   rectangle; a positive number draws only the outline, that many pixels
-  thick.
+  thick. pygame calls this argument `width`; this book says thickness so
+  it is not confused with the rectangle's width. Pass it by position.
 
 ```python
 pygame.draw.rect(screen, (255, 0, 0), (100, 150, 200, 80))

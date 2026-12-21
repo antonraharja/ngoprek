@@ -1,4 +1,4 @@
-# 17. Boolean logic secara mendalam — Solusi Pekerjaan Rumah
+# 17. Logika boolean secara mendalam — Solusi Pekerjaan Rumah
 
 File solusi `.py` ada di `exercises/17/homework/solutions/`.
 
@@ -6,7 +6,7 @@ File solusi `.py` ada di `exercises/17/homework/solutions/`.
 
 **Soal.** Pakai `"blue"` ketika `fav` bernilai `None`.
 
-**Cara memikirkannya.** `fav or "blue"` mengembalikan `fav` jika truthy, kalau
+**Cara berpikir.** `fav or "blue"` mengembalikan `fav` jika truthy, kalau
 tidak `"blue"`. `None` itu falsy, jadi hasilnya `"blue"`.
 
 **Solusi.**
@@ -37,7 +37,7 @@ Dengan `fav = "red"`, program mencetak `Your color is red`.
 
 **Soal.** Tunjukkan apakah setiap nilai truthy dengan `bool(value)`.
 
-**Cara memikirkannya.** `bool()` mengubah nilai apa pun menjadi `True` atau
+**Cara berpikir.** `bool()` mengubah nilai apa pun menjadi `True` atau
 `False` menurut aturan truthy dan falsy Python. `print` dengan koma
 menempatkan nilai dan hasilnya dalam satu baris.
 
@@ -71,46 +71,49 @@ lalu muncul spasi yang diletakkan `print` di antara nilai.
 - Menulis `print("0", bool("0"))`. `"0"` adalah string berisi satu karakter,
   yang truthy. Soalnya menanyakan angka `0`.
 
-## Soal 3 — Pembagian terjaga
+## Soal 3 — Huruf pertama terjaga
 
-**Soal.** Cetak rata-rata hanya ketika `count` di atas nol dan rata-ratanya di
-atas `20`.
+**Soal.** Cetak `Capital first letter` hanya ketika `name` tidak kosong dan
+diawali huruf besar.
 
-**Cara memikirkannya.** Letakkan tes yang aman lebih dulu. `and` berhenti pada
-sisi falsy pertama, jadi ketika `count > 0` bernilai False, pembagiannya tidak
-pernah dihitung.
+**Cara berpikir.** Letakkan tes yang aman lebih dulu. `and` berhenti pada
+sisi falsy pertama, jadi ketika `name != ""` bernilai False, `name[0]` tidak
+pernah dilihat dan tidak ada `IndexError`. Hanya nama yang tidak kosong yang
+sampai ke `name[0].isupper()`.
 
 **Solusi.**
 
 ```python
-total = 90
-count = 0
+name = ""
 
-if count > 0 and total / count > 20:
-    print("Average: " + str(total / count))
+if name != "" and name[0].isupper():
+    print("Capital first letter")
 else:
-    print("no data")
+    print("No capital first letter")
 ```
 
 Output:
 
 ```text
-no data
+No capital first letter
 ```
 
-Dengan `count = 3`, program mencetak `Average: 30.0`.
+Dengan `name = "keiko"`, program mencetak `No capital first letter`, dan
+dengan `name = "Keiko"` program mencetak `Capital first letter`.
 
 **Kesalahan umum.**
 
-- Menulis tesnya terbalik: `if total / count > 20 and count > 0:`. Pembagian
-  sekarang berjalan lebih dulu, dan dengan `count` bernilai `0` program
-  berhenti dengan `ZeroDivisionError: division by zero`.
+- Menulis tesnya terbalik: `if name[0].isupper() and name != "":`. Indeksnya
+  sekarang berjalan lebih dulu, dan dengan `name` bernilai `""` program
+  berhenti dengan `IndexError: string index out of range`.
+- Menulis `name.isupper()` alih-alih `name[0].isupper()`. Itu menanyakan
+  apakah *semua* hurufnya besar, jadi `"Keiko"` menghasilkan `False`.
 
 ## Tantangan — Nilai pertama yang ada
 
 **Soal.** Cetak yang pertama bernilai truthy dari `a`, `b`, `c`, atau `none`.
 
-**Cara memikirkannya.** `or` berjalan dari kiri ke kanan dan mengembalikan sisi
+**Cara berpikir.** `or` berjalan dari kiri ke kanan dan mengembalikan sisi
 truthy pertama yang ditemukannya. Kalau tidak ada yang truthy, ia mengembalikan
 sisi terakhir, jadi letakkan `"none"` di ujung.
 

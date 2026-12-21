@@ -127,23 +127,50 @@ a rectangle of `#` 5 wide and 3 tall:
 #####
 ```
 
+Chapter 12's `"#" * 5` builds a row in one step; here, build it with
+an inner loop to practice nesting.
+
 ### Problem 2 — Coordinate pairs
 
 Open `exercises/19/homework/02-coords.py`. Print every `(x, y)` pair
 for `x` and `y` from 1 to 3, one per line: `(1, 1)`, `(1, 2)`, and so
 on. Nine lines.
 
-### Problem 3 — Times table
+### Problem 3 — Times table with headers
 
-Open `exercises/19/homework/03-times-table.py`. Print the full
-multiplication grid from `1×1` to `5×5`: five rows of five numbers
-each, with a tab after each number.
+Open `exercises/19/homework/03-times-table.py`. Print the
+multiplication grid from `1×1` to `5×5` with labels, a tab after each
+value. The first line is a header: `x`, then the numbers 1 to 5. Every
+row after it starts with its row number, then the five products:
 
-### Challenge — Right triangle
+```text
+x	1	2	3	4	5	
+1	1	2	3	4	5	
+2	2	4	6	8	10	
+3	3	6	9	12	15	
+4	4	8	12	16	20	
+5	5	10	15	20	25	
+```
 
-Open `exercises/19/homework/04-triangle.py`. Print a right-angled
-triangle of `*` 6 rows tall, where row `n` has `n` stars. For a stretch,
-then print it upside down (6 stars on the first row, 1 on the last).
+### Challenge — Right-aligned triangle
+
+Open `exercises/19/homework/04-triangle.py`. Print a triangle of `*`
+6 rows tall that leans on the right edge: row `n` has `6 - n` spaces,
+then `n` stars.
+
+```text
+     *
+    **
+   ***
+  ****
+ *****
+******
+```
+
+Build each row with inner loops, one for the spaces and one for the
+stars, not with `*` on strings. For a stretch, then print it upside
+down: 6 stars on the first row, 1 on the last, still on the right
+edge.
 :::
 
 Stuck or finished? Open the

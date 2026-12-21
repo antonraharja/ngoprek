@@ -15,7 +15,7 @@ screen.
 **How to think about it.** A sprite needs only `super().__init__()`,
 `self.image` and `self.rect`; this coin does not move, so it needs no
 `update`. The group does the drawing. `for _ in range(10)` repeats ten
-times; `_` is the name for a loop variable you do not use.
+times (`_`, Chapter 18).
 
 **Worked solution.**
 
@@ -276,11 +276,12 @@ pygame.quit()
 
 **Common mistakes.**
 
-- Taking the life in `FallingCoin.update`. The coin cannot change the
-  game loop's `lives` variable (Chapter 21: assigning to a name inside a
-  method makes it local).
-- Checking `coin.rect.bottom > HEIGHT`. The coin is still half visible
-  at that point; `rect.top > HEIGHT` means it is completely gone.
+- Taking the life in `FallingCoin.update`. Assigning to `lives` inside
+  the method creates a new local variable (Chapter 21a), so the game's
+  `lives` stays the same. A sprite should not need to know about the
+  game's lives anyway.
+- Checking `coin.rect.bottom > HEIGHT`. The coin is still almost
+  completely visible at that point; `rect.top > HEIGHT` means it is completely gone.
 
 ## Done?
 

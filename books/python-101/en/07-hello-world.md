@@ -1,9 +1,9 @@
 # 07. Hello, World
 
 The traditional first program in any language prints `Hello, world!` and
-stops. It is tiny, but writing it proves that Python is installed, the
-editor is set up, and the terminal can run files. This chapter runs it,
-breaks it on purpose to see an error, then fixes it.
+stops. You wrote it and ran it as `hello.py` in Chapter 6. Now run the
+book's copy and look at each part of it. This chapter also breaks it on
+purpose to see an error, then fixes it.
 
 ## Open the file
 
@@ -65,7 +65,7 @@ program above gives `print` one argument: `"Hello, world!"`.
 ::: try-this
 Change the text inside the quotes to your own name. Save the file with
 **Ctrl + S** and run it again. The terminal now prints your name. If it
-still prints the old text, the file was not saved: a white dot next to
+still prints the old text, the file was not saved: a dot (●) next to
 the file name at the top of the editor means unsaved changes.
 :::
 
@@ -158,7 +158,8 @@ because `+` adds nothing. The third line has a space again, because the
 space is inside the first string, after `Game`.
 
 ::: try-this
-Make `print` show **three** things on one line, separated by commas: the
+Add a line at the end of `exercises/07/02-multiple-arguments.py` that
+makes `print` show **three** things on one line, separated by commas: the
 text `I have`, the number `3` and the text `lives`. Run it. The number
 prints even though it has no quotes around it. Numbers are not strings,
 so they need none.
@@ -166,8 +167,9 @@ so they need none.
 
 ## Making and reading errors
 
-Now break the program on purpose. In `01-hello.py`, delete the quote
-before the `)` so the last line reads:
+Now break the program on purpose. In `01-hello.py`, delete the closing
+quote, the one just before the `)`. If the text is still
+`Hello, world!`, the last line now reads:
 
 ```python
 print("Hello, world!)
@@ -217,11 +219,13 @@ it. Read the last line of the new error. What does the message suggest?
 
 ## Spaces and capital letters
 
-Python **does** care about spaces at the start of a line (called
-**indentation**). Chapter 16 explains why. For now, start every line at
-the left edge, unless the book shows it indented.
+Spaces between the parts of a line mostly do not matter:
+`print( "Hello" )` works the same as `print("Hello")`. Spaces at the
+start of a line (called **indentation**) do matter. Chapter 16 explains
+why. For now, start every line at the left edge, unless the book shows it
+indented.
 
-Python **does** care about capital letters. `print` is a different word
+Capital letters matter too. `print` is a different word
 from `Print` and `PRINT`, and only `print` (all lower case) exists.
 
 ## Homework

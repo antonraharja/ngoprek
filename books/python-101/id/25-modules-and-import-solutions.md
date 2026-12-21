@@ -10,21 +10,22 @@ python exercises/25/homework/solutions/01-greet-module/main.py
 
 ## Soal 1 — Module greet
 
-**Soal.** Lengkapi module `greet.py` dengan `hello` dan `bye`.
+**Soal.** Lengkapi module `greet.py` dengan `welcome` dan `farewell`.
 
 **Cara berpikir.** Baca `main.py` lebih dulu: file itu memanggil
-`greet.hello("Keiko")` dan `greet.bye("Keiko")`. Jadi `greet.py` butuh
-dua fungsi dengan nama persis itu, masing-masing menerima satu
-argumen. Module-nya sendiri adalah file Python biasa dengan dua `def`.
+`greet.welcome("Keiko")` dan `greet.farewell("Keiko", "castle")`. Jadi
+`greet.py` butuh dua fungsi dengan nama persis itu: `welcome` menerima
+satu argumen dan `farewell` menerima dua, dengan urutan itu.
+Module-nya sendiri adalah file Python biasa dengan dua `def`.
 
 **Solusi.** `greet.py`:
 
 ```python
-def hello(name):
-    print(f"Hello, {name}!")
+def welcome(name):
+    print(f"Welcome, {name}!")
 
-def bye(name):
-    print(f"Goodbye, {name}.")
+def farewell(name, place):
+    print(f"Goodbye, {name}. See you at the {place}.")
 ```
 
 `main.py`:
@@ -32,15 +33,15 @@ def bye(name):
 ```python
 import greet
 
-greet.hello("Keiko")
-greet.bye("Keiko")
+greet.welcome("Keiko")
+greet.farewell("Keiko", "castle")
 ```
 
 Output:
 
 ```text
-Hello, Keiko!
-Goodbye, Keiko.
+Welcome, Keiko!
+Goodbye, Keiko. See you at the castle.
 ```
 
 **Kesalahan umum.**
@@ -48,9 +49,12 @@ Goodbye, Keiko.
 - Menyimpan `greet.py` di folder yang berbeda dari `main.py`. Python
   mencari di folder script yang kamu jalankan, dan berhenti dengan
   `ModuleNotFoundError: No module named 'greet'`.
-- Mengeja fungsi berbeda dari panggilannya, misalnya `Hello` atau
-  `greeting`. `main.py` lalu berhenti dengan `AttributeError: module
-  'greet' has no attribute 'hello'`.
+- Mengeja fungsi berbeda dari panggilannya, misalnya `Welcome` atau
+  `goodbye`. `main.py` lalu berhenti dengan `AttributeError`, misalnya
+  `module 'greet' has no attribute 'welcome'`.
+- Memberi `farewell` hanya satu parameter. Panggilan
+  `greet.farewell("Keiko", "castle")` lalu berhenti dengan
+  `TypeError: farewell() takes 1 positional argument but 2 were given`.
 
 ## Soal 2 — Math helpers
 
@@ -151,9 +155,12 @@ Output:
 
 **Kesalahan umum.**
 
-- Membuat `_count = 0` di dalam `increment`. Setiap panggilan mulai
-  lagi dari `0` dan berakhir di `1`, jadi `get` tidak pernah melihat
-  lebih dari nilai pertama.
+- Membuat `_count = 0` di dalam `increment`, tanpa `global`. `_count`
+  itu variabel lokal baru di setiap panggilan: nilainya naik dari `0`
+  ke `1` lalu hilang saat panggilan selesai. `_count` milik module
+  tetap `0`, jadi `main.py` mencetak `0` dua kali. Dengan
+  `global _count` di atasnya, setiap panggilan mengembalikan counter
+  ke `0` sebelum menambah 1, dan `main.py` mencetak `1`, lalu `0`.
 - Tidak menulis `global _count` di `increment`. Panggilannya berhenti
   dengan `UnboundLocalError`, karena `_count = _count + 1` membuat
   `_count` menjadi variabel lokal yang belum punya nilai.
@@ -213,7 +220,9 @@ print(su.echo("hi", 4))
 print(su.reverse_words("one two three four"))
 ```
 
-Output `main.py`:
+Menjalankan `main.py` mencetak tiga hasilnya.
+
+Output:
 
 ```text
 HELLO!
@@ -221,7 +230,9 @@ hi hi hi hi
 four three two one
 ```
 
-Output `string_utils.py` yang dijalankan sendiri:
+Menjalankan `string_utils.py` sendiri menjalankan blok tesnya.
+
+Output:
 
 ```text
 TEST!

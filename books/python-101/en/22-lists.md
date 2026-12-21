@@ -23,7 +23,7 @@ Output:
 ```
 
 Each value in a list is an **item**. `len` gives the number of items,
-as it gives the number of characters of a string (Chapter 14). A list
+as it gives the number of characters of a string (Chapter 12). A list
 can hold numbers, strings, `True` and `False`, or a mix.
 
 `[]` is an **empty list**, a list with no items yet. `len([])` is `0`.
@@ -83,9 +83,9 @@ Traceback (most recent call last):
 IndexError: list index out of range
 ```
 
-On Windows the path starts with `C:\Workspace\Python\` instead. `index out of range`
-means the position is past the end of the list (or before the start,
-for a negative position).
+On Windows the path starts with `C:\Workspace\Python\` instead, with
+`\` between folders. `index out of range` means the position is past
+the end of the list (or before the start, for a negative position).
 
 ::: try-this
 Run `exercises/22/04-index-error.py` and read the error. Change `3` to
@@ -283,7 +283,7 @@ each as `1. Minecraft`, `2. Roblox`, and so on.
 ### Problem 2 — Insert and remove
 
 Open `exercises/22/homework/03-insert-remove.py`. The starter has a
-short list. Do these steps, printing the full list after each one:
+short list. Print the list at the start and after each step:
 
 1. Append a new item.
 2. Insert another item at position 0.

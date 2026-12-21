@@ -1,4 +1,4 @@
-# 02. Menyelesaikan masalah di atas kertas terlebih dahulu
+# 02. Memecahkan masalah di atas kertas
 
 Kebanyakan orang langsung loncat ke keyboard. Mereka mengetik
 sesuatu, menghapusnya, mengetik sesuatu lagi, mentok, frustrasi,
@@ -6,7 +6,7 @@ dan memutuskan bahwa pemrograman itu susah. Mereka benar bahwa itu memang susah 
 bagian yang susah bukan mengetiknya. Melainkan *berpikir*.
 
 Kabar baiknya: berpikir bisa dilakukan di atas kertas, di mana tidak ada yang bisa
-salah. Sebuah pensil tidak butuh biaya apa pun untuk dihapus; program yang melakukan hal yang salah
+salah. Coretan pensil bisa dihapus gratis; program yang melakukan hal yang salah
 butuh berjam-jam untuk diperbaiki. Bab ini menunjukkan bahasa gambar sederhana yang disebut
 **flowchart** untuk membuat sketsa program sebelum kamu menulisnya.
 
@@ -14,7 +14,7 @@ butuh berjam-jam untuk diperbaiki. Bab ini menunjukkan bahasa gambar sederhana y
 
 Tiga alasan:
 
-1. **Mengubah pikiran itu gratis.** Coret sebuah kotak, gambar yang baru.
+1. **Berubah pikiran itu gratis.** Coret sebuah kotak, gambar yang baru.
    Di komputer, perubahan itu mungkin membutuhkan sepuluh menit pengetikan ulang.
 2. **Kamu melihat keseluruhan bentuk sekaligus.** Program di layar
    bisa di-scroll — kamu tidak bisa melihat baris 1 dan 20 bersamaan. Flowchart muat
@@ -30,18 +30,18 @@ kertas adalah alat yang tepat.
 
 ## Empat bentuk flowchart
 
-Buku ini menggunakan sekumpulan bentuk yang sangat kecil. Buku teks punya lebih banyak; kamu tidak
+Buku ini hanya memakai sedikit bentuk. Buku teks punya lebih banyak; kamu tidak
 membutuhkannya.
 
 | Bentuk            | Arti                                   |
 |-------------------|----------------------------------------|
 | Oval bulat        | Awal atau akhir program.               |
 | Persegi panjang   | Sebuah aksi — sesuatu terjadi.         |
-| Berlian           | Sebuah pertanyaan dengan jawaban ya/tidak. |
+| Belah ketupat     | Sebuah pertanyaan dengan jawaban ya/tidak. |
 | Panah             | Apa yang datang berikutnya. Ikuti panahnya. |
 
 Di layar, keempat bentuk terlihat seperti ini — **awal/akhir** oval bulat, sebuah
-**aksi** persegi panjang, sebuah **pertanyaan** berlian, dan **panah** yang
+**aksi** persegi panjang, sebuah **pertanyaan** belah ketupat, dan **panah** yang
 menghubungkan mereka:
 
 ```flowchart
@@ -52,8 +52,8 @@ E a b
 E b c
 ```
 
-Di kertas kamu akan menggambar oval, persegi panjang, dan berlian yang sama
-dengan tangan. Keduanya boleh.
+Di kertas kamu akan menggambar oval, persegi panjang, dan belah ketupat yang sama
+dengan tangan. Dua-duanya boleh.
 
 ## Contoh yang dikerjakan: membuat sandwich
 
@@ -76,13 +76,13 @@ E e f
 ```
 
 Baca dari atas ke bawah. Setiap panah berarti *sekarang lakukan ini*. Tidak ada
-pertanyaan di sini — setiap langkah terjadi, berurutan, setiap saat. Keseluruhan
-hal ini adalah satu garis lurus ke bawah halaman.
+pertanyaan di sini — setiap langkah terjadi, berurutan, setiap saat. Seluruhnya
+membentuk satu garis lurus ke bawah halaman.
 
-## Membaca flowchart dengan keras
+## Membacakan flowchart dengan suara keras
 
-Tes yang bagus adalah membaca flowchart dengan keras, menelusuri jarimu di sepanjang
-panah. Untuk flowchart sandwich:
+Tes yang bagus adalah membacakan flowchart dengan suara keras sambil menelusuri
+panahnya dengan jari. Untuk flowchart sandwich:
 
 > *Mulai. Ambil dua lembar roti. Lalu letakkan datar di atas piring.
 > Lalu oleskan selai kacang di atas irisan 1. Lalu oleskan selai di atas irisan 2.
@@ -93,7 +93,7 @@ terdengar seperti ada yang hilang, kemungkinan memang ada yang hilang.
 
 ## Flowchart dengan pertanyaan
 
-Pertanyaan ya/tidak menggunakan berlian. Dua panah keluar darinya — satu berlabel
+Pertanyaan ya/tidak menggunakan belah ketupat. Dua panah keluar darinya — satu berlabel
 `ya`, satu `tidak` — mengarah ke aksi yang berbeda, dan setelahnya kedua
 jalur biasanya bergabung kembali.
 
@@ -115,15 +115,15 @@ E lv w
 Sekarang ada dua jalur yang mungkin. Suatu hari program menjalankan sisi kiri, hari lain sisi kanan. Pertanyaannya yang menentukan mana.
 
 ::: try-this
-Di atas kertas, gambar flowchart untuk *haruskah saya memakai jas?* dengan satu
-berlian. Pertanyaannya adalah "apakah dingin di luar?". Dua hasilnya
-adalah "kenakan jas" dan "tinggalkan jas". Keduanya bergabung kembali di
-"berjalan keluar pintu".
+Di atas kertas, gambar flowchart untuk *perlukah saya mengisi daya ponsel malam ini?*
+dengan satu belah ketupat. Pertanyaannya adalah "apakah baterainya di bawah setengah?".
+Dua hasilnya adalah "colokkan charger" dan "biarkan di meja". Keduanya
+bergabung kembali di "pergi tidur".
 :::
 
 ## Flowchart dengan loop
 
-Pola ketiga adalah **melakukan hal yang sama berulang-ulang** sampai
+Bentuk flowchart ketiga adalah **melakukan hal yang sama berulang-ulang** sampai
 sesuatu berubah. Dalam flowchart, itu adalah panah yang menunjuk *kembali* ke
 langkah yang sudah kamu lewati.
 
@@ -140,7 +140,7 @@ E q w label=ya
 E w q route=back
 ```
 
-Baca dengan keras:
+Bacakan dengan suara keras:
 
 > *Mulai. Apakah ada piring kotor? Jika tidak, selesai. Jika ya, cuci satu
 > piring. Lalu kembali ke atas dan tanyakan pertanyaannya lagi.*
@@ -173,13 +173,13 @@ tepat. Mulai dari *ambil sikat gigi* dan akhiri dengan *kembalikan sikat gigi*.
 ### Soal 2 — Apa yang akan ditonton
 
 Gambar flowchart untuk *pilih sesuatu untuk ditonton*. Sertakan tepat satu
-berlian dengan pertanyaan *sudahkah saya menonton episode ini sebelumnya?*. Jika ya,
+belah ketupat dengan pertanyaan *sudahkah saya menonton episode ini sebelumnya?*. Jika ya,
 loop kembali dan pilih lagi. Jika tidak, akhiri dengan *tekan play*.
 
 ### Soal 3 — Apa yang akan dipakai
 
 Gambar flowchart untuk *putuskan apa yang akan dipakai hari ini*. Sertakan setidaknya
-dua berlian. Pertanyaan yang disarankan: *apakah dingin?* dan *apakah hujan?*.
+dua belah ketupat. Pertanyaan yang disarankan: *apakah dingin?* dan *apakah hujan?*.
 Setiap pertanyaan mengarah ke aksi yang berbeda (atau sepasang aksi). Di
 akhir, jalur-jalur bergabung kembali dan berakhir dengan *kenakan dan pergi*.
 

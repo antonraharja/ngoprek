@@ -15,7 +15,7 @@ dengan nilai: string untuk `name`, bilangan bulat untuk `level` dan
 jadi f-string berisi label dan nama di dalam kurung kurawal sudah
 cukup.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 name = "Keiko"
@@ -43,8 +43,9 @@ Bentuk koma dari Bab 9 juga bisa: `print("Alive:", alive)`.
 
 **Kesalahan umum.**
 
-- Memberi tanda kutip pada `True` atau `False`. Itu membuatnya string,
-  jadi `type()` melaporkan `str`, bukan `bool`.
+- Memberi tanda kutip pada `True` atau `False`. Tanda kutip membuat
+  `True` menjadi string `"True"`; tercetak sama, tapi tipenya str,
+  seperti yang akan ditunjukkan `type(alive)`.
 - Menulis `true` atau `false` dengan huruf kecil. Python memunculkan
   `NameError`, karena `true` bukan nama yang dikenalnya.
 
@@ -57,7 +58,7 @@ menampilkannya. Taruh yang satu di dalam yang lain: `print(type(42))`.
 Python menjalankan pemanggilan di dalam lebih dulu. Tidak perlu
 variabel.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 print(type("world"))
@@ -86,15 +87,16 @@ Output:
 
 ## Soal 3 — Ganti nama dan beri nilai baru
 
-**Soal.** Ganti nama tiga variabel yang namanya buruk, cetak, beri
-nilai baru, cetak lagi.
+**Soal.** Ganti nama tiga variabel yang namanya buruk, cetak setelah
+label `Before:`, beri nilai baru, lalu cetak lagi setelah label
+`After:`.
 
 **Cara berpikir.** Baca nilainya untuk tahu kegunaan setiap variabel:
 `a = "Sword of Light"` adalah nama item, jadi sebut `item_name`; `12`
 di dekat item kemungkinan level-nya; `True` bisa berarti "sedang
 dipakai". Lalu ikuti langkahnya: cetak, beri nilai baru, cetak.
 
-**Solusi yang dikerjakan.** Starter-nya berisi:
+**Solusi.** Starter-nya berisi:
 
 ```python
 a = "Sword of Light"
@@ -143,7 +145,7 @@ tipe nilai yang sedang disimpannya. Jadi nama yang sama bisa
 menunjukkan dua tipe berbeda di dua saat berbeda. Beri `None`, cetak
 `type(treasure)`, beri `"Gold Coin"`, cetak tipenya lagi.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 # None is Python's way of saying "there is no value here".
@@ -165,16 +167,22 @@ Before: <class 'NoneType'>
 After: <class 'str'>
 ```
 
+Komentar di kode itu berbahasa Inggris, sama dengan file `.py`-nya.
+Artinya: `None` adalah cara Python mengatakan "tidak ada nilai di
+sini". `None` tidak sama dengan `0`, `""` atau `False`. Beri sebuah
+variabel nilai `None` saat ia belum punya nilai yang sebenarnya,
+misalnya harta karun yang belum ditemukan.
+
 **Kesalahan umum.**
 
 - Menulis `none` dengan huruf kecil. Python memunculkan `NameError`;
   ejaannya `None` dengan N kapital.
 - Mengira `None` sama dengan `False` atau `0`. Ketiganya nilai berbeda
-  dengan tipe berbeda. Bab 17 menunjukkan di mana mereka berperilaku
-  mirip.
+  dengan tipe berbeda. Bab 16 dan 17 menunjukkan di mana mereka
+  berperilaku mirip.
 
 ## Selesai?
 
-Berikutnya, **String** membahas lebih dalam tipe yang paling sering
+Berikutnya, [Bab 12 — String](12-strings.html) membahas lebih dalam tipe yang paling sering
 kamu pakai. Lalu angka, bekerja dengan teks, input keyboard, dan
 mini-proyek Bagian 3.

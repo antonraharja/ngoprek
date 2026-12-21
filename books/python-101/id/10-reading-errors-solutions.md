@@ -1,5 +1,9 @@
 # 10. Membaca pesan error — Solusi PR
 
+Coba setiap soal sendiri dulu. PR ini tentang usahanya, bukan jawabannya.
+Kalau sebuah soal tidak berhasil, baca bagian **Cara berpikir** lalu coba
+lagi *sebelum* melihat solusinya.
+
 File solusi `.py` ada di `exercises/10/homework/solutions/`. Soal-soal ini
 melatih *putaran*-nya: jalankan, baca error-nya, perbaiki satu hal, jalankan
 lagi. Kode di bawah tidak menyertakan komentar header di awal file; nomor baris
@@ -10,16 +14,14 @@ di pesan error ikut menghitungnya.
 **Soal.** Kenali tipe error-nya, lalu perbaiki baris itu supaya mencetak
 `Hello, Keiko`.
 
-**Cara memikirkannya.** Jalankan file-nya dan baca baris terakhir pesannya.
+**Cara berpikir.** Jalankan file-nya dan baca baris terakhir pesannya.
 Kata sebelum `:` adalah tipe error-nya.
 
-**Solusi yang dikerjakan.** Baris starter-nya adalah:
+**Solusi.** Baris starter-nya adalah:
 
 ```python
 print("Hello, " + player_name)
 ```
-
-Saat dijalankan hasilnya:
 
 Output:
 
@@ -64,11 +66,11 @@ Hello, Keiko
 
 **Soal.** Perbaiki unterminated string literal.
 
-**Cara memikirkannya.** Pesannya berkata `unterminated string literal`, dan
+**Cara berpikir.** Pesannya berkata `unterminated string literal`, dan
 `^` menunjuk tanda kutip pembuka. String-nya punya awal tapi tidak punya
 akhir. Cari di mana teksnya berakhir dan taruh tanda kutip penutup di sana.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 print("A wizard is never late.")
@@ -91,42 +93,57 @@ Satu-satunya perubahan adalah `"` penutup sebelum `)`.
 
 ## Soal 3 — Perbaiki typo-nya
 
-**Soal.** Nama fungsi yang salah eja menyebabkan `NameError`.
+**Soal.** Spasi nyasar di awal sebuah baris menyebabkan `IndentationError`.
 
-**Cara memikirkannya.** Pesannya menyebut nama yang tidak dikenal dan
-menyarankan nama yang dikenal.
+**Cara berpikir.** Pesannya menyebut barisnya, dan tipe error-nya
+mengatakan masalahnya ada di indentasi: spasi di awal baris. Tidak ada baris
+yang berada di bawah sesuatu, jadi setiap baris dimulai di tepi kiri.
 
-**Solusi yang dikerjakan.** Starter-nya berisi `prnt("Fixed!")`. Pesannya
-menyebut pelakunya: `name 'prnt' is not defined. Did you mean: 'print'?`.
-Perbaiki ejaannya:
+**Solusi.** Saat starter-nya dijalankan hasilnya:
+
+Output:
+
+```text
+  File "/home/keiko/Workspace/Python/exercises/10/homework/03-fix-the-typo.py", line 12
+    print("Key found")
+IndentationError: unexpected indent
+```
+
+Baris 12 diawali dua spasi. Hapus keduanya:
 
 ```python
-print("Fixed!")
+print("Level 1")
+print("Key found")
+print("Door open")
 ```
 
 Output:
 
 ```text
-Fixed!
+Level 1
+Key found
+Door open
 ```
 
 **Kesalahan umum.**
 
-- "Memperbaiki" dengan mengarang nama lain. Python hanya mengenal nama yang
-  dikenalnya. Kalau pesannya berkata `Did you mean: 'print'?`, ikuti
-  petunjuknya.
+- Hanya menghapus satu dari dua spasi itu. Satu spasi tetap indentasi, dan
+  Python melaporkan error yang sama lagi.
+- Menambahkan spasi ke baris-baris lain supaya semuanya sama. Akibatnya baris
+  pertama ikut menjorok, dan Python berhenti dengan
+  `IndentationError: unexpected indent` di baris 11.
 
 ## Tantangan — Tiga sekaligus
 
 **Soal.** Tiga kesalahan, masing-masing satu jenis, diperbaiki satu per satu.
 
-**Cara memikirkannya.** Python memeriksa seluruh file untuk syntax error
+**Cara berpikir.** Python memeriksa seluruh file untuk syntax error
 sebelum menjalankan apa pun. Tanda kutip yang hilang dan titik dua yang hilang
-adalah syntax error, jadi keduanya dilaporkan lebih dulu, dari atas ke bawah.
+adalah syntax error, jadi keduanya dilaporkan lebih dulu.
 `prnt` yang salah eja adalah `NameError`, yang baru muncul saat baris itu
 dijalankan, jadi ia muncul terakhir, walaupun letaknya di atas baris `if`.
 
-**Solusi yang dikerjakan.** Percobaan 1:
+**Solusi.** Percobaan 1:
 
 Output:
 
@@ -190,8 +207,9 @@ done
 
 ## Selesai?
 
-Itulah akhir Bagian 2. Kamu sudah bisa menginstal dan menjalankan Python,
+Itulah akhir Bagian 2. Kamu sudah bisa meng-install dan menjalankan Python,
 mencetak persis apa yang kamu mau, memberi komentar pada kodemu, dan membaca
-error dari Python. Mini-proyek Bagian 2, Banner Nama ASCII, memakai kemampuan
-`print`-mu untuk membuat gambar dari teks. Setelah itu Bagian 3 membahas
-variabel, string, angka, dan input.
+error dari Python. Mini-proyek Bagian 2,
+[Banner Nama](project-01-name-banner.html), memakai kemampuan `print`-mu untuk
+membuat gambar dari teks. Setelah itu Bagian 3 membahas variabel, string,
+angka, dan input.

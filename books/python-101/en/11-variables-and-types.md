@@ -4,7 +4,8 @@ Up to now every value was typed directly inside a `print` call. A
 value needed in three places had to be typed three times, and changing
 it meant finding all three. A **variable** fixes that: it is a name
 that stands for a value, so you write the value once and use the name
-everywhere else.
+everywhere else. Chapter 4 traced variables on paper; now you create
+them in code.
 
 ## Creating a variable
 
@@ -82,6 +83,13 @@ it reads the current value of `coins` (10), adds 5, and then stores
 the result (15) back under `coins`. In math `coins = coins + 5` would
 be impossible; in Python it means "coins gets its old value plus 5".
 
+The same steps as a trace table from Chapter 4:
+
+| Line                | coins |
+|---------------------|-------|
+| `coins = 10`        | 10    |
+| `coins = coins + 5` | 15    |
+
 ::: try-this
 Open `exercises/11/04-add-to-score.py`. It adds 5 coins twice. Add
 one more line that takes away 3 coins, then print the result.
@@ -120,15 +128,18 @@ last two lines so that `lives = 3` comes first, and run it again.
 ## Types
 
 Every value has a **type**, which says what kind of value it is. The
-five types you need now:
+four types you need now:
 
-- **str**: text, written between quotes: `"hello"`, `'a'`, `""`
-  (the empty string).
-- **int**: a whole number with no decimal point: `0`, `-7`, `42`.
+- **str** (short for string): text, written between quotes:
+  `"hello"`, `'a'`, `""` (the empty string).
+- **int** (short for integer): a whole number with no decimal point:
+  `0`, `-7`, `42`.
 - **float**: a number with a decimal point: `3.14`, `0.5`, `-1.0`.
-- **bool**: exactly two values, `True` and `False`, with no quotes and
-  with a capital letter. `true` in lower case is a `NameError`.
-- **NoneType**: the type of `None`, the value that means "no value".
+- **bool**: a yes/no value. It has exactly two values, `True` and
+  `False`, with no quotes and with a capital letter. `true` in lower
+  case is a `NameError`. Chapter 16 uses them to make decisions.
+
+One more value: `None` means "no value", and its type is `NoneType`.
 
 `type()` is a built-in function that tells you the type of a value:
 
@@ -249,27 +260,12 @@ Output:
 Keiko 7
 ```
 
-The same form swaps two variables in one step:
-
-```python
-a, b = 1, 2
-a, b = b, a
-print(a, b)
-```
-
-Output:
-
-```text
-2 1
-```
-
-Python works out the whole right side first (the current `b`, then the
-current `a`), and only then stores them, so the values change places.
+The number of names on the left must match the number of values on
+the right.
 
 ::: try-this
-Open `exercises/11/03-multi-assignment.py`. Add a third variable
-`c = 3` and rotate all three in one line, so `a` gets `b`, `b` gets
-`c`, and `c` gets `a`.
+Open `exercises/11/03-multi-assignment.py`. Add a third name `hp` and
+a third value `95` to the same line, and print all three.
 :::
 
 ## Homework
@@ -300,8 +296,9 @@ the type of each of these five values, one per line:
 
 Open `exercises/11/homework/03-rename-and-reassign.py`. The starter
 file has three variables `a`, `b`, and `c`. Rename them to something
-meaningful for their values, print them, give all three new values,
-then print them again.
+meaningful for their values and print all three on one line after the
+label `Before:`. Then give all three new values and print them again
+on one line after the label `After:`.
 
 ### Challenge — The None mystery
 

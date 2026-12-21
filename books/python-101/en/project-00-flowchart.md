@@ -38,11 +38,11 @@ N seta action 2 1 Set attempts to 0
 N ask action 3 1 Ask the player for a guess
 N addr action 4 1 Add 1 to attempts
 N qlow decision 5 1 Is the guess too low?
-N low action 6 2 Say "too low"
-N qhigh decision 7 1 Is the guess too high?
+N low action 6 1 Say "too low"
+N qhigh decision 7 2 Is the guess too high?
 N high action 8 2 Say "too high"
-N correct action 9 1 Say "correct!" and|show attempts
-N done oval 10 1 Done
+N correct action 9 3 Say "correct!" and|show attempts
+N done oval 10 3 Done
 E start pick
 E pick seta
 E seta ask
@@ -63,14 +63,15 @@ Find the three patterns:
   before the loop, and *ask for a guess → add 1 to attempts* sits at
   the top of the loop body.
 - **Decision:** *is the guess too low?* and *is the guess too
-  high?* are two decisions. Either branch loops back; the third
+  high?* are two decisions. The yes branch of each loops back; the third
   path (neither low nor high) reaches *Done*.
 - **Repetition:** the long arrow on the left, going back from
   *Say "too low"* and *Say "too high"* up to *Ask the player for
   a guess*, is a loop. The *correct!* case is the exit.
 
 When you read that project's code, you will recognize this shape. The
-finished program adds a check that you typed a number; the core is this:
+finished program adds a check that you typed a number; the core is this
+(you will learn every word here by Part 4):
 
 ```python
 while True:
@@ -81,7 +82,8 @@ while True:
     elif guess > target:
         print("Too high.")
     else:
-        print(f"Correct! You got it in {attempts} attempts.")
+        word = "attempt" if attempts == 1 else "attempts"
+        print(f"Correct! You got it in {attempts} {word}.")
         break
 ```
 

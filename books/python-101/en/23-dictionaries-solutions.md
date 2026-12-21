@@ -194,7 +194,8 @@ gives `0`, and `0 + 1` stores `1`.
   word appears, `counts[word]` stops with a `KeyError`, because the key
   does not exist yet.
 - Creating `counts = {}` inside the loop. The dictionary is emptied for
-  every word, and every count ends up as `1`.
+  every word, so at the end it holds only the last word, with the
+  count 1.
 
 ## Done?
 

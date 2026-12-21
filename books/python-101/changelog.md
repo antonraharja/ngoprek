@@ -5,6 +5,60 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.1] - 2026-12-21
+
+### Added
+- Chapter 9 example `exercises/09/02-sep-and-end.py` with a Try this for
+  `sep=` and `end=`.
+- Chapter 18 "A running total" section. Chapter 21a "Swapping two
+  variables" section (moved from Chapter 11).
+- Ubuntu output (pygame 2.6.1) for the Rect whole-number example and the
+  avx2 RuntimeWarning that Ubuntu's pygame prints.
+- "How to think about it" and "Common mistakes" on every Part 1 solution.
+- Chapter 36 state diagram as a flowchart; a solution for the Chapter 36
+  Try this; "Next things to learn" (image flip and scale, animation,
+  background music, saving a score to a file) at the end of the final
+  project.
+
+### Changed
+- Homework problems and Try this prompts that repeated a chapter example or
+  gave away a homework answer were replaced: Chapters 2, 3, 4, 10, 14, 16,
+  17, 19, 20, 25, 26 and 29.
+- Chapter 6: winget command with `--accept-package-agreements
+  --disable-interactivity`, first-run questions, Ubuntu 26.04, numbered step
+  7 for the example files, zip extraction on Ubuntu.
+- Chapter 11 is shorter; Chapter 12 recaps string gluing instead of teaching
+  it a third time. The Rect whole-number section moved from Chapter 34 to
+  34a.
+- Chapter 16: nested `if` comes after `elif`. Chapter 18: stopping a loop
+  that never ends comes right after `while`.
+- `.isdigit()` replaced by `.isdecimal()`.
+- Titles: Chapter 36 "Images, sound and game states"; "Final project:
+  Collect-All-Coins"; page titles of Chapter 2 and the Part 2 and Part 5
+  projects match the sidebar. "Where next" moved from Chapter 36a to the
+  final project.
+- Indonesian: one set of solution labels on every page; "Flowchart",
+  "loop", "di-install", "di-unpack" and other terms as in the book's term
+  list; calques and mistranslations in Part 1 rewritten.
+- Project 05 prices read `50 gold`; spawn heights keep objects below the
+  score text.
+
+### Fixed
+- Chapter 6: the last traditional Windows installer is for Python 3.15, not
+  3.16.
+- Chapter 34: assigning to a Rect's `width` or `height` changes its size.
+- Chapter 33 solutions: the symptom of checking a click outside the event
+  loop. Chapter 36 homework: the Pause starter's placeholder is inside the
+  event loop; the missed-coins starter says to remove `kill()`.
+- Chapter 10 solutions: an unclosed quote is reported before other syntax
+  errors. Chapter 23 solutions: the `counts = {}` mistake. Chapter 25
+  solutions: what happens without `global`.
+- Chapter 13 hypotenuse starter no longer contains the answer.
+- Chapter 22 refers to `len` in Chapter 12; Chapter 29 refers to
+  Chapter 36a; the Chapter 23 KeyError example no longer reuses `player`.
+- Flowchart layout in the Part 1 project and the Chapter 3 bedtime solution.
+- US spelling (liter, pajamas, savory, period, practicing).
+
 ## [1.2.0] - 2026-12-21
 
 ### Added

@@ -17,10 +17,15 @@ A program that, when run:
         - `look`: describe the current room again.
         - `go <direction>`: move through an exit (north, south, east,
           west, up, down) and describe the new room.
-        - `take <item>`: pick up an item in the room.
-        - `inv`: show what the player is carrying.
+        - `take <item>`: pick up an item in the room. `take` with
+          no item prints `Take what?`.
+        - `inv` or `inventory`: show what the player is carrying.
         - `quit`: stop the game.
-3. Ends with a win when the player picks up the `gold coin`.
+        - An empty line prints
+          `Type a command: look, go, take, inv or quit.`
+        - Any other word prints `I do not understand '<word>'.`
+3. Ends with a win when the player picks up the `gold coin`: print
+   `You found the treasure! You win!` and stop.
 
 Commands work in any mix of capital and lower-case letters: `Go East`
 is the same as `go east`.
@@ -157,13 +162,18 @@ Write one function at a time, and run the game after each step.
 
 1. **`describe(room)`**, then add `elif verb == "look":` to the loop.
    The game now shows the first room at the start, and `look` works.
+   Add `elif verb == "":` too, for an empty line, which prints
+   `Type a command: look, go, take, inv or quit.`
 2. **`go(direction)`**, then the `go` command. If the player typed
    `go` with no direction, `arg` is `""`: print `Go where?`.
-3. **`show_inventory()`**, then the `inv` command. Test it now: it
-   should say you are carrying nothing.
-4. **`take(item_name)`**, then the `take` command. Test `take torch`
-   in the clearing, then `inv`. Last, the win: when `take` returns
-   `True`, `break` out of the loop.
+3. **`show_inventory()`**, then the `inv` command. Accept
+   `inventory` as well: `verb == "inv" or verb == "inventory"`. Test
+   it now: it should say you are carrying nothing.
+4. **`take(item_name)`**, then the `take` command. With no item, `arg`
+   is `""`: print `Take what?`. Test `take torch` in the clearing,
+   then `inv`. Last, the win: when the item is the gold coin, `take`
+   prints `You found the treasure! You win!` and returns `True`, and
+   the loop then ends with `break`.
 
 ## Hints
 

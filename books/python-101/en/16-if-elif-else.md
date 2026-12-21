@@ -1,7 +1,7 @@
 # 16. if / elif / else
 
-So far, programs ran the same way every time. This chapter adds a
-**condition**: a question answered `True` or `False`. That answer
+So far, every line of a program ran, top to bottom. This chapter adds
+a **condition**: a question answered `True` or `False`. That answer
 decides which block of code runs.
 
 ## Comparing values
@@ -98,42 +98,6 @@ is indented for you. **Tab** adds four spaces, **Shift + Tab** removes
 four. Select several lines first and Tab or Shift + Tab moves them all
 at once.
 
-### A block inside a block
-
-A block can hold another `if`. Its block is indented four more spaces:
-
-```python
-age = 11
-has_ticket = True
-
-if has_ticket:
-    print("Ticket checked.")
-    if age >= 13:
-        print("Enjoy the film.")
-    else:
-        print("This film is for 13 and up.")
-else:
-    print("Please buy a ticket first.")
-
-print("Next in line, please.")
-```
-
-Output:
-
-```text
-Ticket checked.
-This film is for 13 and up.
-Next in line, please.
-```
-
-The inner `if` runs only when `has_ticket` is true. Each `else` lines up
-with the `if` it belongs to. This is called a **nested** `if`.
-
-::: try-this
-Open `exercises/16/04-nested-if.py`. Run it, then set `has_ticket` to
-`False` and run it again. Which lines still print, and why?
-:::
-
 ### IndentationError
 
 If the indentation does not follow the rules, Python does not run the
@@ -155,7 +119,8 @@ Output:
 IndentationError: expected an indented block after 'if' statement on line 8
 ```
 
-On Windows the path starts with `C:\Workspace\Python\` instead. The line numbers count
+On Windows the path starts with `C:\Workspace\Python\` instead, with
+`\` between folders. The line numbers count
 the comment lines at the top of the file. Two other messages you may
 see: `unexpected indent` (a line is pushed in where no block was
 opened) and `unindent does not match any outer indentation level` (a
@@ -218,6 +183,43 @@ top, every passing grade would get a `D` and nobody would see A, B, or C.
 Open `exercises/16/01-grade.py`. Change the `score` and run it. Try
 values right at the boundaries (60, 70, 80, 90) to confirm `>=`
 includes them.
+:::
+
+## A block inside a block
+
+A block can hold another `if`, with its own `else`. The inner block is
+indented four more spaces:
+
+```python
+age = 11
+has_ticket = True
+
+if has_ticket:
+    print("Ticket checked.")
+    if age >= 13:
+        print("Enjoy the film.")
+    else:
+        print("This film is for 13 and up.")
+else:
+    print("Please buy a ticket first.")
+
+print("Next in line, please.")
+```
+
+Output:
+
+```text
+Ticket checked.
+This film is for 13 and up.
+Next in line, please.
+```
+
+The inner `if` runs only when `has_ticket` is true. Each `else` lines up
+with the `if` it belongs to. This is called a **nested** `if`.
+
+::: try-this
+Open `exercises/16/04-nested-if.py`. Run it, then set `has_ticket` to
+`False` and run it again. Which lines still print, and why?
 :::
 
 ## Combining conditions with `and`, `or`, `not`
@@ -302,8 +304,8 @@ what you expected.
 ::: homework
 ### Problem 1 — Even or odd
 
-Open `exercises/16/homework/01-even-or-odd.py`. Prompt for a number.
-Print `even` or `odd` based on whether `n % 2` is `0`.
+Open `exercises/16/homework/01-even-or-odd.py`. Prompt for a whole
+number (use `int()`, Chapter 15). Print `even` or `odd` based on whether `n % 2` is `0`.
 
 ### Problem 2 — Level gate
 
@@ -316,11 +318,20 @@ the top: `level` (a number) and `has_key` (a boolean). Print
 - `Missing the key.` (if the level is fine but the key is missing),
 - `Level too low and missing the key.` (if both are wrong).
 
-### Problem 3 — Grade letter
+### Problem 3 — Grade with plus and minus
 
 Open `exercises/16/homework/03-grade-letter.py`. Prompt for a score
-(0 to 100). Print the grade letter A, B, C, D, or F using the same
-cutoffs as the example in this chapter.
+(0 to 100). Find the letter A, B, C, D, or F with the same cutoffs as
+the example in this chapter, then add a sign from the last digit of
+the score (`score % 10`):
+
+- `+` when the last digit is 7, 8, or 9, and always for 100,
+- `-` when the last digit is 0, 1, or 2 (and the score is not 100),
+- no sign otherwise, and never a sign on an F.
+
+Print it as `Grade: B+`, `Grade: C-`, `Grade: A`, and so on. For
+example, 87 gives `Grade: B+`, 70 gives `Grade: C-`, and 55 gives
+`Grade: F`.
 
 ### Challenge — Largest of three
 

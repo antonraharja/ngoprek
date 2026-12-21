@@ -16,5 +16,5 @@ counter.step()
 counter.step()
 print(counter.count)
 
-# Try this: add a reset() method that sets self.count back to 0.
-# Call it below, then print counter.count again.
+# Try this: add a step_by(self, n) method that adds n to self.count.
+# Call counter.step_by(10) below, then print counter.count again (13).

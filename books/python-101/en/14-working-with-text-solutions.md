@@ -33,22 +33,24 @@ K.R.
 - Writing `first[0:1]`. That slice works too, but `first[0]` says
   "one character" more directly.
 
-## Problem 2 — Contains
+## Problem 2 — Starts with
 
-**Problem.** Print `True` or `False` for whether a sentence holds
-`python`, whatever its case.
+**Problem.** Print `True` or `False` for whether a sentence starts with
+`the`, whatever its case.
 
-**How to think about it.** `in` gives `True` or `False`, so its answer
-can go straight into `print`. But `in` is case-sensitive, and the
-sentence says `Python`. Make the case the same on both sides: search a
-lower-case copy of the sentence for the lower-case word.
+**How to think about it.** `.startswith()` gives `True` or `False`, so
+its answer can go straight into `print`. But it is case-sensitive, like
+`in`, and the sentence starts with `The`. Make the case the same on
+both sides: take a lower-case copy of the sentence with `.lower()`, then
+call `.startswith("the")` on that copy. Two methods can be chained:
+`sentence.lower()` gives a string, and `.startswith()` runs on it.
 
 **Worked solution.**
 
 ```python
-sentence = "I am learning Python this year"
+sentence = "The dragon wakes up"
 
-print("python" in sentence.lower())
+print(sentence.lower().startswith("the"))
 ```
 
 Output:
@@ -59,12 +61,12 @@ True
 
 **Common mistakes.**
 
-- Writing `"python" in sentence`. It prints `False`, because `Python`
-  with a capital P is different text.
-- Writing `"Python" in sentence.lower()`. The copy is all lower case,
-  so a word with a capital letter is never found.
-- Printing `sentence.find("python")`. That prints a position (`-1`
-  here, because of the capital P), not `True` or `False`.
+- Writing `sentence.startswith("the")`. It prints `False`, because
+  `The` with a capital T is different text.
+- Writing `sentence.lower().startswith("The")`. The copy is all lower
+  case, so text with a capital letter never matches.
+- Writing `"the" in sentence.lower()`. That is `True` when `the` is
+  anywhere in the sentence, not only at the start.
 
 ## Problem 3 — Censor
 
@@ -142,5 +144,5 @@ Change `word` to `"dragon"` and every line still fits: `n`, `GON`,
 ## Done?
 
 You can now take strings apart, search them, and change them. Part 3's
-last chapter, **Getting input**, reads what the player types, which
+last chapter, [Chapter 15 — Getting input](15-getting-input.html), reads what the player types, which
 arrives as a string to clean up and check.

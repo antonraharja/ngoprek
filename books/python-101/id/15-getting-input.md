@@ -92,6 +92,8 @@ name = name.strip()
 print(f"[{name}]")
 ```
 
+Baris yang diketik adalah tiga spasi, `Keiko`, dua spasi.
+
 Input:
 
 ```text
@@ -231,6 +233,8 @@ dan itu membantu kalau sebuah program berjalan lebih lama dari yang kamu
 mau.
 
 ## Pekerjaan Rumah
+
+Starter pekerjaan rumah ada di `exercises/15/homework/`.
 
 ::: homework
 ### Soal 1 — Sapa dengan nama

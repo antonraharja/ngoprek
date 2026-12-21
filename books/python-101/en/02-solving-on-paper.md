@@ -1,4 +1,4 @@
-# 02. Solving problems on paper first
+# 02. Solving problems on paper
 
 Most people start by jumping straight to the keyboard. They type
 something, delete it, type something else, get stuck, get frustrated,
@@ -117,15 +117,15 @@ Now there are two possible paths. One day the program runs the left
 side, another day the right side. The question decides which.
 
 ::: try-this
-On paper, draw a flowchart for *should I wear a coat?* with one
-diamond. The question is "is it cold outside?". The two outcomes
-are "put on coat" and "leave coat behind". They join back up at
-"walk out the door".
+On paper, draw a flowchart for *should I charge my phone tonight?*
+with one diamond. The question is "is the battery below half?". The
+two outcomes are "plug in the charger" and "leave it on the desk".
+They join back up at "go to bed".
 :::
 
 ## A flowchart with a loop
 
-The third pattern is **doing the same thing again and again** until
+A third shape of flowchart is **doing the same thing again and again** until
 something changes. In a flowchart, that is an arrow pointing *back* to
 a step you already passed.
 

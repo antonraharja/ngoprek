@@ -162,6 +162,6 @@ c = 5.00
 
 ## Done?
 
-Two chapters to go before the mini-project: **Working with text** lets
+Two chapters to go before the mini-project: [Chapter 14 — Working with text](14-working-with-text.html) lets
 you look inside strings, and **Getting input** turns the keyboard into
 values. Then the character sheet project ties Part 3 together.

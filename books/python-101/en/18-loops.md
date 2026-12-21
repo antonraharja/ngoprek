@@ -47,6 +47,44 @@ Open `exercises/18/02-while-countdown.py`. Make it count down from 5
 instead of 10, then make it print `Liftoff!` at the end.
 :::
 
+## Stopping a loop that never ends
+
+If nothing inside the block changes what the condition tests, the loop
+never ends. This is an **infinite loop**:
+
+```python
+count = 1
+while count > 0:
+    print(count)
+    count = count + 1
+```
+
+`count` only goes up, so `count > 0` stays True. The numbers scroll
+past without end. Press **Ctrl + C** in the terminal to stop the
+program. Python prints where it was when you pressed the keys:
+
+Output:
+
+```text
+172037
+172038
+Traceback (most recent call last):
+  File "/home/keiko/Workspace/Python/exercises/18/07-forever.py", line 9, in <module>
+    print(count)
+    ~~~~~^^^^^^^
+KeyboardInterrupt
+```
+
+On Windows the path starts with `C:\Workspace\Python\` instead, with
+`\` between folders. The last number and the line shown depend on the
+moment you pressed Ctrl + C. `KeyboardInterrupt` means "stopped from the keyboard"; it is
+not a bug in your program.
+
+::: try-this
+Run `exercises/18/07-forever.py`, let it run for a second, then press
+Ctrl + C.
+:::
+
 ## `for`: repeat a known number of times
 
 The `for` loop is the right tool when you know how many times to repeat.
@@ -160,13 +198,35 @@ of starting a new line. The plain `print()` ends the line. `range(10, 0,
 -1)` stops before `0`, so the last number is `1`.
 
 The step needs the right sign: positive going up, negative going down.
-With the wrong sign, as in `range(10, 0)`, the range is empty and the
-block never runs.
+`range(10, 0)` uses the default step `1`, which counts up, so the range
+is empty and the block never runs.
 
 ::: try-this
 Open `exercises/18/04-step.py`. Change the first loop to count by 5,
 and the second to count down from 20 by 2.
 :::
+
+### A running total
+
+To add numbers up, keep a variable outside the loop and add to it on
+every turn:
+
+```python
+total = 0
+for level in range(1, 5):
+    total = total + level * 10
+print("Points after 4 levels:", total)
+```
+
+Output:
+
+```text
+Points after 4 levels: 100
+```
+
+`total` starts at `0` before the loop; each turn adds that level's
+points, `10`, `20`, `30` and `40`, so it grows to `100`. This is a
+**running total**. Chapter 20 names it and the other jobs loops do.
 
 ## `while True:` with `break`
 
@@ -233,15 +293,16 @@ Chapter 13 showed that `int()` stops the program with a `ValueError`
 when the user types something that is not a number. A loop fixes that:
 keep asking until the answer is usable, then `break`.
 
-The test uses the string method `.isdigit()`. It gives `True` when the
-string is not empty and every character is a digit `0` to `9`.
-`"42".isdigit()` is `True`; `"abc"`, `""`, `"4.5"` and `"-3"` all give
-`False`.
+The test uses the string method `.isdecimal()`. It gives `True` when
+the string is not empty and every character is a decimal digit, such
+as `0` to `9`, which is exactly what `int()` accepts.
+`"42".isdecimal()` is `True`; `"abc"`, `""`, `"4.5"` and `"-3"` all
+give `False`.
 
 ```python
 while True:
     text = input("Pick a level (1-3): ").strip()
-    if text.isdigit():
+    if text.isdecimal():
         level = int(text)
         if level >= 1 and level <= 3:
             break
@@ -269,7 +330,7 @@ Pick a level (1-3): 2
 Starting level 2
 ```
 
-`int(text)` only runs after `.isdigit()` said yes, so it cannot fail.
+`int(text)` only runs after `.isdecimal()` said yes, so it cannot fail.
 The `break` is reached only for a number from 1 to 3; every other answer
 falls through to the `print` and the loop asks again.
 
@@ -277,43 +338,6 @@ falls through to the `print` and the loop asks again.
 Open `exercises/18/03-ask-until-valid.py` and run it. Type a word, a
 negative number and a decimal before a valid level. Then change it to
 accept levels 1 to 5.
-:::
-
-## Stopping a loop that never ends
-
-If nothing inside the block changes what the condition tests, the loop
-never ends. This is an **infinite loop**:
-
-```python
-count = 1
-while count > 0:
-    print(count)
-    count = count + 1
-```
-
-`count` only goes up, so `count > 0` stays True. The numbers scroll
-past without end. Press **Ctrl + C** in the terminal to stop the
-program. Python prints where it was when you pressed the keys:
-
-Output:
-
-```text
-172037
-172038
-Traceback (most recent call last):
-  File "/home/keiko/Workspace/Python/exercises/18/07-forever.py", line 9, in <module>
-    print(count)
-    ~~~~~^^^^^^^
-KeyboardInterrupt
-```
-
-The last number and the line shown depend on the moment you pressed
-Ctrl + C. `KeyboardInterrupt` means "stopped from the keyboard"; it is
-not a bug in your program.
-
-::: try-this
-Run `exercises/18/07-forever.py`, let it run for a second, then press
-Ctrl + C.
 :::
 
 ## Homework
@@ -341,14 +365,14 @@ to `7 * 12`, in this shape:
 
 Open `exercises/18/homework/03-stop-at-threshold.py`. Loop from 1,
 adding each number to a running total. Stop once the total exceeds
-100, then print the total and the counter value at that moment.
+100, then print the counter and the total at that moment.
 
 ### Challenge — Sum 1..N
 
 Open `exercises/18/homework/04-sum-1-to-n.py`. Prompt for a positive
 whole number `n`. Compute `1 + 2 + 3 + ... + n` with a `for` loop and
-a running total. Then print the formula `n * (n + 1) // 2` on the next
-line; the two should agree. With `n` = 10:
+a running total. Then print the result of the formula `n * (n + 1) // 2`
+on the next line; the two should agree. With `n` = 10:
 
 Input:
 

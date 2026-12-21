@@ -267,7 +267,8 @@ satu perbaikan, jalankan lagi.
 Python melaporkan satu error setiap kali dijalankan. Syntax error dilaporkan
 lebih dulu, karena Python memeriksa seluruh file sebelum menjalankan apa pun.
 Jadi syntax error di bagian bawah file bisa dilaporkan sebelum `NameError` di
-bagian atas.
+bagian atas. Tanda kutip yang tidak ditutup bahkan ditemukan sebelum syntax
+error lain, jadi ia bisa dilaporkan lebih dulu walaupun letaknya lebih bawah.
 
 ::: warn
 Satu kesalahan kadang menghasilkan pesan yang membingungkan, atau pesan yang
@@ -307,8 +308,15 @@ string literal. Perbaiki supaya program mencetak kutipannya dalam satu baris.
 
 ### Soal 3 — Perbaiki typo-nya
 
-Buka `exercises/10/homework/03-fix-the-typo.py`. Sebuah nama fungsi salah eja,
-sehingga muncul `NameError`. Perbaiki.
+Buka `exercises/10/homework/03-fix-the-typo.py`. Satu baris diawali spasi yang
+seharusnya tidak ada, sehingga muncul `IndentationError`. Perbaiki supaya
+program mencetak:
+
+```text
+Level 1
+Key found
+Door open
+```
 
 ### Tantangan — Tiga sekaligus
 

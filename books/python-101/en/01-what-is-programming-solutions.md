@@ -15,7 +15,7 @@ preferences.
 **Sample answer.**
 
 - **Step 1: "Boil some water."** *Some* is vague. How much? A cup? A
-  litre?
+  liter?
 - **Step 4: "Make it the right strength."** *Right* is vague. How
   long does the tea bag stay in? Thirty seconds? Three minutes?
 - **Step 5: "Add milk if you want."** *If you want* is vague. The
@@ -25,6 +25,14 @@ preferences.
 Any three are fine. Steps 2 ("Get a tea bag") and 3 ("Put it in a
 mug") are tighter, but you could call them vague too — *which* tea
 bag, *which* mug — and you'd be right.
+
+**Common mistakes.**
+
+- Naming a step that is already clear, like step 3, and giving no
+  reason. Each answer needs the question the computer could not answer.
+- Fixing the step without saying what is vague. The problem asks what
+  the computer would *not* know, so name the missing amount, time or
+  choice.
 
 ## Problem 2 — Be the computer
 
@@ -43,7 +51,7 @@ without asking a question?* If no, the step is still too big.
 4. Fold every clean item and put it in the wardrobe.
 5. Pick up every book from the floor.
 6. Put each book on the bookshelf.
-7. Throw away every piece of paper that is not a school book.
+7. Throw away every piece of paper that is not schoolwork.
 8. Wipe the desk with a cloth.
 9. Run the vacuum over the floor once.
 10. Open the curtains.
@@ -52,6 +60,15 @@ without asking a question?* If no, the step is still too big.
 Each step starts with a verb (pick up, sort, put, fold, wipe, run,
 open) — a good habit. Vague nouns like *organization* and *tidiness*
 aren't steps at all.
+
+**Common mistakes.**
+
+- Steps that still hide a decision, like *put things where they
+  belong*. Where is that? Say the place.
+- Steps that do several things at once. *Clean the desk and the floor*
+  is two steps.
+- Stopping at three or four steps. If the list is that short, at least
+  one step is still too big.
 
 ## Problem 3 — Where would it break?
 
@@ -75,8 +92,16 @@ bowl — the per-pancake amount stays right.
 Programmers have a word for a value that can change: a **variable**,
 a name that holds a value. Chapter 4 traces variables on paper, and
 Chapter 11 creates them in Python. *Half the bowl* depends on a value
-that can change; *200 ml* does not. The first is more flexible, the second
-more predictable.
+that can change. Half the bowl depends on a value that can change, so
+the step gives a different amount when the bowl changes; 200 ml does
+not.
+
+**Common mistakes.**
+
+- Answering *yes* or *no* without the why. The question is about what
+  *half* depends on, so the answer has to name the bowl's fullness.
+- Saying the step is wrong because it is vague. *Half the bowl* is
+  exact; the problem is that the amount it gives changes with the bowl.
 
 ## Challenge — The sandwich sheet
 
@@ -104,6 +129,14 @@ a bug. *Bread* could be any bread, *spread* any thickness,
 Hand this to a person and they'll still break it ("you didn't say
 which counter"). Smile and add the missing step. Code is like that:
 the first version is almost never strict enough.
+
+**Common mistakes.**
+
+- Skipping the test. The sheet only shows its bugs when someone
+  follows it literally.
+- Words that can be read two ways: *some*, *a bit*, *on top*, *the
+  knife*. Replace each with an amount, a side, or a named object.
+- Leaving out a step that feels obvious, such as opening the jar.
 
 ## Done?
 

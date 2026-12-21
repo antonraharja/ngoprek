@@ -1,4 +1,4 @@
-# Part 2 mini-project: ASCII Name Banner -- finished version.
+# Part 2 mini-project: Name Banner -- finished version.
 #
 # Prints a welcome banner for one player, built from keyboard
 # characters. The box is 36 characters wide: 34 between the two |.

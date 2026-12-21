@@ -51,7 +51,8 @@ Output:
 ['Cherry', 'apple', 'banana']
 ```
 
-`sorted(player)` on a dictionary gives its keys in order.
+On a dictionary, `sorted` gives its keys in order:
+`sorted({"hp": 1, "attack": 2})` gives `['attack', 'hp']`.
 
 ### `reverse=` and `key=`
 
@@ -108,10 +109,10 @@ Output:
 The items keep their own spelling; only the order changes.
 
 ::: try-this
-Open `exercises/24/01-sort.py` and run it. Add a name that starts with
-a capital letter to `words`, and compare `sorted(words)` with
-`sorted(words, key=str.lower)`. Then sort `words` by length, longest
-first.
+Open `exercises/24/01-sort.py` and run it. Change the line
+`print(sorted(words, key=len))` so it sorts `words` by length, longest
+first, by adding `reverse=True`. The new line of output is
+`['banana', 'apple', 'kiwi', 'fig']`.
 :::
 
 ## Building a new list: comprehensions
@@ -134,7 +135,9 @@ doubled = [x * 2 for x in nums]
 print(doubled)
 ```
 
-Output of both:
+Both versions print the same list.
+
+Output:
 
 ```text
 [2, 4, 6, 8, 10]

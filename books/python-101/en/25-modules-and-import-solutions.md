@@ -10,21 +10,22 @@ python exercises/25/homework/solutions/01-greet-module/main.py
 
 ## Problem 1 — Greet module
 
-**Problem.** Finish a `greet.py` module with `hello` and `bye`.
+**Problem.** Finish a `greet.py` module with `welcome` and `farewell`.
 
 **How to think about it.** Read `main.py` first: it calls
-`greet.hello("Keiko")` and `greet.bye("Keiko")`. So `greet.py` needs
-two functions with exactly those names, each taking one argument. The
-module itself is an ordinary Python file with two `def`s.
+`greet.welcome("Keiko")` and `greet.farewell("Keiko", "castle")`. So
+`greet.py` needs two functions with exactly those names: `welcome`
+takes one argument and `farewell` takes two, in that order. The module
+itself is an ordinary Python file with two `def`s.
 
 **Worked solution.** `greet.py`:
 
 ```python
-def hello(name):
-    print(f"Hello, {name}!")
+def welcome(name):
+    print(f"Welcome, {name}!")
 
-def bye(name):
-    print(f"Goodbye, {name}.")
+def farewell(name, place):
+    print(f"Goodbye, {name}. See you at the {place}.")
 ```
 
 `main.py`:
@@ -32,15 +33,15 @@ def bye(name):
 ```python
 import greet
 
-greet.hello("Keiko")
-greet.bye("Keiko")
+greet.welcome("Keiko")
+greet.farewell("Keiko", "castle")
 ```
 
 Output:
 
 ```text
-Hello, Keiko!
-Goodbye, Keiko.
+Welcome, Keiko!
+Goodbye, Keiko. See you at the castle.
 ```
 
 **Common mistakes.**
@@ -48,9 +49,13 @@ Goodbye, Keiko.
 - Saving `greet.py` in a different folder from `main.py`. Python looks
   in the folder of the script you ran, and stops with
   `ModuleNotFoundError: No module named 'greet'`.
-- Spelling a function differently from the call, for example `Hello`
-  or `greeting`. `main.py` then stops with `AttributeError: module
-  'greet' has no attribute 'hello'`.
+- Spelling a function differently from the call, for example
+  `Welcome` or `goodbye`. `main.py` then stops with an
+  `AttributeError`, such as `module 'greet' has no attribute
+  'welcome'`.
+- Giving `farewell` only one parameter. The call
+  `greet.farewell("Keiko", "castle")` then stops with
+  `TypeError: farewell() takes 1 positional argument but 2 were given`.
 
 ## Problem 2 — Math helpers
 
@@ -150,8 +155,12 @@ Output:
 
 **Common mistakes.**
 
-- Creating `_count = 0` inside `increment`. Every call starts again at
-  `0` and ends at `1`, so `get` never sees more than the first value.
+- Creating `_count = 0` inside `increment`, without `global`. That
+  `_count` is a new local on every call: it goes from `0` to `1` and
+  disappears when the call ends. The module's `_count` stays `0`, so
+  `main.py` prints `0` twice. With `global _count` above it, every
+  call sets the counter back to `0` before adding 1, and `main.py`
+  prints `1`, then `0`.
 - Leaving out `global _count` in `increment`. The call stops with
   `UnboundLocalError`, because `_count = _count + 1` makes `_count` a
   local that has no value yet.
@@ -211,7 +220,9 @@ print(su.echo("hi", 4))
 print(su.reverse_words("one two three four"))
 ```
 
-Output of `main.py`:
+Running `main.py` prints the three results.
+
+Output:
 
 ```text
 HELLO!
@@ -219,7 +230,9 @@ hi hi hi hi
 four three two one
 ```
 
-Output of `string_utils.py` run on its own:
+Running `string_utils.py` on its own runs the test block instead.
+
+Output:
 
 ```text
 TEST!

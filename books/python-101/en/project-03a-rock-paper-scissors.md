@@ -85,6 +85,9 @@ From your working folder (`C:\Workspace\Python\` on Windows,
 python projects/03a-rock-paper-scissors/starter.py
 ```
 
+Open `starter.py` in VS Code, replace each TODO with code, and run it
+after each step.
+
 ## Hints
 
 - The loop runs while neither player has 3 points:
@@ -92,7 +95,7 @@ python projects/03a-rock-paper-scissors/starter.py
   reaches 3, the condition is False and the loop ends by itself; no
   `break` needed.
 - `input(...).strip().lower()` removes spaces at both ends, then turns
-  every letter into lowercase (Chapters 12 and 15).
+  every letter into lowercase (Chapters 12 and 14).
 - Check the move first: `player != "rock" and player != "paper" and
   player != "scissors"` is true only when it matches none of the three.
   Then `continue` (Chapter 18) goes back to the top of the loop and asks
@@ -102,7 +105,13 @@ python projects/03a-rock-paper-scissors/starter.py
   `1`, `2`, or `3`. Turn it into a word with `if`/`elif`/`else`.
 - The win test is three cases joined with `or`, each an `and` of the two
   moves, like `player == "rock" and computer == "scissors"`.
-- `player_score += 1` (Chapter 13) adds one to the score.
+- A comparison gives `True` or `False`, and that value can be stored
+  in a variable like any other: after
+  `rock_wins = player == "rock" and computer == "scissors"`, `rock_wins`
+  holds `True` or `False`. Three such variables keep the `elif` line
+  short: `elif rock_wins or paper_wins or scissors_wins:`.
+- `player_score = player_score + 1` adds one to the score, the same
+  counter step as in Chapter 20.
 
 ## What you cannot use yet
 

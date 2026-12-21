@@ -1,4 +1,4 @@
-# Mini-proyek Bagian 6: Monster Battle
+# Mini-proyek Bagian 6: Pertempuran Monster
 
 Proyek Bagian 6 yang kedua adalah pertarungan bergiliran yang kecil: dua
 instance dari kelas yang sama, masing-masing dengan health-nya sendiri,
@@ -13,15 +13,16 @@ Program yang, saat dijalankan:
 1. Mendefinisikan kelas `Monster` dengan nama, hit points, dan kekuatan
    serangan.
 2. Membuat dua monster, Hero dan Goblin, masing-masing dengan angkanya
-   sendiri.
+   sendiri. `finished.py` memakai Hero dengan HP 30 dan serangan 8, dan
+   Goblin dengan HP 25 dan serangan 6.
 3. Loop: selama keduanya hidup, yang pertama memukul yang kedua, lalu,
    kalau masih berdiri, yang kedua membalas. Setiap pukulan memberi
    kerusakan acak dari `1` sampai kekuatan serangan si penyerang.
 4. Berhenti ketika HP salah satu monster mencapai `0`, dan mencetak
    pemenangnya.
 
-Sebagian dari satu run terlihat seperti ini. Angkanya acak, jadi setiap
-run berbeda:
+Sebagian output dari satu kali jalan terlihat seperti ini. Angkanya acak,
+jadi hasilnya berbeda setiap kali dijalankan:
 
 Output:
 
@@ -77,7 +78,7 @@ python projects/05a-monster-battle/starter.py
 
 ## Petunjuk
 
-- Kerusakan acak berarti setiap run berjalan berbeda, tapi pertarungannya
+- Kerusakan acak berarti setiap kali dijalankan hasilnya berbeda, tapi pertarungannya
   selalu berakhir: setiap pukulan menurunkan HP setidaknya `1`, dan HP
   tidak pernah naik lagi.
 - Biarkan monster kedua membalas hanya `if goblin.is_alive()`, agar

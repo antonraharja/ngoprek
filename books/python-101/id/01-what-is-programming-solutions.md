@@ -21,9 +21,17 @@ preferensi.
   tidak punya keinginan. Ia butuh pertanyaan ya/tidak, seperti *apakah susu ada dalam
   daftar permintaan?*
 
-Ketiga mana saja boleh. Langkah 2 ("Ambil kantong teh") dan 3 ("Masukkan ke dalam
+Tiga yang mana saja boleh. Langkah 2 ("Ambil kantong teh") dan 3 ("Masukkan ke dalam
 cangkir") lebih ketat, tapi kamu bisa menyebutnya tidak jelas juga — *kantong teh* yang
 mana, cangkir yang *mana* — dan kamu tidak salah.
+
+**Kesalahan umum.**
+
+- Menyebut langkah yang sudah jelas, seperti langkah 3, tanpa alasan.
+  Setiap jawaban perlu menyebut pertanyaan yang tidak bisa dijawab komputer.
+- Memperbaiki langkahnya tanpa menyebut apa yang tidak jelas. Soal ini
+  menanyakan apa yang *tidak* diketahui komputer, jadi sebutkan jumlah,
+  waktu, atau pilihan yang hilang.
 
 ## Soal 2 — Jadilah komputer
 
@@ -42,7 +50,7 @@ tanpa bertanya?* Jika tidak, langkah itu masih terlalu besar.
 4. Lipat setiap pakaian bersih dan masukkan ke dalam lemari.
 5. Ambil setiap buku dari lantai.
 6. Letakkan setiap buku di rak buku.
-7. Buang setiap kertas yang bukan buku sekolah.
+7. Buang setiap kertas yang bukan tugas sekolah.
 8. Lap meja dengan kain.
 9. Jalankan vacuum sekali di lantai.
 10. Buka tirai.
@@ -52,7 +60,16 @@ Setiap langkah dimulai dengan kata kerja (ambil, sortir, masukkan, lipat, lap, j
 buka) — kebiasaan yang baik. Kata benda yang tidak jelas seperti *organisasi* dan *kerapian*
 sama sekali bukan langkah.
 
-## Soal 3 — Di mana ia akan rusak?
+**Kesalahan umum.**
+
+- Langkah yang masih menyembunyikan keputusan, seperti *taruh barang di
+  tempatnya*. Di mana itu? Sebutkan tempatnya.
+- Langkah yang melakukan beberapa hal sekaligus. *Bersihkan meja dan
+  lantai* adalah dua langkah.
+- Berhenti di tiga atau empat langkah. Kalau daftarnya sependek itu,
+  setidaknya satu langkah masih terlalu besar.
+
+## Soal 3 — Di mana langkahnya gagal?
 
 **Soal.** Apakah "tuangkan setengah mangkuk" masih berfungsi jika resepnya
 digandakan?
@@ -64,18 +81,27 @@ dua kali lebih banyak.
 **Contoh jawaban.**
 
 Langkah itu tetap menuangkan setengah mangkuk, tapi setengah itu sekarang dua kali lebih banyak
-adonan. Wajannya kelebihan, dan pancake-nya tumpah atau jadi
+adonan. Wajannya meluap, dan pancake-nya tumpah atau jadi
 terlalu besar.
 
-Langkah yang mengabaikan kepenuhan akan mengatakan *tuangkan 200 ml adonan ke dalam
+Langkah yang tidak bergantung pada isi mangkuk akan mengatakan *tuangkan 200 ml adonan ke dalam
 wajan*. Menggandakan resep berarti lebih banyak pancake dari satu
 mangkuk — jumlah per-pancake tetap benar.
 
 Programmer punya kata untuk nilai yang bisa berubah: **variabel**,
 sebuah nama yang menyimpan nilai. Bab 4 menelusuri variabel di atas
 kertas, dan Bab 11 membuatnya di Python. *Setengah mangkuk* bergantung
-pada nilai yang bisa berubah; *200 ml* tidak. Yang pertama lebih fleksibel, yang kedua
-lebih dapat diprediksi.
+pada nilai yang bisa berubah, jadi langkah itu memberi jumlah yang berbeda
+saat isi mangkuknya berubah; 200 ml tidak.
+
+**Kesalahan umum.**
+
+- Menjawab *ya* atau *tidak* tanpa alasan. Pertanyaannya tentang apa
+  yang menentukan *setengah*, jadi jawabannya harus menyebut seberapa
+  penuh mangkuknya.
+- Mengatakan langkah itu salah karena tidak jelas. *Setengah mangkuk*
+  itu tepat; masalahnya, jumlah yang dihasilkannya berubah mengikuti
+  mangkuknya.
 
 ## Tantangan — Lembar sandwich
 
@@ -100,9 +126,17 @@ bug. *Roti* bisa roti apa saja, *oleskan* ketebalan berapa saja,
 6. Letakkan sandwich yang sudah jadi di atas serbet bersih dan berikan kepada saya.
 ```
 
-Berikan ini ke seseorang dan mereka masih akan melanggarnya ("kamu tidak bilang
+Berikan ini ke seseorang dan mereka masih akan menemukan celahnya ("kamu tidak bilang
 meja yang mana"). Tersenyumlah dan tambahkan langkah yang hilang. Kode seperti itu:
 versi pertama hampir tidak pernah cukup ketat.
+
+**Kesalahan umum.**
+
+- Melewatkan pengujian. Kesalahan di lembar itu baru terlihat saat
+  seseorang mengikutinya secara harfiah.
+- Kata yang bisa dibaca dua cara: *sedikit*, *agak*, *di atas*, *pisaunya*.
+  Ganti masing-masing dengan jumlah, sisi, atau benda yang disebut jelas.
+- Melewatkan langkah yang terasa sudah jelas, seperti membuka toplesnya.
 
 ## Selesai?
 

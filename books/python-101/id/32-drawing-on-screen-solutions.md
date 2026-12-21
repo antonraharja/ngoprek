@@ -9,7 +9,7 @@ python exercises/32/homework/solutions/01-flag.py
 
 ## Coba ini: Gambar rumah
 
-**Cara memikirkannya.** Tentukan badan rumah lebih dulu, lalu letakkan
+**Cara berpikir.** Tentukan badan rumah lebih dulu, lalu letakkan
 bentuk lain relatif terhadapnya. Dua pojok bawah atap ada di tepi atas
 badan rumah, jadi nilai y-nya sama (280). Tepi bawah pintu adalah tepi
 bawah badan rumah: `y + height` pintu sama dengan `280 + 170 = 450`.
@@ -66,16 +66,16 @@ pygame.quit()
 
 - Menggambar pintu sebelum badan rumah. Pintunya ada, tetapi badan
   rumah mengecat di atasnya.
-- Memberi pojok atap nilai y yang lebih besar dari tepi atas badan
-  rumah. Atapnya jadi menimpa dinding, atau melayang di atasnya dengan
-  celah.
+- Memberi pojok bawah atap nilai y selain 280, tepi atas badan rumah.
+  y yang lebih besar dari 280 membuat atap menimpa dinding; y yang lebih
+  kecil menyisakan celah antara atap dan dinding.
 
 ## Soal 1: Bendera
 
-**Soal.** Gambar bendera dengan tiga garis horizontal yang memenuhi
+**Soal.** Gambar bendera dengan tiga lajur horizontal yang memenuhi
 jendela.
 
-**Cara memikirkannya.** Bagi tinggi jendela dengan 3. Setiap garis
+**Cara berpikir.** Bagi tinggi jendela dengan 3. Setiap lajur
 adalah persegi panjang selebar jendela di posisi y yang berbeda.
 
 **Solusi.**
@@ -107,9 +107,9 @@ while running:
 pygame.quit()
 ```
 
-Tiga warna apa pun bisa dipakai. Posisi y setiap garis adalah
+Tiga warna apa pun bisa dipakai. Posisi y setiap lajur adalah
 `stripe_height` dikali nomornya (0, 1, 2). Latarnya abu-abu tua supaya
-garis putih terlihat; dengan latar putih, garis tengah akan terlihat
+lajur putih terlihat; dengan latar putih, lajur tengah akan terlihat
 seperti celah.
 
 **Kesalahan umum.**
@@ -123,7 +123,7 @@ seperti celah.
 **Soal.** Tiga lingkaran dengan titik tengah yang sama, warnanya
 berselang-seling.
 
-**Cara memikirkannya.** Gambar lingkaran terbesar lebih dulu, lalu yang
+**Cara berpikir.** Gambar lingkaran terbesar lebih dulu, lalu yang
 sedang di atasnya, lalu yang terkecil. Semuanya punya titik tengah yang
 sama. Radius yang berbeda di sekitar titik tengah yang sama membentuk
 cincin.
@@ -168,7 +168,7 @@ pygame.quit()
 
 **Soal.** Grid 4x4 berisi sel bergaris tepi, memakai nested loop.
 
-**Cara memikirkannya.** Bagi jendela menjadi 4 kolom yang sama dan 4
+**Cara berpikir.** Bagi jendela menjadi 4 kolom yang sama dan 4
 baris yang sama. Pojok kiri atas setiap sel ada di
 `(col * cell_w, row * cell_h)`.
 
@@ -223,7 +223,7 @@ Argumen thickness `2` hanya menggambar garis tepinya. Kalau diatur ke
 **Soal.** Papan catur 8x8 dengan `(row + col) % 2 == 0` berwarna terang
 dan sisanya gelap.
 
-**Cara memikirkannya.** Strukturnya sama dengan grid, tetapi warna
+**Cara berpikir.** Strukturnya sama dengan grid, tetapi warna
 isinya bergantung pada `(row + col) % 2`. Pakai persegi panjang penuh
 (thickness 0).
 
@@ -271,11 +271,11 @@ conditional expression dari Bab 17.
 **Kesalahan umum.**
 
 - Memakai jendela yang bukan persegi (misalnya 800x600).
-  `800 / 8 = 100` tetapi `600 / 8 = 75`, jadi selnya berbentuk persegi
+  `800 // 8` adalah 100 dan `600 // 8` adalah 75, jadi selnya berbentuk persegi
   panjang, bukan persegi. Pakai jendela persegi atau pakai `cell_w` dan
   `cell_h` yang terpisah.
 
 ## Selesai?
 
-Bab 33 menambahkan input keyboard dan mouse supaya program bisa
+[Bab 33](33-events-and-input.html) menambahkan input keyboard dan mouse supaya program bisa
 bereaksi terhadap apa yang dilakukan pemain.

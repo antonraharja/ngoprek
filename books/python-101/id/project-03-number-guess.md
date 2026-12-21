@@ -12,8 +12,8 @@ Sebuah program yang, ketika dijalankan:
    dari pemain.
 2. Berulang kali:
     - Meminta pemain menebak.
-    - Kalau jawabannya bukan bilangan bulat, memberi tahu dan bertanya lagi,
-      tanpa menghitungnya sebagai percobaan.
+    - Kalau jawabannya bukan bilangan bulat dari 1 sampai 100, memberi tahu
+      dan bertanya lagi, tanpa menghitungnya sebagai percobaan.
     - Mencetak `Too low.`, `Too high.`, atau `Correct!` berdasarkan
       perbandingan tebakan dengan target.
     - Menghitung percobaan.
@@ -28,6 +28,7 @@ Input:
 50
 25
 forty
+-5
 37
 43
 40
@@ -43,7 +44,9 @@ Too high.
 Guess: 25
 Too low.
 Guess: forty
-Please type a whole number.
+Please type a number from 1 to 100.
+Guess: -5
+Please type a number from 1 to 100.
 Guess: 37
 Too low.
 Guess: 43
@@ -69,6 +72,9 @@ di Ubuntu), jalankan:
 python projects/03-number-guess/starter.py
 ```
 
+Buka `starter.py` di VS Code, ganti setiap TODO dengan kode, dan jalankan
+setelah setiap langkah.
+
 ## Petunjuk
 
 - `import random` di bagian atas file, lalu `random.randint(1, 100)` memilih
@@ -77,9 +83,11 @@ python projects/03-number-guess/starter.py
 - Loop `while True:` dengan `break` cocok di sini: bloknya bertanya sekali,
   lalu pemeriksaan `if guess == target:` keluar dari loop ketika pemain menang.
 - Baca tebakannya dengan ide bertanya-sampai-valid dari Bab 18:
-  `text = input("Guess: ").strip()`, lalu `if not text.isdigit():` cetak
+  `text = input("Guess: ").strip()`, lalu `if not text.isdecimal():` cetak
   sebuah pesan dan `continue`. Baru setelah pemeriksaan itu,
-  `guess = int(text)`.
+  `guess = int(text)`. Pemeriksaan kedua, `if guess < 1 or guess > 100:`,
+  mencetak pesan yang sama lalu `continue`, jadi `0` dan `150` juga ditolak.
+  (`"-5"` sudah gagal di `.isdecimal()`, karena `-` bukan digit.)
 - Penghitung percobaan adalah variabel yang disetel `0` sebelum loop dan
   ditambah `1` di dalamnya, setelah pemeriksaan input, supaya salah ketik tidak
   ikut terhitung.
@@ -100,7 +108,8 @@ Kalau versi dasarnya sudah berjalan, coba salah satu ini:
 - Simpan tebakan "too low" tertinggi dan tebakan "too high" terendah sejauh
   ini, dan cetak rentangnya setiap putaran, seperti
   `(the number is between 38 and 42)`.
-- Beri tahu pemain ketika tebakannya di luar 1 sampai 100.
+- Beri pemain 7 kesempatan menebak. Kalau tebakan terakhir salah, cetak
+  `Out of guesses. The number was 42.` lalu berhenti.
 
 Tidak ada yang wajib untuk menganggap proyek ini selesai.
 

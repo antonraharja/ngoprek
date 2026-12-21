@@ -51,8 +51,8 @@ Output:
 ['Cherry', 'apple', 'banana']
 ```
 
-`sorted(player)` pada sebuah dictionary memberikan key-nya secara
-terurut.
+Pada sebuah dictionary, `sorted` memberikan key-nya secara terurut:
+`sorted({"hp": 1, "attack": 2})` memberikan `['attack', 'hp']`.
 
 ### `reverse=` dan `key=`
 
@@ -112,10 +112,11 @@ Output:
 Item-nya tetap dengan ejaannya sendiri; hanya urutannya yang berubah.
 
 ::: try-this
-Buka `exercises/24/01-sort.py` dan jalankan. Tambahkan ke `words`
-sebuah nama yang diawali huruf kapital, lalu bandingkan `sorted(words)`
-dengan `sorted(words, key=str.lower)`. Kemudian urutkan `words` menurut
-panjangnya, yang terpanjang lebih dulu.
+Buka `exercises/24/01-sort.py` dan jalankan. Ubah baris
+`print(sorted(words, key=len))` supaya mengurutkan `words` menurut
+panjangnya, yang terpanjang lebih dulu, dengan menambahkan
+`reverse=True`. Baris output yang baru adalah
+`['banana', 'apple', 'kiwi', 'fig']`.
 :::
 
 ## Membuat list baru: comprehension
@@ -139,7 +140,9 @@ doubled = [x * 2 for x in nums]
 print(doubled)
 ```
 
-Output keduanya:
+Kedua versi mencetak list yang sama.
+
+Output:
 
 ```text
 [2, 4, 6, 8, 10]

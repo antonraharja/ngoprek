@@ -89,6 +89,9 @@ Traceback (most recent call last):
 TypeError: add() takes 2 positional arguments but 3 were given
 ```
 
+Di Windows, path-nya diawali `C:\Workspace\Python\`, dengan `\` di
+antara folder.
+
 Dengan argumen yang kurang, `add(1)`, pesannya adalah
 `add() missing 1 required positional argument: 'b'`.
 
@@ -253,9 +256,9 @@ besar ditulis dengan langkah-langkah kecil yang diberi nama, dan
 setiap langkah kecil bisa dites sendiri.
 
 ::: try-this
-Buka `exercises/21/05-calling-functions.py` dan jalankan. Tambahkan
-fungsi `sum_of_cubes(a, b)` yang memakai fungsi `cube`, lalu cetak
-`sum_of_cubes(1, 2)`. Kemudian tambahkan pemanggilan `describe`
+Buka `exercises/21/05-calling-functions.py` dan jalankan. Salin fungsi
+`cube` buatanmu dari `01-square.py` ke file ini, lalu tambahkan fungsi
+`sum_of_cubes(a, b)` yang memakainya, dan cetak `sum_of_cubes(1, 2)`. Kemudian tambahkan pemanggilan `describe`
 keempat yang memakai keyword argument dengan urutan pilihanmu.
 :::
 
@@ -284,6 +287,9 @@ Output:
 Tidak perlu `else`. Jika `n >= 0`, fungsi kembali di situ dan baris
 terakhir tidak pernah dijalankan. Pengecekan seperti ini di bagian atas
 fungsi disebut **guard**.
+
+`return` saja, tanpa nilai, mengakhiri fungsi tanpa mengembalikan
+nilai apa pun (pemanggilannya menghasilkan `None`).
 
 Bab 21a melanjutkan dengan fungsi yang mengembalikan lebih dari satu
 nilai, dan dengan tempat variabel "hidup".

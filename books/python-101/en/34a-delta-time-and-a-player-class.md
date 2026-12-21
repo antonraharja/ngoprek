@@ -75,6 +75,13 @@ seconds. Your numbers may differ slightly.
 before the update step uses it. It still keeps the loop at 60 frames per
 second.
 
+::: note
+On Windows, dragging the window by its title bar pauses the loop. When
+you let go, the next `dt` is as long as the pause, and everything jumps
+forward. A line right after `clock.tick`, `dt = min(dt, 0.05)`, limits
+`dt` to 0.05 seconds, so the player cannot jump more than one small step.
+:::
+
 With `dt`, a speed is in **pixels per second**:
 
 ```python
@@ -86,10 +93,79 @@ At 60 fps, `dt` is about 0.0167 and the step is 5 pixels. At 30 fps,
 `dt` is about 0.033 and the step is 10 pixels. Either way, the object
 moves 300 pixels in one second.
 
-`speed * dt` is almost never a whole number (300 x 0.017 = 5.1). A
-`Rect` would lose the decimals (Chapter 34), so keep the position in
-your own variables `x` and `y` and copy it into the rect with `round()`
-in every frame.
+`speed * dt` is almost never a whole number (300 x 0.017 = 5.1). That
+is a problem for a `Rect`.
+
+### A Rect stores whole numbers
+
+A `Rect` keeps only whole numbers. Decimals you give it are lost. This
+is `exercises/34/02-whole-numbers.py`:
+
+```python
+import pygame
+
+rect = pygame.Rect(100, 100, 40, 40)
+rect.x += 0.5
+print(rect.x)
+rect.x += 0.5
+print(rect.x)
+rect.x += 2.7
+print(rect.x)
+
+# A plain variable keeps the decimals
+x = 100
+x += 0.5
+x += 0.5
+x += 2.7
+print(x)
+print(round(x))
+```
+
+On Windows (pygame-ce) it prints this after the banner.
+
+Output:
+
+```text
+100
+100
+102
+103.7
+104
+```
+
+On Ubuntu (pygame 2.6.1) it prints this after the warning and the
+banner.
+
+Output:
+
+```text
+101
+102
+105
+103.7
+104
+```
+
+The two versions throw the decimals away in different ways:
+
+- pygame-ce **cuts** them off: 100.5 becomes 100, and 102.7 becomes
+  102. Adding 0.5 twice leaves the rect where it was, so a speed of 0.5
+  pixels per frame never moves a `Rect` at all.
+- Ubuntu's pygame **rounds** to the nearest whole number: 100.5 becomes
+  101, 101.5 becomes 102, and 104.7 becomes 105. The same speed of 0.5
+  moves the rect a whole pixel every frame, twice as fast as it should.
+
+Neither is right. The plain variable `x` keeps every decimal and ends at
+103.7, and `round(x)` gives 104 on both systems.
+
+::: warn
+When a position can have decimals, keep it in your own variables, which
+keep decimals, and copy it into the `Rect` every frame with
+`rect.x = round(x)` and `rect.y = round(y)`.
+:::
+
+So the player keeps its position in its own variables `x` and `y` and
+copies it into the rect with `round()` in every frame.
 
 ## A Player class
 
@@ -179,15 +255,16 @@ How it works:
   copy, `self.x` would keep going past the edge and the next frame would
   put the rect outside again.
 - The game loop is short now: it reads `dt`, passes it to
-  `player.update`, and calls `player.draw`. A second player would be one
-  more line, `player2 = Player(100, 100)`, not twenty.
+  `player.update`, and calls `player.draw`. A second player would be
+  three more lines (create, update, draw), not twenty.
 
 ::: try-this
 In `exercises/34/05-player-class.py`, change `clock.tick(60)` to
 `clock.tick(20)` and run it. Hold an arrow key: the player crosses the
 window in the same time as before, but the movement looks less smooth,
-because there are fewer frames. Then try `self.speed = 600`. Put both
-values back when you are done.
+because there are fewer frames. Then try `self.speed = 600`: the player
+now crosses the window in half the time. Put both values back when you
+are done.
 :::
 
 ## Homework
@@ -204,14 +281,16 @@ off all four edges.
 
 Open `exercises/34/homework/06-ball-class.py`. Write a class `Ball` with
 `__init__(self, x, y, vx, vy, color)`, a method `update(self, dt)` that
-moves and bounces the ball, and a method `draw(self, surface)`. Put
+moves and bounces the ball, and a method `draw(self, surface)`. `x`, `y`
+are the center; use a radius of 20. Put
 three balls in a list and update and draw each one in every frame.
 
 ### Challenge: Sprint
 
 Open `exercises/34/homework/07-sprint.py`. While the left Shift key
 (`pygame.K_LSHIFT`) is held, the player moves at twice its speed and has
-a different color. Change only the `Player` class.
+a different color. When Shift is released, speed and color go back to
+normal. Change only the `Player` class.
 :::
 
 Stuck or finished? Open the
