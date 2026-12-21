@@ -7,6 +7,14 @@ book has its own `version` and `changelog.md` in `books/<book>/`.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.2] - 2026-12-21
+
+### Changed
+
+- Rebuilt all books with copyable code blocks: commands without
+  prompts, output under `Output:`, typed input under `Input:`.
+  Documented the rule in `CLAUDE.md`.
+
 ## [1.2.1] - 2026-12-21
 
 ### Added
