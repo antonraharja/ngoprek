@@ -4,12 +4,30 @@ Program terus bertambah besar. Dalam satu file berisi 2000 baris, tidak
 ada yang bisa ditemukan, dan setiap perubahan kecil meng-compile semuanya
 lagi. Bab ini memecah sebuah program.
 
+Memecah program membantu dalam tiga hal:
+
+- **Menemukan sesuatu.** File `inventory.cpp` berisi kode inventaris.
+  Kamu tidak perlu menggulir melewati menu untuk menemukannya.
+- **Meng-compile lebih sedikit.** Setiap source file di-compile
+  sendiri-sendiri. Setelah ada perubahan di satu file, hanya file itu
+  yang perlu di-compile lagi. Di proyek besar, bedanya adalah antara
+  hitungan detik dan menit.
+- **Memakai kode lagi.** Sepasang file berisi beberapa fungsi yang
+  berguna bisa disalin ke program berikutnya, dan header-nya memberi
+  tahu pembaca berikutnya apa saja yang ditawarkan.
+
 ## Header dan source file
 
 - Sebuah **header**, `.h`, berisi **deklarasi**: apa yang ada dan
   bagaimana memanggilnya.
 - Sebuah **source file**, `.cpp`, berisi **definisi**: apa yang
   dilakukannya.
+
+**Deklarasi** adalah baris pertama sebuah fungsi, diakhiri titik koma:
+namanya, parameternya, dan tipe kembaliannya. Hanya itu yang dibutuhkan
+compiler untuk memeriksa sebuah pemanggilan. **Definisi** menambahkan
+badan fungsinya. Kamu sudah menemui bedanya di Bab 12, saat sebuah
+fungsi dideklarasikan sebelum `main` dan didefinisikan setelahnya.
 
 Contohnya ada di `exercises/20/temperature/`. Pertama header-nya,
 `temperature.h`:
@@ -57,6 +75,11 @@ int main() {
 sendiri, di sebelah file yang menyertakannya. `<iostream>` dengan kurung
 sudut adalah untuk library.
 
+`temperature.cpp` juga menyertakan header-nya sendiri. Dengan begitu
+compiler bisa membandingkan setiap definisi dengan deklarasinya. Kalau
+keduanya tidak cocok, kamu langsung tahu di file ini, bukan belakangan
+dari linker.
+
 Sebutkan semua file `.cpp` saat kamu meng-compile, dan jangan pernah
 header-nya:
 
@@ -65,6 +88,9 @@ header-nya:
     $ ./temperature
     212
     10
+
+Header tidak di-compile sendiri. Header hanya pernah dibaca sebagai
+bagian dari file `.cpp` yang menyertakannya.
 
 ## Yang terjadi saat kamu meng-compile
 
@@ -77,18 +103,107 @@ mengerjakan dua tugas terpisah:
 2. **Link.** Potongan-potongannya digabung menjadi satu program. Sekarang
    setiap fungsi yang dipanggil harus benar-benar ada, satu kali.
 
+Kamu bisa melihat proses penyalinan itu. `g++ -E` berhenti setelah
+mengolah baris-baris `#` dan mencetak apa yang akan dibaca oleh compiler
+yang sebenarnya. Untuk `temperature.cpp`, dengan baris yang diawali `#`
+disaring keluar:
+
+    $ g++ -std=c++20 -E temperature.cpp | grep -v '^#' | cat -s
+
+
+
+    namespace temperature {
+
+    double to_fahrenheit(double celsius);
+    double to_celsius(double fahrenheit);
+
+    }
+
+    namespace temperature {
+
+    double to_fahrenheit(double celsius) {
+        return celsius * 9 / 5 + 32;
+    }
+
+    double to_celsius(double fahrenheit) {
+        return (fahrenheit - 32) * 5 / 9;
+    }
+
+    }
+
+Blok pertama adalah teks dari `temperature.h`, yang ditempelkan di
+tempat baris `#include`. Komentarnya hilang, begitu juga
+`#pragma once`, yang merupakan instruksi untuk langkah ini. Untuk file
+yang menyertakan `<iostream>`, perintah yang sama mencetak puluhan ribu
+baris, dan itulah sebabnya meng-compile program kecil pun butuh sedikit
+waktu.
+
+Kedua tugas itu juga bisa dijalankan satu per satu. `-c` berarti "hanya
+compile, jangan link". Opsi ini menulis sebuah **object file**, `.o`,
+berisi kode mesin dari satu source file:
+
+    $ g++ -std=c++20 -Wall -Wextra -pedantic -c main.cpp
+    $ g++ -std=c++20 -Wall -Wextra -pedantic -c temperature.cpp
+    $ ls
+    main.cpp
+    main.o
+    temperature
+    temperature.cpp
+    temperature.h
+    temperature.o
+    $ g++ -o temperature main.o temperature.o
+    $ ./temperature
+    212
+    10
+
+`main.o` berisi kode `main` dan sebuah catatan yang berbunyi "aku butuh
+`temperature::to_fahrenheit(double)` dan `temperature::to_celsius(double)`
+dari suatu tempat". `temperature.o` berisi kedua fungsi itu. Baris `g++`
+terakhir adalah link: ia menggabungkan kedua object file dan
+menghubungkan setiap pemanggilan dengan fungsinya.
+
+Kalau kamu meng-compile semua file dalam satu perintah, g++ mengerjakan
+langkah yang sama, dengan object file sementara yang dihapus setelahnya.
+Alat build, seperti CMake di Bab 29, menyimpan object file-nya. Kalau
+kamu hanya mengubah `main.cpp`, alat itu hanya meng-compile ulang
+`main.cpp` lalu me-link `main.o` yang baru dengan `temperature.o` yang
+lama.
+
 Kalau ada definisi yang hilang, langkah compile berhasil dan **linker**
-yang mengeluh. Di sini `temperature.cpp` tidak disertakan:
+yang mengeluh. Di sini `temperature.o` tidak diikutkan saat link:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o temperature main.cpp
-    ...
+    $ g++ -o temperature main.o
+    /usr/bin/x86_64-linux-gnu-ld.bfd: main.o: in function `main':
     main.cpp:(.text+0x15): undefined reference to `temperature::to_fahrenheit(double)'
-    ...
+    /usr/bin/x86_64-linux-gnu-ld.bfd: main.cpp:(.text+0x54): undefined reference to `temperature::to_celsius(double)'
+    collect2: error: ld returned 1 exit status
 
-Output aslinya lebih panjang. Cari `undefined reference`. Artinya,
-sesuatu sudah dideklarasikan dan dipakai, tetapi definisinya tidak
-ditemukan. Penyebab yang biasa adalah file `.cpp` yang terlupa, atau
-definisi yang parameternya berbeda dari deklarasinya.
+Baca baris demi baris:
+
+- Kata pertama adalah linker, program yang mengerjakan langkah link.
+  Namanya bergantung pada sistem; di komputermu mungkin `/usr/bin/ld`.
+- `main.o: in function 'main'` menyatakan di mana fungsi yang hilang
+  itu dibutuhkan: di `main`, di object file dari `main.cpp`.
+- `undefined reference to 'temperature::to_fahrenheit(double)'`
+  menyebutkan apa yang hilang, lengkap dengan namespace dan tipe
+  parameternya.
+- `main.cpp:(.text+0x15)` adalah posisi di dalam kode mesin `main.cpp`,
+  bukan nomor baris. Linker bekerja dengan object file dan tidak lagi
+  tahu baris-baris source-nya.
+- `collect2: error: ld returned 1 exit status` hanya menyatakan bahwa
+  link-nya gagal. Alasannya ada di baris-baris di atasnya.
+
+`undefined reference` artinya sesuatu sudah dideklarasikan dan dipakai,
+tetapi definisinya tidak ditemukan. Penyebab yang biasa adalah file
+`.cpp` yang terlupa, atau definisi yang parameternya berbeda dari
+deklarasinya.
+
+Kedua jenis error itu mudah dibedakan:
+
+| Error dari | Bentuknya | Artinya |
+|---|---|---|
+| compiler | `main.cpp:7:5: error: ...` | ada yang salah di satu file; ada nomor barisnya |
+| linker | `undefined reference`, `multiple definition` | file-file itu tidak cocok satu sama lain; tidak ada nomor baris |
 
 ## Aturan untuk header
 
@@ -102,12 +217,184 @@ definisi yang parameternya berbeda dari deklarasinya.
   sama-sama berisi fungsi itu, dan linker melaporkan
   `multiple definition`.
 
+Setiap aturan berasal dari masalah nyata. Dua bagian berikut
+menunjukkan aturan pertama dan terakhir.
+
+### Mengapa #pragma once
+
+Sebuah header sering ter-include dua kali tanpa disengaja. Di
+`exercises/20/no-guard/`, `line.h` menyertakan `point.h`, karena garis
+terdiri dari titik. `main.cpp` memakai keduanya, jadi ia menyertakan
+keduanya:
+
+```cpp
+#include "point.h"
+
+struct Line {
+    Point start;
+    Point end;
+};
+```
+
+```cpp
+#include "line.h"
+#include "point.h"
+```
+
+`point.h` tidak punya `#pragma once`. Setelah penyalinan, `main.cpp`
+berisi `struct Point` dua kali:
+
+    $ cd ../no-guard
+    $ g++ -std=c++20 -Wall -Wextra -pedantic -o no-guard main.cpp
+    In file included from main.cpp:8:
+    point.h:4:8: error: redefinition of ‘struct Point’
+        4 | struct Point {
+          |        ^~~~~
+    In file included from line.h:1,
+                     from main.cpp:7:
+    point.h:4:8: note: previous definition of ‘struct Point’
+        4 | struct Point {
+          |        ^~~~~
+
+Note-nya menunjukkan jalur salinan pertama: dari `point.h`, yang
+di-include oleh `line.h`, yang di-include oleh `main.cpp` di baris 7.
+Sebuah tipe hanya boleh didefinisikan sekali di setiap source file.
+Tambahkan `#pragma once` sebagai baris pertama `point.h`, dan `#include`
+yang kedua akan dilewati.
+
+Kode lama, dan kode yang harus berjalan dengan semua compiler, memakai
+**include guard** sebagai ganti `#pragma once`:
+
+```cpp
+#ifndef POINT_H
+#define POINT_H
+
+struct Point {
+    int x = 0;
+    int y = 0;
+};
+
+#endif
+```
+
+Pertama kali, `POINT_H` belum didefinisikan, jadi teksnya dipakai dan
+`POINT_H` didefinisikan. Kedua kalinya, semua yang ada di antara
+`#ifndef` dan `#endif` dilewati. Hasilnya sama. Kamu akan melihat kedua
+bentuk itu; buku ini memakai `#pragma once`, yang didukung semua
+compiler yang umum.
+
+### Mengapa tidak ada badan fungsi di header
+
+Di `exercises/20/multiple-definition/`, fungsi `twice` didefinisikan di
+sebuah header, dan dua source file menyertakannya:
+
+```cpp
+#pragma once
+
+int twice(int x) {
+    return 2 * x;
+}
+```
+
+    $ cd ../multiple-definition
+    $ g++ -std=c++20 -Wall -Wextra -pedantic -o multiple main.cpp report.cpp
+    /usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/ccpI0CB7.o: in function `twice(int)':
+    report.cpp:(.text+0x0): multiple definition of `twice(int)'; /tmp/cciZ4WMj.o:main.cpp:(.text+0x0): first defined here
+    collect2: error: ld returned 1 exit status
+
+Setiap source file berhasil di-compile. `#pragma once` tidak membantu di
+sini, karena ia bekerja di dalam satu source file, sedangkan ini dua.
+Jadi object file dari `main.cpp` berisi `twice`, dan object file dari
+`report.cpp` juga. Linker menemukan dua fungsi dengan nama yang sama dan
+tidak tahu mana yang harus dipakai. Nama-nama seperti `/tmp/cc...o`
+adalah object file sementara dari build satu perintah tadi.
+
+Ada dua cara memperbaikinya:
+
+- Pindahkan badan fungsinya ke source file, `helpers.cpp`, dan simpan
+  hanya deklarasinya di header. Ini cara yang biasa.
+- Tandai fungsinya `inline`: `inline int twice(int x) { ... }`. Itu
+  memberi tahu linker bahwa salinan yang identik diperbolehkan dan ia
+  boleh menyimpan satu saja. Pakai untuk fungsi yang sangat pendek.
+
+Member function yang ditulis di dalam badan class otomatis `inline`.
+Itulah sebabnya class di header boleh berisi badan fungsi yang pendek,
+seperti di bagian berikutnya.
+
+Apa yang boleh masuk ke header, dan apa yang tidak:
+
+| Di header | Boleh |
+|---|---|
+| deklarasi fungsi | ya |
+| definisi `struct` dan `class` | ya, dengan `#pragma once` |
+| member function pendek di dalam class | ya, karena `inline` |
+| konstanta `constexpr` | ya |
+| `#include` untuk apa yang dipakai header itu | ya |
+| badan fungsi biasa | tidak, kecuali ditandai `inline` |
+| `using namespace ...;` | tidak |
+
 ## Namespace
 
 `namespace temperature { ... }` memasukkan nama-nama di dalamnya ke dalam
 satu kelompok. Dari luar kamu menulis `temperature::to_celsius`, sama
 seperti `std::sort`. Dengan begitu dua library bisa sama-sama punya
 fungsi `to_celsius` tanpa bentrok. Program kecil tidak membutuhkannya.
+
+```cpp
+namespace metric {
+
+double speed_limit() {
+    return 100;  // km/h
+}
+
+}  // namespace metric
+
+namespace imperial {
+
+double speed_limit() {
+    return 62;  // mph
+}
+
+}  // namespace imperial
+
+namespace game::physics {
+
+double gravity() {
+    return 9.81;
+}
+
+}  // namespace game::physics
+
+int main() {
+    std::cout << metric::speed_limit() << " km/h\n";
+    std::cout << imperial::speed_limit() << " mph\n";
+
+    using game::physics::gravity;
+    std::cout << gravity() << " m/s2\n";
+```
+
+    100 km/h
+    62 mph
+    9.81 m/s2
+
+- `metric::speed_limit` dan `imperial::speed_limit` punya nama yang sama
+  tetapi berada di namespace yang berbeda, jadi tidak bentrok.
+- `game::physics` adalah namespace di dalam namespace. Menulisnya
+  sebagai `namespace game::physics { ... }` adalah bentuk pendeknya.
+- `using game::physics::gravity;` membawa satu nama ke scope saat ini,
+  jadi kodenya bisa menulis `gravity()`. Di dalam fungsi atau file
+  `.cpp`, itu tidak masalah. Ia terbatas pada satu nama, dan kamu bisa
+  melihat dari mana nama itu berasal.
+
+Komentar setelah kurung kurawal penutup, `// namespace metric`, hanya
+untuk pembaca. Sebuah namespace bisa sepanjang ratusan baris, dan kurung
+kurawalnya sendiri tidak menyatakan apa yang ditutupnya.
+
+Namespace juga bagian dari nama lengkap sebuah fungsi. Itulah sebabnya
+pesan linker di atas menyebut `temperature::to_fahrenheit(double)`.
+Kalau header menaruh fungsi di dalam namespace dan source file-nya lupa
+namespace itu, keduanya mendeklarasikan dua fungsi yang berbeda, dan
+linker melaporkan `undefined reference`.
 
 ## Memecah sebuah class
 
@@ -145,8 +432,24 @@ int WordCounter::count(const std::string& word) const {
 harus ditulis ulang. Fungsi pendek, seperti `empty`, boleh tetap di dalam
 class.
 
+Tanpa `WordCounter::` di depannya, `count` di `counter.cpp` akan menjadi
+fungsi baru yang terpisah, di luar class. Fungsi itu tidak mengenal
+`counts_`, dan compiler mengatakannya:
+`'counts_' was not declared in this scope`. Halaman solusi bab ini
+menunjukkan pesan lengkapnya untuk PR.
+
+Member private tetap di header. Itu mungkin terlihat aneh, karena
+pemakai class toh tidak bisa menyentuhnya. Alasannya, compiler harus
+tahu ukuran sebuah `WordCounter` di mana pun object itu dibuat, dan
+ukurannya bergantung pada member-nya.
+
 Pembaca yang ingin memakai class ini hanya butuh header-nya. Anggap saja
 header itu lembar petunjuk pemakaiannya.
+
+    $ cd ../counter
+    $ g++ -std=c++20 -Wall -Wextra -pedantic -o counter main.cpp counter.cpp
+    $ ./counter
+    2 0
 
 ::: note
 C++20 juga punya **modules**, yang dimaksudkan untuk menggantikan header
@@ -159,6 +462,14 @@ begitu.
 Di `exercises/20/temperature/`, tambahkan fungsi `to_kelvin(celsius)`.
 Pertama, tambahkan hanya deklarasi dan sebuah pemanggilan, lalu lihat
 error-nya. Setelah itu tambahkan definisinya.
+:::
+
+::: try-this
+Di `exercises/20/no-guard/`, tambahkan `#pragma once` ke `point.h` lalu
+compile lagi. Kemudian, di `exercises/20/multiple-definition/`, perbaiki
+build-nya dengan dua cara: sekali dengan `inline`, sekali dengan
+`helpers.cpp` yang baru. Jangan lupa menambahkan `helpers.cpp` ke
+perintah compile.
 :::
 
 ## PR

@@ -3,6 +3,13 @@
 A **function** is a block of code with a name. You have called many:
 `std::sqrt`, `text.find`, `std::format`. Now you write your own.
 
+Until now, every program was one long `main`. That works for twenty
+lines. At two hundred lines it does not: the same steps appear three
+times, a change has to be made in three places, and nobody can see what
+the program does without reading all of it. Functions solve this. You
+give a piece of work a name, write it once, and use the name wherever
+the work is needed.
+
 ## Defining and calling
 
 ```cpp
@@ -54,9 +61,71 @@ double area(double width, double height) {
 The call `area(4.5, 3)` puts 4.5 in `width` and 3 in `height`, runs the
 body, and then stands for the result, 13.5.
 
+The values in the call are the **arguments**. The variables in the
+definition are the **parameters**. In `area(4.5, 3)`, the arguments are
+`4.5` and `3`, and the parameters are `width` and `height`. They are
+matched by position, not by name: the first argument goes into the
+first parameter. The `3` is an `int`, and it is converted to a `double`
+on the way in, because `height` is a `double`.
+
 `greeting` takes a `const std::string&`. Read it for now as "a string
 that is only looked at". The next chapter explains the `const` and the
 `&`.
+
+`print_line` returns `void`. It does a job, printing a line, and has no
+result to give back. A `void` function may use `return;` with no value
+to stop early, or simply run to its closing brace.
+
+## What happens during a call
+
+When the program reaches a call, it stops where it is, jumps into the
+function, runs the body, and comes back to the exact spot it left. This
+program prints a line at every step:
+
+```cpp
+int doubled(int number) {
+    std::cout << "  doubled starts with " << number << "\n";
+    int result = number * 2;
+    std::cout << "  doubled returns " << result << "\n";
+    return result;
+}
+
+int main() {
+    std::cout << "main starts\n";
+    int a = doubled(5);
+    std::cout << "main got " << a << "\n";
+    int b = doubled(a) + 1;
+    std::cout << "main got " << b << "\n";
+    std::cout << "main ends\n";
+```
+
+    main starts
+      doubled starts with 5
+      doubled returns 10
+    main got 10
+      doubled starts with 10
+      doubled returns 20
+    main got 21
+    main ends
+
+Follow the second call, `doubled(a) + 1`. The value of `a`, 10, is
+copied into `number`. The body runs and returns 20. Back in `main`, the
+call is replaced by 20, and `20 + 1` gives 21.
+
+Each call gets fresh variables. `number` and `result` are created when
+`doubled` starts and destroyed when it returns. The second call does not
+see what the first call left behind. The computer keeps the variables
+of every running call in an area of memory called the **stack**. A call
+adds a block for its variables on top. A return removes it. That is why
+a function can be called from many places: it always knows where to go
+back to, and it always starts clean.
+
+::: try-this
+In `exercises/12/04-call-order.cpp`, change the second call to
+`doubled(doubled(a))`. Predict the order of the lines before you run
+it. The inner call must finish before the outer one can start, because
+the outer one needs its result.
+:::
 
 ## Why use them
 
@@ -70,6 +139,11 @@ that is only looked at". The next chapter explains the `const` and the
 A good function does one thing, and its name says which. If you need
 "and" to describe it, it is probably two functions.
 
+Names of functions are usually verbs or questions: `print_line`,
+`read_number`, `is_even`, `count_vowels`. A function that returns a
+`bool` reads well when its name starts with `is_` or `has_`, because the
+call then reads like a sentence: `if (is_even(n))`.
+
 ## Returning and printing are different
 
 `area` does not print anything. It returns a number, and the caller
@@ -77,15 +151,110 @@ decides whether to print it, store it or calculate with it. Keep the
 calculation and the printing apart. A function that only returns can be
 used everywhere, and Chapter 29 will test such functions automatically.
 
+Here is what happens when a function prints its answer instead of
+returning it, and the caller tries to calculate with it:
+
+```cpp
+#include <iostream>
+
+void print_area(double width, double height) {
+    std::cout << width * height << "\n";
+}
+
+int main() {
+    double total = print_area(4.5, 3) + print_area(2, 2);
+    std::cout << total << "\n";
+    return 0;
+}
+```
+
+    exercises/12/05-print-or-return.cpp: In function ‘int main()’:
+    exercises/12/05-print-or-return.cpp:14:39: error: invalid operands of types ‘void’ and ‘void’ to binary ‘operator+’
+       14 |     double total = print_area(4.5, 3) + print_area(2, 2);
+          |                    ~~~~~~~~~~~~~~~~~~ ^ ~~~~~~~~~~~~~~~~
+          |                              |                    |
+          |                              void                 void
+
+`print_area` returns `void`, so a call to it has no value. There is
+nothing to add. The compiler draws a line under each call and writes
+`void` below it: both sides of the `+` are "nothing". The fix is to make
+the function return a `double` and to print in `main`.
+
 A function may have several `return`s. The first one that is reached
-ends it. If a function that should return a value can reach its end
-without a `return`, the compiler warns you. Do not ignore that warning.
+ends it:
+
+```cpp
+char letter_grade(int score) {
+    if (score >= 90) {
+        return 'A';
+    }
+    if (score >= 80) {
+        return 'B';
+    }
+    if (score >= 70) {
+        return 'C';
+    }
+    return 'D';
+}
+```
+
+    95 -> A
+    80 -> B
+    79 -> C
+    12 -> D
+
+For 80, the first test fails and the second succeeds, so the function
+returns `'B'` and the remaining lines never run. No `else` is needed:
+after a `return`, there is no "otherwise" left to protect. The last line
+covers every score that passed none of the tests.
+
+If a function that should return a value can reach its end without a
+`return`, the compiler warns you. Do not ignore that warning. Here zero
+is forgotten:
+
+```cpp
+int sign(int number) {
+    if (number > 0) {
+        return 1;
+    }
+    if (number < 0) {
+        return -1;
+    }
+}
+```
+
+    exercises/12/06-missing-return.cpp: In function ‘int sign(int)’:
+    exercises/12/06-missing-return.cpp:16:1: warning: control reaches end of non-void function [-Wreturn-type]
+       16 | }
+          | ^
+
+"Control reaches end of non-void function" means: the program can walk
+off the closing brace of a function that promised an `int`. What
+happens then is undefined behaviour. With g++ 15 the program stops at
+that point:
+
+    $ ./sign
+    Illegal instruction (core dumped)
+
+Not even `1 -1` appears, although `sign(5)` and `sign(-3)` worked. The
+output was still waiting in a buffer when the program died. Another
+compiler, or the same one with other options, may instead print a
+random number. Neither is something you want, so treat this warning as
+an error.
 
 ## Order in the file
 
 The compiler reads from top to bottom, so a function must be known
-before it is used. Either define it above `main`, as here, or
-**declare** it there and define it later:
+before it is used. Here `main` calls `cube`, which is defined below it:
+
+    exercises/12/07-not-declared.cpp: In function ‘int main()’:
+    exercises/12/07-not-declared.cpp:10:18: error: ‘cube’ was not declared in this scope
+       10 |     std::cout << cube(3) << "\n";
+          |                  ^~~~
+
+When the compiler reaches the call in `main`, it has not seen `cube`
+yet. It does not look ahead. Either define the function above `main`,
+as in the other examples, or **declare** it there and define it later:
 
 ```cpp
 double area(double width, double height);  // declaration, ends with ;
@@ -95,8 +264,26 @@ int main() { /* may call area */ }
 double area(double width, double height) { return width * height; }
 ```
 
-Declarations become important when a program has several files, in
-Chapter 20.
+A declaration is the first line of the function with a `;` in place of
+the body. It tells the compiler the name, the parameter types and the
+return type, which is all it needs to check a call. The body can come
+anywhere later. Declarations become important when a program has
+several files, in Chapter 20.
+
+Because the compiler knows the parameter types before the call, it
+checks every call. Calling `area` with one argument instead of two is
+caught at once:
+
+    exercises/12/08-wrong-arguments.cpp: In function ‘int main()’:
+    exercises/12/08-wrong-arguments.cpp:14:22: error: too few arguments to function ‘double area(double, double)’
+       14 |     std::cout << area(4.5) << "\n";
+          |                  ~~~~^~~~~
+    exercises/12/08-wrong-arguments.cpp:9:8: note: declared here
+        9 | double area(double width, double height) {
+          |        ^~~~
+
+The `note: declared here` line points to the definition, so you can
+see what the function expects: `double area(double, double)`.
 
 ## Scope
 
@@ -105,9 +292,52 @@ block. This is its **scope**. Parameters and variables of one function
 cannot be seen by another, so two functions can both use a variable
 named `i`. Pass values in as parameters and get them out with `return`.
 
+```cpp
+constexpr int max_health = 100;
+
+int heal(int health) {
+    int amount = 30;
+    health += amount;
+    if (health > max_health) {
+        health = max_health;
+    }
+    return health;
+}
+
+int main() {
+    int health = 80;
+    int amount = 5;
+    int healed = heal(health);
+    std::cout << "health " << health << ", healed " << healed << ", amount " << amount << "\n";
+    for (int i = 0; i < 2; ++i) {
+        int step = i * 10;
+        std::cout << "step " << step << "\n";
+    }
+    // step and i do not exist here any more.
+```
+
+    health 80, healed 100, amount 5
+    step 0
+    step 10
+
+There are two variables called `health` and two called `amount`. Those
+in `heal` and those in `main` share only the name. `heal` changes its
+own `health`, and the one in `main` still holds 80 afterwards. The only
+way the 100 gets back to `main` is through `return`. `amount` in `main`
+stays 5, because `heal` set its own `amount` to 30.
+
+The same rule holds for smaller blocks. `step` is created anew in each
+round of the `for` loop and disappears at the loop's closing brace. The
+`i` of the loop exists only inside the loop. Using either after the loop
+is a compile error, `was not declared in this scope`, the same message
+as for `cube` above.
+
 Variables can also be defined outside all functions. Such **global
 variables** can be changed from anywhere, which makes bugs hard to
-find. Use global *constants* only.
+find. When a global variable has a wrong value, any function in the
+program could be the one that wrote it. Use global *constants* only,
+such as `max_health` here. A constant cannot be written, so there is
+nothing to search for.
 
 ## A useful one
 
@@ -146,6 +376,17 @@ int month = read_number("Month: ", 1, 12);
 `return value;` leaves the loop and the function at once. `std::exit(1)`
 from `<cstdlib>` ends the whole program, not only the function.
 
+Compare `main` with what it would be without the function: two copies
+of a fifteen-line loop, one with 31 and one with 12. With the function,
+each question is one line, and the limits are visible in the call. If
+you later want a better error message, you change it in one place, and
+both questions get it.
+
+The parameters make the function general. `prompt`, `lowest` and
+`highest` are the parts that differ between the two questions. Finding
+those parts is most of the work of writing a function: look at two
+pieces of similar code, and turn every difference into a parameter.
+
 ## Overloads and default arguments
 
 ```cpp
@@ -171,6 +412,46 @@ twice.
     Go Arif! Go Arif!
     Go Keiko! Go Keiko! Go Keiko!
 
+The compiler decides which `larger` to call by looking at the types of
+the arguments: two `int`s go to the first, two pieces of text to the
+second. The return type plays no part in this choice. Two functions
+that differ only in the return type are an error.
+
+Overloads only help when the functions do the same kind of job. Here
+both return the "larger" of two things, in the sense that fits the
+type. A function with the same name that does something different would
+only confuse the reader.
+
+Default arguments must come last. `cheer(int times = 2, const
+std::string& name)` is not allowed, because in the call `cheer("Arif")`
+the compiler could not know which parameter the text is for. Once one
+parameter has a default, all parameters after it need one too.
+
+The compiler converts arguments when it can, and it does so without
+asking. This can surprise you:
+
+```cpp
+int main() {
+    std::cout << larger(4, 9) << "\n";
+    std::cout << larger(4, 9.7) << "\n";
+    return 0;
+}
+```
+
+    9
+    9
+
+`9.7` is a `double`, and there is no `larger` for `double`s. The
+compiler turns it into the `int` 9, and the decimals are lost. The
+usual warning options say nothing. `-Wconversion` does:
+
+    $ g++ -std=c++20 -Wall -Wextra -pedantic -Wconversion -o surprise exercises/12/11-overload-surprise.cpp
+    exercises/12/11-overload-surprise.cpp: In function ‘int main()’:
+    exercises/12/11-overload-surprise.cpp:15:28: warning: conversion from ‘double’ to ‘int’ changes value from ‘9.6999999999999993e+0’ to ‘9’ [-Wfloat-conversion]
+
+The fix is to pass values of the right type, or to add an overload for
+`double`.
+
 ## Functions that call themselves
 
 A function may call itself. This is **recursion**. It needs a case that
@@ -190,9 +471,93 @@ and so on down to 1. A loop is often simpler. Recursion suits problems
 that contain smaller copies of themselves, such as folders inside
 folders.
 
+The version below prints a line when a call starts and when it returns.
+A second parameter, `depth`, is only there to indent each level:
+
+```cpp
+int factorial(int n, int depth) {
+    std::string indent(depth * 2, ' ');
+    std::cout << indent << "factorial(" << n << ")\n";
+    if (n <= 1) {
+        std::cout << indent << "returns 1\n";
+        return 1;
+    }
+    int result = n * factorial(n - 1, depth + 1);
+    std::cout << indent << "returns " << result << "\n";
+    return result;
+}
+```
+
+    factorial(4)
+      factorial(3)
+        factorial(2)
+          factorial(1)
+          returns 1
+        returns 2
+      returns 6
+    returns 24
+    4! = 24
+
+Each call waits for the one below it. Four calls of `factorial` are
+running at the same time, each with its own `n` on the stack. Only when
+`factorial(1)` returns can the others finish, from the bottom up:
+
+| Call | Waits for | Then calculates | Returns |
+|---|---|---|---|
+| `factorial(4)` | `factorial(3)` | `4 * 6` | 24 |
+| `factorial(3)` | `factorial(2)` | `3 * 2` | 6 |
+| `factorial(2)` | `factorial(1)` | `2 * 1` | 2 |
+| `factorial(1)` | nothing | stopping case | 1 |
+
+Read the table from the bottom row up to see the order of the returns.
+
+To write a recursive function, answer two questions. What is the
+smallest case, which you can answer directly? And how does a big case
+become a slightly smaller one? For the sum of the digits of a number,
+the smallest case is a number below 10, which is its own sum. A bigger
+number is its last digit plus the sum of the digits of the rest:
+
+```cpp
+int sum_digits_loop(int number) {
+    int sum = 0;
+    while (number > 0) {
+        sum += number % 10;
+        number /= 10;
+    }
+    return sum;
+}
+
+int sum_digits(int number) {
+    if (number < 10) {
+        return number;
+    }
+    return number % 10 + sum_digits(number / 10);
+}
+```
+
+    19 19
+
+Both versions give 19 for 4096. The loop version is the one you would
+normally write. The recursive version shows the idea more directly:
+`4096` is `6 + sum_digits(409)`.
+
+::: warn
+Without a stopping case, or with one that is never reached, a recursive
+function calls itself until the stack is full. The program then crashes,
+usually with `Segmentation fault`. Every call must bring the argument
+closer to the stopping case: `n - 1` does, `n + 1` does not.
+:::
+
 ::: try-this
 Add a function `perimeter(width, height)` to
 `exercises/12/01-functions.cpp` and print the result for the same room.
+:::
+
+::: try-this
+In `exercises/12/12-factorial.cpp`, call `factorial(6, 0)`. How many
+lines does the trace have? Then change the stopping test to `n == 0`
+and run `factorial(4, 0)` again. Which calls are added, and does the
+result change?
 :::
 
 ## Homework

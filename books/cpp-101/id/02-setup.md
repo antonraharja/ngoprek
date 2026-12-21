@@ -7,7 +7,36 @@ Subsystem for Linux), dan semua yang ada setelah langkah 1 sama saja.
 - **Kamu memakai Linux:** mulai dari langkah 2.
 - **Kamu memakai Windows 10 atau 11:** mulai dari langkah 1.
 
+Ketiga alat itu punya tugas masing-masing:
+
+| Alat | Tugas | Di buku ini |
+|---|---|---|
+| Compiler | mengubah source code-mu menjadi program | g++ |
+| Editor | tempat kamu menulis dan mengubah source code | VS Code |
+| Terminal | tempat kamu mengetik perintah: compile, jalankan, pindah folder | bash, di dalam Ubuntu |
+
+Banyak tutorial memakai satu program besar, yaitu IDE, yang
+menyembunyikan compiler dan terminal di balik tombol-tombol. Buku ini
+membiarkan keduanya terlihat. Kamu melihat perintah persis yang
+meng-compile programmu dan setiap pesan yang dicetak compiler, dan itu
+membuat error jauh lebih mudah dipahami.
+
+Sediakan waktu sekitar satu jam. Sebagian besar waktunya dipakai untuk
+menunggu unduhan.
+
 ## 1. Khusus Windows: pasang WSL2 dan Ubuntu
+
+**Apa itu WSL2.** WSL2 menjalankan sistem Linux sungguhan di dalam
+Windows, di sebuah mesin virtual kecil yang diurus Windows untukmu.
+Kamu tidak perlu menyalakan atau mematikannya sendiri: mesin itu
+menyala saat kamu membuka jendela Ubuntu. **Ubuntu** adalah sistem
+Linux yang dipakai buku ini. Di dalamnya, compiler, terminal, dan
+file-file kamu adalah milik Linux, persis seperti di komputer yang
+hanya menjalankan Linux. Karena itulah sisa bab ini, dan seluruh buku,
+sama untuk keduanya.
+
+WSL2 membutuhkan Windows 10 versi 2004 atau yang lebih baru, atau
+Windows 11. Windows Update memperbarui versi Windows 10 yang lebih lama.
 
 1. Tekan **tombol Windows**, ketik **`PowerShell`**, pilih **Run as
    administrator**, lalu jawab **Yes**.
@@ -23,7 +52,10 @@ Subsystem for Linux), dan semua yang ada setelah langkah 1 sama saja.
    membuat username dan password Linux. Pakai nama pendek berhuruf kecil
    tanpa spasi, misalnya `budi`.
 
-Password tidak terlihat saat kamu mengetiknya. Itu normal.
+Password tidak terlihat saat kamu mengetiknya. Itu normal. Tetap ketik
+saja, lalu tekan **Enter**. Username dan password Linux ini terpisah
+dari akun Windows-mu. Pilih password yang akan kamu ingat: Ubuntu
+memintanya setiap kali ada perintah yang memasang software.
 
 ::: warn
 Kalau pemasangan berhenti dengan pesan tentang virtualization, artinya
@@ -33,8 +65,44 @@ jalankan `wsl --install` lagi. Mencari model komputermu ditambah "enable
 virtualization" di internet biasanya memberikan langkah-langkahnya.
 :::
 
+Untuk melihat sistem Linux mana saja yang terpasang dan versi WSL yang
+dipakai masing-masing, ketik ini di PowerShell:
+
+    wsl -l -v
+
+Kolom `VERSION` untuk Ubuntu harus berisi `2`. Ada dua perintah lagi
+yang berguna di PowerShell kalau ada yang tidak beres:
+
+| Perintah | Kegunaan |
+|---|---|
+| `wsl --update` | memperbarui WSL itu sendiri |
+| `wsl --shutdown` | menghentikan semua sistem Linux yang sedang berjalan; jendela Ubuntu berikutnya menyalakannya lagi |
+| `wsl --list --online` | menampilkan daftar sistem Linux yang bisa dipasang |
+
 Mulai dari sini, ketik semua perintah di jendela Ubuntu, bukan di
-PowerShell.
+PowerShell. Keduanya terlihat mirip, tetapi programnya berbeda. Prompt
+Ubuntu diakhiri `$` dan menampilkan nama Linux-mu, seperti
+`budi@laptop:~$`. Prompt PowerShell diawali `PS`.
+
+### File di Windows dan di Linux
+
+Ubuntu punya file-nya sendiri, terpisah dari file Windows. Keduanya
+tetap bisa saling menjangkau:
+
+- **Dari Ubuntu ke Windows:** drive C: muncul sebagai folder `/mnt/c`.
+  Folder Downloads Windows-mu adalah `/mnt/c/Users/<name>/Downloads`,
+  dengan `<name>` diganti username Windows-mu. Kalau kamu tidak tahu
+  username-nya, `ls /mnt/c/Users` menampilkan daftar folder pengguna.
+- **Dari Windows ke Ubuntu:** di File Explorer, ketik `\\wsl$\Ubuntu`
+  di address bar. Folder home Linux-mu adalah
+  `\\wsl$\Ubuntu\home\budi`, dengan nama Linux-mu sendiri. File
+  Explorer mungkin juga menampilkan entri **Linux** di panel kirinya
+  yang menuju ke tempat yang sama.
+
+Pekerjaanmu disimpan di file Linux, seperti yang dijelaskan langkah 4.
+Windows bisa menjangkaunya, tetapi lambat, begitu juga Linux yang
+menjangkau file Windows. Simpan file masing-masing di sisinya sendiri,
+dan salin ke sisi lain saat kamu membutuhkannya.
 
 ## 2. Pasang alat-alatnya
 
@@ -42,13 +110,34 @@ Di buku ini, baris yang diawali `$ ` adalah perintah yang harus diketik.
 Tanda `$` mewakili prompt, jadi jangan ikut diketik. Baris tanpa tanda itu
 adalah balasan yang dicetak terminal.
 
+Di Linux, buka terminal. Di Ubuntu, **Ctrl + Alt + T** membukanya. Di
+Windows, pakai jendela Ubuntu dari langkah 1.
+
 Di Ubuntu, termasuk WSL2, dan di Debian:
 
     $ sudo apt update
     $ sudo apt install build-essential gdb cmake unzip
 
 `sudo` menjalankan perintah sebagai administrator dan meminta password
-Linux-mu.
+Linux-mu. `apt` adalah package manager Ubuntu: `apt` mengunduh software
+dari server Ubuntu dan memasangnya.
+
+- `apt update` mengunduh daftar paket terbaru. Perintah ini tidak
+  memasang apa pun. Jalankan lebih dulu, karena kalau tidak `apt`
+  mungkin mencari versi yang sudah tidak ada di server.
+- `apt install` memasang paket-paket yang disebut sesudahnya, ditambah
+  semua yang dibutuhkan paket itu. Perintah ini menampilkan apa yang
+  akan dipasang dan bertanya `Do you want to continue? [Y/n]`. Tekan
+  **Enter** untuk menyetujui.
+
+Paket-paketnya:
+
+| Paket | Isinya | Dipakai mulai |
+|---|---|---|
+| `build-essential` | g++, compiler C gcc, `make`, dan file-file yang dibutuhkan compiler untuk membuat program | Bab 3 |
+| `gdb` | debugger | Bab 24 |
+| `cmake` | alat build untuk program yang lebih besar | Bab 29 |
+| `unzip` | membuka file `.zip` | bab ini |
 
 Di sistem Linux lain nama paketnya berbeda:
 
@@ -57,14 +146,19 @@ Di sistem Linux lain nama paketnya berbeda:
 | Fedora | `sudo dnf install gcc-c++ libasan libubsan make gdb cmake unzip` |
 | Arch Linux | `sudo pacman -S base-devel gdb cmake unzip` |
 
-`g++` adalah compiler-nya. `gdb` (Bab 24) dan `cmake` (Bab 29) dipakai
-nanti.
+### Periksa versinya
 
 Sekarang periksa versi compiler-nya:
 
     $ g++ --version
+    g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+    Copyright (C) 2025 Free Software Foundation, Inc.
+    This is free software; see the source for copying conditions.  There is NO
+    warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
 Baris pertama diakhiri nomor versi seperti `13.3.0` atau `15.2.0`.
+Versimu mungkin berbeda dari yang ditampilkan di sini. Output di buku
+ini dibuat dengan g++ 15.2.
 
 ::: warn
 Kamu butuh versi **13 atau lebih baru**. Versi yang lebih lama tidak punya
@@ -74,7 +168,51 @@ lebih lama, jalankan `wsl --install -d Ubuntu-24.04` di PowerShell dan
 pakai yang itu.
 :::
 
+Untuk melihat versi Ubuntu yang kamu punya:
+
+    $ grep PRETTY_NAME /etc/os-release
+    PRETTY_NAME="Ubuntu 26.04.1 LTS"
+
+Versi rilis mana pun mulai 24.04 sudah cukup.
+
+Alat-alat lain punya opsi `--version` yang sama. Menambahkan `| head -1`
+hanya menampilkan baris pertama dari apa yang dicetak sebuah perintah:
+
+    $ gdb --version | head -1
+    GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1
+    $ cmake --version | head -1
+    cmake version 4.2.3
+
+### Kalau perintahnya tidak ada
+
+Kalau kamu mengetik perintah yang belum terpasang, bash menjawab dengan
+`command not found`. Di Ubuntu jawaban itu sering ditambah nama paket
+yang berisi perintah itu dan baris `sudo apt install` untuk
+memasangnya. Periksa ejaannya dulu, lalu pasang paket yang disebutkan.
+
+Untuk memeriksa apakah sebuah perintah sudah terpasang, dan di mana,
+pakai `command -v`. Perintah ini mencetak lokasi perintahnya, atau
+tidak mencetak apa-apa kalau belum terpasang:
+
+    $ command -v g++
+    /usr/bin/g++
+
+Kalau `g++` tidak ada setelah pemasangan di atas, pemasangannya belum
+selesai. Jalankan lagi kedua perintah `apt` dan baca baris-baris
+terakhir yang dicetaknya: pemasangan yang gagal diakhiri baris yang
+diawali `E:`.
+
 ## 3. Terminal
+
+Terminal adalah jendela tempat kamu mengetik perintah, dan sebuah
+program yang disebut **shell** menjalankannya. Shell di Ubuntu adalah
+**bash**. Setiap perintah adalah satu baris: sebuah nama, lalu opsi dan
+nama file yang dipisahkan spasi. Tekan **Enter** untuk menjalankannya.
+
+Shell selalu punya **folder saat ini**, yaitu folder tempat kamu
+berada. Perintah mencari file di situ kecuali kamu menyebut folder
+lain. **Folder home**-mu adalah tempat file-file milikmu sendiri.
+Letaknya `/home/` diikuti nama Linux-mu, dan `~` adalah singkatannya.
 
 Beberapa perintah saja sudah cukup:
 
@@ -87,8 +225,34 @@ Beberapa perintah saja sudah cukup:
 | `cd ~` | pergi ke folder home-mu |
 | `mkdir name` | membuat folder |
 
+Path yang diawali `/` adalah path **absolut**: path itu dimulai dari
+puncak sistem file dan artinya sama dari folder mana pun. Path lainnya
+**relatif** terhadap folder saat ini. `exercises/03/01-hello.cpp`
+berarti "di folder saat ini, masuk ke `exercises`, lalu `03`, lalu ambil
+`01-hello.cpp`". Path itu hanya berfungsi kalau folder saat ini berisi
+`exercises`, dan itulah sebabnya setiap sesi dimulai di folder yang
+sama.
+
+Ada dua nama yang istimewa di setiap folder: `.` adalah folder itu
+sendiri, dan `..` adalah folder di atasnya.
+
 Tekan **Tab** untuk melengkapi nama file dan **panah atas** untuk
 memunculkan lagi perintah terakhir. Keduanya menghemat banyak ketikan.
+Tab juga menangkap kesalahan: kalau Tab tidak melengkapi sebuah nama,
+nama itu tidak ada di tempat yang kamu cari.
+
+| Tombol | Kegunaan |
+|---|---|
+| **Tab** | melengkapi nama perintah atau nama file |
+| **Panah atas**, **panah bawah** | menelusuri perintah-perintah sebelumnya |
+| **Ctrl + C** | menghentikan program yang sedang berjalan |
+| **Ctrl + L** | membersihkan layar |
+
+::: warn
+**Ctrl + C** di terminal tidak menyalin. Tombol itu menghentikan
+program yang sedang berjalan. Di kebanyakan terminal Linux, menyalin
+adalah **Ctrl + Shift + C** dan menempel adalah **Ctrl + Shift + V**.
+:::
 
 ## 4. Folder kerjamu
 
@@ -97,7 +261,14 @@ Simpan semua pekerjaan untuk buku ini di satu folder:
     $ mkdir ~/cpp-work
     $ cd ~/cpp-work
 
-Mulai setiap sesi dengan `cd ~/cpp-work`.
+Mulai setiap sesi dengan `cd ~/cpp-work`. Periksa di mana kamu berada
+dengan `pwd`:
+
+    $ pwd
+    /home/budi/cpp-work
+
+Mesin yang dipakai buku ini punya user Linux `budi`. Path-mu
+menampilkan namamu sendiri.
 
 ::: note
 Di WSL2, simpan folder ini di folder home Linux-mu seperti di atas, bukan
@@ -117,17 +288,38 @@ teks apa pun bisa dipakai.
   **WSL** buatan Microsoft. Lalu tutup VS Code dan jendela Ubuntu, dan
   buka jendela Ubuntu yang baru.
 
+Di Windows, VS Code adalah program Windows, tetapi bisa bekerja di
+dalam Ubuntu. Extension **WSL** membuat jendelanya menampilkan dan
+mengedit file Linux, dan terminalnya berjalan di Ubuntu. Saat pertama
+kali kamu membuka folder Linux dengan cara ini, VS Code memasang bagian
+server kecil di dalam Ubuntu, yang memakan waktu sebentar.
+
 Di kedua sistem, buka folder kerjamu dari terminal:
 
     $ cd ~/cpp-work
     $ code .
 
+`.` adalah folder saat ini, jadi `code .` membuka folder tempat kamu
+berada.
+
 Di WSL2, pojok kiri bawah VS Code sekarang menampilkan **WSL: Ubuntu**.
 Pasang extension **C/C++** buatan Microsoft di jendela ini. Extension itu
 menambahkan warna, pelengkapan otomatis, dan penanda error.
 
+Kalau pojok itu tidak menampilkan **WSL: Ubuntu**, VS Code membuka
+folder itu sebagai folder Windows. Tutup, lalu buka lagi dengan
+`code .` dari jendela Ubuntu.
+
 Buka terminal di dalam VS Code dengan **Ctrl + backtick** (tombol di bawah
-`Esc`). Terminal itu dimulai di `cpp-work`.
+`Esc`). Terminal itu dimulai di `cpp-work`. Sekarang kamu bisa mengedit
+file di bagian atas jendela dan meng-compile-nya di bagian bawah.
+
+::: warn
+Simpan dulu sebelum meng-compile. Compiler membaca file yang ada di
+disk, bukan yang ada di layarmu. VS Code menandai file yang belum
+disimpan dengan titik di tab-nya. **Ctrl + S** menyimpan; **File > Auto
+Save** menyimpan setiap perubahan untukmu.
+:::
 
 ::: note
 Extension itu menambahkan tombol play yang meng-compile file. Jangan pakai
@@ -151,10 +343,29 @@ username Windows-mu:
 
 Sekarang kamu punya dua folder:
 
+    $ ls
+    exercises  projects
+
 - `exercises/NN/` berisi contoh untuk bab NN. Di dalamnya, `homework/`
   punya file awal untuk setiap soal dan `homework/solutions/` berisi
   jawabannya.
 - `projects/` berisi proyek di akhir setiap bagian.
+
+Folder-foldernya dimulai dari `03`, karena Bab 1 dan 2 tidak punya kode.
+Beginilah isi folder satu bab:
+
+    $ ls exercises/03
+    01-hello.cpp          04-exit-code.cpp       07-raw-lines.cpp
+    02-several-lines.cpp  05-layout.cpp          08-endl.cpp
+    03-escapes.cpp        06-unknown-escape.cpp  homework
+    $ ls exercises/03/homework
+    01-introduce-yourself.cpp  03-receipt.cpp        solutions
+    02-quote.cpp               04-one-statement.cpp
+
+Kalau `unzip` bilang tidak bisa menemukan file-nya, path-nya salah.
+Ketik path-nya sampai `Downloads/` lalu tekan **Tab** dua kali: shell
+menampilkan isi folder itu, dan kamu bisa melihat nama persis file
+zip-nya.
 
 ## 7. Pastikan semuanya berfungsi
 
@@ -177,7 +388,26 @@ Perintah itu terdiri dari bagian-bagian ini:
 | `-o hello` | beri nama `hello` untuk programnya |
 | `exercises/03/01-hello.cpp` | source file-nya |
 
-`./hello` berarti "program `hello` di folder ini".
+`./hello` berarti "program `hello` di folder ini". `./` dibutuhkan
+karena shell tidak mencari perintah di folder saat ini. Shell mencari
+di daftar folder sistem yang tetap, seperti `/usr/bin`, tempat `g++`
+berada. Menulis `./` memberi tahu shell persis di mana programnya.
+
+Compiler membuat file baru, `hello`, di sebelah folder-folder tadi:
+
+    $ ls
+    exercises  projects
+
+Kalau kamu meng-compile dari folder yang salah, path relatifnya tidak
+menuju ke file itu, dan g++ memberitahukannya:
+
+    $ g++ -std=c++20 -Wall -Wextra -pedantic -o hello exercise/03/01-hello.cpp
+    cc1plus: fatal error: exercise/03/01-hello.cpp: No such file or directory
+    compilation terminated.
+
+Di sini nama folder-nya salah ketik: `exercise`, bukan `exercises`.
+Pesan yang sama muncul kalau kamu tidak berada di `cpp-work`. Jalankan
+`pwd`, lalu pakai Tab untuk melengkapi nama file-nya.
 
 Pakai opsi yang sama untuk setiap program. Untuk menghemat ketikan, kamu
 bisa memberinya nama pendek. Jalankan dua perintah ini sekali saja:
@@ -185,7 +415,22 @@ bisa memberinya nama pendek. Jalankan dua perintah ini sekali saja:
     $ echo "alias g20='g++ -std=c++20 -Wall -Wextra -pedantic'" >> ~/.bashrc
     $ source ~/.bashrc
 
+`~/.bashrc` adalah file yang dibaca bash setiap kali terminal dibuka.
+Perintah pertama menambahkan satu baris di akhir file itu. Perintah
+kedua membuat terminal saat ini membacanya lagi, jadi kamu tidak perlu
+membuka terminal baru.
+
 Setelah itu, `g20 -o hello exercises/03/01-hello.cpp` sama artinya dengan
 perintah yang panjang. Buku ini selalu menampilkan bentuk panjangnya.
+
+## Kalau ada yang tidak berfungsi
+
+| Yang kamu lihat | Penyebab biasanya | Yang harus dilakukan |
+|---|---|---|
+| `g++: command not found` | alat-alatnya belum terpasang | jalankan kedua perintah `apt` dari langkah 2 |
+| `No such file or directory` dari g++ | folder salah, atau salah ketik di nama file | `pwd`, lalu lengkapi namanya dengan Tab |
+| `code: command not found` di WSL2 | VS Code dipasang tanpa **Add to PATH**, atau jendela Ubuntu-nya dibuka sebelum pemasangan | buka jendela Ubuntu baru; kalau tidak membantu, pasang lagi VS Code dengan **Add to PATH** dicentang |
+| `unzip: command not found` | `unzip` belum terpasang | `sudo apt install unzip` |
+| Program mencetak teks lama | file belum disimpan, atau belum di-compile lagi | simpan, compile, jalankan |
 
 Bab berikutnya menjelaskan programnya sendiri.

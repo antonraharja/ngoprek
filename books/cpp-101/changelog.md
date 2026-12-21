@@ -5,6 +5,42 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-21
+
+### Changed
+
+- Chapters 01 to 29 expanded in English and Indonesian, to about three
+  times their length: why each rule exists, more short examples with
+  their real output, common mistakes with the real compiler messages,
+  step-by-step traces, and more try-this boxes.
+- Homework solution pages explain the reasoning for each problem and show
+  wrong attempts with their output or compiler messages.
+- Project pages describe building each project in stages, with what to
+  test at each stage.
+- Every terminal session, program output and compiler message in the
+  text comes from a real run. Sessions in Chapters 20 and 29 and the
+  Expense Tracker page that were typed by hand are now real runs.
+
+### Added
+
+- 274 new example files in `exercises/`, including programs that
+  show a compiler error, a warning, a linker error or undefined behaviour
+  on purpose.
+
+### Fixed
+
+- Chapter 25 solutions: Copycat wins every round against a player who
+  always plays rock, from the first round on.
+- Chapter 27: the reason `(created)` is printed only once. The constructor
+  throws, so the rest of the function never runs. Stack unwinding has its
+  own example.
+- Chapter 24 homework 1: AddressSanitizer did not report the bad read on
+  g++ 13, because it happened inside the precompiled library. The
+  exercise now reads past the end of a vector of `int`.
+- Grade Book project: students with the same average keep their
+  alphabetical order (`std::ranges::stable_sort`).
+- Chapter 09 and 28 excerpts showed the wrong lines of the example files.
+
 ## [1.0.0] - 2026-12-20
 
 ### Added

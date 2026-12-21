@@ -53,6 +53,30 @@ what has been taught up to that point.
 Do the homework. Reading code and writing code are different skills, and
 only the second one lets you build things.
 
+## How to use this book
+
+- **Read the chapters in order.** Each chapter uses what the earlier
+  ones taught, and the projects assume all of it.
+- **Run every example.** Each one is a file in `exercises/`, and the
+  first lines of the file give the command that compiles and runs it.
+  Compare what you see with the output printed in the chapter.
+- **Change the examples.** A Try this box gives you a change to make.
+  Predict what will happen before you compile, then check. A wrong
+  prediction shows you what to read again.
+- **Type your own code instead of copying it.** Typing makes you notice
+  every semicolon and brace, and those are where most early mistakes
+  are.
+- **Try the homework before the solutions.** From Chapter 3 on, each
+  problem has a starter file in the chapter's `homework/` folder. When
+  you are stuck, read only the "How to think about it" part of the
+  solution and try again before looking at the code.
+- **Do the project at the end of each part.** It is the check that you
+  can combine the part's ideas without a chapter telling you which one
+  to use.
+
+Chapter 2 sets up the tools and downloads the example files. After that,
+every chapter is done in the same folder, `~/cpp-work`, in a terminal.
+
 ## What you need
 
 - A computer running Linux, or Windows 10 or 11. On Windows the book

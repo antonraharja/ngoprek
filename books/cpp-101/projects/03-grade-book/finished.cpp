@@ -56,7 +56,7 @@ void print_top(const GradeBook& book, int count) {
     for (const auto& [name, scores] : book) {
         ranking.push_back({name, average(scores)});
     }
-    std::ranges::sort(ranking, [](const auto& a, const auto& b) { return a.second > b.second; });
+    std::ranges::stable_sort(ranking, [](const auto& a, const auto& b) { return a.second > b.second; });
 
     int place = 1;
     for (const auto& [name, value] : ranking | std::views::take(count)) {

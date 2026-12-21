@@ -3,6 +3,14 @@
 C++ menghitung dengan operator yang biasa, tetapi pembagian dan ukuran
 angka punya aturan yang perlu kamu ketahui.
 
+Sebagian besar aturan ini berasal dari perangkat kerasnya. Prosesor
+punya instruksi terpisah untuk bilangan bulat dan untuk bilangan
+desimal, dan menyimpan masing-masing dalam jumlah byte yang tetap. C++
+memberimu akses langsung ke instruksi-instruksi itu, dan karena itulah
+C++ cepat. Harganya, kamu harus tahu apa yang dilakukan instruksi itu di
+batas-batasnya: saat pembagian punya sisa, saat angka menjadi terlalu
+besar, dan saat bilangan desimal tidak bisa disimpan dengan persis.
+
 ## Operator
 
 ```cpp
@@ -33,11 +41,51 @@ Output:
 - `*`, `/`, dan `%` dikerjakan sebelum `+` dan `-`. Pakai tanda kurung
   kalau urutannya tidak jelas.
 
+### Urutan dan tanda
+
+Operator di tingkat yang sama dikerjakan dari kiri ke kanan. Dari
+`exercises/06/05-order-and-signs.cpp`:
+
+```cpp
+std::cout << 10 - 4 - 3 << "\n";
+std::cout << 100 / 10 / 2 << "\n";
+std::cout << 2 * 3 % 4 << "\n";
+std::cout << -7 / 2 << "\n";
+std::cout << -7 % 2 << "\n";
+std::cout << 7 % -2 << "\n";
+```
+
+    3
+    5
+    2
+    -3
+    -1
+    1
+
+| Ekspresi | Dikerjakan sebagai | Hasil |
+|---|---|---|
+| `10 - 4 - 3` | `(10 - 4) - 3` | 3 |
+| `100 / 10 / 2` | `(100 / 10) / 2` | 5 |
+| `2 * 3 % 4` | `(2 * 3) % 4` | 2 |
+| `-7 / 2` | -3.5, dipotong ke arah nol | -3 |
+| `-7 % 2` | -7 - (-3 * 2) | -1 |
+
+Dua baris terakhir itu penting. Pembagian bilangan bulat memotong ke
+arah nol, seperti konversi dari `double` ke `int` di Bab 5. Sisa baginya
+lalu punya tanda yang sama dengan angka di sebelah kiri. Jadi untuk
+bilangan ganjil negatif, `n % 2` bernilai -1, bukan 1. Pemeriksaan
+seperti "`n % 2` bernilai 1" melewatkan bilangan ganjil negatif.
+"`n % 2` tidak bernilai 0" benar untuk semuanya.
+
 ## Pembagian bilangan bulat
 
 Baris keempat mencetak `3`, bukan `3.5`. Kalau kedua sisinya bilangan
 bulat, hasilnya bilangan bulat dan sisanya dibuang. Kalau salah satu
 sisinya `double`, hasilnya `double`.
+
+Compiler memutuskan ini hanya dengan melihat tipe kedua nilai di sebelah
+`/`. Compiler tidak melihat ke mana hasilnya akan disimpan. Setiap
+operator dikerjakan sendiri-sendiri, satu langkah setiap kali.
 
 Ini bug angka yang paling umum di C++. Dari `exercises/06/02-average.cpp`:
 
@@ -56,9 +104,48 @@ double right = static_cast<double>(total) / count;
 dihitung lebih dulu, dengan dua `int`, dan kerusakannya sudah terjadi
 sebelum hasilnya disimpan.
 
+| Langkah | Tipe | Nilai |
+|---|---|---|
+| `total / count` | `int / int` | 83, bagian .333 dibuang |
+| disimpan di `double wrong` | `int` ke `double` | 83.0, dicetak sebagai 83 |
+
 `static_cast<double>(total)` membuat `double` dengan nilai `total`.
 Pembagiannya lalu mempertahankan desimalnya. `static_cast<int>(x)` bekerja
 ke arah sebaliknya dan memotong desimalnya.
+
+### Di mana cast-nya diletakkan
+
+Cast harus mengubah sebuah nilai **sebelum** pembagian. Dari
+`exercises/06/06-cast-placement.cpp`:
+
+```cpp
+std::cout << static_cast<double>(total / count) << "\n";
+std::cout << static_cast<double>(total) / count << "\n";
+std::cout << total / 3.0 << "\n";
+std::cout << static_cast<int>(83.9) << "\n";
+```
+
+    83
+    83.3333
+    83.3333
+    83
+
+- Baris pertama mengonversi hasil `total / count`. Saat itu nilainya
+  sudah 83, dan mengonversi 83 ke `double` menghasilkan 83.
+- Baris kedua mengonversi `total` lebih dulu. `double` dibagi `int`
+  adalah pembagian `double`.
+- Baris ketiga memakai `3.0`. Angka yang ditulis dengan titik desimal
+  adalah `double`, jadi ini juga pembagian `double`. Cara ini hanya
+  berhasil kalau angkanya ditulis langsung di kode. Untuk variabel,
+  pakai cast.
+- Baris terakhir memotong 83.9 menjadi 83. Nilainya tidak dibulatkan.
+
+::: note
+Di kode yang lebih tua kamu akan melihat `(double)total`. Itu cast dari
+bahasa C. Hasilnya sama di sini, tetapi cast ini juga bisa melakukan
+konversi yang ditolak `static_cast`, dan sulit dicari. Buku ini memakai
+`static_cast`.
+:::
 
 ## Kegunaan %
 
@@ -66,6 +153,38 @@ ke arah sebaliknya dan memotong desimalnya.
 - `n % 10` adalah digit terakhir, dan `n / 10` membuang digit terakhir.
 - `seconds / 60` dan `seconds % 60` memecah detik menjadi menit dan detik
   yang tersisa.
+- `(hour + 5) % 24` berputar kembali, seperti jam.
+
+Dari `exercises/06/07-remainder-uses.cpp`:
+
+```cpp
+int number = 17;
+std::cout << "17 % 2 = " << number % 2 << " (odd)\n";
+
+int year = 2024;
+std::cout << "last digit of 2024: " << year % 10 << "\n";
+std::cout << "without it: " << year / 10 << "\n";
+
+int seconds = 200;
+std::cout << seconds / 60 << " min " << seconds % 60 << " s\n";
+
+int hour = 22;
+int later = (hour + 5) % 24;
+```
+
+    17 % 2 = 1 (odd)
+    last digit of 2024: 4
+    without it: 202
+    3 min 20 s
+    5 hours after 22:00 is 3:00
+
+Ide di balik semuanya sama. `/` menjawab "berapa kelompok utuh yang
+muat?", dan `%` menjawab "berapa yang tersisa?". 200 detik adalah 3
+kelompok berisi 60, dengan sisa 20. 27 jam adalah 1 hari penuh, dengan
+sisa 3 jam, dan karena itulah pukul 22:00 ditambah 5 jam menjadi 3:00.
+
+`%` hanya bekerja dengan bilangan bulat. `7.5 % 2` adalah error saat
+compile. `<cmath>` punya `std::fmod` untuk sisa bagi `double`.
 
 ## Bentuk singkat
 
@@ -78,6 +197,39 @@ ke arah sebaliknya dan memotong desimalnya.
 | `--score;` | `score = score - 1;` |
 
 `/=` dan `%=` juga ada.
+
+Bentuk singkat tidak membuat program lebih cepat. Bentuk ini membuatnya
+lebih pendek, dan nama variabelnya hanya disebut sekali, jadi kamu tidak
+mungkin tanpa sengaja menulis `score = scroe + 10` dengan variabel lain
+di sisi kanan.
+
+`++` dan `--` bisa ditulis sebelum atau sesudah nama. Dalam satu baris
+tersendiri, `++score;` dan `score++;` melakukan hal yang sama.
+Perbedaannya terlihat saat hasilnya dipakai. Dari
+`exercises/06/08-increment.cpp`:
+
+```cpp
+int a = 5;
+int b = a++;
+std::cout << "a " << a << ", b " << b << "\n";
+
+int c = 5;
+int d = ++c;
+std::cout << "c " << c << ", d " << d << "\n";
+```
+
+    a 6, b 5
+    c 6, d 6
+    score 14
+
+`a++` memberi nilai lamanya, 5, lalu menaikkan `a`. `++c` menaikkan `c`
+lebih dulu dan memberi nilai barunya. Mencampur `++` ke dalam ekspresi
+yang lebih panjang membuat kode sulit dibaca, jadi buku ini hanya
+menulis `++x` sebagai pernyataan tersendiri.
+
+Bagian file selanjutnya memakai empat bentuk singkat berturut-turut.
+Ikuti nilai `score`: 10, lalu 15, lalu 30, lalu 29, dan `29 / 2` adalah
+14 dalam bilangan bulat.
 
 ## Fungsi matematika
 
@@ -99,9 +251,59 @@ std::cout << "abs: " << std::abs(-7) << "\n";
     floor: 2
     abs: 7
 
+| Fungsi | Memberi | Contoh |
+|---|---|---|
+| `std::sqrt(x)` | akar kuadrat | `std::sqrt(9.0)` adalah 3 |
+| `std::pow(x, y)` | x pangkat y | `std::pow(2, 10)` adalah 1024 |
+| `std::abs(x)` | nilai tanpa tandanya | `std::abs(-7)` adalah 7 |
+| `std::round(x)` | bilangan bulat terdekat | `std::round(2.5)` adalah 3 |
+| `std::floor(x)` | bilangan bulat di bawahnya | `std::floor(2.6)` adalah 2 |
+| `std::ceil(x)` | bilangan bulat di atasnya | `std::ceil(2.1)` adalah 3 |
+| `std::trunc(x)` | desimalnya dipotong | `std::trunc(-2.6)` adalah -2 |
+| `std::numbers::pi` | pi, 3.14159... | |
+
+Fungsi-fungsi ini menerima dan memberi `double`. `std::round(2.6)`
+adalah `double` 3.0, bukan `int` 3. Untuk menyimpannya di `int`, pakai
+cast: `static_cast<int>(std::round(x))`.
+
+### Membulatkan ke empat arah
+
+Keempat fungsi pembulatan memberi hasil yang sama untuk bilangan positif
+yang tidak tepat di tengah, dan berbeda untuk sisanya. Dari
+`exercises/06/09-rounding.cpp`:
+
+    value  round  floor  ceil  trunc
+     2.4   2      2      3     2
+     2.5   3      2      3     2
+    -2.5  -3     -3     -2    -2
+    two decimals: 12.35
+
+- `std::round` menuju bilangan bulat terdekat. Nilai yang tepat di
+  tengah menjauhi nol, jadi 2.5 menjadi 3 dan -2.5 menjadi -3.
+- `std::floor` selalu turun. Untuk -2.5, turun berarti -3.
+- `std::ceil` selalu naik. Pakai saat kamu butuh "cukup": 10 orang di
+  mobil berisi 4 butuh `std::ceil(10 / 4.0)`, yaitu 3 mobil.
+- `std::trunc` memotong desimalnya, seperti `static_cast<int>`.
+
+Untuk membulatkan ke dua desimal, kalikan dengan 100, bulatkan, lalu
+bagi lagi. Baris terakhir file itu melakukannya dengan 12.3456. Bab 8
+menunjukkan cara membulatkan hanya saat mencetak, dan biasanya itulah
+yang kamu inginkan.
+
+### Tidak ada operator pangkat
+
 C++ tidak punya operator pangkat. `x ^ 2` bisa di-compile untuk bilangan
 bulat, tetapi melakukan hal lain yang tidak berhubungan pada bit angka
-itu. Tulis `x * x` atau `std::pow(x, 2)`.
+itu. Tulis `x * x` atau `std::pow(x, 2)`. Dari
+`exercises/06/10-caret.cpp`:
+
+    x ^ 2:          7
+    x * x:          25
+    std::pow(x, 2): 25
+
+`^` adalah "exclusive or" (atau-eksklusif) dari bit-bitnya. 5 adalah 101
+dalam biner dan 2 adalah 010, jadi hasilnya 111, yaitu 7. Compiler tidak
+memberi warning, karena ekspresinya sah. Artinya saja yang lain.
 
 ## Batas
 
@@ -126,6 +328,36 @@ besar pakai `std::int64_t` dari `<cstdint>`, yang mencapai sekitar 9
 kuintiliun (angka 9 diikuti 18 nol). Tanda `'` di `8'000'000'000` hanya
 membantu pembaca.
 
+Dari mana angka 2,1 miliar itu? `int` punya 32 bit. Satu bit dipakai
+untuk tanda, sehingga tersisa 31 untuk nilainya, dan 2 pangkat 31 adalah
+2.147.483.648. Karena 0 juga butuh salah satu nilai itu, `int` terbesar
+adalah 2.147.483.647. `std::int64_t` punya 64 bit, jadi batasnya 2
+pangkat 63, dikurangi 1.
+
+| Tipe | Byte | Rentang, kira-kira | Dipakai untuk |
+|---|---|---|---|
+| `int` | 4 | -2,1 miliar sampai 2,1 miliar | hitungan, skor, kebanyakan bilangan bulat |
+| `std::int64_t` | 8 | -9,2 kuintiliun sampai 9,2 kuintiliun | jumlah penduduk, uang dalam satuan kecil, milidetik |
+| `double` | 8 | sampai sekitar 10 pangkat 308, dengan 15 sampai 16 digit penting | ukuran, rata-rata, apa pun yang punya desimal |
+
+Kalau compiler bisa melihat sebuah overflow, compiler memberi warning.
+`exercises/06/11-overflow-warning.cpp` mencetak `2147483647 + 1`:
+
+    exercises/06/11-overflow-warning.cpp: In function ‘int main()’:
+    exercises/06/11-overflow-warning.cpp:10:29: warning: integer overflow in expression of type ‘int’ results in ‘-2147483648’ [-Woverflow]
+       10 |     std::cout << 2147483647 + 1 << "\n";
+          |                  ~~~~~~~~~~~^~~
+
+Nilai yang disebutnya, -2147483648, adalah hasil yang akan diberikan
+prosesor: angkanya berputar ke `int` yang paling negatif. Tetapi standar
+tidak menjanjikan itu. Karena overflow tidak terdefinisi, compiler boleh
+menganggap overflow tidak pernah terjadi dan mengoptimalkan program
+berdasarkan anggapan itu, jadi kalau optimisasi dinyalakan, perhitungan
+yang mengalami overflow bisa memberi hasil yang sama sekali tidak masuk
+akal. Kebanyakan overflow terjadi pada nilai yang tidak bisa dilihat
+compiler, seperti input, dan saat itu tidak ada warning. Satu-satunya
+perlindungan yang sungguhan adalah memilih tipe yang cukup besar.
+
 **`double` tidak persis.** Tipe ini punya sekitar 16 digit penting dan
 tidak bisa menyimpan 0.1 dengan persis, sama seperti kamu tidak bisa
 menulis 1/3 dengan persis dalam desimal. Jadi `0.1 + 0.2` tidak persis
@@ -135,10 +367,61 @@ menulis 1/3 dengan persis dalam desimal. Jadi `0.1 + 0.2` tidak persis
 - Simpan uang sebagai bilangan bulat dari satuan terkecilnya, seperti
   rupiah atau sen.
 
+### Melihat kesalahan di dalam double
+
+`std::cout` biasanya mencetak 6 digit penting, dan itu menyembunyikan
+kesalahannya. `std::setprecision(17)` dari `<iomanip>` menampilkan lebih
+banyak. Dari `exercises/06/12-precision.cpp`:
+
+```cpp
+std::cout << 0.1 << "\n";
+std::cout << std::setprecision(17) << 0.1 << "\n";
+std::cout << 0.1 + 0.2 << "\n";
+
+double big = 10'000'000'000'000'000.0;
+std::cout << std::boolalpha << "big + 1 == big: " << (big + 1 == big) << "\n";
+```
+
+    0.1
+    0.10000000000000001
+    0.30000000000000004
+    big + 1 == big: true
+    total: 59.97
+
+`double` menyimpan angka dalam biner. Dalam biner, 1/10 punya bagian
+yang berulang tanpa akhir, seperti 1/3 = 0.333... dalam desimal.
+`double` menyimpan 53 digit biner pertama dan membuang sisanya, jadi
+nilai yang tersimpan sangat dekat dengan 0.1, tetapi tidak sama.
+Kesalahan kecil di 0.1 dan 0.2 bertambah, dan jumlahnya mendarat di
+sebelah 0.3, bukan tepat di atasnya.
+
+Batas yang sama menyebabkan baris keempat. 10 kuadriliun punya 17 digit.
+Menambahkan 1 akan mengubah digit ke-17, yang tidak disimpan oleh
+`double`, jadi `big + 1` adalah angka yang sama dengan `big`.
+
+Untuk uang, baris-baris terakhir file itu menyimpan sen di `int`. 1999
+sen dikali 3 tepat 5997 sen. `/ 100` memberi 59 dan `% 100` memberi 97.
+Masih ada satu celah: 5 sen akan dicetak sebagai `.5`, bukan `.05`.
+Bab 8 menunjukkan cara mencetak angka dengan jumlah digit yang tetap.
+
 ::: try-this
-Taruh `2147483647 + 1` di sebuah pernyataan `std::cout` dan compile.
-Compiler bisa melihat overflow ini dan memberimu warning. Kebanyakan
-overflow terjadi pada nilai yang tidak bisa dilihatnya.
+Di `exercises/06/11-overflow-warning.cpp`, simpan 2147483647 di variabel
+`int` lebih dulu, lalu cetak variabel itu ditambah 1. Compile. Apakah
+g++ masih memberi warning? Inilah arti "nilai yang tidak bisa dilihat
+compiler": overflow-nya tetap ada, tetapi tidak ada yang memberitahumu.
+:::
+
+::: try-this
+Di `exercises/06/12-precision.cpp`, ubah `big` menjadi
+`1'000'000'000'000'000.0`, satu digit lebih pendek. Apakah
+`big + 1 == big` masih true? Apa artinya tentang jumlah digit yang
+disimpan `double`?
+:::
+
+::: try-this
+Hitung `-17 / 5` dan `-17 % 5` di kertas, dengan aturan "dipotong ke
+arah nol". Lalu periksa jawabanmu dengan menambahkannya ke
+`exercises/06/05-order-and-signs.cpp`.
 :::
 
 ## PR

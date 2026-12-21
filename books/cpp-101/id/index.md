@@ -52,6 +52,32 @@ materi yang sudah diajarkan sampai titik itu.
 Kerjakan PR-nya. Membaca kode dan menulis kode adalah dua keterampilan
 yang berbeda, dan hanya yang kedua yang membuatmu bisa membangun sesuatu.
 
+## Cara memakai buku ini
+
+- **Baca bab-babnya berurutan.** Setiap bab memakai apa yang diajarkan
+  bab-bab sebelumnya, dan proyeknya mengandalkan semuanya.
+- **Jalankan setiap contoh.** Setiap contoh adalah file di `exercises/`,
+  dan baris-baris pertama file itu memberi perintah untuk meng-compile
+  dan menjalankannya. Bandingkan apa yang kamu lihat dengan output yang
+  tercetak di bab.
+- **Ubah contohnya.** Kotak Coba ini memberimu satu perubahan untuk
+  dicoba. Tebak dulu apa yang akan terjadi sebelum kamu meng-compile,
+  lalu periksa. Tebakan yang salah menunjukkan bagian mana yang perlu
+  kamu baca lagi.
+- **Ketik kodemu sendiri, jangan menyalinnya.** Mengetik membuatmu
+  memperhatikan setiap titik koma dan kurung kurawal, dan di situlah
+  sebagian besar kesalahan awal terjadi.
+- **Coba PR-nya sebelum melihat solusi.** Mulai Bab 3, setiap soal punya
+  file awal di folder `homework/` bab itu. Kalau kamu macet, baca hanya
+  bagian "Cara memikirkannya" di solusinya, lalu coba lagi sebelum
+  melihat kodenya.
+- **Kerjakan proyek di akhir setiap bagian.** Proyek itu memeriksa
+  apakah kamu bisa menggabungkan gagasan-gagasan satu bagian tanpa ada
+  bab yang memberi tahu gagasan mana yang harus dipakai.
+
+Bab 2 memasang alat-alatnya dan mengunduh file contohnya. Setelah itu,
+setiap bab dikerjakan di folder yang sama, `~/cpp-work`, di terminal.
+
 ## Yang kamu butuhkan
 
 - Komputer dengan Linux, atau Windows 10 atau 11. Di Windows buku ini

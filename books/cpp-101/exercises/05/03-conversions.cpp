@@ -7,8 +7,10 @@
 
 int main() {
     int whole = 3.99;
+    int negative = -3.99;
     double exact = 7;
     std::cout << whole << "\n";
+    std::cout << negative << "\n";
     std::cout << exact << "\n";
     return 0;
 }

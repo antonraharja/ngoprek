@@ -7,6 +7,11 @@ The solution folders are in `exercises/29/homework/solutions/`.
 **How to think about it.** Copy the one from the chapter. Two things
 change: the name, and the list of source files.
 
+Look at the folder first: `main.cpp`, `temperature.cpp` and
+`temperature.h`. Only the `.cpp` files go into `add_executable`. The
+header is found through the `#include` in each `.cpp` file, so it does
+not have to be listed.
+
 ```cmake
 cmake_minimum_required(VERSION 3.22)
 project(temperature LANGUAGES CXX)
@@ -19,12 +24,65 @@ add_executable(temperature main.cpp temperature.cpp)
 target_compile_options(temperature PRIVATE -Wall -Wextra -pedantic)
 ```
 
+The target is called `temperature`, so `target_compile_options` must
+name `temperature` too. The name in `project` may differ from the name
+of the program. It names the whole project, which can have several
+targets.
+
+    $ cd exercises/29/homework/solutions/01-cmake
+    $ cmake -S . -B build
+    $ cmake --build build
+    [ 33%] Building CXX object CMakeFiles/temperature.dir/main.cpp.o
+    [ 66%] Building CXX object CMakeFiles/temperature.dir/temperature.cpp.o
+    [100%] Linking CXX executable temperature
+    [100%] Built target temperature
+    $ ./build/temperature
+    212
+    $ cd ../../../../..
+
+(The output of the first command is left out here.)
+
+100 degrees Celsius is 212 degrees Fahrenheit, so the program works.
+
 **Common mistakes.**
 
 - Forgetting `temperature.cpp`. That gives the `undefined reference` of
   Chapter 20.
 - Typing `cmake` without `-B build`. The generated files then land
   between your source files.
+- Running `cmake -S . -B build` in the wrong folder.
+
+Here is the first mistake, in the homework folder, with
+`add_executable(temperature main.cpp)`:
+
+    $ cd exercises/29/homework/01-cmake
+    $ cmake --build build
+    [ 50%] Building CXX object CMakeFiles/temperature.dir/main.cpp.o
+    [100%] Linking CXX executable temperature
+    /usr/bin/x86_64-linux-gnu-ld.bfd: CMakeFiles/temperature.dir/main.cpp.o: in function `main':
+    main.cpp:(.text+0x15): undefined reference to `to_fahrenheit(double)'
+    collect2: error: ld returned 1 exit status
+    gmake[2]: *** [CMakeFiles/temperature.dir/build.make:101: temperature] Error 1
+    gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/temperature.dir/all] Error 2
+    gmake: *** [Makefile:91: all] Error 2
+    $ cd ../../../..
+
+The compiler step works: `main.cpp` compiles, because the header
+declares `to_fahrenheit`. The link fails, because no object file
+contains the function. The lines that start with `gmake` come from
+`make`, which reports that the step failed. On some systems they start
+with `make` in place of `gmake`. Read the linker message
+above them, as in Chapter 20.
+
+And the third mistake, in `exercises/29`, which has no
+`CMakeLists.txt`:
+
+    $ (cd exercises/29 && cmake -S . -B build)
+    CMake Error: The source directory "/home/budi/cpp-work/exercises/29" does not appear to contain CMakeLists.txt.
+    Specify --help for usage, or press the help button on the CMake GUI.
+
+CMake says where it looked. Go to the folder that holds the
+`CMakeLists.txt` and try again.
 
 ## Problem 2 — Find the bug
 
@@ -40,7 +98,39 @@ check(median({7}) == 7);
 ```
 
 The second and third check fail with the original function. It neither
-sorts nor averages. The repaired version:
+sorts nor averages. Run against the original `median.cpp`, the new
+checks report:
+
+    $ cd exercises/29/homework/02-find-the-bug
+    $ ctest --test-dir build --output-on-failure
+    Test project /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/build
+        Start 1: median
+    1/1 Test #1: median ...........................***Failed    0.00 sec
+    /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/median_test.cpp:7: check failed
+    /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/median_test.cpp:8: check failed
+
+
+    0% tests passed, 1 tests failed out of 1
+
+    Total Test time (real) =   0.00 sec
+
+    The following tests FAILED:
+    	  1 - median (Failed)
+    Errors while running CTest
+    $ cd ../../../..
+
+Trace the original, which returns the element at position
+`size / 2` without sorting:
+
+| Check | Values | `size / 2` | Returned | Expected |
+|---|---|---|---|---|
+| line 6 | `{1, 2, 3}` | 1 | 2 | 2 |
+| line 7 | `{3, 1, 2}` | 1 | 1 | 2 |
+| line 8 | `{4, 1, 3, 2}` | 2 | 3 | 2.5 |
+| line 9 | `{7}` | 0 | 7 | 7 |
+
+The first check passes by luck: the values were already sorted and
+odd in number. The repaired version:
 
 ```cpp
 #include "median.h"
@@ -61,7 +151,22 @@ double median(std::vector<double> values) {
 `values` is a parameter by value, so sorting it does not change the
 vector of the caller.
 
+For `{4, 1, 3, 2}`, sorting gives `{1, 2, 3, 4}`. `middle` is 2, the
+size is even, so the result is the average of positions 1 and 2:
+`(2 + 3) / 2 = 2.5`. 2.5 is exact in a `double`, so the `==` in the
+test is safe here, unlike `0.1 + 0.2` in the chapter.
+
 A test that passes proves only what it checks.
+
+**Common mistakes.**
+
+- Fixing only the sorting. Then the check for `{4, 1, 3, 2}` still
+  fails, and `check` names its line.
+- `values[middle - 1]` for an odd size. The middle element of 3 values
+  is at position 1, which is `3 / 2`, not `3 / 2 - 1`.
+- `(values[middle - 1] + values[middle]) / 2` written with `int`s. For
+  `double`, the division keeps the fraction. With whole numbers, the
+  same line would give 2.
 
 ## Problem 3 — Test something of yours
 
@@ -70,6 +175,22 @@ and an odd length, and a word in which only the middle pair differs. For
 `trim`: no spaces, spaces only, spaces inside the text, and an empty
 text.
 
+**How to think about it.** The folder has the same shape as
+`exercises/29/tested/`: a header with the declaration, a source file
+with the body, `check.h`, a test file with a `main` full of checks, and
+a `CMakeLists.txt` with `add_library`, `add_executable`,
+`target_link_libraries` and `add_test`. Copy that `CMakeLists.txt` and
+change the names.
+
+Then go through the edges one by one and write down the answer before
+you write the check. For `trim`, decide: is `"  "` trimmed to `""`? Is
+a tab a space? Whatever you decide, a check records it.
+
+A useful exercise: before running the tests, break the function on
+purpose in one way, such as starting a loop at 1 in place of 0, and
+see whether one of your checks notices. If none does, a check is
+missing.
+
 ## Challenge — Test first
 
 Good cases are 1, 4, 9, 14, 40, 90, 400, 1994 (`MCMXCIV`) and 2026. One
@@ -77,6 +198,26 @@ way to write the function: keep a list of values and symbols from large
 to small, including 900, 400, 90, 40, 9 and 4. While the number is at
 least as large as the value, add the symbol and subtract the value.
 
+**How to think about it.** Each case on the list tests one rule: 1 the
+simplest symbol, 4 and 9 the subtraction rule, 14 a symbol after a
+subtraction pair, 40 and 90 the subtraction rule for tens, 400 for
+hundreds, 1994 almost every rule at once, and 2026 a normal year.
+
+Follow the method for 1994, with the list 1000, 900, 500, 400, 100, 90,
+50, 40, 10, 9, 5, 4, 1:
+
+| Number left | Largest value that fits | Symbol added | Text so far |
+|---|---|---|---|
+| 1994 | 1000 | `M` | `M` |
+| 994 | 900 | `CM` | `MCM` |
+| 94 | 90 | `XC` | `MCMXC` |
+| 4 | 4 | `IV` | `MCMXCIV` |
+| 0 | | | done |
+
 For 0 there is no Roman number. Returning an empty text, throwing
 `std::invalid_argument` and returning a `std::optional` are all
 defensible. What counts is that a test records your decision.
+
+The same goes for negative numbers and for very large ones. Romans had
+no symbol above `M` in everyday use, so 4000 would be `MMMM`. You may
+allow it, or refuse everything above 3999. Decide, and write a check.

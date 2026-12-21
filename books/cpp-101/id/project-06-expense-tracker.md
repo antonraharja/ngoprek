@@ -5,6 +5,11 @@ mencatat pengeluaranmu di sebuah file teks. Proyek ini menggabungkan
 sebagian besar isi buku: struct dan class, beberapa file, map dan
 algoritma, error, file, argumen, CMake, dan test.
 
+Proyek ini lebih besar daripada proyek-proyek sebelumnya, jadi halaman
+ini sebagian besar membahas **cara** membuatnya: dengan urutan apa, apa
+yang diuji di setiap tahap, dan mengapa bagian-bagiannya dipisah seperti
+ini. Baca sekali sampai selesai sebelum kamu mulai.
+
 ## Apa yang harus dibuat
 
     $ cd projects/06-expense-tracker/finished
@@ -24,6 +29,12 @@ algoritma, error, file, argumen, CMake, dan test.
     food             43000
     total            43000
 
+`add` tidak mencetak apa pun kalau berhasil, seperti kebanyakan tool
+Linux: tidak ada kabar berarti kabar baik. Pengeluarannya ditambahkan
+tidak berurutan, tetapi `list` tetap menampilkannya terurut menurut
+tanggal. Perjalanan naik bus bernomor 1 karena paling awal, jadi
+`remove 1` menghapusnya.
+
 Kesalahan menghasilkan satu pesan yang jelas dan exit status 1:
 
     $ ./build/expenses add 2026-02-31 5000 food
@@ -38,6 +49,11 @@ Kesalahan menghasilkan satu pesan yang jelas dan exit status 1:
       list                              show every expense with its number
       summary                           show the total of each category
       remove NUMBER                     remove an expense
+
+Setiap pesan diawali nama programnya dan menyebutkan apa yang salah
+dengan nilai yang mana. Tanpa perintah, tool ini mencetak cara
+pemakaiannya, jadi pengguna yang lupa perintah-perintahnya bisa
+menemukannya.
 
 Persyaratan:
 
@@ -59,6 +75,54 @@ Satu baris untuk setiap pengeluaran, dengan `|` di antara bagiannya:
 Catatannya adalah semua yang ada setelah `|` ketiga, jadi catatan itu
 sendiri boleh berisi `|`. Kamu bisa membuka file-nya di editor.
 
+Kenapa format ini? Beberapa pilihan, dan alasannya:
+
+| Pilihan | Alasan |
+|---|---|
+| teks biasa, satu baris per pengeluaran | kamu bisa membaca dan memperbaikinya di editor apa pun, dan baris yang rusak tidak memengaruhi baris lain |
+| `\|` di antara bagian-bagiannya | jarang muncul di kategori atau catatan, tidak seperti spasi atau koma |
+| catatan sebagai bagian terakhir | boleh berisi apa saja, termasuk `\|`, karena ia berlanjut sampai akhir baris |
+| tanggal sebagai `YYYY-MM-DD` | mengurutkan teksnya berarti mengurutkan tanggalnya: `2026-03-08` berada sebelum `2026-03-11` huruf demi huruf |
+| jumlah dalam rupiah bulat di `long long` | tanpa pecahan, jadi tanpa masalah pembulatan seperti `0.1 + 0.2` di Bab 29, dan ada ruang untuk jumlah yang sangat besar |
+
+Format tanggalnya layak diperhatikan lagi. Tanggal seperti `09-03-2026`
+akan mengelompokkan tanggal 9 setiap bulan, apa pun tahunnya. Dengan
+tahun di depan, urutan teks dan urutan waktu menjadi sama, jadi ledger
+bisa mengurutkan berdasarkan tanggal sebagai string.
+
+## File yang rusak
+
+Seseorang menyunting `expenses.txt` dengan tangan dan mengetik `lots`
+sebagai pengganti jumlah. Tool ini melaporkan barisnya dan tidak
+mengubah apa pun:
+
+    $ echo "2026-03-10|lots|food|cake" >> expenses.txt
+    $ ./build/expenses list; echo $?
+    expenses: line 3 is not a valid expense
+    1
+    $ ./build/expenses add 2026-03-12 5000 food; echo $?
+    expenses: line 3 is not a valid expense
+    1
+    $ cat expenses.txt
+    2026-03-09|25000|food|lunch with Arif
+    2026-03-11|18000|food|
+    2026-03-10|lots|food|cake
+
+`add` juga menolak, dan file-nya masih berisi baris yang rusak itu dan
+tidak ada baris baru. Itulah persyaratan terpenting proyek ini. Pikirkan
+apa yang akan dilakukan program yang paling sederhana: memuat file,
+melewati baris yang tidak bisa dibaca, menambahkan pengeluaran baru, lalu
+menyimpan. Penyimpanan itu hanya akan menulis baris-baris yang
+dipahami, dan pengeluaran yang rusak akan hilang selamanya, tanpa
+sepatah kata pun. Tool yang menyimpan datamu tidak boleh menghancurkan
+data itu demi menyelesaikan pekerjaannya.
+
+Desainnya membuat hal ini mudah. `add` selalu berupa "muat, ubah,
+simpan", dan pemuatan melempar exception di baris rusak pertama.
+Exception itu keluar dari `add` sebelum penyimpanan tercapai, dan `main`
+mencetak pesannya. Pengguna lalu bisa membuka file-nya di baris 3,
+memperbaikinya, dan mencoba lagi.
+
 ## Bagian-bagiannya
 
 | File | Tugas | Membaca atau mencetak? |
@@ -73,6 +137,19 @@ sendiri boleh berisi `|`. Kamu bisa membuka file-nya di editor.
 memberinya sebuah file, dan test memberinya `std::istringstream`. Jadi
 test-nya tidak membutuhkan file apa pun.
 
+Pembagiannya mengikuti satu aturan: makin ke bawah, makin sedikit yang
+diketahui sebuah bagian tentang dunia luar. `Expense` tidak tahu apa-apa
+tentang file atau command line. `Ledger` tahu tentang baris teks, tetapi
+tidak tahu dari mana asalnya. Hanya `main.cpp` yang tahu tentang
+`expenses.txt`, `argv`, dan `std::cerr`. Semua yang ada di bawah
+`main.cpp` bisa diuji dengan beberapa string, dan semua yang ada di
+`main.cpp` cukup tipis untuk dicoba dengan tangan.
+
+`Ledger` menjaga vector-nya tetap private dan menyediakan `expenses()`
+untuk membacanya. Kode di luar bisa melihat pengeluarannya, tetapi tidak
+bisa menambahkan satu pun tanpa `add`, yang menjaga semuanya tetap
+terurut. Itulah class dari Bab 18 yang menjaga sebuah aturan.
+
 ## Starter
 
 `projects/06-expense-tracker/starter/` adalah kerangka yang lengkap:
@@ -80,13 +157,51 @@ header, test, dan `CMakeLists.txt` sudah selesai. Isi `expense.cpp`,
 `ledger.cpp`, dan `main.cpp` adalah tugasmu. Kerangka ini sudah bisa
 di-build apa adanya, dan hampir semua test gagal:
 
-    $ cd projects/06-expense-tracker/starter
+    $ cd ../starter
     $ cmake -S . -B build
     $ cmake --build build
+    [ 14%] Building CXX object CMakeFiles/ledger.dir/expense.cpp.o
+    [ 28%] Building CXX object CMakeFiles/ledger.dir/ledger.cpp.o
+    [ 42%] Linking CXX static library libledger.a
+    [ 42%] Built target ledger
+    [ 57%] Building CXX object CMakeFiles/expenses.dir/main.cpp.o
+    [ 71%] Linking CXX executable expenses
+    [ 71%] Built target expenses
+    [ 85%] Building CXX object CMakeFiles/ledger_test.dir/ledger_test.cpp.o
+    [100%] Linking CXX executable ledger_test
+    [100%] Built target ledger_test
     $ ./build/ledger_test
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:10: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:11: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:12: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:13: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:20: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:21: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:23: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:28: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:29: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:31: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:32: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:41: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:42: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:43: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:45: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:47: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:48: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:56: check failed
+    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:65: check failed
 
-Setiap pemeriksaan yang gagal mencetak file dan barisnya. Buat semuanya
-lolos dari atas ke bawah:
+(Output perintah pertama tidak ditampilkan di sini.)
+
+Build-nya membuat tiga target: library `ledger` dengan `expense.cpp` dan
+`ledger.cpp`, program `expenses`, dan program test `ledger_test`. Kedua
+program di-link ke library yang sama, seperti di Bab 29.
+
+Setiap pemeriksaan yang gagal mencetak file dan barisnya. Buka
+`ledger_test.cpp` di samping output-nya, dan nomor-nomor baris itu
+mengarah ke pemeriksaannya. Beberapa pemeriksaan sudah lolos, karena isi
+fungsi di starter kebetulan memberi jawaban yang benar untuknya. Buat
+sisanya lolos dari atas ke bawah:
 
 1. `parse_amount`, dengan `std::from_chars` seperti di Bab 27.
 2. `is_date`. `std::chrono::year_month_day` dari `<chrono>` punya `ok()`,
@@ -100,6 +215,127 @@ lolos dari atas ke bawah:
 sanitizer, jalankan `cmake -S . -B release -DSANITIZE=OFF` dan build
 folder `release`.
 
+`SANITIZE` adalah sebuah `option` di `CMakeLists.txt`: sakelar dengan
+nilai default, di sini `ON`, yang bisa diubah dengan `-D` di command
+line. `if(SANITIZE)` lalu menambahkan opsi-opsi dari Bab 24 ke setiap
+compile dan link.
+
+## Membangunnya bertahap
+
+Setelah setiap tahap, jalankan `cmake --build build` dan
+`./build/ledger_test`. Daftar kegagalannya makin pendek. Jangan pindah ke
+tahap berikutnya selama masih ada pemeriksaan tahap ini yang gagal:
+tahap-tahap berikutnya dibangun di atas tahap sebelumnya.
+
+### Tahap 1: jumlah uang
+
+Pemeriksaan untuk `parse_amount` adalah lima baris pertama test-nya.
+Pemeriksaan itu meminta angka di atas 0, tanpa apa pun lagi di teksnya.
+`parse_int` dari Bab 27 sudah melakukan hampir semua ini. Ada dua
+perbedaan: tipenya `long long`, dan 0 serta bilangan negatif ditolak.
+
+Selesai kalau: daftar kegagalan tidak lagi memuat baris 10 sampai 14.
+
+### Tahap 2: tanggal
+
+Tanggal harus berbentuk `YYYY-MM-DD`, dengan tanda hubung di posisi 4
+dan 7, dan tanggal itu harus ada. Periksa bentuknya dulu: panjangnya,
+lalu tanda hubungnya, lalu bahwa ketiga bagiannya angka. Baru setelah itu
+tanyakan apakah tanggalnya ada. Pemeriksaannya mencakup 29 Februari di
+tahun kabisat dan di tahun yang bukan kabisat, serta `2026-3-9`, yang
+merupakan tanggal yang ada tetapi bentuknya salah.
+
+`std::chrono::year_month_day` dibuat dari sebuah `std::chrono::year`,
+sebuah `std::chrono::month`, dan sebuah `std::chrono::day`, dan `ok()`
+mengatakan apakah hari itu ada. Kalau itu terlalu banyak bagian library
+baru sekaligus, `days_in_month` dan `is_leap` milikmu dari Bab 27
+melakukan pekerjaan yang sama.
+
+Selesai kalau: daftar kegagalan tidak lagi memuat baris-baris
+`test_is_date`.
+
+### Tahap 3: satu baris teks
+
+`to_line` cukup satu `std::format`. `from_line` adalah kebalikannya, dan
+yang lebih sulit. Pakai `std::getline` dengan `'|'` untuk tiga bagian
+pertama dan `std::getline` biasa untuk sisanya, seperti di PR CSV Bab 28.
+Lalu periksa setiap bagian: tanggal yang ada, jumlah di atas 0, kategori
+yang tidak kosong. Catatannya boleh kosong.
+
+Pemeriksaan `from_line(to_line(lunch)) == lunch` adalah **round trip**
+(perjalanan pulang-pergi): apa pun yang ditulis harus kembali tanpa
+berubah. Ini bekerja karena `Expense` punya `==` default, yang
+membandingkan keempat member-nya.
+
+Selesai kalau: `test_lines` tidak mengeluarkan pesan.
+
+### Tahap 4: ledger
+
+`add` harus menjaga vector-nya tetap terurut menurut tanggal. Cara
+paling sederhana adalah menambahkan di akhir lalu mengurutkan lagi.
+Pakai pengurutan yang mempertahankan urutan penambahan untuk pengeluaran
+dengan tanggal yang sama, seperti `std::ranges::stable_sort`. Pengurutan
+biasa mungkin menukarnya, dan nomor-nomor di `list` akan berubah tanpa
+alasan yang terlihat.
+
+`remove` menghitung mulai dari 1, sama seperti `list`. Posisi 0 dan
+posisi setelah yang terakhir harus mengembalikan `false` dan tidak
+mengubah apa pun. Itulah batas-batas yang diperiksa test-nya.
+
+`totals_by_category` adalah pola menghitung dengan `std::map`, dari Bab
+15.
+
+Selesai kalau: `test_ledger` tidak mengeluarkan pesan.
+
+### Tahap 5: muat dan simpan
+
+`save` menulis satu baris per pengeluaran. `load` membaca baris demi
+baris, membuat setiap pengeluaran dengan `from_line`, dan melempar
+`std::runtime_error` untuk baris pertama yang tidak valid. Pesannya
+harus memuat `line` dan nomornya, dihitung mulai dari 1, karena test-nya
+mencari `line 2`.
+
+Putuskan apa yang dilakukan terhadap baris kosong, misalnya baris yang
+ditinggalkan editor di akhir file. Versi jadinya melewatinya. Apa pun
+keputusanmu, nomor baris tetap harus menghitungnya, kalau tidak pesannya
+akan menunjuk ke baris yang salah.
+
+Selesai kalau: program test mencetak `all checks passed`.
+
+### Tahap 6: perintah-perintahnya
+
+Sekarang `main.cpp`. Tulis satu fungsi per perintah dan coba
+masing-masing dengan tangan sebelum menulis yang berikutnya. Rencana
+untuk mencobanya:
+
+| Coba | Yang diharapkan |
+|---|---|
+| `list` tanpa `expenses.txt` | tidak ada apa-apa, exit status 0 |
+| `add` dengan pengeluaran yang valid, lalu `list` | pengeluaran itu, nomor 1 |
+| tiga `add` dengan tanggal tidak berurutan, lalu `list` | terurut menurut tanggal |
+| `add 2026-02-31 5000 food` | `not a date`, exit status 1, file tidak berubah |
+| `add 2026-03-12 cheap food` | `not an amount`, exit status 1 |
+| `add` dengan argumen terlalu sedikit atau terlalu banyak | pesan yang mendaftar argumen `add`, exit status 1 |
+| `remove 0`, `remove 9`, `remove x` | sebuah pesan, exit status 1, file tidak berubah |
+| `summary` | satu baris per kategori, terurut, dan totalnya |
+| baris rusak di `expenses.txt`, lalu `list` dan `add` | nomor barisnya, exit status 1, file tidak berubah |
+
+Pakai `cat expenses.txt` setelah setiap perintah yang mengubah sesuatu,
+dan `echo $?` setelah setiap perintah yang seharusnya gagal. Kalau
+semuanya sudah bekerja, versi jadinya lolos test yang sama:
+
+    $ cd ../finished
+    $ ./build/ledger_test
+    all checks passed
+    $ ctest --test-dir build
+    Test project /home/budi/cpp-work/projects/06-expense-tracker/finished/build
+        Start 1: ledger
+    1/1 Test #1: ledger ...........................   Passed    0.01 sec
+
+    100% tests passed, 0 tests failed out of 1
+
+    Total Test time (real) =   0.01 sec
+
 ## Petunjuk
 
 - Biarkan fungsi-fungsi di `main.cpp` melempar `std::runtime_error`
@@ -110,6 +346,20 @@ folder `release`.
 - Setelah membuat `Expense` dari argumen, ubah menjadi baris lalu ubah
   kembali. Kalau hasilnya berbeda, kategorinya berisi sesuatu yang akan
   merusak file.
+
+Beberapa detail di balik petunjuk-petunjuk ini:
+
+- Dengan satu `catch` di `main`, setiap perintah bisa berhenti dengan
+  sebuah pesan dari mana pun masalahnya ditemukan, dan `main` mengubahnya
+  menjadi satu baris di `std::cerr` dan exit status 1. Tidak ada fungsi
+  yang harus meneruskan kode error ke atas secara manual.
+- `expenses.txt` yang tidak ada bukanlah error. `std::filesystem::exists`
+  dari Bab 28 membedakan "belum ada file", yang berarti ledger kosong,
+  dari "file yang tidak bisa dibuka", yang merupakan error.
+- Round trip di petunjuk terakhir menangkap kategori seperti
+  `food|drinks`. Kalau ditulis ke file, kategori itu akan menjadi dua
+  bagian, dan `load` berikutnya akan gagal di baris itu. Menolaknya di
+  `add` menjaga file-nya tetap valid.
 
 ## Ide pengembangan
 
@@ -122,6 +372,13 @@ folder `release`.
   tidak pernah merusak datamu.
 
 Tulis sebuah test sebelum mengerjakan setiap ide.
+
+Untuk ide terakhir: saat ini, `save` mengosongkan `expenses.txt` lalu
+menulisnya lagi. Kalau program terhenti di tengah jalan, misalnya karena
+listrik padam, file-nya tertinggal setengah tertulis. Menulis ke
+`expenses.txt.new` lalu mengganti namanya dengan
+`std::filesystem::rename` menggantikan file lama dalam satu langkah, jadi
+file-nya selalu berupa versi lama atau versi baru.
 
 ## Apa selanjutnya
 

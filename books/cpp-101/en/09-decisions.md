@@ -1,7 +1,16 @@
 # 09. Decisions
 
 A program becomes interesting when it does different things in different
-situations. That is what `if` is for.
+situations. A ticket machine charges a child less than an adult. A game
+says "too high" or "too low". A calculator refuses to divide by zero.
+Each of these is a **decision**: the program looks at a value and picks
+one of several paths. In C++ the main tool for that is `if`.
+
+So far every program in this book ran from the first line of `main` to
+the last, in order. With `if`, some lines run and others are skipped,
+depending on the data. That makes testing more important: a program can
+work for one input and be wrong for another, so you have to try inputs
+that take each path.
 
 ## if, else if, else
 
@@ -24,11 +33,73 @@ everything that is left. You can have as many `else if` parts as you
 like, and `else` is optional.
 
 Because the order counts, `age < 12` does not need to say "and not below
-0". That case was already handled.
+0". That case was already handled. When the program reaches the
+`else if`, it already knows that `age < 0` was false.
+
+A chain like this always runs exactly one block, or none if there is no
+`else`. That is what makes it different from several separate `if`s,
+which are each checked on their own. The solutions page of this chapter
+shows what goes wrong when the `else` is left out.
+
+### Test the edges
+
+A decision has edges: the values where the answer changes. For the
+ticket program those are 0 and 12. Most mistakes sit right at an edge,
+for example `<` where `<=` was meant. So test the edge itself and the
+value next to it:
+
+    Age: 12
+    Adult ticket: 40000
+
+| Input | Expected | Why test it |
+|---|---|---|
+| -3 | not an age | the first branch |
+| 0 | child | the lowest valid age, an edge |
+| 11 | child | the last child age |
+| 12 | adult | the first adult age, an edge |
+| 40 | adult | an ordinary value |
+
+There is one more input worth trying, which the program does not
+handle well:
+
+    Age: abc
+    Child ticket: 20000
+
+The read failed, so `std::cin` stored 0 in `age`, and 0 is a child.
+Chapter 8 showed why a failed read is a problem. Chapter 10 shows how to
+ask again until the input is a number.
+
+### Always write the braces
 
 Always write the braces, even around a single statement. Without them,
 only the first statement belongs to the `if`, whatever the indentation
-suggests.
+suggests. The compiler does not read indentation. Here is a program
+where the indentation lies:
+
+```cpp
+if (age < 12)
+    std::cout << "Child ticket: 20000\n";
+    std::cout << "Children must come with a parent.\n";
+
+std::cout << "Enjoy the show.\n";
+```
+
+    Children must come with a parent.
+    Enjoy the show.
+
+The age is 30, yet the second line printed. Only the first `std::cout`
+belongs to the `if`. The second one is an ordinary statement that runs
+every time. With `-Wall`, g++ notices that the indentation does not
+match what the code does:
+
+    exercises/09/06-misleading-indent.cpp: In function ‘int main()’:
+    exercises/09/06-misleading-indent.cpp:12:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
+       12 |     if (age < 12)
+          |     ^~
+
+"does not guard" means that the line below is not protected by the
+`if`, even though it looks like it. With braces there is no question
+about where the block ends, and adding a line later cannot break it.
 
 ## Comparing
 
@@ -39,9 +110,66 @@ suggests.
 | `<` `>` | less than, greater than |
 | `<=` `>=` | at most, at least |
 
-A comparison gives a `bool`. They work on strings too: `"apple" <
-"banana"` compares in dictionary order when at least one side is a
-`std::string`. Uppercase letters come before all lowercase ones.
+A comparison gives a `bool`: `true` or `false`. You can store it in a
+variable like any other value, and the `if` only looks at whether it is
+true. These two are the same:
+
+```cpp
+if (age < 12) { ... }
+
+bool child = age < 12;
+if (child) { ... }
+```
+
+### Comparing text
+
+Comparisons work on strings too, when at least one side is a
+`std::string`. `<` then means "comes earlier in a dictionary", checked
+one character at a time from the left:
+
+```cpp
+std::string fruit = "apple";
+
+std::cout << std::boolalpha;
+std::cout << "apple < banana:  " << (fruit < "banana") << "\n";
+std::cout << "apple < apricot: " << (fruit < "apricot") << "\n";
+std::cout << "apple < Banana:  " << (fruit < "Banana") << "\n";
+std::cout << "app < apple:     " << (std::string("app") < fruit) << "\n";
+std::cout << "10 < 9 as text:  " << (std::string("10") < "9") << "\n";
+std::cout << "'B' < 'a':       " << ('B' < 'a') << "\n";
+std::cout << "apple == Apple:  " << (fruit == "Apple") << "\n";
+```
+
+    apple < banana:  true
+    apple < apricot: true
+    apple < Banana:  false
+    app < apple:     true
+    10 < 9 as text:  true
+    'B' < 'a':       true
+    apple == Apple:  false
+
+- `apple` and `apricot` share `ap`. At the third character, `p` comes
+  before `r`, so `apple` is smaller.
+- `app` is a start of `apple`. The shorter one comes first.
+- `apple < Banana` is false. Characters are compared by their number,
+  and all uppercase letters come before all lowercase ones. `'B'` is 66,
+  `'a'` is 97.
+- `"10" < "9"` is true. As text, `1` comes before `9`, and the rest
+  does not matter. To compare numbers, convert them first with
+  `std::stoi` (Chapter 7).
+- `==` is exact. `apple` and `Apple` differ.
+
+::: warn
+`"apple" < "banana"` with two string literals and no `std::string`
+does not compare the text. It compares where the two literals happen to
+be stored in memory. g++ warns about it with `-Wall`, and C++20 marks it
+as deprecated. Make one side a `std::string`.
+:::
+
+Chapter 6 showed why two `double`s should not be compared with `==`:
+`0.1 + 0.2` is not exactly `0.3`. `<` and `>` on `double`s are fine.
+
+### One = or two
 
 One `=` is an assignment, two are a comparison. Mixing them up compiles.
 From `exercises/09/05-single-equals.cpp`:
@@ -54,6 +182,10 @@ From `exercises/09/05-single-equals.cpp`:
 That program prints `You win with 10` when the score was 0: it stored 10
 in `score`, and any number except 0 counts as true. The warning is the
 only sign, and you only get it with `-Wall`.
+
+The rule "any number except 0 is true" is older than `bool`, and C++
+keeps it. So `if (count)` means `if (count != 0)`. It is legal, but the
+long form says what you mean.
 
 ## Combining conditions
 
@@ -73,14 +205,90 @@ if (old_enough && !banned) {
 | `a \|\| b` | or | at least one is true |
 | `!a` | not | `a` is false |
 
-- `&&` is done before `||`. Add parentheses anyway when you mix them.
-- The right side is skipped when the left side already decides. So
-  `count != 0 && total / count > 5` never divides by zero.
-- Ranges need two comparisons. `0 <= x <= 10` compiles but does not do
-  what it says. Write `0 <= x && x <= 10`.
-
 Giving a long condition a name, as with `old_enough`, makes the `if`
-read like a sentence.
+read like a sentence. Here it reads "old enough and not banned".
+
+All four combinations for `&&` and `||`:
+
+| `a` | `b` | `a && b` | `a \|\| b` |
+|---|---|---|---|
+| false | false | false | false |
+| false | true | false | true |
+| true | false | false | true |
+| true | true | true | true |
+
+### Which part is done first
+
+`&&` is done before `||`, just as `*` is done before `+`. So
+`a || b && c` means `a || (b && c)`. The program above relies on that,
+but writes the parentheses anyway. Do the same: when you mix `&&` and
+`||`, add parentheses. g++ warns when you leave them out, and the
+solutions page of this chapter shows that warning.
+
+`!` is done before everything else, so `!banned && old_enough` means
+`(!banned) && old_enough`. To negate a whole comparison, write
+`!(age < 12)`, or better, turn the comparison around: `age >= 12`.
+
+### Stopping early
+
+The right side is skipped when the left side already decides. If the
+left side of `&&` is false, the answer is false whatever the right side
+is, so C++ does not look at it. The same holds for `||` with a true left
+side. This is called **short-circuit evaluation**, and it lets the left
+side protect the right side:
+
+```cpp
+if (count != 0 && total / count > 5) {
+    std::cout << "The average is above 5.\n";
+} else if (count == 0) {
+    std::cout << "No items, so no average.\n";
+} else {
+    std::cout << "The average is 5 or less.\n";
+}
+```
+
+    Total and count: 30 0
+    No items, so no average.
+
+    Total and count: 30 4
+    The average is above 5.
+
+With a count of 0, `count != 0` is false, so `total / count` is never
+calculated. Swap the two sides and the program divides by zero, which
+for whole numbers usually stops it with an error. The order of the two
+sides matters.
+
+### Ranges
+
+A range needs two comparisons. `0 <= x <= 10` looks right, compiles,
+and does not do what it says:
+
+```cpp
+int x = 50;
+
+if (0 <= x <= 10) {
+    std::cout << x << " is from 0 to 10\n";
+} else {
+    std::cout << x << " is outside 0 to 10\n";
+}
+```
+
+    50 is from 0 to 10
+
+C++ reads it as `(0 <= x) <= 10`. The first part gives `true`, which
+counts as 1, and 1 is less than 10. Any `x` passes. g++ explains both
+steps:
+
+    exercises/09/07-chained-range.cpp: In function ‘int main()’:
+    exercises/09/07-chained-range.cpp:12:16: warning: comparison of constant ‘10’ with boolean expression is always true [-Wbool-compare]
+       12 |     if (0 <= x <= 10) {
+          |         ~~~~~~~^~~~~
+    exercises/09/07-chained-range.cpp:12:11: warning: comparisons like ‘X<=Y<=Z’ do not have their mathematical meaning [-Wparentheses]
+       12 |     if (0 <= x <= 10) {
+          |         ~~^~~~
+
+Write `0 <= x && x <= 10`. Putting the smallest value on the left, as
+here, makes it look like the number line: 0, then `x`, then 10.
 
 ## A variable inside the if
 
@@ -98,7 +306,15 @@ if (auto at = email.find('@'); at != std::string::npos) {
     Email: budi.example.com
     there is no @ in it
 
-This is the check for `npos` that Chapter 7 promised.
+    Email: budi@example.com
+    user: budi
+
+This is the check for `npos` that Chapter 7 promised. The part before
+the `;` creates `at`, and the part after it is the condition. Without
+this form you would write the variable on its own line before the `if`.
+That works too, but then `at` stays around after the `if`, where it
+holds a position that may be `npos` and is easy to use by mistake.
+Keeping a variable's life short is a good habit.
 
 ## switch
 
@@ -106,34 +322,28 @@ When one value is compared with a list of fixed values, `switch` is
 easier to read than many `else if`s:
 
 ```cpp
-// Chapter 09 example: choosing between fixed values with switch.
-//
-// Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o switch exercises/09/03-switch.cpp
-// Run:     ./switch
-
-#include <iostream>
-
-int main() {
-    char key = ' ';
-    std::cout << "Move (w/a/s/d): ";
-    std::cin >> key;
-
-    switch (key) {
-    case 'w':
-        std::cout << "up\n";
-        break;
-    case 's':
-        std::cout << "down\n";
-        break;
-    case 'a':
-    case 'd':
-        std::cout << "sideways\n";
-        break;
-    default:
-        std::cout << "unknown key\n";
-        break;
-    }
+switch (key) {
+case 'w':
+    std::cout << "up\n";
+    break;
+case 's':
+    std::cout << "down\n";
+    break;
+case 'a':
+case 'd':
+    std::cout << "sideways\n";
+    break;
+default:
+    std::cout << "unknown key\n";
+    break;
+}
 ```
+
+    Move (w/a/s/d): a
+    sideways
+
+    Move (w/a/s/d): x
+    unknown key
 
 - Each `case` is one value. `default` runs when none matches.
 - `break` leaves the `switch`. Without it, the program continues into
@@ -141,6 +351,106 @@ int main() {
   own and shares the code of `'d'`.
 - It works with whole numbers, `char` and enumerations (Chapter 17), not
   with strings.
+
+A `case` is a jump target. `switch` looks at the value and jumps to the
+matching label. From there, the code runs downwards until a `break` or
+the end of the `switch`. The labels themselves do not stop anything.
+
+### A missing break
+
+Here is the same program with every `break` taken out:
+
+```cpp
+switch (key) {
+case 'w':
+    std::cout << "up\n";
+case 's':
+    std::cout << "down\n";
+case 'a':
+case 'd':
+    std::cout << "sideways\n";
+default:
+    std::cout << "unknown key\n";
+}
+```
+
+    Move (w/a/s/d): w
+    up
+    down
+    sideways
+    unknown key
+
+The jump went to `case 'w'`, and then everything below it ran. This is
+called **fall-through**. It is useful only when several cases have no
+code of their own, like `'a'` above. `-Wextra` turns on a warning for
+the other kind:
+
+    exercises/09/10-fallthrough.cpp: In function ‘int main()’:
+    exercises/09/10-fallthrough.cpp:16:22: warning: this statement may fall through [-Wimplicit-fallthrough=]
+       16 |         std::cout << "up\n";
+          |                      ^~~~~~
+
+The warning comes once per case, so the full message is longer. The
+line number points at the last statement before the next `case`, which
+is where the `break` is missing.
+
+### What switch cannot do
+
+`switch` only works on values that are whole numbers inside. A
+`std::string` is not:
+
+    exercises/09/11-switch-string.cpp: In function ‘int main()’:
+    exercises/09/11-switch-string.cpp:13:13: error: switch quantity not an integer
+       13 |     switch (command) {
+          |             ^~~~~~~
+
+For strings, use a chain of `if` and `else if` with `==`.
+
+A variable created in a `case` is a second trap. The case labels are
+jump targets, and jumping past the line that gives a variable its
+starting value is not allowed:
+
+```cpp
+switch (level) {
+case 1:
+    int bonus = 10;
+    std::cout << "bonus " << bonus << "\n";
+    break;
+case 2:
+    std::cout << "no bonus\n";
+    break;
+}
+```
+
+    exercises/09/12-case-variable.cpp: In function ‘int main()’:
+    exercises/09/12-case-variable.cpp:17:10: error: jump to case label
+       17 |     case 2:
+          |          ^
+    exercises/09/12-case-variable.cpp:14:13: note:   crosses initialization of ‘int bonus’
+       14 |         int bonus = 10;
+
+The error points at `case 2`, and the note below it says why: the jump
+to that label crosses the line that initializes `bonus`. At `case 2`,
+`bonus` would still exist, but it was never given its value. The fix is
+to give the case its own block with braces, so that `bonus` ends at the
+closing brace:
+
+```cpp
+case 1: {
+    int bonus = 10;
+    std::cout << "bonus " << bonus << "\n";
+    break;
+}
+```
+
+### switch or if
+
+| Situation | Use |
+|---|---|
+| One `int`, `char` or enumeration, compared with fixed values | `switch` |
+| Ranges, such as `age < 12` | `if` / `else if` |
+| Strings | `if` / `else if` |
+| Conditions on several variables | `if` / `else if` |
 
 ## The conditional operator
 
@@ -150,12 +460,44 @@ For choosing between two values there is a short form:
 std::string label = score >= 50 ? "pass" : "fail";
 ```
 
-Read it as "if the score is at least 50 then pass, else fail". Use it
-for small choices only.
+Read it as "if the score is at least 50 then pass, else fail". The part
+before `?` is the condition. The value between `?` and `:` is used when
+it is true, the value after `:` when it is false. It is called the
+**conditional operator**, or the ternary operator because it has three
+parts.
+
+The difference with `if` is that it gives a value, so it can stand
+where a value is expected:
+
+```cpp
+std::string word = apples == 1 ? "apple" : "apples";
+std::cout << "You have " << apples << " " << word << ".\n";
+
+std::cout << "That is " << (apples > 10 ? "a lot" : "not many") << ".\n";
+```
+
+    Apples: 1
+    You have 1 apple.
+    That is not many.
+
+Inside a `std::cout` line, put the whole thing in parentheses, as in the
+second line. Without them, C++ does the `<<` before the `?`, and the
+line either does not compile or does not mean what you want.
+
+Use it for small choices only. Both values should have the same type,
+and neither should do anything except be a value. When there is more to
+do than pick a value, write an `if`.
 
 ::: try-this
 Add a senior ticket to `exercises/09/01-ticket.cpp`: 30000 from age 60.
-Where must the new `else if` go? Test 11, 12, 59 and 60.
+Where must the new `else if` go? Test 11, 12, 59 and 60. Then put the
+new branch in the wrong place, directly after `if (age < 0)`, and test
+again. Which ages now get the wrong ticket?
+:::
+
+::: try-this
+In `exercises/09/03-switch.cpp`, the keys only work in lowercase. Make
+`W`, `A`, `S` and `D` work too, without copying any `std::cout` line.
 :::
 
 ## Homework
