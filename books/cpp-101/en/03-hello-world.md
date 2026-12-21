@@ -78,6 +78,10 @@ g++ -std=c++20 -Wall -Wextra -pedantic -o greet greet.cpp
 ./greet
 ```
 
+`cp` copies a file: here `exercises/03/01-hello.cpp` to a new file
+`greet.cpp` in the current folder, so the example itself stays as it
+is.
+
 Output:
 
     Hello, world!
@@ -107,9 +111,10 @@ greeting, because the program was not compiled again. Only after the
 second `g++` does the new text appear.
 
 When a change seems to have no effect, this is the first thing to
-check: did you save the file, and did you compile it again? Pressing
-**Up** twice in the terminal brings back the compile command, so the
-habit costs a few key presses.
+check: did you save the file, and did you compile it again? In the
+usual cycle, where you compile, run, and then change the file in the
+editor, pressing **Up** twice in the terminal brings back the compile
+command, so the habit costs a few key presses.
 
 ## Your own file
 

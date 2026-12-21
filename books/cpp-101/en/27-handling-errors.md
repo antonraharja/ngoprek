@@ -27,8 +27,8 @@ chapter shows the two tools that fix both problems: `std::optional`,
 for "there may be no result", and exceptions, for "this cannot go on".
 
 The chapter has three ideas you need for the rest of the book:
-`std::optional`, with the function `parse_int` that Chapters 28 and 29
-and the final project use again; `throw` with `try` and `catch`; and a
+`std::optional`, with the function `parse_int` that Chapter 28 and the
+final project use again; `throw` with `try` and `catch`; and a
 `catch` for `std::exception` in `main`. Two parts only add detail: the
 sections "The order of catch blocks" and "Your own exception type".
 Both are marked; skip them on a first reading if the chapter feels like
@@ -476,8 +476,8 @@ possible, and `assert` from Chapter 24 does that.
 
 ::: note
 C++23 adds `std::expected`, an optional that can also say *why* there is
-no value. g++ 13 does not have it in C++20 mode, so this book does not
-use it.
+no value. It needs `-std=c++23`, and this book uses C++20, so it does
+not use it.
 :::
 
 ## Messages that help
@@ -545,7 +545,7 @@ Open `exercises/27/homework/04-calculator.cpp`. Calculate lines such as
 `3 + 4 * 2` from left to right, so without giving `*` priority. A
 `std::istringstream` from `<sstream>` lets you read from a string with
 `>>`, as if it were `std::cin`. Mistakes give a message, and the program
-goes on. Ctrl+D on an empty line ends it.
+goes on. Ctrl + D on an empty line ends it.
 
 Input:
 

@@ -138,6 +138,8 @@ std::cout << from_five << " " << from_zero << "\n";
 std::cout << true + true << "\n";
 ```
 
+Output:
+
     A B
     66
     1 0
@@ -186,6 +188,8 @@ total = price * 3;
 std::cout << "total " << total << "\n";
 ```
 
+Output:
+
     total 6000
     price 5000, total 6000
     total 15000
@@ -201,6 +205,9 @@ Dari `exercises/05/08-redefine-error.cpp`:
     exercises/05/08-redefine-error.cpp: In function ‘int main()’:
     exercises/05/08-redefine-error.cpp:11:9: error: redeclaration of ‘int lives’
        11 |     int lives = 2;
+          |         ^~~~~
+    exercises/05/08-redefine-error.cpp:10:9: note: ‘int lives’ previously declared here
+       10 |     int lives = 3;
           |         ^~~~~
 
 "Redeclaration" berarti nama itu sudah dideklarasikan sebelumnya di blok
@@ -237,6 +244,9 @@ mencetak `score` tanpa memberinya nilai:
     exercises/05/09-uninitialised.cpp:11:27: warning: ‘score’ is used uninitialized [-Wuninitialized]
        11 |     std::cout << score << "\n";
           |                           ^~~~
+    exercises/05/09-uninitialised.cpp:10:9: note: ‘score’ was declared here
+       10 |     int score;
+          |         ^~~~~
 
 Ini warning, jadi program tetap di-compile dan dijalankan, dan mencetak
 apa pun yang kebetulan ada di empat byte itu. Jangan mengandalkan
@@ -260,6 +270,8 @@ std::string f{};
 std::cout << a << " " << b << " " << c << " " << d << " " << e << "\n";
 std::cout << "[" << f << "]\n";
 ```
+
+Output:
 
     3 3 0 0 0
     []
@@ -332,6 +344,9 @@ variabel biasa, dari `exercises/05/11-constexpr-error.cpp`:
     exercises/05/11-constexpr-error.cpp:11:31: error: the value of ‘lives’ is not usable in a constant expression
        11 |     constexpr int max_lives = lives * 2;
           |                               ^~~~~
+    exercises/05/11-constexpr-error.cpp:10:9: note: ‘int lives’ is not const
+       10 |     int lives = 3;
+          |         ^~~~~
 
 `lives` adalah variabel biasa. Nilainya bisa berubah sebelum baris ini
 dijalankan, jadi compiler menolak menganggapnya tetap. Menjadikan

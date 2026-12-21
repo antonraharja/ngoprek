@@ -147,7 +147,7 @@ Struct adalah tipe seperti tipe lainnya. Kamu bisa menyalinnya,
 mengirimnya ke fungsi, mengembalikannya, dan menaruhnya di dalam vector.
 Kirim sebagai reference `const` kalau fungsinya hanya membaca.
 
-## Copy dan reference
+## Salinan dan reference
 
 Variabel struct menyimpan member-nya secara langsung. Meng-assign-nya ke
 variabel lain menyalin setiap member, persis seperti pada `int`:
@@ -504,7 +504,8 @@ int main() {
 
 - `static_cast<int>(level)` memberikan angkanya. `enum class` tidak
   pernah berubah menjadi angka dengan sendirinya, jadi `level + 1` tidak
-  bisa di-compile. Error-nya ditunjukkan di bawah daftar ini.
+  bisa di-compile. Error-nya ditunjukkan di bawah daftar ini, untuk
+  kesalahan yang sama dengan `Day` (`day + 1`).
 - `static_cast<Level>(2)` bekerja ke arah sebaliknya. Di sini compiler
   memercayaimu: `static_cast<Level>(3)` juga bisa di-compile, dan
   menghasilkan `Level` yang bukan salah satu nilai di daftar. Untuk

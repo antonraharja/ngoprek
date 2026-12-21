@@ -13,7 +13,8 @@ before you start.
 ## What to build
 
 The finished version comes without a build, so configure and build it
-once first (the output of the two `cmake` commands is left out):
+once first. From `~/Workspace/cpp` (the output of the two `cmake`
+commands is left out):
 
 ```bash
 cd projects/06-expense-tracker/finished
@@ -232,6 +233,8 @@ cmake -S . -B build
 cmake --build build
 ```
 
+The output of the first command is left out:
+
 Output:
 
     [ 14%] Building CXX object CMakeFiles/ledger.dir/expense.cpp.o
@@ -258,20 +261,19 @@ Output:
     /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:20: check failed
     /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:21: check failed
     /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:23: check failed
-    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:28: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:24: check failed
     /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:29: check failed
-    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:31: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:30: check failed
     /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:32: check failed
-    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:41: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:33: check failed
     /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:42: check failed
     /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:43: check failed
-    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:45: check failed
-    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:47: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:44: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:46: check failed
     /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:48: check failed
-    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:56: check failed
-    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:65: check failed
-
-(The output of the first command is left out here.)
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:49: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:57: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:66: check failed
 
 The build makes three targets: the library `ledger` with `expense.cpp`
 and `ledger.cpp`, the program `expenses`, and the test program
@@ -297,7 +299,8 @@ folder `release`.
 
 `SANITIZE` is an `option` in `CMakeLists.txt`: a switch with a default,
 here `ON`, that `-D` on the command line can change. `if(SANITIZE)`
-then adds the options from Chapter 24 to every compile and link.
+then adds the options from Chapter 24: `add_compile_options` to every
+compile, as in Chapter 29, and `add_link_options` to every link.
 
 ## Building it in stages
 
@@ -328,8 +331,8 @@ A date must have the form `YYYY-MM-DD`, with the dashes at positions 4
 and 7, and it must exist. Check the form first: the length, then the
 dashes, then that the three parts are numbers. Only then ask whether
 the date exists. The checks include 29 February in a leap year and in
-a year that is not, and `2026-3-9`, which is a real date in the wrong
-form.
+a year that is not, `2026-3-9`, which is a real date in the wrong
+form, and `-026-03-09`, whose year starts with a minus sign.
 
 `std::chrono::year_month_day` is built from a `std::chrono::year`, a
 `std::chrono::month` and a `std::chrono::day`, and `ok()` says whether
@@ -344,8 +347,10 @@ std::cout << std::boolalpha << date.ok() << "\n";
 
 In `is_date`, the three numbers come from the text, as `int` for the
 year and `unsigned` for the month and the day, the types these
-constructors take. If that is too much new library at once, your
-`days_in_month` and `is_leap` from Chapter 27 do the same job.
+constructors take. `std::from_chars` reads `-026` as the `int` -26,
+so a year below 0 must be refused too. If that is too much new library
+at once, your `days_in_month` and `is_leap` from Chapter 27 do the same
+job.
 
 Done when: the failures no longer include the lines of
 `test_is_date`.

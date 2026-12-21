@@ -169,7 +169,7 @@ text)`.
 |---|---|---|---|
 | `std::cin >> word` | one word or number | the first space or newline | yes |
 | `std::getline(std::cin, text)` | a whole line, spaces included | the newline, which is removed | no |
-| `std::getline(std::cin >> std::ws, text)` | a whole line, spaces included | the newline | yes |
+| `std::getline(std::cin >> std::ws, text)` | a whole line, spaces included | the newline, which is removed | yes |
 
 One thing `std::ws` cannot do: read an empty line on purpose. It skips
 empty lines too. In this book that is never needed.

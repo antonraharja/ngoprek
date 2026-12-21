@@ -38,7 +38,10 @@ std::cout << "last character: " << full.back() << "\n";
 full[0] = 'R';
 ```
 
-Program lengkapnya mencetak:
+Program lengkapnya mencetak `full` sekali lagi sesudah baris terakhir
+itu.
+
+Output:
 
     Keiko Tanaka!
     length: 13
@@ -86,6 +89,8 @@ std::cout << word.at(5) << "\n";
 std::cout << "not reached\n";
 ```
 
+Output:
+
     o
     terminate called after throwing an instance of 'std::out_of_range'
       what():  basic_string::at: __n (which is 5) >= this->size() (which is 5)
@@ -116,6 +121,8 @@ label += std::to_string(5);
 std::cout << "[" << label << "]\n";
 ```
 
+Output:
+
     [ ]
     [Level 5]
     [Level 5]
@@ -136,6 +143,9 @@ Dua potong teks dalam tanda kutip sama sekali tidak bisa digabung dengan
     exercises/07/06-two-literals-error.cpp:11:38: error: invalid operands of types ‘const char [8]’ and ‘const char [6]’ to binary ‘operator+’
        11 |     std::string greeting = "Hello, " + "Keiko";
           |                            ~~~~~~~~~ ^ ~~~~~~~
+          |                            |           |
+          |                            |           const char [6]
+          |                            const char [8]
 
 `const char [8]` adalah tipe dari `"Hello, "`: 8 karakter, tujuh yang
 terlihat ditambah satu penanda akhir yang tidak terlihat. Di Bab 5, teks
@@ -162,6 +172,8 @@ std::cout << (password == "dragon7 ") << "\n";
 std::cout << (password != "tiger") << "\n";
 ```
 
+Output:
+
     true
     false
     false
@@ -180,9 +192,9 @@ Dari `exercises/07/02-search-and-cut.cpp`:
 ```cpp
 std::string email = "budi@example.com";
 
-auto at = email.find('@');
-std::string user = email.substr(0, at);
-std::string host = email.substr(at + 1);
+auto at_sign = email.find('@');
+std::string user = email.substr(0, at_sign);
+std::string host = email.substr(at_sign + 1);
 std::cout << "user: " << user << "\n";
 std::cout << "host: " << host << "\n";
 
@@ -190,9 +202,11 @@ std::cout << std::boolalpha;
 std::cout << "ends with .com: " << email.ends_with(".com") << "\n";
 std::cout << "has a space: " << (email.find(' ') != std::string::npos) << "\n";
 
-email.replace(0, at, "arif");
+email.replace(0, at_sign, "arif");
 std::cout << email << "\n";
 ```
+
+Output:
 
     user: budi
     host: example.com
@@ -242,6 +256,8 @@ std::cout << "no #: " << path.find('#') << "\n";
 std::cout << "npos: " << std::string::npos << "\n";
 ```
 
+Output:
+
     first /: 4
     second /: 9
     last /: 15
@@ -266,7 +282,7 @@ memberi warning tentang signedness yang berbeda.
 *Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* `npos`
 yang tidak diperiksa sering menyebabkan hasil yang aneh, bukan error
 yang jelas. `npos + 1` berputar menjadi 0, jadi di contoh email tanpa
-`@`, `email.substr(at + 1)` akan menyalin seluruh string.
+`@`, `email.substr(at_sign + 1)` akan menyalin seluruh string.
 
 ### Mengubah string di tempatnya
 
@@ -288,6 +304,8 @@ std::cout << std::boolalpha << "empty: " << text.empty() << "\n";
 text.clear();
 std::cout << "empty: " << text.empty() << ", size " << text.size() << "\n";
 ```
+
+Output:
 
     Hello, world
     world
@@ -332,6 +350,8 @@ std::string label = "Level " + std::to_string(number);
 std::cout << label << "\n";
 ```
 
+Output:
+
     4242
     84
     25.5
@@ -364,6 +384,8 @@ std::cout << std::to_string(3.5) << "\n";
 std::cout << std::stoi("abc") << "\n";
 std::cout << "not reached\n";
 ```
+
+Output:
 
     42
     7
@@ -412,7 +434,7 @@ menyadarinya.
 
 `<cctype>` punya fungsi untuk satu karakter. `std::toupper(c)` memberi
 versi huruf besar dari sebuah huruf, dan `std::tolower(c)` versi huruf
-kecilnya. Karakter Inggris lainnya, seperti digit dan tanda baca,
+kecilnya. Karakter dasar lainnya, seperti digit dan tanda baca,
 dikembalikan tanpa diubah. Dari
 `exercises/07/11-chars.cpp`:
 
@@ -426,6 +448,8 @@ char last = static_cast<char>(std::toupper(name.back()));
 std::cout << last << "\n";
 std::cout << std::toupper('x') << "\n";
 ```
+
+Output:
 
     Budi
     I
@@ -450,7 +474,10 @@ dibiarkan apa adanya.
 ::: try-this
 Di `exercises/07/02-search-and-cut.cpp`, ganti email-nya dengan yang
 nama penggunanya lebih panjang. Apakah sisanya tetap bekerja? Lalu hapus
-`@`-nya dan lihat apa yang dicetak.
+`@`-nya dan lihat apa yang dicetak. `find` lalu mengembalikan `npos`,
+jadi `substr(0, at_sign)` dan `replace(0, at_sign, "arif")` mengambil
+semuanya sampai akhir. Paragraf *Detail* tentang `npos + 1` di "Cara
+lain untuk mencari" menjelaskan baris `host`.
 :::
 
 ::: try-this

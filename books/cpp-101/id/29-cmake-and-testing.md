@@ -154,10 +154,12 @@ dan satu link, seberapa pun besar programnya.
 
 `cmake --build build` tidak meng-compile apa pun sendiri. Ia menjalankan
 `make`, yang menjalankan compiler. `--verbose` menampilkan
-perintah-perintahnya. Di sini hanya dua baris dengan compiler yang
-ditampilkan:
+perintah-perintahnya. Kalau tidak ada yang berubah, tidak ada yang
+dijalankan, jadi `touch` menandai `greeting.cpp` sebagai berubah lebih
+dulu. Di sini hanya dua baris dengan compiler yang ditampilkan:
 
 ```bash
+touch greeting.cpp
 cmake --build build --verbose
 ```
 
@@ -221,7 +223,7 @@ std::vector<std::string> split(std::string_view text, char separator);
 ```
 
 Test-nya memanggil fungsi itu dengan input yang sudah diketahui dan
-membandingkan hasilnya dengan jawaban yang kamu cari sendiri:
+membandingkan hasilnya dengan jawaban yang kamu hitung sendiri:
 
 ```cpp
 #include "check.h"
@@ -268,7 +270,7 @@ inline void check(bool condition,
 Kalau kondisinya salah, `check` menghitung satu kegagalan dan mencetak
 lokasinya. `std::source_location` dari C++20 memberikan file dan baris
 tempat pemanggilan. `inline` membuat kode ini boleh berada di header,
-meskipun ada aturan di Bab 20.
+seperti yang dijelaskan Bab 20.
 
 Bagaimana `check` tahu baris pemanggilannya, dan bukan barisnya sendiri?
 Triknya ada di argumen default. Argumen default diisi di tempat
@@ -305,6 +307,15 @@ test. `target_link_libraries` menambahkannya ke test.
 | `target_link_libraries(text_test PRIVATE text)` | link library itu ke test |
 | `add_test(NAME text COMMAND text_test)` | CTest menjalankan `text_test` dan menamai test-nya `text` |
 
+Di atas baris-baris ini, `CMakeLists.txt` di `exercises/29/tested/`
+punya baris-baris awal yang sama dengan file untuk `hello`, dengan satu
+perubahan untuk warning: `add_compile_options(-Wall -Wextra -pedantic)`,
+sebagai ganti `target_compile_options`. Perintah ini memberikan opsinya
+ke setiap target yang menyusul di file itu, di sini library dan
+test-nya, jadi masing-masing tidak perlu baris sendiri. Setiap
+`CMakeLists.txt` yang punya test, di bab ini dan di proyek akhir,
+melakukan hal yang sama.
+
 Program dan test-nya sama-sama membutuhkan `split`, tetapi masing-masing
 butuh `main`-nya sendiri. Library-nya menyimpan semuanya kecuali `main`,
 dan hanya di-compile sekali. Program sungguhan akan mendapat
@@ -320,6 +331,9 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+Output kedua perintah `cmake` tidak ditampilkan di sini; ini yang
+dicetak `ctest`.
+
 Output:
 
     Test project /home/budi/Workspace/cpp/exercises/29/tested/build
@@ -330,8 +344,7 @@ Output:
 
     Total Test time (real) =   0.00 sec
 
-(Output kedua perintah `cmake` tidak ditampilkan di sini.) Setelah itu
-kembali ke `~/Workspace/cpp`:
+Setelah itu kembali ke `~/Workspace/cpp`:
 
 ```bash
 cd ../../..

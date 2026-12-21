@@ -10,6 +10,8 @@ before the loop, what to do inside it, and what to print after it.
 
 ## Count, sum, largest, search
 
+From `exercises/11/01-patterns.cpp`:
+
 ```cpp
 std::string digits = "4092716";
 
@@ -28,6 +30,8 @@ for (char digit : digits) {
         has_seven = true;
     }
 }
+std::cout << count << " digits, sum " << sum << ", largest " << largest << "\n";
+std::cout << std::boolalpha << "has a 7: " << has_seven << "\n";
 ```
 
     7 digits, sum 29, largest 9
@@ -74,7 +78,8 @@ cannot, because the same loop also counts.
 ### Where the largest starts
 
 The largest pattern starts with the first value, not with 0. With 0 it
-looks fine for most tests, and is wrong when every value is negative:
+looks fine for most tests, and is wrong when every value is negative. From
+`exercises/11/06-largest-from-zero.cpp`:
 
 ```cpp
 int largest = 0;
@@ -107,6 +112,7 @@ avoids that, because the first value is always a real candidate.
 
 When the values are read one by one, there is no first value before
 the loop. Then use the count: the first number read is always taken.
+From `exercises/11/05-min-max.cpp`:
 
 ```cpp
 while (std::cin >> number) {
@@ -162,7 +168,7 @@ The average uses `static_cast<double>` from Chapter 6. Without it,
 
 When a loop does nothing but search, it can stop at the first match.
 To use the position afterwards, keep it in a variable created before
-the loop:
+the loop. From `exercises/11/07-first-space.cpp`:
 
 ```cpp
 std::string text;
@@ -221,7 +227,8 @@ space".
 ## Building a string
 
 A string can grow inside a loop, one character at a time. This is the
-sum pattern with text: start with an empty string, add with `+=`.
+sum pattern with text: start with an empty string, add with `+=`. From
+`exercises/11/08-build-string.cpp`:
 
 ```cpp
 std::string text = "Hello, World 2024";
@@ -254,7 +261,8 @@ character.
 ## Separators
 
 Printing a list with a comma between the values looks simple, but the
-obvious loop leaves a comma after the last value:
+obvious loop leaves a comma after the last value. From
+`exercises/11/09-separators.cpp`:
 
 ```cpp
 for (int i = 1; i <= 5; ++i) {
@@ -282,7 +290,7 @@ with any separator: a space, ` | `, or a newline.
 ## A loop inside a loop
 
 A table has rows and columns. One loop handles the rows, and inside it
-another handles the columns:
+another handles the columns. From `exercises/11/02-grid.cpp`:
 
 ```cpp
 for (int row = 1; row <= 4; ++row) {
@@ -315,7 +323,8 @@ The inner variable changes fastest, like the last digit of a counter.
 `{:>4}` from Chapter 8 makes every number four characters wide, so the
 columns line up.
 
-The inner loop may use the outer variable in its condition:
+The inner loop may use the outer variable in its condition. From
+`exercises/11/03-triangle.cpp`:
 
 ```cpp
 for (int row = 1; row <= 4; ++row) {
@@ -341,7 +350,7 @@ loops multiply, which is worth remembering when the numbers get large.
 
 `break` inside nested loops leaves only the innermost one. The outer
 loop then simply continues with its next round. To stop both, let the
-outer condition check a flag:
+outer condition check a flag. From `exercises/11/10-leave-both.cpp`:
 
 ```cpp
 bool found = false;
@@ -361,8 +370,9 @@ for (int row = 1; row <= 9 && !found; ++row) {
 The `break` ends the inner loop. Then the outer loop runs `++row` and
 checks its condition, `!found` is false, and it stops too. Without
 `&& !found`, the program would also print `4 x 6`, `6 x 4` and `8 x 3`.
-Chapter 12 shows a cleaner way: put the loops in a function and leave
-it with `return`.
+In Chapter 12 you will see that `return` leaves a function at once,
+from any depth of loops. With the loops in a function, that is a second
+way to stop both.
 
 ## Random numbers
 
@@ -450,7 +460,8 @@ still the same on every run.
 
 ### Creating the generator in the loop
 
-Here the generator is created inside the loop, with a fixed seed:
+Here the generator is created inside the loop, with a fixed seed. From
+`exercises/11/12-generator-in-loop.cpp`:
 
 ```cpp
 for (int i = 0; i < 10; ++i) {

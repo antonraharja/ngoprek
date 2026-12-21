@@ -637,7 +637,7 @@ folder. `file_size` memberikan ukurannya dalam byte. `scores.txt` punya
 ::: warn
 `std::filesystem::remove` menghapus file untuk selamanya. Tidak ada
 tempat sampah. Uji program seperti itu pada salinan datamu, atau di
-folder yang dibuat khusus untuk pengujian.
+folder yang dibuat khusus untuk test.
 :::
 
 ## Kesalahan umum

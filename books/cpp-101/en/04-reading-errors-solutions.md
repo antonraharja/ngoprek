@@ -69,8 +69,8 @@ the last one points at a line with nothing wrong on it.
 2. `std:cout` has one colon. It needs two.
 3. The closing `}` of `main` is missing at the end of the file.
 
-Compiling the original file gives errors for all three mistakes, plus a
-note and a warning:
+Compiling the original file gives errors for all three mistakes, plus
+two notes and a warning:
 
     exercises/04/homework/02-fix-three.cpp: In function ‘int main()’:
     exercises/04/homework/02-fix-three.cpp:10:29: error: expected ‘;’ before ‘std’
@@ -101,7 +101,7 @@ After the first fix, the missing `;`, the file is
 `exercises/04/homework/solutions/02-fix-three-after-1.cpp`, and the
 first message is about `cout`. The list below is shortened to that
 message; g++ still prints the note about `<iostream>`, the brace error
-and the label warning after it:
+with its note and the label warning after it:
 
     exercises/04/homework/solutions/02-fix-three-after-1.cpp: In function ‘int main()’:
     exercises/04/homework/solutions/02-fix-three-after-1.cpp:12:9: error: ‘cout’ was not declared in this scope; did you mean ‘std::cout’?

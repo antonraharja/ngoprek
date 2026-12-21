@@ -299,7 +299,10 @@ The function that does this is the **move constructor**,
 `Name` stands for the name of the class. The `&&` means "a reference
 to something that may be taken apart". You will
 rarely write these yourself. The standard library types have them, and
-the compiler writes them for your classes by moving each member.
+the compiler writes them for your classes by moving each member. When
+you do write a move constructor, mark it `noexcept`, a promise that it
+cannot fail: `Name(Name&&) noexcept`. The Detail section below shows
+why a vector cares about that promise.
 
 ### Why temporaries are moved without asking
 

@@ -318,6 +318,20 @@ Di `winner`, `const auto& [a, b, c]` membongkar setiap garis menjadi
 tiga posisinya. Untuk papan di atas, garis `{0, 4, 8}` berisi `X`, `X`,
 dan `X`, jadi `winner` mengembalikan `'X'`.
 
+`lines` adalah `std::array` berisi delapan `std::array<int, 3>`, dan
+diawali dua kurung kurawal. `std::array` adalah struct dengan array
+biasa di dalamnya, jadi pasangan kurung kurawal terluar untuk
+`std::array`-nya dan pasangan kedua untuk array di dalamnya. Setiap
+`{0, 1, 2}` lalu menjadi satu garis. Dengan satu pasangan saja,
+compiler menganggap `{0, 1, 2}` sebagai seluruh array di dalamnya, dan
+garis berikutnya tidak muat. Ini error-nya dengan satu pasangan di
+`exercises/18/homework/solutions/04-tic-tac-toe.cpp`:
+
+    exercises/18/homework/solutions/04-tic-tac-toe.cpp: In member function ‘char Board::winner() const’:
+    exercises/18/homework/solutions/04-tic-tac-toe.cpp:30:9: error: too many initializers for ‘const std::array<std::array<int, 3>, 8>’
+       30 |         };
+          |         ^
+
 Class ini menjaga dua aturan: papannya selalu punya sembilan kotak, dan
 kotak yang sudah terisi tetap terisi. `place` adalah satu-satunya fungsi
 yang mengubah `cells_`, dan ia menolak kedua jenis langkah yang salah.

@@ -238,6 +238,7 @@ std::string trimmed(std::string_view text) {
 
   Output:
 
+      [hello there]
       /usr/include/c++/15/string_view:260: ... Assertion '__pos < this->_M_len' failed.
       Aborted (core dumped)
 

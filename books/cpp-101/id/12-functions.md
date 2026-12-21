@@ -386,7 +386,7 @@ mana pun di program itu bisa jadi pelaku yang menulisnya. Pakai hanya
 *konstanta* global, seperti `max_health` di sini. Konstanta tidak bisa
 ditulis, jadi tidak ada yang perlu dicari.
 
-## Satu yang berguna
+## Fungsi yang berguna
 
 Pemeriksaan input dari Bab 10 cocok dijadikan fungsi:
 
@@ -679,8 +679,8 @@ dengan dua nilai.
 
 Buka `exercises/12/homework/02-repeat.cpp`. Program ini mencetak tiga
 tombol dengan sembilan pernyataan. Tulis fungsi `print_button(label)`
-dan panggil tiga kali. Output-nya harus tetap hampir sama, dengan setiap
-label di tengah.
+dan panggil tiga kali. Output-nya harus tetap sama, dengan setiap label
+di tengah.
 
 ### Soal 3 — Palindrom
 

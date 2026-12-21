@@ -4,7 +4,9 @@
 // Run:     ./descending
 
 #include <algorithm>
+#include <functional>
 #include <iostream>
+#include <ranges>
 #include <vector>
 
 int main() {

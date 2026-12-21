@@ -2,7 +2,7 @@
 // ends. It compiles with a warning, on purpose. Do not run it.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o backwards-wrong exercises/10/09-backwards-wrong.cpp
-// Run:     ./backwards-wrong
+// Run:     (do not run it, the loop does not end)
 
 #include <cstddef>
 #include <iostream>

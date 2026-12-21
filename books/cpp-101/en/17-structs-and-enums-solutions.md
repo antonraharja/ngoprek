@@ -68,7 +68,7 @@ decided once, where the rectangle is created.
   copy costs almost nothing, but `const Rectangle&` is the habit to
   build for structs, because most structs are larger.
 - Forgetting the semicolon after the struct. The error points at the
-  line after the `}`, so look one line up.
+  `}` line, just after the brace, where the `;` belongs.
 
 ## Problem 2 — Weekday
 
@@ -288,5 +288,8 @@ need `break`, because every case ends with `return`.
 
 - Drawing five random cards in place of shuffling. Then the same card
   can appear twice.
-- A rank loop from 0 to 12, or from 1 while `rank < 13`. Count the deck
-  with `deck.size()` once; it must be 52.
+- A rank loop from 0 to 12, or from 1 while `rank < 13`. The second
+  gives 48 cards, which `deck.size()` shows. The first still gives 52,
+  with a `0 of clubs` and no king, so the count cannot catch it. Before
+  shuffling, print the first and the last card once: they must be
+  `ace of clubs` and `king of spades`.

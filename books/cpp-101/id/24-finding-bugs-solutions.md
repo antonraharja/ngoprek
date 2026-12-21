@@ -155,7 +155,8 @@ disimpan hanya satu kali.
 
 ## Soal 3 — Leak
 
-Akhir laporannya menyebutkan berapa banyak yang hilang:
+Akhir laporannya menyebutkan berapa banyak yang hilang. `tail -1` adalah
+kebalikan `head -1`: hanya baris terakhir yang ditampilkan.
 
 ```bash
 g++ -std=c++20 -g -fsanitize=address,undefined -o leak exercises/24/homework/03-leak.cpp

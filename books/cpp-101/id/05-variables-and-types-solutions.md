@@ -49,6 +49,8 @@ dicetak sebagai `false`, bukan `0`.
       exercises/05/14-char-quotes-error.cpp:10:17: error: invalid conversion from ‘const char*’ to ‘char’ [-fpermissive]
          10 |     char seat = "C";
             |                 ^~~
+            |                 |
+            |                 const char*
 
   `"C"` adalah teks dalam tanda kutip, yang tipe dasarnya `const char*`,
   seperti di contoh `auto` di bab ini. `char` menyimpan satu kode
@@ -76,6 +78,8 @@ hanya dengan dua variabel:
 left = right;
 right = left;
 ```
+
+Output:
 
     left: coffee, right: coffee
 

@@ -483,7 +483,8 @@ program, and compare. "It printed a number" is not a test. "It printed
 ### Problem 1 — Fix one
 
 Compile `exercises/04/homework/01-fix-one.cpp`. It has one mistake. Read
-the first error, fix it, and run the program.
+the first message (here a warning, followed by an error with the same
+text), fix the mistake, and run the program.
 
 ### Problem 2 — Fix three
 

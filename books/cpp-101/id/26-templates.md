@@ -124,6 +124,7 @@ Argumen pertama mengatakan `T` adalah `int`, argumen kedua mengatakan
     exercises/26/06-deduction-error.cpp:10:3: note: template argument deduction/substitution failed:
     exercises/26/06-deduction-error.cpp:15:24: note:   deduced conflicting types for parameter ‘const T’ (‘int’ and ‘double’)
        15 |     std::cout << larger(3, 2.5) << "\n";
+          |                  ~~~~~~^~~~~~~~
 
 Baca dari atas. "No matching function" menyebutkan panggilannya.
 Kandidatnya adalah template-mu. Catatan terakhir memberi alasannya: tipe
@@ -185,6 +186,7 @@ int main() {
 
     terminate called after throwing an instance of 'std::logic_error'
       what():  basic_string: construction from null is not valid
+    Aborted (core dumped)
 
 Kode ini berhasil di-compile tanpa warning. `T total = 0;` menjadi
 `std::string total = 0;`, dan C++20 mengizinkan baris itu, karena `0`
@@ -499,7 +501,8 @@ Aturan pertama itu pasti pernah mengejutkan semua orang.
 `largest.cpp`.
 
 ```bash
-(cd exercises/26/template-in-cpp && g++ -std=c++20 -Wall -Wextra -pedantic -o largest main.cpp largest.cpp)
+cd exercises/26/template-in-cpp
+g++ -std=c++20 -Wall -Wextra -pedantic -o largest main.cpp largest.cpp
 ```
 
 Output:
@@ -507,6 +510,10 @@ Output:
     /usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/ccXXXXXX.o: in function `main':
     main.cpp:(.text+0x4d): undefined reference to `int largest<int>(std::vector<int, std::allocator<int> > const&)'
     collect2: error: ld returned 1 exit status
+
+```bash
+cd ../../..
+```
 
 Kedua file berhasil di-compile. Linker-nya yang gagal. Ikuti apa yang
 terjadi:

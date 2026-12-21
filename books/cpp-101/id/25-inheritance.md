@@ -69,6 +69,7 @@ Compiler menegakkan aturan "tidak bisa dibuat" itu.
           |       ^~~~~
     exercises/25/04-abstract-error.cpp:12:20: note:     ‘virtual double Shape::area() const’
        12 |     virtual double area() const = 0;
+          |                    ^~~~
 
 Baris pertama mengatakan apa yang salah, dan catatan di bawahnya
 mengatakan alasannya: `area` masih pure di `Shape`. Pesan yang sama
@@ -99,9 +100,17 @@ dan kamu bisa membuat lingkaran.
 `override` memberi tahu compiler bahwa kamu bermaksud mengganti sebuah
 fungsi virtual. Kalau nama atau tipenya tidak cocok, kamu mendapat
 error. Selalu tulis `override`. Berikut nama yang salah ketik, di
-`exercises/25/05-override-typo.cpp`:
+`exercises/25/05-override-typo.cpp`. `Shape` di file ini tidak
+abstract: `area` punya versi yang mengembalikan 0, jadi class tanpa
+`area` sendiri tetap bisa dibuat:
 
 ```cpp
+class Shape {
+public:
+    virtual ~Shape() = default;
+    virtual double area() const { return 0; }
+};
+
 class Square : public Shape {
 public:
     double aera() const override { return 4; }
@@ -234,7 +243,7 @@ semua.
 
 Dengan base class yang tidak abstract, menyalin ke object base class
 berhasil di-compile, dan itu jebakan. `exercises/25/07-slicing.cpp`
-memberikan seekor naga dengan dua cara:
+mengirim sebuah `Dragon` ke fungsi dengan dua cara:
 
 ```cpp
 void by_reference(const Monster& monster) {

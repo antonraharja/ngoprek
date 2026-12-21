@@ -84,9 +84,10 @@ Output:
     Unknown command: list
     > quit
 
-Di starter, `main` masih membaca sendiri nama dan skor untuk `add`.
-Memindahkannya ke fungsi untuk `add`, supaya `main` hanya membaca
-perintahnya, adalah bagian dari tugasmu.
+Di starter, `main` masih membaca sendiri nama dan nilai untuk `add`.
+Kamu boleh membiarkannya di sana, atau memindahkannya ke fungsi untuk
+`add` supaya `main` hanya membaca perintahnya. Bagian Petunjuk
+membandingkan keduanya.
 
 Coba `finished.cpp` hanya setelah versimu sendiri bekerja, atau kalau
 kamu macet di satu langkah. Bandingkan keduanya sesudahnya: ada lebih

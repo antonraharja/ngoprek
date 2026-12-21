@@ -73,7 +73,7 @@ int percent = correct * 100 / questions;
 | `1700 / questions` | 85 |
 
 Ini berhasil karena 1700 habis dibagi 20. Dengan 17 dari 30, jawaban
-tepatnya 56,67, dan versi `int` mencetak 56: desimalnya tetap dipotong,
+tepatnya 56.67, dan versi `int` mencetak 56: desimalnya tetap dipotong,
 tetapi di akhir, tempat desimal itu paling sedikit berpengaruh.
 
 **Percobaan yang salah.** Perbaikan yang terpikir pertama adalah
@@ -82,6 +82,8 @@ menjadikan hasilnya `double`. Dari `exercises/06/13-percent-double.cpp`:
 ```cpp
 double percent = correct / questions * 100;
 ```
+
+Output:
 
     0%
 
@@ -127,7 +129,6 @@ code /= 10;
 std::cout << code % 10 << "\n";
 code /= 10;
 std::cout << code % 10 << "\n";
-return 0;
 ```
 
 Dua baris yang sama muncul berulang kali. Bab 10 memperkenalkan loop,
@@ -197,13 +198,16 @@ std::cout << "20000: " << change / 20000 << "\n";
 std::cout << "10000: " << change / 10000 << "\n";
 ```
 
+Output:
+
     50000: 1
     20000: 4
     10000: 8
 
 Setiap baris menjawab "berapa lembar uang ini yang muat di 87500?", dan
 itu pertanyaan yang berbeda. Pelanggannya akan mendapat 1 + 4 + 8
-lembar, jauh lebih banyak dari 87500. `%=` setelah setiap baris itulah
+lembar senilai 50000 + 80000 + 80000 = 210000, jauh lebih banyak dari
+87500. `%=` setelah setiap baris itulah
 yang membuat baris berikutnya bekerja dengan jumlah yang masih harus
 dibayar.
 

@@ -486,7 +486,8 @@ int main() {
 
 - `static_cast<int>(level)` gives the number. An `enum class` never
   turns into a number by itself, so `level + 1` does not compile. The
-  error is shown below the list.
+  error is shown below the list, for the same mistake with a `Day`
+  (`day + 1`).
 - `static_cast<Level>(2)` goes the other way. The compiler trusts you
   here: `static_cast<Level>(3)` also compiles, and gives a `Level` that
   is none of the listed values. This is the case the last `return`

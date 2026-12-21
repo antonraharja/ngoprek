@@ -61,8 +61,9 @@ di baris kedua.
 - `2 * width + height` tanpa tanda kurung. Untuk 4.5 dan 2 hasilnya 11,
   bukan 13, karena `*` dikerjakan sebelum `+`.
 - Menghitung sebelum membaca: `double area = width * height;` di atas
-  baris-baris `>>` memakai nilai awalnya, 0 dan 0. Assignment menghitung
-  sekali, pada saat itu, seperti yang ditunjukkan Bab 5.
+  baris-baris `>>` memakai nilai awalnya, 0 dan 0. Nilai awal `area`
+  dihitung sekali, pada saat itu, dan tidak mengikuti perubahan `width`
+  dan `height` sesudahnya, seperti yang ditunjukkan Bab 5.
 
 ## Soal 2 — Pertanyaan yang terlewat
 
@@ -254,7 +255,11 @@ operatornya dikerjakan dari kiri ke kanan: `celsius * 9` adalah
   pembagian bilangan bulat dan hasilnya 1. `celsius * 9 / 5` aman,
   karena `celsius * 9` sudah berupa `double`.
 - Membaca suhunya ke dalam `int`. Lalu `31.5` berhenti di titik, seperti
-  di Soal 1, dan hasilnya untuk 31 derajat.
+  di Soal 1, dan `celsius` bernilai 31. `celsius * 9 / 5` sekarang
+  adalah pembagian dua `int`: 279 / 5 hasilnya 55, jadi Fahrenheit
+  menjadi 87.0, bukan 87.8 yang seharusnya untuk 31 derajat. (Baris
+  Celsius juga perlu pola baru, karena `.1f` tidak bisa di-compile untuk
+  `int`.)
 - `{:>8.1}` tanpa `f`. Artinya satu digit *penting* (significant digit),
   jadi 31.5 ditampilkan sebagai `3e+01`. Dengan dua digit, kesalahan ini
   lebih tersembunyi. Dari `exercises/08/11-receipt-no-f.cpp`, yang

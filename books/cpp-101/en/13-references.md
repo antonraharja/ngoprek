@@ -260,7 +260,7 @@ never free, and in a loop it adds up. The `const&` costs the same no
 matter how long the text is.
 
 Prefer returning a result over changing a parameter. `score =
-add_bonus(score, 50);` shows the change in the calling line.
+with_bonus(score, 50);` shows the change in the calling line.
 `add_bonus(score, 50);` hides it.
 
 ```cpp
@@ -360,15 +360,15 @@ the characters, and adding the `!` does not affect `line`.
 `find` on a view returns `std::string_view::npos` when it finds
 nothing, the same idea as `std::string::npos` in Chapter 7.
 
-It does not own the text. Use it for parameters. Do not keep one after
-the string it looks at is gone. The end of the next section shows what
+A `std::string_view` does not own the text. Use it for parameters. Do
+not keep one after the string it looks at is gone. The end of the next section shows what
 happens then.
 
 | You want to | Use |
 |---|---|
 | read a text in a function | `std::string_view` or `const std::string&` |
 | change the caller's text | `std::string&` |
-| keep a text, in a variable or a container | `std::string` |
+| keep a text for later | `std::string` |
 | return a new text | `std::string` |
 
 ## A reference that outlives its variable
@@ -414,9 +414,12 @@ directly in the place where the caller wants it.
 
 Returning a reference is fine when the variable lives longer than the
 call. A function that receives a reference and returns that same
-reference is safe, because the caller's variable still exists. A
-function that returns a reference to its own local variable is never
-safe.
+reference is safe when the caller passed a variable, because that
+variable still exists. A `const&` parameter also accepts a temporary
+value, such as `"hello"` or the result of another function. That value
+is destroyed at the end of the line, so the returned reference must not
+be kept. A function that returns a reference to its own local variable
+is never safe.
 
 The same problem exists for `std::string_view`, and here the compiler
 does not warn. A view of a string that has been destroyed is a

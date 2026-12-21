@@ -5,6 +5,45 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.6] - 2026-12-21
+
+### Fixed
+
+- Chapter 29: `touch greeting.cpp` before `cmake --build build --verbose`,
+  so the verbose build prints the compiler lines shown.
+- Wrong claims: the `int` temperature (Fahrenheit 87.0) in Chapter 8
+  solutions, the `X` input of the tic-tac-toe check in Chapter 9
+  solutions, six halvings in the Number Guess project, `with_bonus` in
+  Chapter 13, the lifetime of a `for` header variable in Chapter 21,
+  `std::expected` needing C++23 in Chapter 27.
+- Crash outputs in Chapter 13 and 14 solutions show the line printed
+  before the assertion.
+- Chapter 17 solutions: the missing-semicolon error points at the `}`
+  line; the card deck check also looks at the first and last card.
+- Chapter 22: the Try this checks both pointers. Chapter 25: the `Square`
+  snippet shows the `Shape` it overrides.
+- Expense Tracker: `is_date` rejects a negative year, with a test.
+- Compiler messages cut short are shown in full or marked as shortened;
+  `-o` names match the file headers.
+
+### Added
+
+- Explanations at first use: `cp`, `grep`, a bit, `if` with a variable
+  declaration, `2>&1` and `grep -E`, `make_unique` on a struct without a
+  constructor, nested `std::array`, `add_compile_options`.
+- Chapter 2: pasting in the Windows 10 console, `wsl --set-default` for
+  Ubuntu 24.04, the Ubuntu 22.04 steps inside their list item.
+- Chapter 20: a reading guide.
+- Worked examples in Chapters 9 to 11 name their exercise file.
+
+### Changed
+
+- Missing `#include` lines in homework starters and examples
+  (`<format>`, `<ranges>`, `<functional>`).
+- `at` is `at_sign` in Chapters 7 and 9.
+- Chapters 26 and 29 solutions: `cd` steps in place of a subshell.
+- Indonesian wording and terms across the book.
+
 ## [1.1.5] - 2026-12-21
 
 ### Changed

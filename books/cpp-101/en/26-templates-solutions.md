@@ -64,6 +64,7 @@ of the original `main`:
     exercises/26/homework/solutions/01-largest-wrong.cpp:11:3: note: template argument deduction/substitution failed:
     exercises/26/homework/solutions/01-largest-wrong.cpp:22:25: note:   couldn’t deduce template parameter ‘T’
        22 |     std::cout << largest({4, 9, 2}) << "\n";
+          |                  ~~~~~~~^~~~~~~~~~~
 
 "Couldn't deduce template parameter `T`": the braces are not a vector
 yet. They could become a vector, but only once `T` is known, and `T`
@@ -121,16 +122,16 @@ Trace `print_all` for `{1, 2, 3}`:
 - A comma after every element. That is the first idea most people
   write, in `exercises/26/homework/solutions/02-print-all-wrong.cpp`:
 
-```cpp
-for (const auto& value : values) {
-    std::cout << value << ", ";
-}
-```
+  ```cpp
+  for (const auto& value : values) {
+      std::cout << value << ", ";
+  }
+  ```
 
-    [1, 2, 3, ]
-    []
+      [1, 2, 3, ]
+      []
 
-The empty vector is right by luck. The other one has a comma too many.
+  The empty vector is right by luck. The other one has a comma too many.
 
 - Calling it with a `std::map`. A map is a range, so the concept lets it
   through, but its elements are pairs of key and value, and `<<` cannot
@@ -138,31 +139,31 @@ The empty vector is right by luck. The other one has a comma too many.
   shows how long such a message is. It is counted here, not printed.
   The number depends on the version of g++:
 
-```bash
-g++ -std=c++20 -Wall -Wextra -pedantic -o print-map exercises/26/homework/solutions/02-print-all-map-wrong.cpp 2>&1 | wc -l
-```
+  ```bash
+  g++ -std=c++20 -Wall -Wextra -pedantic -o print-all-map-wrong exercises/26/homework/solutions/02-print-all-map-wrong.cpp 2>&1 | wc -l
+  ```
 
-Output:
+  Output:
 
-```text
-352
-```
+  ```text
+  352
+  ```
 
-The first lines are all you need:
+  The first lines are all you need:
 
-    exercises/26/homework/solutions/02-print-all-map-wrong.cpp: In instantiation of ‘void print_all(const auto:10&) [with auto:10 = std::map<std::__cxx11::basic_string<char>, int>]’:
-    exercises/26/homework/solutions/02-print-all-map-wrong.cpp:28:14:   required from here
-       28 |     print_all(ages);
-          |     ~~~~~~~~~^~~~~~
-    exercises/26/homework/solutions/02-print-all-map-wrong.cpp:20:19: error: no match for ‘operator<<’ (operand types are ‘std::ostream’ {aka ‘std::basic_ostream<char>’} and ‘const std::pair<const std::__cxx11::basic_string<char>, int>’)
-       20 |         std::cout << value;
+      exercises/26/homework/solutions/02-print-all-map-wrong.cpp: In instantiation of ‘void print_all(const auto:10&) [with auto:10 = std::map<std::__cxx11::basic_string<char>, int>]’:
+      exercises/26/homework/solutions/02-print-all-map-wrong.cpp:28:14:   required from here
+         28 |     print_all(ages);
+            |     ~~~~~~~~~^~~~~~
+      exercises/26/homework/solutions/02-print-all-map-wrong.cpp:20:19: error: no match for ‘operator<<’ (operand types are ‘std::ostream’ {aka ‘std::basic_ostream<char>’} and ‘const std::pair<const std::__cxx11::basic_string<char>, int>’)
+         20 |         std::cout << value;
 
-"In instantiation of" with `auto:10 = std::map<...>` says which type
-was filled in. "Required from here" is your call. The error is "no
-match for `operator<<`" with a `std::pair` on the right. The remaining
-lines list every `<<` that the compiler tried, and none of them is
-useful. To print a map, loop over it with `const auto& [key, value]`
-as in Chapter 15, or write a separate `print_all` for maps.
+  "In instantiation of" with `auto:10 = std::map<...>` says which type
+  was filled in. "Required from here" is your call. The error is "no
+  match for `operator<<`" with a `std::pair` on the right. The remaining
+  lines list every `<<` that the compiler tried, and none of them is
+  useful. To print a map, loop over it with `const auto& [key, value]`
+  as in Chapter 15, or write a separate `print_all` for maps.
 
 ## Problem 3 — Queue
 
@@ -196,9 +197,10 @@ private:
     Keiko
     Arif
 
-The difference with the stack is one word: `front` in place of `back`.
-Removing the first element of a vector would move all the others.
-`std::deque` does not have that problem.
+Compared with the stack, `pop` uses `front` and `pop_front` in place of
+`back` and `pop_back`, the elements are in a `std::deque` in place of a
+vector, and `size` is new. Removing the first element of a vector would
+move all the others. `std::deque` does not have that problem.
 
 How large is the difference? A vector keeps its elements side by side,
 starting at the first place. `values_.erase(values_.begin())` must move
@@ -234,9 +236,10 @@ class around a `std::deque`.
 ## Challenge — Grid
 
 **How to think about it.** The position in the vector is
-`row * columns + column`, as on the tic-tac-toe board. Put it in one
-private function. `at` exists twice: the `const` version is for a grid
-that may only be read, which `operator<<` needs.
+`row * columns + column`, as `row * 3 + column` on the tic-tac-toe board
+of Chapter 18. Put it in one private function. `at` exists twice: the
+`const` version is for a grid that may only be read, which `operator<<`
+needs.
 
 Picture a grid of 2 rows and 4 columns, stored row after row in one
 vector of 8 cells:

@@ -120,6 +120,7 @@ does not pick one for you. `exercises/26/06-deduction-error.cpp`:
     exercises/26/06-deduction-error.cpp:10:3: note: template argument deduction/substitution failed:
     exercises/26/06-deduction-error.cpp:15:24: note:   deduced conflicting types for parameter ‘const T’ (‘int’ and ‘double’)
        15 |     std::cout << larger(3, 2.5) << "\n";
+          |                  ~~~~~~^~~~~~~~
 
 Read it from the top. "No matching function" names the call. The
 candidate is your template. The last note gives the reason: conflicting
@@ -178,6 +179,7 @@ int main() {
 
     terminate called after throwing an instance of 'std::logic_error'
       what():  basic_string: construction from null is not valid
+    Aborted (core dumped)
 
 It compiles without a warning. `T total = 0;` becomes
 `std::string total = 0;`, and C++20 allows that line, because `0` can
@@ -480,7 +482,8 @@ splits a template the way Chapter 20 splits a normal function: the
 declaration in `largest.h`, the body in `largest.cpp`.
 
 ```bash
-(cd exercises/26/template-in-cpp && g++ -std=c++20 -Wall -Wextra -pedantic -o largest main.cpp largest.cpp)
+cd exercises/26/template-in-cpp
+g++ -std=c++20 -Wall -Wextra -pedantic -o largest main.cpp largest.cpp
 ```
 
 Output:
@@ -488,6 +491,10 @@ Output:
     /usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/ccXXXXXX.o: in function `main':
     main.cpp:(.text+0x4d): undefined reference to `int largest<int>(std::vector<int, std::allocator<int> > const&)'
     collect2: error: ld returned 1 exit status
+
+```bash
+cd ../../..
+```
 
 Both files compile. The linker fails. Follow what happens:
 

@@ -1,7 +1,8 @@
 # 16. Algorithms and lambdas
 
-You can now write loops that sort, search and count. The standard
-library already has them, tested and fast, in `<algorithm>`.
+You can now write loops that search, count and find the largest value.
+The standard library already has them, and sorting too, tested and
+fast, in `<algorithm>`.
 
 An **algorithm** here means a ready-made function that does a common
 job on a whole range of elements: a vector, an array, a string. Using
@@ -103,8 +104,9 @@ std::cout << "\n";
 
 Digits come before capital letters, and capital letters before small
 letters. So `"10"` comes before `"9"`, and `Zebra` before `apple`. The
-second sort passes `std::ranges::greater()`, a ready-made comparison
-that means "larger first", and the order is reversed.
+second sort passes `std::ranges::greater()` from `<functional>`, a
+ready-made comparison that means "larger first", and the order is
+reversed.
 
 ### The start value of accumulate
 

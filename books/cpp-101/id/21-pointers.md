@@ -91,7 +91,8 @@ Jalankan `exercises/21/04-addresses.cpp` dua atau tiga kali.
 Alamat-alamatnya berubah. Linux menaruh program di tempat yang berbeda
 setiap kali dijalankan, supaya penyerang tidak bisa menebak letak
 sesuatu. Jarak antara `score` dan `pointer` tetap sama. Jangan pernah
-menyimpan alamat ke dalam file untuk dipakai di run berikutnya.
+menyimpan alamat ke dalam file untuk dipakai saat program dijalankan
+lagi.
 :::
 
 ::: warn
@@ -219,6 +220,12 @@ for (const std::string name : {"Arif", "Sari"}) {
 diperlukan dalam bentuk panjangnya, karena `.` mengikat lebih kuat
 daripada `*`. Di dalam kondisi, pointer dianggap `true` kalau isinya
 bukan `nullptr`.
+
+`if` itu mendeklarasikan `player` di dalam kondisinya. Ini bentuk yang
+lebih pendek dari `if (auto at = email.find('@'); at != std::string::npos)`
+di Bab 9: tanpa `;` dan tanpa pengujian terpisah, variabel baru itu
+sendiri yang menjadi kondisinya. Seperti di Bab 9, `player` hanya ada di
+dalam `if` dan `else`-nya.
 
 `find_player` mengembalikan alamat elemen di dalam vector, bukan alamat
 sebuah copy. Itulah sebabnya loop-nya memakai `Player& player`. Mengubah
@@ -396,7 +403,8 @@ pemanggilan.
 | Jenis object | Masa hidup dimulai | Masa hidup berakhir |
 |---|---|---|
 | variabel lokal | di definisinya | di kurung kurawal penutup bloknya |
-| variabel loop atau variabel di isi loop | setiap putaran | akhir putaran itu |
+| variabel di isi loop, atau variabel range-based `for` | setiap putaran | akhir putaran itu |
+| variabel yang dideklarasikan di dalam kurung `for (int i = 0; ...)` | sebelum putaran pertama | saat loop selesai |
 | parameter fungsi | saat fungsi dipanggil | saat fungsi selesai |
 | elemen vector | saat ditambahkan | saat dihapus, atau saat vector-nya berakhir |
 | object sementara, seperti `std::string("a") + "b"` | di tempat ia dibuat | akhir seluruh statement |

@@ -10,6 +10,8 @@ rounds can depend on the data.
 
 ## while
 
+From `exercises/10/01-while.cpp`:
+
 ```cpp
 int count = 3;
 while (count > 0) {
@@ -55,7 +57,7 @@ whose condition never becomes false, and press Ctrl + C.
 ## for
 
 Counting loops have a start, a condition and a step. `for` puts all
-three on one line:
+three on one line. From `exercises/10/02-for.cpp`:
 
 ```cpp
 for (int i = 1; i <= 5; ++i) {
@@ -232,7 +234,7 @@ largest value the type can hold, about 18 billion billion, and the loop
 goes on with a position far outside the string. Do not run this one.
 
 The fix is to let `i` run from the size down to 1, and use `i - 1` as
-the position:
+the position. From `exercises/10/10-backwards.cpp`:
 
 ```cpp
 std::string word = "stressed";
@@ -258,7 +260,8 @@ std::cout << "\n";
 
 A `while` loop checks its condition before each round. There is also
 `do { ... } while (condition);`, which checks the condition after each
-round, so the block runs at least once:
+round, so the block runs at least once. From
+`exercises/10/05-do-while.cpp`:
 
 ```cpp
 int count = 0;
@@ -304,6 +307,8 @@ loop starts? If yes, `for`. If no, `while`.
 - `break` leaves the loop immediately.
 - `continue` skips the rest of this round and goes to the next.
 
+From `exercises/10/06-break-continue.cpp`:
+
 ```cpp
 for (int i = 1; i <= 20; ++i) {
     if (i % 3 == 0) {
@@ -331,7 +336,7 @@ whether the condition at the top can say the same thing.
 ## Reading until the input ends
 
 `std::cin >> number` can be used as a condition. It is true when the
-read worked:
+read worked. From `exercises/10/03-sum-input.cpp`:
 
 ```cpp
 int sum = 0;
@@ -423,7 +428,7 @@ second time. The count is 4 for three numbers.
 ## Asking again
 
 This solves the problem from Chapter 8, where one wrong answer broke all
-later reads:
+later reads. From `exercises/10/04-ask-again.cpp`:
 
 ```cpp
 int level = 0;

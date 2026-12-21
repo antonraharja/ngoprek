@@ -9,7 +9,7 @@ attempts shown on this page are in `exercises/10/`, numbered from 13.
 what changes. Only the second number and the result do. That number is
 the loop variable.
 
-```
+```text
 7 x 1 = 7
 7 x 2 = 14
 ```
@@ -207,8 +207,12 @@ while (number != 1) {
     ++steps;
 }
 std::cout << "1\n";
-std::cout << steps << " steps, highest " << highest << "\n";
+std::string unit = steps == 1 ? "step" : "steps";
+std::cout << steps << " " << unit << ", highest " << highest << "\n";
 ```
+
+The conditional operator from Chapter 9 picks `step` when there is
+exactly one, so a start of 2 prints `1 step, highest 2`.
 
 Numbers below 1 never reach 1, so the solution rejects them first. 0
 stays 0 forever, and negative numbers end up in a cycle of their own.

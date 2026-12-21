@@ -62,6 +62,7 @@ The compiler enforces the "cannot create" rule.
           |       ^~~~~
     exercises/25/04-abstract-error.cpp:12:20: note:     ‘virtual double Shape::area() const’
        12 |     virtual double area() const = 0;
+          |                    ^~~~
 
 The first line says what is wrong, and the notes say why: `area` is
 still pure in `Shape`. The same message appears for a derived class
@@ -91,9 +92,17 @@ functions, so it is not abstract, and you can create circles.
 `override` tells the compiler that you mean to replace a virtual
 function. If the name or the types do not match, you get an error.
 Always write it. Here is a misspelled name, in
-`exercises/25/05-override-typo.cpp`:
+`exercises/25/05-override-typo.cpp`. Its `Shape` is not abstract:
+`area` has a version that returns 0, so a class without its own `area`
+can still be created:
 
 ```cpp
+class Shape {
+public:
+    virtual ~Shape() = default;
+    virtual double area() const { return 0; }
+};
+
 class Square : public Shape {
 public:
     double aera() const override { return 4; }

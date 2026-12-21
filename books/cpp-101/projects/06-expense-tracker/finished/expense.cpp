@@ -38,7 +38,8 @@ bool is_date(std::string_view text) {
     auto year = parse_number<int>(text.substr(0, 4));
     auto month = parse_number<unsigned>(text.substr(5, 2));
     auto day = parse_number<unsigned>(text.substr(8, 2));
-    if (!year || !month || !day) {
+    // from_chars reads a minus sign for an int, so "-026" would be year -26.
+    if (!year || *year < 0 || !month || !day) {
         return false;
     }
     std::chrono::year_month_day date{std::chrono::year{*year}, std::chrono::month{*month},

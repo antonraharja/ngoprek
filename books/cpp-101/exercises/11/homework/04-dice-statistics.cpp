@@ -4,6 +4,7 @@
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o dice-statistics exercises/11/homework/04-dice-statistics.cpp
 // Run:     ./dice-statistics
 
+#include <format>
 #include <iostream>
 #include <random>
 

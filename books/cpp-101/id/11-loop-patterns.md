@@ -11,6 +11,8 @@ di dalamnya, dan apa yang dicetak sesudahnya.
 
 ## Menghitung, menjumlah, terbesar, mencari
 
+Dari `exercises/11/01-patterns.cpp`:
+
 ```cpp
 std::string digits = "4092716";
 
@@ -29,6 +31,8 @@ for (char digit : digits) {
         has_seven = true;
     }
 }
+std::cout << count << " digits, sum " << sum << ", largest " << largest << "\n";
+std::cout << std::boolalpha << "has a 7: " << has_seven << "\n";
 ```
 
     7 digits, sum 29, largest 9
@@ -78,7 +82,7 @@ sini tidak bisa, karena loop yang sama juga menghitung.
 
 Pola terbesar dimulai dengan nilai pertama, bukan dengan 0. Dengan 0,
 hasilnya terlihat benar untuk kebanyakan tes, dan salah kalau semua
-nilainya negatif:
+nilainya negatif. Dari `exercises/11/06-largest-from-zero.cpp`:
 
 ```cpp
 int largest = 0;
@@ -112,7 +116,7 @@ pertama selalu merupakan kandidat yang sungguhan.
 
 Kalau nilainya dibaca satu per satu, tidak ada nilai pertama sebelum
 loop. Kalau begitu, pakai penghitungnya: angka pertama yang dibaca
-selalu diambil.
+selalu diambil. Dari `exercises/11/05-min-max.cpp`:
 
 ```cpp
 while (std::cin >> number) {
@@ -169,7 +173,8 @@ menghasilkan -5.
 
 Kalau sebuah loop tidak melakukan apa pun selain mencari, loop itu bisa
 berhenti di kecocokan pertama. Untuk memakai posisinya sesudah itu,
-simpan posisinya di variabel yang dibuat sebelum loop:
+simpan posisinya di variabel yang dibuat sebelum loop. Dari
+`exercises/11/07-first-space.cpp`:
 
 ```cpp
 std::string text;
@@ -230,7 +235,8 @@ seperti "digit pertama" atau "huruf pertama sesudah spasi".
 
 Sebuah string bisa tumbuh di dalam loop, satu karakter demi satu
 karakter. Ini adalah pola menjumlah untuk teks: mulai dengan string
-kosong, tambahkan dengan `+=`.
+kosong, tambahkan dengan `+=`. Dari
+`exercises/11/08-build-string.cpp`:
 
 ```cpp
 std::string text = "Hello, World 2024";
@@ -264,7 +270,7 @@ kembali menjadi karakter.
 
 Mencetak daftar dengan koma di antara nilai-nilainya kelihatannya
 mudah, tetapi loop yang paling jelas meninggalkan koma sesudah nilai
-terakhir:
+terakhir. Dari `exercises/11/09-separators.cpp`:
 
 ```cpp
 for (int i = 1; i <= 5; ++i) {
@@ -293,7 +299,7 @@ baru.
 ## Loop di dalam loop
 
 Tabel punya baris dan kolom. Satu loop menangani barisnya, dan di
-dalamnya loop lain menangani kolomnya:
+dalamnya loop lain menangani kolomnya. Dari `exercises/11/02-grid.cpp`:
 
 ```cpp
 for (int row = 1; row <= 4; ++row) {
@@ -326,7 +332,8 @@ Variabel loop dalam berubah paling cepat, seperti digit terakhir sebuah
 penghitung. `{:>4}` dari Bab 8 membuat setiap angka selebar empat
 karakter, jadi kolom-kolomnya rata.
 
-Loop dalam boleh memakai variabel loop luar di kondisinya:
+Loop dalam boleh memakai variabel loop luar di kondisinya. Dari
+`exercises/11/03-triangle.cpp`:
 
 ```cpp
 for (int row = 1; row <= 4; ++row) {
@@ -355,7 +362,7 @@ angkanya besar.
 `break` di dalam nested loop hanya keluar dari loop yang paling dalam.
 Loop luarnya lalu begitu saja lanjut ke putaran berikutnya. Untuk
 menghentikan keduanya, biarkan kondisi loop luar memeriksa sebuah
-penanda (flag):
+penanda (flag). Dari `exercises/11/10-leave-both.cpp`:
 
 ```cpp
 bool found = false;
@@ -375,8 +382,10 @@ for (int row = 1; row <= 9 && !found; ++row) {
 `break` mengakhiri loop dalam. Lalu loop luar menjalankan `++row` dan
 memeriksa kondisinya, `!found` bernilai salah, dan loop itu juga
 berhenti. Tanpa `&& !found`, program juga akan mencetak `4 x 6`,
-`6 x 4`, dan `8 x 3`. Bab 12 menunjukkan cara yang lebih rapi: taruh
-loop-loopnya di dalam fungsi dan keluar dengan `return`.
+`6 x 4`, dan `8 x 3`. Di Bab 12 kamu akan melihat
+bahwa `return` langsung keluar dari fungsi, sedalam apa pun loop-nya.
+Dengan loop-loopnya di dalam fungsi, itu cara kedua untuk menghentikan
+keduanya.
 
 ## Angka random
 
@@ -467,7 +476,8 @@ berbeda untuk seed yang sama, tetapi tetap sama setiap kali dijalankan.
 
 ### Membuat generator di dalam loop
 
-Di sini generatornya dibuat di dalam loop, dengan seed yang tetap:
+Di sini generatornya dibuat di dalam loop, dengan seed yang tetap. Dari
+`exercises/11/12-generator-in-loop.cpp`:
 
 ```cpp
 for (int i = 0; i < 10; ++i) {
@@ -482,7 +492,7 @@ for (int i = 0; i < 10; ++i) {
 Setiap putaran memulai generator baru di awal deretan yang sama, lalu
 mengambil angka pertamanya. Dengan `std::random_device` sebagai seed,
 angkanya akan berbeda, tetapi meminta seed ke sistem operasi di setiap
-putaran itu lambat, dan generator memang dibuat untuk dibuat sekali
+putaran itu lambat, dan generator memang dirancang untuk dibuat sekali
 lalu dipakai berkali-kali.
 
 ::: note

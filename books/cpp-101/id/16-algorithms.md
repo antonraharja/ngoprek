@@ -1,8 +1,8 @@
 # 16. Algoritma dan lambda
 
-Sekarang kamu bisa menulis loop yang mengurutkan, mencari, dan
-menghitung. Standard library sudah punya semuanya, teruji dan cepat, di
-`<algorithm>`.
+Sekarang kamu bisa menulis loop yang mencari, menghitung, dan menemukan
+nilai terbesar. Standard library sudah punya semuanya, juga pengurutan,
+teruji dan cepat, di `<algorithm>`.
 
 **Algoritma** di sini berarti fungsi siap pakai yang mengerjakan
 pekerjaan umum pada satu range elemen utuh: vector, array, string.
@@ -105,8 +105,9 @@ std::cout << "\n";
 
 Angka datang sebelum huruf besar, dan huruf besar sebelum huruf kecil.
 Jadi `"10"` datang sebelum `"9"`, dan `Zebra` sebelum `apple`.
-Pengurutan kedua memberikan `std::ranges::greater()`, perbandingan siap
-pakai yang berarti "yang lebih besar dulu", dan urutannya terbalik.
+Pengurutan kedua memberikan `std::ranges::greater()` dari
+`<functional>`, perbandingan siap pakai yang berarti "yang lebih besar
+dulu", dan urutannya terbalik.
 
 ### Nilai awal accumulate
 
@@ -279,9 +280,9 @@ std::cout << names.size() << " names left\n";
 `[limit]` menyalin variabelnya ke dalam lambda. `[&limit]` akan
 memberinya reference, sehingga lambda bisa mengubah aslinya.
 
-Lambda hanya melihat variabel yang di-capture-nya. Lupakan capture-nya,
-dan compiler akan mengatakannya. Baris-baris pertama dari pesannya
-(dipendekkan):
+Lambda hanya melihat variabel yang di-capture-nya. Kalau capture-nya
+lupa ditulis, compiler akan mengatakannya. Baris-baris pertama dari
+pesannya (dipendekkan):
 
 ```cpp
 int limit = 5;

@@ -83,8 +83,8 @@ Output:
     > quit
 
 In the starter, `main` still reads the name and the score of `add`
-itself. Moving that into the function for `add`, so that `main` only
-reads the command, is part of the work.
+itself. You can leave that there, or move it into the function for
+`add` so that `main` only reads the command. The hints compare the two.
 
 Try `finished.cpp` only after your own version works, or when you are
 stuck on one step. Compare the two afterwards: there is more than one

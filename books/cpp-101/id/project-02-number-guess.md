@@ -1,7 +1,8 @@
 # Mini-proyek Bagian 3: Tebak Angka
 
-Ini game dari flowchart di Bab 1. Program memilih sebuah angka, dan
-pemain punya tujuh tebakan untuk menemukannya.
+Ini game dari flowchart di Bab 1, dengan dua tambahan: batas tujuh
+tebakan, dan pertanyaan apakah mau bermain lagi. Program memilih sebuah
+angka, dan pemain punya tujuh tebakan untuk menemukannya.
 
 Proyek ini memakai semua yang ada di Bagian 3: keputusan untuk
 petunjuknya, loop untuk tebakannya, loop kedua yang membungkus seluruh
@@ -43,7 +44,7 @@ Persyaratan:
 - Angka random dari 1 sampai 100 untuk setiap permainan.
 - Petunjuk setelah setiap tebakan yang salah.
 - Paling banyak tujuh tebakan. Setelah itu angkanya ditampilkan.
-- Input yang tidak valid dan angka di luar jangkauan tidak mengurangi
+- Input yang tidak valid dan angka di luar rentang tidak mengurangi
   jatah tebakan.
 - Pemain bisa bermain lagi.
 
@@ -179,8 +180,8 @@ rahasia baru dan tujuh tebakan yang masih utuh. Jawab `yes` sekali dan
 - Setelah loop, `found` memberi tahu yang mana dari keduanya.
 - Selama pengujian, cetak angka rahasianya atau pakai seed yang tetap.
 - Pakai konstanta bernama untuk 1, 100, dan 7, seperti yang dilakukan
-  starter untuk jangkauannya. Dengan begitu pesan, pemeriksaan
-  jangkauan, dan batasnya selalu sesuai, dan pengaturan tingkat
+  starter untuk rentangnya. Dengan begitu pesan, pemeriksaan
+  rentang, dan batasnya selalu sesuai, dan pengaturan tingkat
   kesulitan nanti hanya mengubah tiga baris.
 - Pakai `std::format` dari Bab 8 untuk pesan yang berisi beberapa
   angka, seperti "Guess 3: " atau baris pertama setiap permainan.
@@ -210,16 +211,17 @@ tercetak `1 guess`.
 ## Pikirkan
 
 Tujuh tebakan selalu cukup kalau kamu bermain dengan baik. Mengapa? Tebak
-selalu angka di tengah dari yang tersisa, maka jangkauannya menjadi
+selalu angka di tengah dari yang tersisa, maka rentangnya menjadi
 setengahnya: 100, 50, 25, 12, 6, 3, 1. Ini disebut **binary search**
 (pencarian biner), dan dengan cara inilah program menemukan satu kata di
 antara sejuta kata yang sudah urut dalam sekitar dua puluh langkah.
 
 Setiap tebakan paling sedikit membagi dua angka yang masih mungkin.
-Sesudah tujuh kali dibagi dua, 100 angka tinggal satu. Enam tidak akan
-cukup untuk setiap angka rahasia: enam tebakan paling banyak bisa
-membedakan 63 angka (1 + 2 + 4 + 8 + 16 + 32), dan 100 lebih dari itu.
-Tujuh tebakan mencakup 127, jadi batas tujuh itu tepat seperti yang
+Sesudah enam kali dibagi dua, 100 angka tinggal satu, dan tebakan
+ketujuh menyebutkannya. Enam tebakan tidak akan cukup untuk setiap
+angka rahasia: enam tebakan paling banyak bisa membedakan 63 angka
+(1 + 2 + 4 + 8 + 16 + 32), dan 100 lebih dari itu. Tujuh tebakan
+mencakup 127, jadi batas tujuh itu tepat seperti yang
 dibutuhkan pemain yang sempurna untuk 1 sampai 100.
 
 Sejuta kira-kira 2 pangkat 20, dan dari situlah "sekitar dua puluh
@@ -228,7 +230,7 @@ menambah satu langkah lagi.
 
 ## Ide pengembangan
 
-- Biarkan pemain memilih tingkat kesulitan yang menentukan jangkauan dan
+- Biarkan pemain memilih tingkat kesulitan yang menentukan rentang dan
   jumlah tebakan.
 - Simpan skor terbaik dari semua permainan selama program berjalan.
 - Tukar perannya: kamu memikirkan sebuah angka dan program yang menebak.

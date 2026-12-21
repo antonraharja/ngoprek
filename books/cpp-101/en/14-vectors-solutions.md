@@ -281,12 +281,13 @@ skipped by `inside`.
 
   Output:
 
+      2
       /usr/include/c++/15/bits/stl_vector.h:1282: ... Assertion '__n < this->size()' failed.
       Aborted (core dumped)
 
   `count_mines(field, 0, 1)` reads row -1. The `int` -1 is converted to
   the unsigned position type and becomes a huge number. g++ 15 checks
   `[]` in unoptimised builds and stops. g++ 13 and 14 do not check, and
-  the program reads whatever is in memory there. Even the 2 for the
-  first call, which was correct, is lost: it was still waiting in the
-  output buffer when the program stopped.
+  the program reads whatever is in memory there. The 2 of the first
+  call, which was correct, still appears: it ends with a newline, and on
+  a terminal the output is passed on at every newline.

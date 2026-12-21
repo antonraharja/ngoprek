@@ -47,11 +47,13 @@ create the animals do. A third animal needs one new class and one new
   With `= 0`, the compiler notices.
 
 `exercises/25/homework/solutions/01-animals-wrong.cpp` makes the first
-mistake, `class Cat : Animal`:
+mistake, `class Cat : Animal`. The first lines of the message
+(shortened):
 
     exercises/25/homework/solutions/01-animals-wrong.cpp: In function ‘int main()’:
     exercises/25/homework/solutions/01-animals-wrong.cpp:25:19: error: no matching function for call to ‘std::vector<std::unique_ptr<Animal> >::push_back(std::__detail::__unique_ptr_t<Cat>)’
        25 |     farm.push_back(std::make_unique<Cat>());
+          |     ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
 
 The message does not mention `public` at all. It says that it found no
 `push_back` that accepts a pointer to a `Cat`. When a conversion from a
@@ -65,6 +67,9 @@ The compiler says:
     exercises/25/homework/02-missing-override.cpp:12:20: warning: ‘virtual double Discount::apply(double) const’ was hidden [-Woverloaded-virtual=]
        12 |     virtual double apply(double price) const { return price; }
           |                    ^~~~~
+    exercises/25/homework/02-missing-override.cpp:17:12: note:   by ‘double HalfPrice::apply(double)’
+       17 |     double apply(double price) { return price / 2; }
+          |            ^~~~~
 
 **How to think about it.** The base has `apply(double) const`. The
 derived class has `apply(double)` without `const`. For C++, these are
@@ -72,7 +77,8 @@ two different functions, so nothing was replaced. `show` calls the one
 it knows, which returns the full price.
 
 Read the warning word by word. "Was hidden" means: `HalfPrice` has a
-function with the same name, but not the same signature. The `const`
+function with the same name, but not the same signature. The note
+`by ...` names that function, on line 17. The `const`
 after the parameter list is part of the signature, just like the
 parameter types. The warning `-Woverloaded-virtual` is part of `-Wall`
 from g++ 13 on. Without `-Wall`, there is no message at all, and the
@@ -158,7 +164,7 @@ first mistake. Only the lines of the compiler output that matter are
 shown:
 
 ```bash
-g++ -std=c++20 -Wall -Wextra -pedantic -o add-triangle exercises/25/homework/solutions/03-add-triangle-wrong.cpp
+g++ -std=c++20 -Wall -Wextra -pedantic -o add-triangle-wrong exercises/25/homework/solutions/03-add-triangle-wrong.cpp
 ```
 
 Output:

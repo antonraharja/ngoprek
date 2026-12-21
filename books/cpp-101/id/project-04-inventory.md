@@ -199,8 +199,9 @@ seluruh stok.
 **Tahap 6: input yang salah.** Ketik `add rice lots 100`. Membaca
 jumlahnya gagal, dan `std::cin` tetap berada dalam fail state (Bab 8)
 sampai di-reset. Reset dan lewati sisa barisnya dengan `clear` dan
-`ignore`, seperti di Bab 10, lalu cetak cara memakai perintah itu. Lakukan hal yang sama untuk perintah yang tidak dikenal,
-supaya kata-kata lainnya tidak dibaca sebagai perintah.
+`ignore`, seperti di Bab 10, lalu cetak cara memakai perintah itu.
+Lakukan hal yang sama untuk perintah yang tidak dikenal, supaya
+kata-kata lainnya tidak dibaca sebagai perintah.
 
 Begini program yang sudah selesai menjawab kasus-kasus dari tahap 5 dan
 6:

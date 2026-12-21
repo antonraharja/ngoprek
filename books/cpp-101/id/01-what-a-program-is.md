@@ -353,15 +353,16 @@ output-nya dengan yang kamu harapkan, dan menelusurinya. Bab 4
 menunjukkan kedua jenis kesalahan itu.
 
 Kode mesin bergantung pada prosesor dan sistem operasi. Program yang
-di-compile di PC Linux tidak berjalan di Windows atau di HP. Source code
-yang sama bisa di-compile ulang di masing-masing tempat itu, dan itu
-salah satu alasan untuk menyimpan source-nya.
+di-compile di PC Linux tidak berjalan sebagai program Windows (di luar
+WSL, yang dipasang di Bab 2) atau di HP. Source code yang sama bisa
+di-compile ulang di masing-masing tempat itu, dan itu salah satu alasan
+untuk menyimpan source-nya.
 
 ### Bahasa yang di-compile dan yang diinterpretasi
 
 Beberapa bahasa, seperti Python, melewatkan langkah compile yang
 terpisah. Sebuah program yang disebut **interpreter** membaca source
-code-mu dan menjalankannya sambil berjalan. Tidak ada file program yang
+code-mu dan langsung menjalankannya. Tidak ada file program yang
 dibagikan; kamu membagikan source-nya, dan orang lain juga membutuhkan
 interpreter-nya.
 

@@ -428,7 +428,7 @@ cetak jarak dalam x dan y antara `target` dan `player`.
 Di `exercises/19/06-map-key.cpp`, tukar urutan `x` dan `y` di dalam
 struct. Hati-hati: kurung kurawal mengisi member sesuai urutannya, jadi
 setelah ditukar, `{4, 0}` mengisi `y` dengan 4 dan `x` dengan 0, dan
-setiap bidak pindah ke petak lain. Supaya petaknya tetap, tulis juga
+setiap bidak pindah ke kotak lain. Supaya kotaknya tetap, tulis juga
 setiap key dengan nama, dalam urutan member yang baru:
 `pieces[{.y = 0, .x = 4}]`, begitu juga di pemanggilan `contains`.
 Jalankan lagi dan lihat urutan bidak-bidaknya. Lalu pikirkan urutan

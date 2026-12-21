@@ -49,6 +49,8 @@ prints as `false` instead of `0`.
       exercises/05/14-char-quotes-error.cpp:10:17: error: invalid conversion from ‘const char*’ to ‘char’ [-fpermissive]
          10 |     char seat = "C";
             |                 ^~~
+            |                 |
+            |                 const char*
 
   `"C"` is quoted text, whose basic type is `const char*`, as in the
   `auto` example of the chapter. A `char` holds one character code, and
@@ -75,6 +77,8 @@ two variables:
 left = right;
 right = left;
 ```
+
+Output:
 
     left: coffee, right: coffee
 

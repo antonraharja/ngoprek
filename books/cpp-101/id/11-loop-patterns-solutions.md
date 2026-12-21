@@ -179,8 +179,8 @@ juga bisa dibagi 6, yang sudah dicoba sebelumnya.
 kuadrat.
 
 Pembagi selalu berpasangan: 48 adalah 6 x 8, 4 x 12, 3 x 16, 2 x 24.
-Di setiap pasangan, satu bilangan paling besar sama dengan akar kuadrat
-48, sekitar 6.9. Jadi kalau ada pembagi, pasti ada yang paling besar 6,
+Di setiap pasangan, satu bilangan tidak lebih dari akar kuadrat 48,
+sekitar 6.9. Jadi kalau ada pembagi, pasti ada yang tidak lebih dari 6,
 dan loop-nya bisa berhenti di situ. Untuk 47, itu berarti 5 percobaan,
 bukan 45.
 

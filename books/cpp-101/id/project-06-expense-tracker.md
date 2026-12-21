@@ -13,7 +13,8 @@ ini. Baca sekali sampai selesai sebelum kamu mulai.
 ## Apa yang harus dibuat
 
 Versi jadinya belum di-build, jadi konfigurasikan dan build sekali dulu
-(output kedua perintah `cmake` tidak ditampilkan):
+dari `~/Workspace/cpp` (output kedua perintah `cmake` tidak
+ditampilkan):
 
 ```bash
 cd projects/06-expense-tracker/finished
@@ -239,6 +240,8 @@ cmake -S . -B build
 cmake --build build
 ```
 
+Output perintah pertama tidak ditampilkan:
+
 Output:
 
     [ 14%] Building CXX object CMakeFiles/ledger.dir/expense.cpp.o
@@ -265,20 +268,19 @@ Output:
     /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:20: check failed
     /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:21: check failed
     /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:23: check failed
-    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:28: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:24: check failed
     /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:29: check failed
-    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:31: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:30: check failed
     /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:32: check failed
-    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:41: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:33: check failed
     /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:42: check failed
     /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:43: check failed
-    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:45: check failed
-    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:47: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:44: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:46: check failed
     /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:48: check failed
-    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:56: check failed
-    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:65: check failed
-
-(Output perintah pertama tidak ditampilkan di sini.)
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:49: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:57: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:66: check failed
 
 Build-nya membuat tiga target: library `ledger` dengan `expense.cpp` dan
 `ledger.cpp`, program `expenses`, dan program test `ledger_test`. Kedua
@@ -304,8 +306,9 @@ folder `release`.
 
 `SANITIZE` adalah sebuah `option` di `CMakeLists.txt`: sakelar dengan
 nilai default, di sini `ON`, yang bisa diubah dengan `-D` di command
-line. `if(SANITIZE)` lalu menambahkan opsi-opsi dari Bab 24 ke setiap
-compile dan link.
+line. `if(SANITIZE)` lalu menambahkan opsi-opsi dari Bab 24:
+`add_compile_options` ke setiap compile, seperti di Bab 29, dan
+`add_link_options` ke setiap link.
 
 ## Membangunnya bertahap
 
@@ -338,8 +341,9 @@ Tanggal harus berbentuk `YYYY-MM-DD`, dengan tanda hubung di posisi 4
 dan 7, dan tanggal itu harus ada. Periksa bentuknya dulu: panjangnya,
 lalu tanda hubungnya, lalu bahwa ketiga bagiannya angka. Baru setelah itu
 tanyakan apakah tanggalnya ada. Pemeriksaannya mencakup 29 Februari di
-tahun kabisat dan di tahun yang bukan kabisat, serta `2026-3-9`, yang
-merupakan tanggal yang ada tetapi bentuknya salah.
+tahun kabisat dan di tahun yang bukan kabisat, `2026-3-9`, yang
+merupakan tanggal yang ada tetapi bentuknya salah, serta `-026-03-09`,
+yang tahunnya diawali tanda minus.
 
 `std::chrono::year_month_day` dibuat dari sebuah `std::chrono::year`,
 sebuah `std::chrono::month`, dan sebuah `std::chrono::day`, dan `ok()`
@@ -354,8 +358,9 @@ std::cout << std::boolalpha << date.ok() << "\n";
 
 Di `is_date`, ketiga angka itu berasal dari teks, sebagai `int` untuk
 tahun dan `unsigned` untuk bulan dan hari, tipe yang diterima
-constructor-constructor ini. Kalau itu terlalu banyak bagian library
-baru sekaligus, `days_in_month` dan `is_leap` milikmu dari Bab 27
+constructor-constructor ini. `std::from_chars` membaca `-026` sebagai
+`int` -26, jadi tahun di bawah 0 juga harus ditolak. Kalau itu terlalu
+banyak bagian library baru sekaligus, `days_in_month` dan `is_leap` milikmu dari Bab 27
 melakukan pekerjaan yang sama.
 
 Selesai kalau: daftar kegagalan tidak lagi memuat baris-baris

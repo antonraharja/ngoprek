@@ -72,7 +72,7 @@ pertama: pesan terakhir menunjuk baris yang tidak ada salahnya.
 3. `}` penutup `main` tidak ada di akhir file.
 
 Meng-compile file aslinya menghasilkan error untuk ketiga kesalahan,
-ditambah satu note dan satu warning:
+ditambah dua note dan satu warning:
 
     exercises/04/homework/02-fix-three.cpp: In function ‘int main()’:
     exercises/04/homework/02-fix-three.cpp:10:29: error: expected ‘;’ before ‘std’
@@ -103,7 +103,7 @@ Setelah perbaikan pertama, yaitu `;` yang kurang, file-nya menjadi
 `exercises/04/homework/solutions/02-fix-three-after-1.cpp`, dan pesan
 pertamanya tentang `cout`. Daftar di bawah ini dipersingkat sampai
 pesan itu saja; sesudahnya g++ masih mencetak note tentang `<iostream>`,
-error kurung kurawal, dan warning label:
+error kurung kurawal beserta note-nya, dan warning label:
 
     exercises/04/homework/solutions/02-fix-three-after-1.cpp: In function ‘int main()’:
     exercises/04/homework/solutions/02-fix-three-after-1.cpp:12:9: error: ‘cout’ was not declared in this scope; did you mean ‘std::cout’?
@@ -250,7 +250,7 @@ huruf kecil, jadi sekarang tidak ada `main`. Pesan linker tidak punya
 nomor baris, dan itulah cara mengenalinya.
 
 **Linker** adalah bagian dari build yang berjalan setelah compiler.
-Linker menggabungkan kode-mu yang sudah di-compile dengan kode standard
+Linker menggabungkan kodemu yang sudah di-compile dengan kode standard
 library menjadi satu program, dan menambahkan kode awal yang memanggil
 `main`. Kode awal itu membutuhkan fungsi bernama `main`, dan fungsi itu
 tidak ada, yang ada hanya `Main`. Tidak ada baris di file-mu yang salah

@@ -1,7 +1,8 @@
 # Part 3 mini-project: Number Guess
 
-This is the game from the flowchart in Chapter 1. The program picks a
-number, and the player has seven guesses to find it.
+This is the game from the flowchart in Chapter 1, with two additions:
+a limit of seven guesses, and a question whether to play again. The
+program picks a number, and the player has seven guesses to find it.
 
 The project uses everything from Part 3: decisions for the hints,
 a loop for the guesses, a second loop around the whole game, input
@@ -203,9 +204,10 @@ of what is left each time, and the range halves: 100, 50, 25, 12, 6, 3,
 a million sorted words in about twenty steps.
 
 Each guess at least halves the numbers that are still possible. After
-seven halvings, 100 numbers are down to one. Six would not be enough
-for every secret: six guesses can tell apart at most 63 numbers (1 + 2
-+ 4 + 8 + 16 + 32), and 100 is more than that. Seven guesses cover 127,
+six halvings, 100 numbers are down to one, and the seventh guess names
+it. Six guesses would not be enough for every secret: six guesses can
+tell apart at most 63 numbers (1 + 2 + 4 + 8 + 16 + 32), and 100 is
+more than that. Seven guesses cover 127,
 so the limit of seven is exactly what a perfect player needs for 1 to
 100.
 

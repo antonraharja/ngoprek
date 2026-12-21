@@ -35,6 +35,8 @@ cmake -S . -B build
 cmake --build build
 ```
 
+Output perintah pertama tidak ditampilkan:
+
 Output:
 
     [ 33%] Building CXX object CMakeFiles/temperature.dir/main.cpp.o
@@ -54,8 +56,6 @@ Output:
 cd ../../../../..
 ```
 
-(Output perintah pertama tidak ditampilkan di sini.)
-
 100 derajat Celsius sama dengan 212 derajat Fahrenheit, jadi programnya
 bekerja.
 
@@ -69,7 +69,11 @@ bekerja.
 
 Berikut kesalahan pertama. Misalkan `CMakeLists.txt` yang kamu tulis
 di folder PR sama dengan yang di atas, tetapi dengan
-`add_executable(temperature main.cpp)`. Lakukan configure dan build:
+`add_executable(temperature main.cpp)`. Output di bawah ini berasal
+dari folder `build` yang baru. Kalau masih ada folder sisa build
+sebelumnya, `main.cpp` sudah di-compile dan baris pertama tidak muncul;
+hapus folder itu dengan `rm -r build` agar baris-barisnya sama.
+Lakukan configure dan build:
 
 ```bash
 cd exercises/29/homework/01-cmake
@@ -105,13 +109,18 @@ Lalu kesalahan ketiga, di `exercises/29`, yang tidak punya
 `CMakeLists.txt`:
 
 ```bash
-(cd exercises/29 && cmake -S . -B build)
+cd exercises/29
+cmake -S . -B build
 ```
 
 Output:
 
     CMake Error: The source directory "/home/budi/Workspace/cpp/exercises/29" does not appear to contain CMakeLists.txt.
     Specify --help for usage, or press the help button on the CMake GUI.
+
+```bash
+cd ../..
+```
 
 CMake menyebutkan di mana ia mencari. Pindah ke folder yang berisi
 `CMakeLists.txt` lalu coba lagi.

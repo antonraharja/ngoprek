@@ -2,7 +2,9 @@
 
 You need three things: a C++ compiler, an editor, and a terminal. This
 book uses g++ on Linux. On Windows, Linux runs inside **WSL2** (Windows
-Subsystem for Linux), and everything after step 1 is the same.
+Subsystem for Linux). After step 1, the work is the same on both. Only
+step 5 (the editor) and step 6 (where the downloaded zip file is) have
+a separate part for Windows.
 
 - **You use Linux:** start at step 2.
 - **You use Windows 10 or 11:** start at step 1.
@@ -105,10 +107,10 @@ files. Keep each side's files on its own side, and copy across when you
 need to.
 
 The folder for this book is `~/Workspace/cpp` in Ubuntu. In File
-Explorer that is `\\wsl$\Ubuntu\home\budi\Workspace\cpp`. It is not
-`C:\Workspace\cpp`: programs for Windows itself go in `C:\Workspace`,
-but everything in this book is compiled and run in Ubuntu, so its files
-stay on the Linux side.
+Explorer that is `\\wsl$\Ubuntu\home\budi\Workspace\cpp`. If you keep
+other projects in `C:\Workspace`, do not put this one there: everything
+in this book is compiled and run in Ubuntu, so its folder lives on the
+Linux side.
 
 ## 2. Install the tools
 
@@ -125,9 +127,18 @@ Windows, use the Ubuntu window from step 1.
 A terminal is a window for typing commands; step 3 explains it. For
 now: it shows a short line ending in `$`, such as `budi@laptop:~$`,
 called the **prompt**, and waits. Copy one line of a command block,
-paste it into the terminal with **Ctrl + Shift + V** (plain Ctrl + V
-does not paste in most Linux terminals), and press **Enter**. Wait until
-the prompt comes back before you paste the next line.
+paste it into the terminal, and press **Enter**. Wait until the prompt
+comes back before you paste the next line.
+
+How to paste depends on the terminal:
+
+- **Linux terminals and Windows Terminal** (the default on Windows 11):
+  **Ctrl + Shift + V**. Plain Ctrl + V does not paste in most Linux
+  terminals.
+- **The Ubuntu window on Windows 10**, which opens in the old console
+  window: **right-click** pastes. Ctrl + Shift + V works only after you
+  turn on **Use Ctrl+Shift+C/V as Copy/Paste** in the window's
+  **Properties** (right-click the title bar).
 
 On Ubuntu, including WSL2, and on Debian:
 
@@ -190,22 +201,35 @@ You need version **13 or later**. Older versions do not have
 later have a new enough version.
 
 - **WSL2 with an older Ubuntu:** run `wsl --install -d Ubuntu-24.04` in
-  PowerShell and use that one.
+  PowerShell. Open **Ubuntu 24.04** from the Start menu, create the
+  Linux user as in step 1, and use that window from then on. To make it
+  the one that `wsl` starts, run `wsl --set-default Ubuntu-24.04` in
+  PowerShell. Its name is `Ubuntu-24.04`, so use that name in File
+  Explorer paths, and the corner of VS Code (step 5) shows
+  **WSL: Ubuntu-24.04**.
 - **A computer that runs Ubuntu 22.04:** it comes with g++ 11. The
-  simplest fix is to upgrade the system to Ubuntu 24.04. If you cannot,
-  install g++ 13 from the Ubuntu toolchain PPA, an extra package source
-  kept by Ubuntu developers, and make it the `g++` command.
-  `add-apt-repository` asks you to press **Enter** to continue.
+  simplest fix is to upgrade the system to Ubuntu 24.04. The upgrade
+  downloads a lot, asks several questions and restarts the computer at
+  the end:
 
-```bash
-sudo add-apt-repository ppa:ubuntu-toolchain-r/test
-sudo apt update
-sudo apt install g++-13
-sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-13 100
-```
+  ```bash
+  sudo do-release-upgrade
+  ```
 
-After that, `g++ --version` shows 13, and every command in the book,
-CMake in Chapter 29 included, works as shown.
+  If you cannot upgrade, install g++ 13 from the Ubuntu toolchain PPA,
+  an extra package source kept by Ubuntu developers, and make it the
+  `g++` command. `add-apt-repository` asks you to press **Enter** to
+  continue.
+
+  ```bash
+  sudo add-apt-repository ppa:ubuntu-toolchain-r/test
+  sudo apt update
+  sudo apt install g++-13
+  sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-13 100
+  ```
+
+  After that, `g++ --version` shows 13, and every command in the book,
+  CMake in Chapter 29 included, works as shown.
 :::
 
 To see which Ubuntu you have:
@@ -217,6 +241,9 @@ grep PRETTY_NAME /etc/os-release
 Output:
 
     PRETTY_NAME="Ubuntu 26.04.1 LTS"
+
+`grep` prints the lines of a file that contain a given text. Here it
+prints the line of `/etc/os-release` that holds the system's name.
 
 Any release from 24.04 on is fine. For 22.04, see the warning above.
 
@@ -286,6 +313,7 @@ A few commands are enough:
 | `cd ..` | go up one folder |
 | `cd ~` | go to your home folder |
 | `mkdir name` | make a folder |
+| `cp from to` | copy the file `from` to a new file `to` |
 
 A path that starts with `/` is **absolute**: it starts at the top of
 the file system and means the same thing from any folder. Any other
@@ -311,8 +339,11 @@ looking.
 
 ::: warn
 **Ctrl + C** in a terminal does not copy. It stops the running
-program. In most Linux terminals, copy is **Ctrl + Shift + C** and paste
-is **Ctrl + Shift + V**.
+program. In Linux terminals and Windows Terminal, copy is
+**Ctrl + Shift + C** and paste is **Ctrl + Shift + V**. In the old
+console window of Windows 10, select the text and right-click to copy,
+and right-click again to paste, unless you turned on Ctrl + Shift + C/V
+in its Properties (step 2).
 :::
 
 ## 4. Your working folder

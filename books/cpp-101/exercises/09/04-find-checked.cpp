@@ -12,8 +12,8 @@ int main() {
     std::cout << "Email: ";
     std::cin >> email;
 
-    if (auto at = email.find('@'); at != std::string::npos) {
-        std::cout << "user: " << email.substr(0, at) << "\n";
+    if (auto at_sign = email.find('@'); at_sign != std::string::npos) {
+        std::cout << "user: " << email.substr(0, at_sign) << "\n";
     } else {
         std::cout << "there is no @ in it\n";
     }

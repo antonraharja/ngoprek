@@ -162,7 +162,7 @@ Kata-katanya teknis, tetapi artinya sederhana. **Lvalue** adalah
 sesuatu yang punya tempat di memori, misalnya variabel. Ia bisa berdiri
 di sebelah kiri `=`. **Rvalue** adalah nilai tanpa tempat, misalnya
 angka 50 atau hasil `a + b`. `heal` membutuhkan tempat untuk menulis
-health yang baru, dan `50` tidak punya tempat. `note` menunjuk ke
+`health` yang baru, dan `50` tidak punya tempat. `note` menunjuk ke
 parameter yang menyebabkan masalahnya.
 
 ## Reference const
@@ -265,7 +265,7 @@ pernah gratis, dan di dalam loop biayanya menumpuk. `const&` biayanya
 sama, berapa pun panjang teksnya.
 
 Lebih baik mengembalikan hasil daripada mengubah parameter.
-`score = add_bonus(score, 50);` menunjukkan perubahannya di baris yang
+`score = with_bonus(score, 50);` menunjukkan perubahannya di baris yang
 memanggil. `add_bonus(score, 50);` menyembunyikannya.
 
 ```cpp
@@ -369,15 +369,15 @@ salinan karakternya sendiri, dan menambahkan `!` tidak memengaruhi
 tidak menemukan apa-apa, ide yang sama dengan `std::string::npos` di
 Bab 7.
 
-Ia tidak memiliki teksnya. Pakai untuk parameter. Jangan menyimpannya
-setelah string yang dilihatnya sudah tidak ada. Akhir bagian berikutnya
+`std::string_view` tidak memiliki teksnya. Pakai untuk parameter.
+Jangan menyimpannya setelah string yang dilihatnya sudah tidak ada. Akhir bagian berikutnya
 menunjukkan apa yang terjadi kalau itu dilanggar.
 
 | Kamu ingin | Pakai |
 |---|---|
 | membaca teks di dalam fungsi | `std::string_view` atau `const std::string&` |
 | mengubah teks milik pemanggil | `std::string&` |
-| menyimpan teks, di variabel atau container | `std::string` |
+| menyimpan teks untuk dipakai nanti | `std::string` |
 | mengembalikan teks baru | `std::string` |
 
 ## Reference yang hidup lebih lama dari variabelnya
@@ -425,9 +425,12 @@ langsung di tempat yang diinginkan pemanggil.
 
 Mengembalikan reference boleh saja kalau variabelnya hidup lebih lama
 dari panggilannya. Fungsi yang menerima reference lalu mengembalikan
-reference yang sama itu aman, karena variabel milik pemanggil masih
-ada. Fungsi yang mengembalikan reference ke variabel lokalnya sendiri
-tidak pernah aman.
+reference yang sama itu aman kalau pemanggilnya memberikan variabel,
+karena variabel itu masih ada. Parameter `const&` juga menerima nilai
+sementara, seperti `"hello"` atau hasil fungsi lain. Nilai itu
+dihancurkan di akhir barisnya, jadi reference yang dikembalikan tidak
+boleh disimpan. Fungsi yang mengembalikan reference ke variabel
+lokalnya sendiri tidak pernah aman.
 
 Masalah yang sama ada pada `std::string_view`, dan di sini compiler
 tidak memberi warning. View ke string yang sudah dihancurkan adalah

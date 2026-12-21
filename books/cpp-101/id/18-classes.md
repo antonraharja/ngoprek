@@ -148,9 +148,9 @@ context" (di dalam konteks ini). Konteksnya adalah `main`, yang disebut
 di baris pertama, dan `main` bukan bagian dari class itu. `note:`
 menunjukkan baris tempat `value_` dideklarasikan, di bagian
 `private:`. Compiler memeriksa aturan ini saat meng-compile. Member
-private tidak memakan biaya apa pun saat program berjalan; programnya sama cepatnya dengan
-struct. Perlindungan ini hanya untuk orang yang menulis dan membaca
-kodenya, karena dari sanalah bug berasal.
+private tidak memakan biaya apa pun saat program berjalan; programnya
+sama cepatnya dengan struct. Perlindungan ini hanya untuk orang yang
+menulis dan membaca kodenya, karena dari sanalah bug berasal.
 
 ::: note
 `private` berkaitan dengan nama di dalam kode, bukan dengan keamanan.
@@ -492,8 +492,8 @@ yang baik.
 
 ::: try-this
 Di `exercises/18/01-account.cpp`, tambahkan member function
-`transfer_to(Account& other, int amount)` ke `Account`. Gunakan `withdraw` dan `deposit`, dan kembalikan apakah
-transfernya berhasil.
+`transfer_to(Account& other, int amount)` ke `Account`. Gunakan
+`withdraw` dan `deposit`, dan kembalikan apakah transfernya berhasil.
 :::
 
 ::: try-this

@@ -480,7 +480,8 @@ too.
 
 ::: try-this
 In `exercises/18/01-account.cpp`, add a member function
-`transfer_to(Account& other, int amount)` to `Account`. Use `withdraw` and `deposit`, and return whether it worked.
+`transfer_to(Account& other, int amount)` to `Account`. Use `withdraw`
+and `deposit`, and return whether it worked.
 :::
 
 ::: try-this

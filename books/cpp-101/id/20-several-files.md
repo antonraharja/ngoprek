@@ -16,6 +16,14 @@ Memecah program membantu dalam tiga hal:
   berguna bisa disalin ke program berikutnya, dan header-nya memberi
   tahu pembaca berikutnya apa saja yang ditawarkan.
 
+Bab ini punya tiga gagasan yang kamu perlukan untuk sisa buku: deklarasi
+masuk ke header dan definisi ke source file, setiap source file
+di-compile sendiri-sendiri lalu di-link, sehingga definisi yang hilang
+atau ganda menjadi error dari linker, dan aturan untuk header, dimulai
+dengan `#pragma once`. Satu bagian hanya menambah detail: bagian
+"Melihat teks yang disalin". Bagian itu diberi tanda; lewati saja pada
+bacaan pertama kalau bab ini terasa berat. PR-nya tidak memerlukannya.
+
 ## Header dan source file
 
 - Sebuah **header**, `.h`, berisi **deklarasi**: apa yang ada dan
@@ -179,7 +187,8 @@ Output:
 
 Blok pertama adalah teks dari `temperature.h`, yang ditempelkan di
 tempat baris `#include`. Komentarnya hilang, begitu juga
-`#pragma once`, yang merupakan instruksi untuk langkah ini. Untuk file
+`#pragma once`, yang merupakan instruksi untuk langkah ini. Output-nya
+diawali tiga baris kosong, yang tidak ditampilkan di atas. Untuk file
 yang menyertakan `<iostream>`, perintah yang sama mencetak puluhan ribu
 baris, dan itulah sebabnya meng-compile program kecil pun butuh sedikit
 waktu.
@@ -509,10 +518,22 @@ harus ditulis ulang. Fungsi pendek, seperti `empty`, boleh tetap di dalam
 class.
 
 Tanpa `WordCounter::` di depannya, `count` di `counter.cpp` akan menjadi
-fungsi baru yang terpisah, di luar class. Fungsi itu tidak mengenal
-`counts_`, dan compiler mengatakannya:
-`'counts_' was not declared in this scope`. Halaman solusi bab ini
-menunjukkan pesan lengkapnya untuk PR.
+fungsi baru yang terpisah, di luar class. Compiler melaporkan dua error.
+Yang pertama tentang `const` setelah parameternya, yang hanya boleh
+dimiliki member function ("cv-qualifier" adalah sebutan compiler untuk
+`const`). Yang kedua mengatakan bahwa fungsi itu tidak mengenal
+`counts_`:
+
+    counter.cpp:7:36: error: non-member function ‘int count(const std::string&)’ cannot have cv-qualifier
+        7 | int count(const std::string& word) const {
+          |                                    ^~~~~
+    counter.cpp: In function ‘int count(const std::string&)’:
+    counter.cpp:8:12: error: ‘counts_’ was not declared in this scope; did you mean ‘count’?
+        8 |     return counts_.contains(word) ? counts_.at(word) : 0;
+          |            ^~~~~~~
+          |            count
+
+Halaman solusi bab ini menjelaskan dua error yang sama untuk PR.
 
 Member private tetap di header. Itu mungkin terlihat aneh, karena
 pemakai class toh tidak bisa menyentuhnya. Alasannya, compiler harus
