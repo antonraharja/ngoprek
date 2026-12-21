@@ -116,8 +116,14 @@ try {
       <h1 id="04-reading-compiler-errors--homework-solutions">04. Reading
 compiler errors — Homework solutions</h1>
 <p>The solution files are in
-<a class="src-link" href="../exercises/04/homework/solutions/" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/</code></a>.</p>
+<a class="src-link" href="../exercises/04/homework/solutions/" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/</code></a>. The files whose names
+contain <code>after</code> or <code>break-it</code> do not compile, on
+purpose: they are the in-between states described below, so you can
+compile them and compare the messages with yours.</p>
 <h2 id="problem-1--fix-one">Problem 1 — Fix one</h2>
+<p><strong>How to think about it.</strong> Only the first message counts
+at first. It names a line and says what is wrong on it. Look at that
+line for a character that is missing or extra.</p>
 <p>The first messages are:</p>
 <pre><code>exercises/04/homework/01-fix-one.cpp:10:18: warning: missing terminating &quot; character
    10 |     std::cout &lt;&lt; &quot;Level 1\n;
@@ -133,6 +139,33 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#c
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>The other messages were side effects and disappear with the
 first.</p>
+<p>Here is the whole list g++ prints for the broken file:</p>
+<pre><code>exercises/04/homework/01-fix-one.cpp:10:18: warning: missing terminating &quot; character
+   10 |     std::cout &lt;&lt; &quot;Level 1\n;
+      |                  ^
+exercises/04/homework/01-fix-one.cpp:10:18: error: missing terminating &quot; character
+   10 |     std::cout &lt;&lt; &quot;Level 1\n;
+      |                  ^~~~~~~~~~~
+exercises/04/homework/01-fix-one.cpp: In function ‘int main()’:
+exercises/04/homework/01-fix-one.cpp:11:5: error: expected primary-expression before ‘return’
+   11 |     return 0;
+      |     ^~~~~~</code></pre>
+<p>The last error,
+<code>expected primary-expression before 'return'</code>, names line 11,
+although nothing is wrong on line 11. Because the string never closed,
+the <code>;</code> became part of the text, and the statement on line 10
+never ended. The compiler then found <code>return</code> where it
+expected the rest of the <code>std::cout</code> statement. This is why
+you start with the first message: the last one points at a line with
+nothing wrong on it.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Putting the quote after the semicolon: <code>"Level 1\n;"</code>.
+The <code>;</code> is now part of the text, so the statement has no end,
+and g++ reports <code>expected ';' before 'return'</code>. If you add
+another <code>;</code> after the quote, it compiles, and prints a
+<code>;</code> on the line after <code>Level 1</code>.</li>
+</ul>
 <h2 id="problem-2--fix-three">Problem 2 — Fix three</h2>
 <p><strong>How to think about it.</strong> Fix the first error only,
 then compile again.</p>
@@ -143,50 +176,202 @@ end.</li>
 <li>The closing <code>}</code> of <code>main</code> is missing at the
 end of the file.</li>
 </ol>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Level 1</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Level 2</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Level 3</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Compiling the original file gives errors for all three mistakes, plus
+a note and a warning:</p>
+<pre><code>exercises/04/homework/02-fix-three.cpp: In function ‘int main()’:
+exercises/04/homework/02-fix-three.cpp:10:29: error: expected ‘;’ before ‘std’
+   10 |     std::cout &lt;&lt; &quot;Level 1\n&quot;
+      |                             ^
+      |                             ;
+   11 |     std::cout &lt;&lt; &quot;Level 2\n&quot;;
+      |     ~~~
+exercises/04/homework/02-fix-three.cpp:12:9: error: ‘cout’ was not declared in this scope; did you mean ‘std::cout’?
+   12 |     std:cout &lt;&lt; &quot;Level 3\n&quot;;
+      |         ^~~~
+      |         std::cout
+In file included from exercises/04/homework/02-fix-three.cpp:7:
+/usr/include/c++/15/iostream:65:18: note: ‘std::cout’ declared here
+   65 |   extern ostream cout;          ///&lt; Linked to standard output
+      |                  ^~~~
+exercises/04/homework/02-fix-three.cpp:13:14: error: expected ‘}’ at end of input
+   13 |     return 0;
+      |              ^
+exercises/04/homework/02-fix-three.cpp:9:12: note: to match this ‘{’
+    9 | int main() {
+      |            ^
+exercises/04/homework/02-fix-three.cpp:12:5: warning: label ‘std’ defined but not used [-Wunused-label]
+   12 |     std:cout &lt;&lt; &quot;Level 3\n&quot;;
+      |     ^~~</code></pre>
+<p>After the first fix, the missing <code>;</code>, the file is
+<a class="src-link" href="../exercises/04/homework/solutions/02-fix-three-after-1.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/02-fix-three-after-1.cpp</code></a>,
+and the first message is about <code>cout</code>:</p>
+<pre><code>exercises/04/homework/solutions/02-fix-three-after-1.cpp: In function ‘int main()’:
+exercises/04/homework/solutions/02-fix-three-after-1.cpp:12:9: error: ‘cout’ was not declared in this scope; did you mean ‘std::cout’?
+   12 |     std:cout &lt;&lt; &quot;Level 3\n&quot;;
+      |         ^~~~
+      |         std::cout</code></pre>
+<p>The suggestion <code>did you mean 'std::cout'?</code> shows what is
+wrong. With one colon, <code>std:</code> is not part of the name. The
+compiler reads <code>cout</code> alone as a name, and there is no
+<code>cout</code> outside <code>std</code>. The last message of the full
+list explains the rest: <code>std:</code> followed by a single colon is
+the way C++ marks a <strong>label</strong>, a name for a position in the
+code, and g++ warns that this label is never used. You will not need
+labels in this book. When you see a warning about one, look for a
+missing colon.</p>
+<p>After the second fix,
+<a class="src-link" href="../exercises/04/homework/solutions/02-fix-three-after-2.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/02-fix-three-after-2.cpp</code></a>,
+only the brace is left:</p>
+<pre><code>exercises/04/homework/solutions/02-fix-three-after-2.cpp: In function ‘int main()’:
+exercises/04/homework/solutions/02-fix-three-after-2.cpp:13:14: error: expected ‘}’ at end of input
+   13 |     return 0;
+      |              ^
+exercises/04/homework/solutions/02-fix-three-after-2.cpp:9:12: note: to match this ‘{’
+    9 | int main() {
+      |            ^</code></pre>
+<p>The note shows the <code>{</code> on line 9 that was never closed.
+Add <code>}</code> at the end of the file:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Level 1</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Level 2</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Level 3</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>With three small mistakes, you could have fixed all of them at once
+from the first list. With more, or with mistakes that cause each other,
+a fix-one-and-compile loop is faster, because each compile shows the
+current state of the file and not a list of old side effects.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li>Looking for the missing <code>}</code> on the line g++ names. It
 names the end of the file, where it stopped looking.</li>
+<li>Ignoring the warning about the label. It is the clue to the
+single-colon mistake.</li>
 </ul>
 <h2 id="problem-3--wrong-output">Problem 3 — Wrong output</h2>
+<p><strong>How to think about it.</strong> Compare what the program
+prints with what it should print, and find the line that makes the
+difference. Then read that line as the computer does, one
+<code>&lt;&lt;</code> at a time.</p>
 <p>It prints:</p>
 <pre><code>Apples: 4
 Pears: 5
 Total: 45</code></pre>
 <p><code>&lt;&lt; 4 &lt;&lt; 5</code> prints 4, then 5 right next to it.
 Nothing was added. Use <code>+</code>:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Total: &quot;</span> <span class="op">&lt;&lt;</span> <span class="dv">4</span> <span class="op">+</span> <span class="dv">5</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Total: &quot;</span> <span class="op">&lt;&lt;</span> <span class="dv">4</span> <span class="op">+</span> <span class="dv">5</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <p>The compiler gave no warning because printing two numbers is
 perfectly legal. Only a person can see that this is not what was
 wanted.</p>
-<h2 id="challenge--break-it">Challenge — Break it</h2>
+<p>Read piece by piece, the wrong line sends three things to the output:
+the text <code>"Total: "</code>, the number 4 and the number 5. Each
+<code>&lt;&lt;</code> prints the next piece right after the previous
+one. To print one number, the sum, there must be one piece,
+<code>4 + 5</code>, between two <code>&lt;&lt;</code>.</p>
+<p><strong>Common mistakes.</strong></p>
 <ul>
-<li><strong>Without <code>int</code>:</strong> C++ requires a type in
-front of every function name. For <code>main</code>, g++ only warns:
-<code>ISO C++ forbids declaration of 'main' with no type</code>.</li>
-<li><strong>Without the first <code>{</code>:</strong> g++ expects the
-body of <code>main</code> and reports an error at the next line, not at
-the line where you removed it.</li>
-<li><strong><code>Main</code>:</strong> the file compiles, but the last
-step, <strong>linking</strong>, fails with
-<code>undefined reference to 'main'</code>. C++ treats uppercase and
-lowercase as different, so there is now no <code>main</code>. Linker
-messages have no line number, which is how you recognise them.</li>
-<li><strong>Without <code>std::</code>:</strong>
-<code>'cout' was not declared in this scope</code>, with a suggestion to
-write <code>std::cout</code>.</li>
+<li>Writing <code>"Total: 9"</code>. It prints the right line, but the
+program no longer adds anything. If the apples change to 6, it is wrong
+again.</li>
 </ul>
+<h2 id="challenge--break-it">Challenge — Break it</h2>
+<p><strong>How to think about it.</strong> Change one thing, compile,
+write down the first message, then undo the change before the next one.
+Two changes at once give messages that are hard to match to either
+change.</p>
+<h3 id="without-int">Without <code>int</code></h3>
+<p><a class="src-link" href="../exercises/04/homework/solutions/04-break-it-no-int.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/04-break-it-no-int.cpp</code></a>:</p>
+<pre><code>exercises/04/homework/solutions/04-break-it-no-int.cpp:9:1: warning: ISO C++ forbids declaration of ‘main’ with no type [-Wpedantic]
+    9 | main() {
+      | ^~~~</code></pre>
+<p>C++ requires a type in front of every function name. For
+<code>main</code>, g++ only warns:
+<code>ISO C++ forbids declaration of 'main' with no type</code>. A
+program is made, and it runs. Do not rely on that: "ISO C++ forbids"
+means the code is not valid C++. g++ accepts it with a warning, but
+another compiler may refuse it.</p>
+<h3 id="without-the-first-">Without the first <code>{</code></h3>
+<p><a class="src-link" href="../exercises/04/homework/solutions/04-break-it-no-brace.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/04-break-it-no-brace.cpp</code></a>:</p>
+<pre><code>exercises/04/homework/solutions/04-break-it-no-brace.cpp:10:5: error: expected initializer before ‘std’
+   10 |     std::cout &lt;&lt; &quot;All systems go.\n&quot;;
+      |     ^~~
+exercises/04/homework/solutions/04-break-it-no-brace.cpp:11:5: error: expected unqualified-id before ‘return’
+   11 |     return 0;
+      |     ^~~~~~
+exercises/04/homework/solutions/04-break-it-no-brace.cpp:12:1: error: expected declaration before ‘}’ token
+   12 | }
+      | ^</code></pre>
+<p>g++ expects the body of <code>main</code> and reports an error at the
+next line, not at the line where you removed it. Without <code>{</code>,
+the line <code>int main()</code> is not the start of a function body,
+and the compiler tries to read what follows as something else. The later
+errors come from the same cause: <code>return</code> and <code>}</code>
+are not allowed outside a function.</p>
+<h3 id="main"><code>Main</code></h3>
+<p><a class="src-link" href="../exercises/04/homework/solutions/04-break-it-capital-main.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/04-break-it-capital-main.cpp</code></a>:</p>
+<pre><code>/usr/bin/x86_64-linux-gnu-ld.bfd: /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/Scrt1.o...
+(.text+0x1b): undefined reference to `main&#39;
+collect2: error: ld returned 1 exit status</code></pre>
+<p>The file compiles, but the last step, <strong>linking</strong>, fails
+with <code>undefined reference to 'main'</code>. C++ treats uppercase
+and lowercase as different, so there is now no <code>main</code>. Linker
+messages have no line number, which is how you recognise them.</p>
+<p>The <strong>linker</strong> is the part of the build that runs after
+the compiler. It joins your compiled code with the code of the standard
+library into one program, and it adds the start-up code that calls
+<code>main</code>. The start-up code needs a function called
+<code>main</code>, and there is none, only a <code>Main</code>. Nothing
+on any line of your file is wrong by the rules of C++, which is why
+there is no line number.
+<code>collect2: error: ld returned 1 exit status</code> only says that
+the linker, <code>ld</code>, failed.</p>
+<h3 id="without-std">Without <code>std::</code></h3>
+<p><a class="src-link" href="../exercises/04/homework/solutions/04-break-it-no-std.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/04-break-it-no-std.cpp</code></a>:</p>
+<pre><code>exercises/04/homework/solutions/04-break-it-no-std.cpp: In function ‘int main()’:
+exercises/04/homework/solutions/04-break-it-no-std.cpp:10:5: error: ‘cout’ was not declared in this scope; did you mean ‘std::cout’?
+   10 |     cout &lt;&lt; &quot;All systems go.\n&quot;;
+      |     ^~~~
+      |     std::cout</code></pre>
+<p><code>'cout' was not declared in this scope</code>, with a suggestion
+to write <code>std::cout</code>. The <code>#include</code> is still
+there, so <code>std::cout</code> exists. Only its full name is
+missing.</p>
 <p>You can now recognise these four when they happen by accident.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Kind</th>
+<th>First message</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>remove <code>int</code></td>
+<td>warning</td>
+<td><code>ISO C++ forbids declaration of 'main' with no type</code></td>
+</tr>
+<tr>
+<td>remove <code>{</code></td>
+<td>error</td>
+<td><code>expected initializer before 'std'</code></td>
+</tr>
+<tr>
+<td><code>Main</code></td>
+<td>linker error</td>
+<td><code>undefined reference to 'main'</code></td>
+</tr>
+<tr>
+<td>remove <code>std::</code></td>
+<td>error</td>
+<td><code>'cout' was not declared in this scope</code></td>
+</tr>
+</tbody>
+</table></div>
 
     </article>
     <nav class="pager">

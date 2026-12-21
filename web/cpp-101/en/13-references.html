@@ -116,6 +116,10 @@ try {
       <h1 id="13-references-and-const">13. References and const</h1>
 <p>This chapter answers one question: when you pass a variable to a
 function, does the function get the variable or a copy of it?</p>
+<p>The answer decides two things. Can the function change your variable?
+And does the computer have to copy the value first, which for a long
+text or a list of a million numbers takes time and memory? C++ lets you
+choose, for each parameter, and the choice is written in the type.</p>
 <h2 id="a-copy-by-default">A copy by default</h2>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> heal_copy<span class="op">(</span><span class="dt">int</span> health<span class="op">)</span> <span class="op">{</span></span>
@@ -140,41 +144,167 @@ the copy, which disappears when the function ends. The variable in
 <p><code>heal</code> has an <code>&amp;</code> after the type. Its
 parameter is a <strong>reference</strong>: another name for the caller's
 variable. What the function does to it happens to the original.</p>
-<h2 id="what-a-reference-is">What a reference is</h2>
+<p>Chapter 12 showed that each call gets its own variables. For
+<code>heal_copy</code>, that means a new <code>int</code> called
+<code>health</code> is created, and the 50 is copied into it. There are
+now two variables with the value 50, one in <code>main</code> and one in
+<code>heal_copy</code>. Adding 20 changes the second one. When the
+function returns, the second one is destroyed, and the 70 is lost.</p>
+<p>For <code>heal</code>, no new <code>int</code> is created. The name
+<code>health</code> inside the function refers to the variable of
+<code>main</code> itself. There is only one variable, and it ends up
+with 70.</p>
+<p>Copying by default is the safe choice. When you call a function, you
+can be sure it does not change your variables, unless its parameter type
+says <code>&amp;</code>. You can see that from the declaration alone,
+without reading the body.</p>
+<p>The classic example is a swap. With copies, the function swaps its
+own two variables and nothing else:</p>
 <div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> score <span class="op">=</span> <span class="dv">10</span><span class="op">;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">&amp;</span> same <span class="op">=</span> score<span class="op">;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> copy <span class="op">=</span> score<span class="op">;</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>same <span class="op">+=</span> <span class="dv">5</span><span class="op">;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>copy <span class="op">+=</span> <span class="dv">100</span><span class="op">;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;score &quot;</span> <span class="op">&lt;&lt;</span> score <span class="op">&lt;&lt;</span> <span class="st">&quot;, same &quot;</span> <span class="op">&lt;&lt;</span> same <span class="op">&lt;&lt;</span> <span class="st">&quot;, copy &quot;</span> <span class="op">&lt;&lt;</span> copy <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> swap_copies<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> old_a <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> b<span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> old_a<span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> swap_values<span class="op">(</span><span class="dt">int</span><span class="op">&amp;</span> a<span class="op">,</span> <span class="dt">int</span><span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> old_a <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> b<span class="op">;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> old_a<span class="op">;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> left <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> right <span class="op">=</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    swap_copies<span class="op">(</span>left<span class="op">,</span> right<span class="op">);</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after swap_copies: &quot;</span> <span class="op">&lt;&lt;</span> left <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> right <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    swap_values<span class="op">(</span>left<span class="op">,</span> right<span class="op">);</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after swap_values: &quot;</span> <span class="op">&lt;&lt;</span> left <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> right <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>after swap_copies: 1 2
+after swap_values: 2 1</code></pre>
+<p>The two functions have exactly the same body. Only the parameter
+types differ, and with them the result. The standard library has this
+function ready as <code>std::swap</code>, in
+<code>&lt;utility&gt;</code>.</p>
+<h2 id="what-a-reference-is">What a reference is</h2>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> score <span class="op">=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">&amp;</span> same <span class="op">=</span> score<span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> copy <span class="op">=</span> score<span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>same <span class="op">+=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>copy <span class="op">+=</span> <span class="dv">100</span><span class="op">;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;score &quot;</span> <span class="op">&lt;&lt;</span> score <span class="op">&lt;&lt;</span> <span class="st">&quot;, same &quot;</span> <span class="op">&lt;&lt;</span> same <span class="op">&lt;&lt;</span> <span class="st">&quot;, copy &quot;</span> <span class="op">&lt;&lt;</span> copy <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>score 15, same 15, copy 110</code></pre>
 <p><code>same</code> and <code>score</code> are two names for one place
 in memory. <code>copy</code> has its own place. A reference must be
 connected when it is created, and it stays connected to the same
 variable.</p>
+<p>Picture memory as a row of boxes. <code>score</code> is one box.
+<code>copy</code> is a second box, which received a copy of what was in
+the first. <code>same</code> is not a box at all. It is a second label
+stuck on the box of <code>score</code>. Whatever you do through either
+label happens to the same box.</p>
+<p>"It stays connected" has a consequence that surprises many people. An
+<code>=</code> with a reference on the left does not move the label. It
+copies a value into the box:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> keiko <span class="op">=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> arif <span class="op">=</span> <span class="dv">20</span><span class="op">;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">&amp;</span> player <span class="op">=</span> keiko<span class="op">;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>player <span class="op">=</span> arif<span class="op">;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>player <span class="op">+=</span> <span class="dv">1</span><span class="op">;</span></span></code></pre></div>
+<pre><code>keiko 21, arif 20</code></pre>
+<p><code>player = arif;</code> does not make <code>player</code> a name
+for <code>arif</code>. It stores 20 in the variable that
+<code>player</code> names, which is <code>keiko</code>. Then
+<code>+= 1</code> makes it 21. <code>arif</code> is never touched. There
+is no way to connect a reference to another variable later, and that is
+why it must be connected when it is created:
+<code>int&amp; player;</code> on its own does not compile.</p>
+<p>A reference must also be connected to a variable, something with a
+place in memory. Try to pass a plain number to <code>heal</code>:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> heal<span class="op">(</span><span class="dt">int</span><span class="op">&amp;</span> health<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    health <span class="op">+=</span> <span class="dv">20</span><span class="op">;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    heal<span class="op">(</span><span class="dv">50</span><span class="op">);</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>exercises/13/06-no-variable.cpp: In function ‘int main()’:
+exercises/13/06-no-variable.cpp:12:10: error: cannot bind non-const lvalue reference of type ‘int&amp;’ to an rvalue of type ‘int’
+   12 |     heal(50);
+      |          ^~
+exercises/13/06-no-variable.cpp:7:16: note: initializing argument 1 of ‘void heal(int&amp;)’
+    7 | void heal(int&amp; health) {
+      |           ~~~~~^~~~~~</code></pre>
+<p>The words are technical, but the meaning is simple. An
+<strong>lvalue</strong> is something with a place in memory, such as a
+variable. It can stand on the left of an <code>=</code>. An
+<strong>rvalue</strong> is a value without a place, such as the number
+50 or the result of <code>a + b</code>. <code>heal</code> wants a place
+to write the new health into, and <code>50</code> has none. The
+<code>note</code> points to the parameter that caused the problem.</p>
 <h2 id="const-references">const references</h2>
 <p>Copying an <code>int</code> costs nothing. Copying a text of a
 million characters does. A reference avoids the copy, but it would also
 allow the function to change the original. <code>const</code> removes
 that permission:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count_letter<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> text<span class="op">,</span> <span class="dt">char</span> wanted<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">char</span> letter <span class="op">:</span> text<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>letter <span class="op">==</span> wanted<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>            <span class="op">++</span>count<span class="op">;</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> count<span class="op">;</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count_letter<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> text<span class="op">,</span> <span class="dt">char</span> wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">char</span> letter <span class="op">:</span> text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>letter <span class="op">==</span> wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>            <span class="op">++</span>count<span class="op">;</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> count<span class="op">;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p><code>const std::string&amp;</code> means: do not copy, and promise
 not to change. The compiler holds you to the promise. It also accepts
 text typed directly into the call, such as
 <code>count_letter("tattoo", 't')</code>, which a plain
 <code>&amp;</code> does not.</p>
+<pre><code>5
+3</code></pre>
+<p>For <code>count_letter("tattoo", 't')</code>, there is no
+<code>std::string</code> variable to connect to. The compiler creates a
+temporary string from the quoted text, connects <code>text</code> to it,
+and destroys it after the call. That is allowed for a <code>const</code>
+reference, because the function cannot write into the temporary. For a
+plain <code>&amp;</code> it is refused, as with <code>heal(50)</code>,
+because a change to a temporary would be lost without anyone
+noticing.</p>
+<p>The promise is checked. A function that takes a <code>const</code>
+reference and tries to change it does not compile:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> shout<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    text <span class="op">+=</span> <span class="st">&quot;!&quot;</span><span class="op">;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string word <span class="op">=</span> <span class="st">&quot;goal&quot;</span><span class="op">;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    shout<span class="op">(</span>word<span class="op">);</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>exercises/13/07-const-promise.cpp: In function ‘void shout(const std::string&amp;)’:
+exercises/13/07-const-promise.cpp:10:10: error: no match for ‘operator+=’ (operand types are ‘const std::strin...</code></pre>
+<p>The message is long, because <code>std::string</code> has a long real
+name. Look for the important words: the operand types are
+<code>const std::string</code> and a piece of text. There is no
+<code>+=</code> for a <code>const</code> string, because <code>+=</code>
+changes it. The lines that follow the first error list the
+<code>+=</code> functions that do exist and explain why each one does
+not fit. You can usually stop reading after the first two lines.</p>
+<p>This is the most useful kind of compiler error. The mistake is found
+when you build the program, not by a user weeks later, and the message
+points to the exact line.</p>
 <h2 id="which-one-to-use">Which one to use</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -199,41 +329,175 @@ text typed directly into the call, such as
 </tr>
 </tbody>
 </table></div>
+<p>Why not pass everything as a <code>const</code> reference? For small
+values, a copy is as cheap as a reference, or cheaper. A reference is
+passed as the address of the variable, and every use inside the function
+has to follow that address. An <code>int</code> is no larger than an
+address. Copying it is the simplest thing the computer can do.</p>
+<p>For a <code>std::string</code>, a copy means asking for new memory
+and copying every character. For a text of a few letters that is fast,
+but it is never free, and in a loop it adds up. The
+<code>const&amp;</code> costs the same no matter how long the text
+is.</p>
 <p>Prefer returning a result over changing a parameter.
 <code>score = add_bonus(score, 50);</code> shows the change in the
 calling line. <code>add_bonus(score, 50);</code> hides it.</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> with_bonus<span class="op">(</span><span class="dt">int</span> score<span class="op">,</span> <span class="dt">int</span> bonus<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> score <span class="op">+</span> bonus<span class="op">;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> add_bonus<span class="op">(</span><span class="dt">int</span><span class="op">&amp;</span> score<span class="op">,</span> <span class="dt">int</span> bonus<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    score <span class="op">+=</span> bonus<span class="op">;</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> a <span class="op">=</span> <span class="dv">100</span><span class="op">;</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> with_bonus<span class="op">(</span>a<span class="op">,</span> <span class="dv">50</span><span class="op">);</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> b <span class="op">=</span> <span class="dv">100</span><span class="op">;</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    add_bonus<span class="op">(</span>b<span class="op">,</span> <span class="dv">50</span><span class="op">);</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> c <span class="op">=</span> with_bonus<span class="op">(</span><span class="dv">100</span><span class="op">,</span> <span class="dv">50</span><span class="op">);</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> a <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> b <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> c <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>150 150 150</code></pre>
+<p>All three give 150, but they read differently.
+<code>a = with_bonus(a, 50);</code> says in the calling line that
+<code>a</code> changes. <code>add_bonus(b, 50);</code> looks the same as
+a call that only reads <code>b</code>; you have to know the function to
+know that <code>b</code> changes. And only <code>with_bonus</code> can
+be used with a plain number, as for <code>c</code>, or in the middle of
+a calculation.</p>
+<p>Use a non-<code>const</code> reference when changing the caller's
+variable is the whole point of the function, as in <code>swap</code> or
+<code>order</code>, or when the object is large and you change only a
+small part of it.</p>
 <h2 id="stdstring_view">std::string_view</h2>
 <p><code>std::string_view</code> is made for reading text. It is a small
 value that says "this text, from here to there", whoever owns it:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> is_command<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> text<span class="op">.</span>starts_with<span class="op">(</span><span class="ch">&#39;/&#39;</span><span class="op">);</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> is_command<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> text<span class="op">.</span>starts_with<span class="op">(</span><span class="ch">&#39;/&#39;</span><span class="op">);</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>true
+false</code></pre>
 <p>It works with a <code>std::string</code> and with quoted text, never
 copies the characters, and is passed without <code>&amp;</code>. It has
 <code>size</code>, <code>find</code>, <code>substr</code> and most other
 reading functions of <code>std::string</code>.</p>
+<p>Inside, a <code>std::string_view</code> is only two numbers: where
+the text starts in memory, and how many characters it has. Copying a
+view copies those two numbers, not the text. That is why it is passed by
+value, like an <code>int</code>.</p>
+<p><code>substr</code> on a view returns another view of a part of the
+same text. No characters are copied:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string_view first_word<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> space <span class="op">=</span> text<span class="op">.</span>find<span class="op">(</span><span class="ch">&#39; &#39;</span><span class="op">);</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>space <span class="op">==</span> <span class="bu">std::</span>string_view::npos<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> text<span class="op">;</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> text<span class="op">.</span>substr<span class="op">(</span><span class="dv">0</span><span class="op">,</span> space<span class="op">);</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string line <span class="op">=</span> <span class="st">&quot;copy this text&quot;</span><span class="op">;</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string_view word <span class="op">=</span> first_word<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;[&quot;</span> <span class="op">&lt;&lt;</span> word <span class="op">&lt;&lt;</span> <span class="st">&quot;] has &quot;</span> <span class="op">&lt;&lt;</span> word<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; characters</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;[&quot;</span> <span class="op">&lt;&lt;</span> first_word<span class="op">(</span><span class="st">&quot;single&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string owned<span class="op">{</span>word<span class="op">};</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    owned <span class="op">+=</span> <span class="st">&quot;!&quot;</span><span class="op">;</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> owned <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> line <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>[copy] has 4 characters
+[single]
+copy! copy this text</code></pre>
+<p><code>first_word</code> returns a view of the first four characters
+of <code>line</code>. When you need a string of your own, to keep or to
+change, create one from the view: <code>std::string owned{word};</code>.
+Then <code>owned</code> has its own copy of the characters, and adding
+the <code>!</code> does not affect <code>line</code>.</p>
+<p><code>find</code> on a view returns
+<code>std::string_view::npos</code> when it finds nothing, the same idea
+as <code>std::string::npos</code> in Chapter 7.</p>
 <p>It does not own the text. Use it for parameters. Do not keep one
 after the string it looks at is gone.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You want to</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>read a text in a function</td>
+<td><code>std::string_view</code> or
+<code>const std::string&amp;</code></td>
+</tr>
+<tr>
+<td>change the caller's text</td>
+<td><code>std::string&amp;</code></td>
+</tr>
+<tr>
+<td>keep a text, in a variable or a container</td>
+<td><code>std::string</code></td>
+</tr>
+<tr>
+<td>return a new text</td>
+<td><code>std::string</code></td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="a-reference-that-outlives-its-variable">A reference that
 outlives its variable</h2>
 <p>Never return a reference to a variable that belongs to the
 function:</p>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> broken<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string text <span class="op">=</span> <span class="st">&quot;hello&quot;</span><span class="op">;</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> text<span class="op">;</span>   <span class="co">// warning: reference to local variable &#39;text&#39; returned</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> broken<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string text <span class="op">=</span> <span class="st">&quot;hello&quot;</span><span class="op">;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> text<span class="op">;</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>exercises/13/09-dangling.cpp: In function ‘const std::string&amp; broken()’:
+exercises/13/09-dangling.cpp:12:12: warning: reference to local variable ‘text’ returned [-Wreturn-local-addr]
+   12 |     return text;
+      |            ^~~~
+exercises/13/09-dangling.cpp:11:17: note: declared here
+   11 |     std::string text = &quot;hello&quot;;</code></pre>
 <p><code>text</code> is destroyed when the function ends, so the
 reference points to nothing. This is a <strong>dangling
-reference</strong>, and using it is undefined behaviour. Return by
-value: <code>std::string fine() { ... }</code>. The compiler is good at
-avoiding the copy there.</p>
+reference</strong>, and using it is undefined behaviour. This program
+asks for the size of the string through the dangling reference:</p>
+<pre><code>$ ./dangling
+Segmentation fault (core dumped)</code></pre>
+<p>Here it crashed. It could just as well have printed a wrong number,
+or 5 by luck, and then failed on another day. Undefined behaviour means
+that the rules of C++ no longer say what the program does. That is why
+the compiler warns. Treat the warning as an error.</p>
+<p>The fix is to return by value:
+<code>std::string fine() { ... }</code>. The compiler is good at
+avoiding the copy there. It builds the string directly in the place
+where the caller wants it.</p>
+<p>Returning a reference is fine when the variable lives longer than the
+call. A function that receives a reference and returns that same
+reference is safe, because the caller's variable still exists. A
+function that returns a reference to its own local variable is never
+safe.</p>
+<p>The same problem exists for <code>std::string_view</code>. A view of
+a string that has been destroyed is a dangling view. A view of quoted
+text, such as <code>first_word("single")</code>, is safe, because quoted
+text exists for the whole run of the program.</p>
 <div class="try-this">
 <p>Remove the <code>&amp;</code> from <code>heal</code> in
 <a class="src-link" href="../exercises/13/01-copy-or-reference.cpp" target="_blank" rel="noopener"><code>exercises/13/01-copy-or-reference.cpp</code></a> and run it. Then put
 it back and call <code>heal(50)</code>. Read the error: there is no
 variable to connect to.</p>
+</div>
+<div class="try-this">
+<p>In <a class="src-link" href="../exercises/13/11-two-names.cpp" target="_blank" rel="noopener"><code>exercises/13/11-two-names.cpp</code></a>, add
+<code>arif += 5;</code> at the end and print both again. Does
+<code>player</code> follow? Then change
+<code>int&amp; player = keiko;</code> to
+<code>int player = keiko;</code> and predict the output before you run
+it.</p>
 </div>
 <h2 id="homework">Homework</h2>
 <div class="homework">

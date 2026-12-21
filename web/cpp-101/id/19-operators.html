@@ -118,6 +118,14 @@ sendiri</h1>
 <p>Kamu bisa menulis <code>a + b</code> untuk angka dan string,
 mencetaknya dengan <code>&lt;&lt;</code>, dan membandingkannya dengan
 <code>==</code>. Tipe buatanmu sendiri juga bisa.</p>
+<p>Tanpa operator, sebuah struct tetap bisa melakukan semuanya, lewat
+fungsi yang punya nama: <code>add(a, b)</code>,
+<code>equal(a, b)</code>, <code>print(point)</code>. Itu berjalan,
+tetapi kurang enak dibaca, dan library tidak bisa memakai
+fungsi-fungsimu. Sebuah <code>std::set</code> tidak mengenal fungsi
+bernama <code>less_than</code>. Ia memakai <code>&lt;</code>. Begitu
+tipemu punya operator, tipe itu bisa dipakai di mana pun angka atau
+string bisa dipakai.</p>
 <h2 id="operator-adalah-fungsi">Operator adalah fungsi</h2>
 <p><code>a + b</code> untuk tipemu sendiri memanggil fungsi bernama
 <code>operator+</code>. Definisikan fungsi itu dan operatornya bisa
@@ -148,28 +156,126 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#c
 true</code></pre>
 <p><code>operator+</code> menerima dua titik dan mengembalikan titik
 baru. Keduanya tidak diubah.</p>
+<p>Saat compiler melihat <code>player + step</code> dan keduanya
+<code>Point</code>, ia mencari fungsi <code>operator+</code> yang
+menerima dua <code>Point</code>, lalu memanggilnya. Baris itu artinya
+persis sama dengan <code>operator+(player, step)</code>. Operator tidak
+menambahkan kemampuan baru ke bahasanya. Operator hanyalah cara yang
+lebih pendek untuk memanggil fungsi.</p>
+<p>Beberapa aturan tetap berlaku, apa pun yang kamu definisikan:</p>
+<ul>
+<li>Kamu tidak bisa membuat operator baru, misalnya <code>**</code> atau
+<code>&lt;&gt;</code>.</li>
+<li>Kamu tidak bisa mengubah prioritasnya. <code>a + b * c</code> selalu
+menghitung <code>b * c</code> lebih dulu, untuk tipemu juga.</li>
+<li>Setidaknya satu sisi harus tipemu sendiri. Kamu tidak bisa
+mendefinisikan ulang <code>+</code> untuk dua <code>int</code>.</li>
+</ul>
+<h2 id="compound-assignment">Compound assignment</h2>
+<p><code>+=</code> mengubah sisi kiri. Karena ia mengubah object-nya,
+operator ini ditulis sebagai member function, di dalam struct.
+<code>+</code> kemudian bisa dibangun darinya:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Point <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> x <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> y <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    Point<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">+=(</span><span class="at">const</span> Point<span class="op">&amp;</span> other<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        x <span class="op">+=</span> other<span class="op">.</span>x<span class="op">;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        y <span class="op">+=</span> other<span class="op">.</span>y<span class="op">;</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">*</span><span class="kw">this</span><span class="op">;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> <span class="kw">operator</span><span class="op">==(</span><span class="at">const</span> Point<span class="op">&amp;)</span> <span class="at">const</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>Point <span class="kw">operator</span><span class="op">+(</span>Point a<span class="op">,</span> <span class="at">const</span> Point<span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    a <span class="op">+=</span> b<span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>Point <span class="kw">operator</span><span class="op">*(</span><span class="at">const</span> Point<span class="op">&amp;</span> point<span class="op">,</span> <span class="dt">int</span> factor<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">{</span>point<span class="op">.</span>x <span class="op">*</span> factor<span class="op">,</span> point<span class="op">.</span>y <span class="op">*</span> factor<span class="op">};</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>Point player<span class="op">;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>Point step<span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">};</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    player <span class="op">+=</span> step<span class="op">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> player <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>Point jump <span class="op">=</span> step <span class="op">*</span> <span class="dv">3</span><span class="op">;</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;step * 3 = &quot;</span> <span class="op">&lt;&lt;</span> jump <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;operator+ by name: &quot;</span> <span class="op">&lt;&lt;</span> <span class="kw">operator</span><span class="op">+(</span>step<span class="op">,</span> step<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> <span class="op">(</span>player <span class="op">==</span> jump<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>(1, 2)
+(2, 4)
+(3, 6)
+step * 3 = (3, 6)
+operator+ by name: (2, 4)
+true</code></pre>
+<ul>
+<li>Di dalam member <code>operator+=</code>, <code>x</code> dan
+<code>y</code> adalah member sisi kiri. <code>other</code> adalah sisi
+kanan.</li>
+<li><code>return *this;</code> mengembalikan object itu sendiri, sebagai
+reference. <code>this</code> adalah pointer ke object tersebut, dan Bab
+21 menjelaskan <code>*</code>-nya. Mengembalikannya adalah konvensi,
+karena <code>int</code> juga bekerja seperti itu:
+<code>(a += b) += c</code> valid.</li>
+<li><code>operator+</code> menerima parameter pertamanya,
+<code>a</code>, sebagai nilai. Salinan itu persis titik baru yang harus
+dikembalikannya, jadi ia menambahkan <code>b</code> ke salinan itu lalu
+mengembalikannya. Aturan penjumlahannya sekarang ditulis sekali saja, di
+<code>+=</code>.</li>
+<li><code>operator*</code> menerima sebuah titik dan sebuah
+<code>int</code>, jadi <code>step * 3</code> bisa dipakai.
+<code>3 * step</code> tidak bisa, karena urutan parameternya penting.
+Kalau kamu menginginkannya, dibutuhkan fungsi kedua,
+<code>operator*(int, const Point&amp;)</code>.</li>
+<li>Pemanggilan <code>operator+(step, step)</code> menunjukkan fungsi di
+balik <code>+</code>. Tidak ada yang menulisnya seperti itu, tetapi itu
+bisa di-compile.</li>
+</ul>
 <h2 id="membandingkan">Membandingkan</h2>
 <p><code>= default</code> meminta compiler menuliskan perbandingannya:
 dua titik sama kalau semua member-nya sama. <code>!=</code> kemudian
 juga bisa dipakai.</p>
+<p>Tanpa itu, <code>==</code> sama sekali tidak ada. C++ tidak
+membandingkan struct dengan sendirinya, karena membandingkan setiap
+member tidak selalu benar. Dua rekening bisa dianggap "sama" kalau nomor
+rekeningnya cocok, meskipun saldonya berbeda. Dari
+<a class="src-link" href="../exercises/19/04-no-equals.cpp" target="_blank" rel="noopener"><code>exercises/19/04-no-equals.cpp</code></a>:</p>
+<pre><code>exercises/19/04-no-equals.cpp: In function ‘int main()’:
+exercises/19/04-no-equals.cpp:15:14: error: no match for ‘operator==’ (operand types are ‘Point’ and ‘Point’)
+   15 |     return a == b;
+      |            ~ ^~ ~
+      |            |    |
+      |            |    Point
+      |            Point</code></pre>
+<p>"No match for <code>operator==</code>" adalah pesan yang sama seperti
+untuk <code>Day + 1</code> di Bab 17. Setiap kali kamu melihat "no match
+for operator", compiler sudah mencari fungsi dengan nama itu dan tipe
+parameter itu, dan tidak menemukannya.</p>
 <p>Untuk urutan, ada <code>operator&lt;=&gt;</code>, yang dijuluki
 <strong>spaceship operator</strong>. Satu baris memberimu keenam
 perbandingan sekaligus:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Version <span class="op">{</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> major_number <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> minor_number <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> patch <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> <span class="kw">operator</span><span class="op">&lt;=&gt;(</span><span class="at">const</span> Version<span class="op">&amp;)</span> <span class="at">const</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span>Version<span class="op">&gt;</span> versions <span class="op">=</span> <span class="op">{{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">5</span><span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">0</span><span class="op">}};</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::sort<span class="op">(</span>versions<span class="op">);</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>a<span class="op">,</span> b<span class="op">,</span> c<span class="op">]</span> <span class="op">:</span> versions<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> a <span class="op">&lt;&lt;</span> <span class="st">&quot;.&quot;</span> <span class="op">&lt;&lt;</span> b <span class="op">&lt;&lt;</span> <span class="st">&quot;.&quot;</span> <span class="op">&lt;&lt;</span> c <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> <span class="op">(</span>versions<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">&lt;</span> versions<span class="op">[</span><span class="dv">1</span><span class="op">])</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Version <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> major_number <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> minor_number <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> patch <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> <span class="kw">operator</span><span class="op">&lt;=&gt;(</span><span class="at">const</span> Version<span class="op">&amp;)</span> <span class="at">const</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span>Version<span class="op">&gt;</span> versions <span class="op">=</span> <span class="op">{{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">5</span><span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">0</span><span class="op">}};</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::sort<span class="op">(</span>versions<span class="op">);</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>a<span class="op">,</span> b<span class="op">,</span> c<span class="op">]</span> <span class="op">:</span> versions<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> a <span class="op">&lt;&lt;</span> <span class="st">&quot;.&quot;</span> <span class="op">&lt;&lt;</span> b <span class="op">&lt;&lt;</span> <span class="st">&quot;.&quot;</span> <span class="op">&lt;&lt;</span> c <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> <span class="op">(</span>versions<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">&lt;</span> versions<span class="op">[</span><span class="dv">1</span><span class="op">])</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>1.2.0
 1.2.5
 1.10.0
@@ -178,33 +284,256 @@ true</code></pre>
 penulisannya</strong>. Perbedaan pertama yang menentukan. Jadi taruh
 member yang paling penting di urutan pertama. Operator ini baru ada di
 C++20 dan membutuhkan <code>#include &lt;compare&gt;</code>.</p>
+<p>Begini cara ia memutuskan antara 1.2.5 dan 1.10.0:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Member</th>
+<th>Kiri</th>
+<th>Kanan</th>
+<th>Hasil</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>major_number</code></td>
+<td>1</td>
+<td>1</td>
+<td>sama, lanjut</td>
+</tr>
+<tr>
+<td><code>minor_number</code></td>
+<td>2</td>
+<td>10</td>
+<td>lebih kecil: berhenti di sini</td>
+</tr>
+<tr>
+<td><code>patch</code></td>
+<td>5</td>
+<td>0</td>
+<td>tidak dilihat</td>
+</tr>
+</tbody>
+</table></div>
+<p>Itulah urutan angka, dan itulah yang dibutuhkan versi. Teks diurutkan
+dengan cara lain, satu karakter demi satu karakter:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> texts <span class="op">=</span> <span class="op">{</span><span class="st">&quot;1.10.0&quot;</span><span class="op">,</span> <span class="st">&quot;1.2.5&quot;</span><span class="op">,</span> <span class="st">&quot;1.9.0&quot;</span><span class="op">};</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::sort<span class="op">(</span>texts<span class="op">);</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> text <span class="op">:</span> texts<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> text <span class="op">&lt;&lt;</span> <span class="st">&quot;  &quot;</span><span class="op">;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;(as text)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span>Version<span class="op">&gt;</span> versions <span class="op">=</span> <span class="op">{{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="dv">0</span><span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">5</span><span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">9</span><span class="op">,</span> <span class="dv">0</span><span class="op">}};</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::sort<span class="op">(</span>versions<span class="op">);</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>a<span class="op">,</span> b<span class="op">,</span> c<span class="op">]</span> <span class="op">:</span> versions<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> a <span class="op">&lt;&lt;</span> <span class="st">&quot;.&quot;</span> <span class="op">&lt;&lt;</span> b <span class="op">&lt;&lt;</span> <span class="st">&quot;.&quot;</span> <span class="op">&lt;&lt;</span> c <span class="op">&lt;&lt;</span> <span class="st">&quot;  &quot;</span><span class="op">;</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;(as Version)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>1.10.0  1.2.5  1.9.0  (as text)
+1.2.5  1.9.0  1.10.0  (as Version)
+less: true, equal: false, greater: false</code></pre>
+<p>Sebagai teks, "1.10.0" muncul paling awal, karena pada karakter
+ketiga <code>'1'</code> lebih kecil daripada <code>'2'</code> dan
+<code>'9'</code>. Sisa teksnya tidak dilihat. Sebagai
+<code>Version</code>, 10 dibandingkan dengan 2 dan 9 sebagai angka. Ini
+bug yang umum di program yang menyimpan versi atau tanggal sebagai
+teks.</p>
+<p><code>a &lt;=&gt; b</code> sendiri menghasilkan nilai yang menyatakan
+"lebih kecil", "sama", atau "lebih besar". Kamu bisa membandingkannya
+dengan 0:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>Version old_one<span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">5</span><span class="op">};</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>Version new_one<span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="dv">0</span><span class="op">};</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> result <span class="op">=</span> old_one <span class="op">&lt;=&gt;</span> new_one<span class="op">;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha<span class="op">;</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;less: &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>result <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;, equal: &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>result <span class="op">==</span> <span class="dv">0</span><span class="op">)</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>          <span class="op">&lt;&lt;</span> <span class="st">&quot;, greater: &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>result <span class="op">&gt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p>Baris terakhir output di atas menunjukkan hasilnya. Kamu jarang
+menulis <code>&lt;=&gt;</code> sendiri. Compiler memakainya untuk
+menjawab <code>a &lt; b</code>, <code>a &gt;= b</code>, dan yang
+lainnya. Kamu mendefinisikannya sekali dan mendapat empat perbandingan
+lainnya.</p>
+<h2 id="set-dan-map-dari-tipemu-sendiri">Set dan map dari tipemu
+sendiri</h2>
 <p>Dengan adanya urutan, tipemu bisa diurutkan, dan bisa menjadi key
-sebuah <code>std::map</code> atau elemen sebuah
-<code>std::set</code>.</p>
+sebuah <code>std::map</code> atau elemen sebuah <code>std::set</code>.
+Map menjaga key-nya tetap terurut, jadi ia harus bisa membandingkan dua
+key:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Point <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> x <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> y <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> <span class="kw">operator</span><span class="op">&lt;=&gt;(</span><span class="at">const</span> Point<span class="op">&amp;)</span> <span class="at">const</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>map<span class="op">&lt;</span>Point<span class="op">,</span> <span class="bu">std::</span>string<span class="op">&gt;</span> pieces<span class="op">;</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    pieces<span class="op">[{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">0</span><span class="op">}]</span> <span class="op">=</span> <span class="st">&quot;king&quot;</span><span class="op">;</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    pieces<span class="op">[{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">}]</span> <span class="op">=</span> <span class="st">&quot;rook&quot;</span><span class="op">;</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    pieces<span class="op">[{</span><span class="dv">3</span><span class="op">,</span> <span class="dv">0</span><span class="op">}]</span> <span class="op">=</span> <span class="st">&quot;queen&quot;</span><span class="op">;</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    pieces<span class="op">[{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">}]</span> <span class="op">=</span> <span class="st">&quot;pawn&quot;</span><span class="op">;</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>square<span class="op">,</span> piece<span class="op">]</span> <span class="op">:</span> pieces<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;(&quot;</span> <span class="op">&lt;&lt;</span> square<span class="op">.</span>x <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span> <span class="op">&lt;&lt;</span> square<span class="op">.</span>y <span class="op">&lt;&lt;</span> <span class="st">&quot;) &quot;</span> <span class="op">&lt;&lt;</span> piece <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> pieces<span class="op">.</span>contains<span class="op">({</span><span class="dv">3</span><span class="op">,</span> <span class="dv">0</span><span class="op">})</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>(0, 0) rook
+(0, 1) pawn
+(3, 0) queen
+(4, 0) king
+true</code></pre>
+<p>Kotak-kotaknya keluar terurut berdasarkan <code>x</code> lebih dulu,
+lalu <code>y</code>, karena itulah urutan member-nya.
+<code>pieces[{4, 0}]</code> membuat <code>Point</code> dari kurung
+kurawal itu, sama seperti <code>{"Emma", 474}</code> membuat sebuah
+<code>Book</code>.</p>
+<p>Tanpa <code>&lt;=&gt;</code>, map tidak bisa bekerja, dan error-nya
+panjang. Dari <a class="src-link" href="../exercises/19/07-no-order.cpp" target="_blank" rel="noopener"><code>exercises/19/07-no-order.cpp</code></a>:</p>
+<pre><code>In file included from /usr/include/c++/15/bits/stl_tree.h:67,
+                 from /usr/include/c++/15/map:64,
+                 from exercises/19/07-no-order.cpp:7:
+/usr/include/c++/15/bits/stl_function.h: In instantiation of ‘constexpr bool std::less&lt;_Tp&gt;::operator()(const _Tp&amp;, const _Tp&amp;) co...
+/usr/include/c++/15/bits/stl_map.h:554:32:   required from ‘std::map&lt;_Key, _Tp, _Compare, _Alloc&gt;::mapped_type&amp; std::map&lt;_Key, _Tp...
+  554 |         if (__i == end() || key_comp()(__k, (*__i).first))
+      |                             ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~
+exercises/19/07-no-order.cpp:17:18:   required from here
+   17 |     pieces[{4, 0}] = &quot;king&quot;;
+      |                  ^
+/usr/include/c++/15/bits/stl_function.h:408:20: error: no match for ‘operator&lt;’ (operand types are ‘const Point’ and ‘const Point’...
+  408 |       { return __x &lt; __y; }
+      |                ~~~~^~~~~</code></pre>
+<p>Sebagian besar isinya ada di dalam library. Dua baris yang
+penting:</p>
+<ul>
+<li><code>required from here</code> menunjuk ke barismu,
+<code>pieces[{4, 0}] = "king";</code>. Dari situlah masalahnya
+dimulai.</li>
+<li><code>error: no match for 'operator&lt;'</code> menyatakan apa yang
+kurang. Map membandingkan key dengan <code>&lt;</code>, dan
+<code>Point</code> tidak punya.</li>
+</ul>
+<p>Begitulah cara membaca pesan panjang apa pun tentang kode library:
+cari baris <code>error:</code> untuk alasannya, dan baris di file-mu
+sendiri untuk tempatnya. Nama file di bawah <code>/usr/include</code>
+milik library. Kesalahannya hampir tidak pernah ada di sana.</p>
 <h2 id="mencetak">Mencetak</h2>
 <p><code>std::cout &lt;&lt; point</code> memanggil
 <code>operator&lt;&lt;</code> dengan dua argumen: output dan
 titiknya.</p>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ostream<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">&lt;&lt;(</span><span class="bu">std::</span>ostream<span class="op">&amp;</span> out<span class="op">,</span> <span class="at">const</span> Point<span class="op">&amp;</span> point<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out <span class="op">&lt;&lt;</span> <span class="st">&quot;(&quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>x <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>y <span class="op">&lt;&lt;</span> <span class="st">&quot;)&quot;</span><span class="op">;</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ostream<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">&lt;&lt;(</span><span class="bu">std::</span>ostream<span class="op">&amp;</span> out<span class="op">,</span> <span class="at">const</span> Point<span class="op">&amp;</span> point<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out <span class="op">&lt;&lt;</span> <span class="st">&quot;(&quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>x <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>y <span class="op">&lt;&lt;</span> <span class="st">&quot;)&quot;</span><span class="op">;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p><code>std::ostream</code> adalah tipe dari <code>std::cout</code>.
 Parameternya berupa reference, karena output tidak bisa disalin.
 Fungsinya mengembalikan output yang sama, dan itulah yang membuat
 <code>std::cout &lt;&lt; a &lt;&lt; b</code> bisa ditulis. Bentuk fungsi
 ini selalu sama, jadi gunakan sebagai pola.</p>
+<p><code>std::cout &lt;&lt; player &lt;&lt; " + " &lt;&lt; step</code>
+dibaca dari kiri ke kanan, satu <code>&lt;&lt;</code> setiap kali:</p>
+<ol type="1">
+<li><code>std::cout &lt;&lt; player</code> memanggil fungsimu, yang
+mengembalikan <code>std::cout</code>.</li>
+<li>Hasil itu <code>&lt;&lt; " + "</code> mencetak teksnya dan
+mengembalikan <code>std::cout</code> lagi.</li>
+<li>Hasil itu <code>&lt;&lt; step</code> memanggil fungsimu sekali
+lagi.</li>
+</ol>
+<p>Setiap langkah butuh output dari langkah sebelumnya, itulah sebabnya
+fungsi itu harus mengembalikannya.</p>
+<p><code>operator&lt;&lt;</code> tidak bisa menjadi member function dari
+<code>Point</code>. Operator member selalu punya tipemu di sisi kiri,
+dan di sini sisi kirinya adalah output. Jadi operator ini ditulis di
+luar struct, dengan output di urutan pertama.</p>
+<p>Berikut yang terjadi tanpa kedua <code>&amp;</code> itu. Dari
+<a class="src-link" href="../exercises/19/08-ostream-copy.cpp" target="_blank" rel="noopener"><code>exercises/19/08-ostream-copy.cpp</code></a>:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ostream <span class="kw">operator</span><span class="op">&lt;&lt;(</span><span class="bu">std::</span>ostream out<span class="op">,</span> <span class="at">const</span> Point<span class="op">&amp;</span> point<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out <span class="op">&lt;&lt;</span> <span class="st">&quot;(&quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>x <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>y <span class="op">&lt;&lt;</span> <span class="st">&quot;)&quot;</span><span class="op">;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>exercises/19/08-ostream-copy.cpp: In function ‘std::ostream operator&lt;&lt;(std::ostream, const Point&amp;)’:
+exercises/19/08-ostream-copy.cpp:15:53: error: use of deleted function ‘std::basic_ostream&lt;_CharT, _Traits&gt;::b...</code></pre>
+<p>"Deleted function" adalah fungsi yang dilarang oleh tipenya.
+<code>std::ostream</code> melarang copy, karena salinan dari output
+terminal tidak masuk akal. Dua salinan yang menulis ke layar yang sama,
+masing-masing dengan pengaturannya sendiri, akan saling mengganggu.
+Menerima <code>out</code> sebagai nilai, atau mengembalikannya sebagai
+nilai, berarti membuat copy, jadi compiler menolak.</p>
 <p>Karena file juga merupakan output, fungsi yang sama akan menulis
 titik ke file di Bab 28.</p>
+<div class="note">
+<p><code>std::format("{}", point)</code> tidak memakai
+<code>operator&lt;&lt;</code>. Library harus diberi tahu secara terpisah
+cara memformat tipemu, dan tanpa itu pemanggilannya tidak bisa
+di-compile ("std::formatter must be specialized"). Sampai saat itu,
+cetak tipemu dengan <code>&lt;&lt;</code>, atau tulis fungsi
+<code>to_string</code> yang mengembalikan teksnya.</p>
+</div>
 <h2 id="kapan-mendefinisikan-operator">Kapan mendefinisikan
 operator</h2>
 <p>Hanya kalau semua orang akan menebak dengan benar apa yang
 dilakukannya. Menjumlahkan dua jumlah uang itu jelas. Menjumlahkan dua
 pemain tidak. Dalam kasus itu, fungsi yang punya nama lebih baik.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tipe</th>
+<th>Operator</th>
+<th>Ide yang baik?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Point</code></td>
+<td><code>a + b</code>, <code>a == b</code></td>
+<td>ya, seperti di matematika</td>
+</tr>
+<tr>
+<td><code>Money</code></td>
+<td><code>a + b</code>, <code>a * 3</code></td>
+<td>ya; <code>a * b</code> tidak, uang dikali uang tidak ada
+artinya</td>
+</tr>
+<tr>
+<td><code>Date</code></td>
+<td><code>a &lt; b</code></td>
+<td>ya, lebih awal atau lebih akhir</td>
+</tr>
+<tr>
+<td><code>Player</code></td>
+<td><code>a + b</code></td>
+<td>tidak; tulis <code>merge_teams(a, b)</code> atau yang serupa</td>
+</tr>
+<tr>
+<td><code>Playlist</code></td>
+<td><code>list + "song"</code></td>
+<td>tidak; <code>list.add("song")</code> lebih jelas</td>
+</tr>
+</tbody>
+</table></div>
+<p>Kalau kamu mendefinisikan satu operator dari sebuah keluarga,
+definisikan juga yang lain yang sekeluarga dengannya. Tipe dengan
+<code>+</code> sebaiknya punya <code>+=</code>. Tipe dengan
+<code>==</code> mendapat <code>!=</code> secara gratis. Tipe dengan
+<code>&lt;=&gt;</code> mendapat keempat operator <code>&lt;</code>,
+<code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>.</p>
+<p>Operator juga sebaiknya berperilaku seperti operator bawaan.
+<code>+</code> tidak boleh mengubah argumennya, dan <code>==</code>
+harus memberi jawaban yang sama kalau kedua sisinya ditukar. Pembaca
+mengandalkan hal itu tanpa memeriksanya.</p>
 <div class="try-this">
 <p>Tambahkan <code>operator-</code> untuk <code>Point</code>, dan cetak
 jarak dalam x dan y antara <code>target</code> dan
 <code>player</code>.</p>
+</div>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/19/06-map-key.cpp" target="_blank" rel="noopener"><code>exercises/19/06-map-key.cpp</code></a>, tukar urutan
+<code>x</code> dan <code>y</code> di dalam struct. Jalankan lagi dan
+lihat urutan bidak-bidaknya. Lalu pikirkan urutan mana yang diinginkan
+program catur.</p>
 </div>
 <h2 id="pr">PR</h2>
 <div class="homework">

@@ -117,6 +117,13 @@ try {
 <p>File solusinya ada di
 <a class="src-link" href="../exercises/25/homework/solutions/" target="_blank" rel="noopener"><code>exercises/25/homework/solutions/</code></a>.</p>
 <h2 id="soal-1--hewan">Soal 1 — Hewan</h2>
+<p><strong>Cara memikirkannya.</strong> Mulailah dari apa yang bisa
+dilakukan setiap hewan, dan tidak lebih: mengeluarkan suara. Fungsi itu
+masuk ke base class sebagai pure virtual, karena tidak ada suara yang
+dikeluarkan oleh hewan yang tidak jelas jenisnya. Setiap hewan lalu
+menulis versinya sendiri dengan <code>override</code>. Vector-nya
+menyimpan <code>std::unique_ptr&lt;Animal&gt;</code>, supaya kucing dan
+sapi muat di daftar yang sama.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Animal <span class="op">{</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
@@ -133,13 +140,37 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string sound<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="st">&quot;moo&quot;</span><span class="op">;</span> <span class="op">}</span></span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<pre><code>meow
+moo</code></pre>
+<p>Loop di <code>main</code> tidak pernah menyebut <code>Cat</code> atau
+<code>Cow</code>. Hanya dua baris yang membuat hewannya yang
+menyebutnya. Hewan ketiga memerlukan satu class baru dan satu
+<code>push_back</code> baru.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li>Lupa menulis <code>public</code> di
-<code>class Cat : public Animal</code>. Akibatnya, kode di luar class
-tidak boleh tahu bahwa kucing adalah hewan, dan <code>push_back</code>
-tidak bisa di-compile.</li>
+<code>class Cat : public Animal</code>. Untuk <code>class</code>,
+pewarisan bersifat private kecuali kamu menyatakan lain. Akibatnya,
+tidak ada kode di luar <code>Cat</code> yang boleh tahu bahwa kucing
+adalah hewan, sehingga pointer ke <code>Cat</code> tidak bisa menjadi
+pointer ke <code>Animal</code>, dan <code>push_back</code> tidak bisa
+di-compile.</li>
+<li>Memberi <code>Animal</code> sebuah <code>sound()</code> yang
+mengembalikan <code>""</code>. Ini berhasil di-compile, tetapi hewan
+baru yang lupa menulis <code>sound</code> miliknya tetap diam dan tidak
+ada yang sadar. Dengan <code>= 0</code>, compiler yang
+menyadarinya.</li>
 </ul>
+<p><a class="src-link" href="../exercises/25/homework/solutions/01-animals-wrong.cpp" target="_blank" rel="noopener"><code>exercises/25/homework/solutions/01-animals-wrong.cpp</code></a>
+membuat kesalahan pertama, <code>class Cat : Animal</code>:</p>
+<pre><code>exercises/25/homework/solutions/01-animals-wrong.cpp: In function ‘int main()’:
+exercises/25/homework/solutions/01-animals-wrong.cpp:25:19: error: no matching function for call to ‘std::vector&lt;std::unique_ptr&lt;Animal&gt; &gt;::push_back(std::__detail::__unique_ptr_t&lt;Cat&gt;)’
+   25 |     farm.push_back(std::make_unique&lt;Cat&gt;());</code></pre>
+<p>Pesannya sama sekali tidak menyebut <code>public</code>. Pesan itu
+mengatakan bahwa compiler tidak menemukan <code>push_back</code> yang
+menerima pointer ke <code>Cat</code>. Kalau konversi dari derived class
+ke base class-nya gagal, periksa baris yang berisi titik dua. Nama tipe
+persisnya di pesan itu berbeda-beda antarversi g++.</p>
 <h2 id="soal-2--fungsi-yang-salah">Soal 2 — Fungsi yang salah</h2>
 <p>Compiler mengatakan:</p>
 <pre><code>exercises/25/homework/02-missing-override.cpp:12:20: warning: ‘virtual double Discount::apply(double) const’ was hidden [-Woverloaded-virtual=]
@@ -151,93 +182,255 @@ tidak bisa di-compile.</li>
 adalah dua fungsi yang berbeda, jadi tidak ada yang diganti.
 <code>show</code> memanggil fungsi yang dikenalnya, yang mengembalikan
 harga penuh.</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> HalfPrice <span class="op">:</span> <span class="kw">public</span> Discount <span class="op">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> apply<span class="op">(</span><span class="dt">double</span> price<span class="op">)</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> price <span class="op">/</span> <span class="dv">2</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>Baca warning-nya kata demi kata. "Was hidden" berarti:
+<code>HalfPrice</code> punya fungsi dengan nama yang sama, tetapi
+signature-nya tidak sama. <code>const</code> setelah daftar parameter
+adalah bagian dari signature, sama seperti tipe parameternya. Warning
+<code>-Woverloaded-virtual</code> termasuk dalam <code>-Wall</code>
+sejak g++ 13. Tanpa <code>-Wall</code>, tidak ada pesan sama sekali, dan
+programnya mencetak 100.</p>
+<p>Telusuri panggilannya:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Langkah</th>
+<th>Apa yang terjadi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>show(HalfPrice{})</code></td>
+<td><code>discount</code> merujuk ke sebuah <code>HalfPrice</code>,
+dengan static type <code>const Discount&amp;</code></td>
+</tr>
+<tr>
+<td><code>discount.apply(100)</code></td>
+<td>object-nya <code>const</code>, jadi hanya fungsi <code>const</code>
+yang bisa dipanggil</td>
+</tr>
+<tr>
+<td>cari <code>apply</code> di tabel <code>HalfPrice</code></td>
+<td>tidak ada pengganti untuk <code>apply(double) const</code>, jadi
+isinya masih milik <code>Discount</code></td>
+</tr>
+<tr>
+<td>hasil</td>
+<td>100</td>
+</tr>
+</tbody>
+</table></div>
+<p>Perbaikannya adalah menambahkan <code>const</code>, sekaligus
+<code>override</code>:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> HalfPrice <span class="op">:</span> <span class="kw">public</span> Discount <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> apply<span class="op">(</span><span class="dt">double</span> price<span class="op">)</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> price <span class="op">/</span> <span class="dv">2</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<pre><code>half price: 50</code></pre>
 <p>Dengan <code>override</code> di kode aslinya, ini akan menjadi error,
 bukan sekadar warning. Itulah gunanya <code>override</code>.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Menghapus <code>const</code> dari base class, bukan menambahkannya
+ke class turunan. Warning-nya memang hilang, tetapi sekarang
+<code>show</code> dengan <code>const Discount&amp;</code>-nya sama
+sekali tidak bisa memanggil <code>apply</code>.</li>
+</ul>
 <h2 id="soal-3--segitiga">Soal 3 — Segitiga</h2>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Triangle <span class="op">:</span> <span class="kw">public</span> Shape <span class="op">{</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    Triangle<span class="op">(</span><span class="dt">double</span> base<span class="op">,</span> <span class="dt">double</span> height<span class="op">)</span> <span class="op">:</span> <span class="va">base_</span><span class="op">(</span>base<span class="op">),</span> <span class="va">height_</span><span class="op">(</span>height<span class="op">)</span> <span class="op">{}</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> area<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">base_</span> <span class="op">*</span> <span class="va">height_</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="st">&quot;triangle&quot;</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> <span class="va">base_</span><span class="op">;</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> <span class="va">height_</span><span class="op">;</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p><strong>Cara memikirkannya.</strong> Tiru bentuk <code>Square</code>:
+sebuah constructor yang menyimpan ukurannya, <code>area</code>, dan
+<code>name</code>. Signature-nya harus persis sama dengan yang ada di
+<code>Shape</code>, termasuk <code>const</code>. Tulis
+<code>override</code> di keduanya, maka compiler yang memeriksanya
+untukmu.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Triangle <span class="op">:</span> <span class="kw">public</span> Shape <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    Triangle<span class="op">(</span><span class="dt">double</span> base<span class="op">,</span> <span class="dt">double</span> height<span class="op">)</span> <span class="op">:</span> <span class="va">base_</span><span class="op">(</span>base<span class="op">),</span> <span class="va">height_</span><span class="op">(</span>height<span class="op">)</span> <span class="op">{}</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> area<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">base_</span> <span class="op">*</span> <span class="va">height_</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="st">&quot;triangle&quot;</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> <span class="va">base_</span><span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> <span class="va">height_</span><span class="op">;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 <p>Totalnya memakai pola jumlah: sebuah variabel sebelum loop dan
 <code>total += shape-&gt;area();</code> di dalamnya.</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> shape <span class="op">:</span> shapes<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">: </span><span class="sc">{:.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> shape<span class="op">-&gt;</span>name<span class="op">(),</span> shape<span class="op">-&gt;</span>area<span class="op">());</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    total <span class="op">+=</span> shape<span class="op">-&gt;</span>area<span class="op">();</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;total: </span><span class="sc">{:.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> total<span class="op">);</span></span></code></pre></div>
 <pre><code>square: 9.00
 triangle: 12.00
 total: 21.00</code></pre>
+<p><code>total</code> bertipe <code>double</code>, sama seperti luasnya.
+Dengan <code>int total</code>, setiap <code>+=</code> akan membuang
+pecahannya, dan segitiga dengan luas 7.5 akan dihitung sebagai 7.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Lupa menulis <code>const</code> di <code>area</code>, dan juga
+<code>override</code>. Akibatnya class itu tidak menggantikan
+<code>area() const</code>, dan tetap abstract.</li>
+<li><code>int total = 0;</code>, yang membuang pecahan setiap luas.</li>
+</ul>
+<p><a class="src-link" href="../exercises/25/homework/solutions/03-add-triangle-wrong.cpp" target="_blank" rel="noopener"><code>exercises/25/homework/solutions/03-add-triangle-wrong.cpp</code></a>
+membuat kesalahan pertama. Hanya baris output compiler yang penting yang
+ditampilkan:</p>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o add-triangle exercises/25/homework/solutions/03-add-triangle-wrong.cpp
+exercises/25/homework/solutions/03-add-triangle-wrong.cpp:16:20: warning: ‘virtual double Shape::area() const’ was hidden [-Woverl
+   16 |     virtual double area() const = 0;
+/usr/include/c++/15/bits/unique_ptr.h:1084:30: error: invalid new-expression of abstract class type ‘Triangle’
+exercises/25/homework/solutions/03-add-triangle-wrong.cpp:20:7: note:   because the following virtual functions are pure within ‘T
+exercises/25/homework/solutions/03-add-triangle-wrong.cpp:16:20: note:     ‘virtual double Shape::area() const’
+   16 |     virtual double area() const = 0;</code></pre>
+<p>Warning-nya adalah penyebabnya: fungsi tanpa <code>const</code>
+menyembunyikan fungsi yang ada di <code>Shape</code>. Error-nya adalah
+akibatnya: <code>area() const</code> masih pure di
+<code>Triangle</code>, jadi <code>Triangle</code> abstract dan
+<code>make_unique</code> tidak bisa membuatnya. Kalau muncul dua pesan,
+pesan pertama sering menjadi alasan pesan kedua.</p>
 <h2 id="tantangan--strategi">Tantangan — Strategi</h2>
 <p><strong>Cara memikirkannya.</strong> Permainan ini hanya perlu satu
 hal dari seorang pemain: sebuah langkah. Bagaimana pemain itu memutuskan
 adalah urusannya sendiri. Solusinya menambahkan fungsi kedua,
 <code>see</code>, yang memberi tahu pemain apa yang tadi dilakukan
 lawannya. Pemain yang tidak peduli mewarisi versi kosongnya.</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Player <span class="op">{</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="op">~</span>Player<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> Move choose<span class="op">()</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="dt">void</span> see<span class="op">(</span>Move<span class="op">)</span> <span class="op">{}</span>  <span class="co">// called with the opponent&#39;s move</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> AlwaysRock <span class="op">:</span> <span class="kw">public</span> Player <span class="op">{</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    Move choose<span class="op">()</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> Move<span class="op">::</span>rock<span class="op">;</span> <span class="op">}</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Random <span class="op">:</span> <span class="kw">public</span> Player <span class="op">{</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    Move choose<span class="op">()</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="kw">static_cast</span><span class="op">&lt;</span>Move<span class="op">&gt;(</span><span class="va">pick_</span><span class="op">(</span><span class="va">generator_</span><span class="op">));</span> <span class="op">}</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>mt19937 <span class="va">generator_</span><span class="op">{</span><span class="bu">std::</span>random_device<span class="op">{}()};</span></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>uniform_int_distribution<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> <span class="va">pick_</span><span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">2</span><span class="op">};</span></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="co">// Plays what would have won the round before.</span></span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Copycat <span class="op">:</span> <span class="kw">public</span> Player <span class="op">{</span></span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    Move choose<span class="op">()</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">next_</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> see<span class="op">(</span>Move move<span class="op">)</span> <span class="kw">override</span> <span class="op">{</span> <span class="va">next_</span> <span class="op">=</span> winner_against<span class="op">(</span>move<span class="op">);</span> <span class="op">}</span></span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    Move <span class="va">next_</span> <span class="op">=</span> Move<span class="op">::</span>paper<span class="op">;</span></span>
-<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> play<span class="op">(</span>Player<span class="op">&amp;</span> a<span class="op">,</span> Player<span class="op">&amp;</span> b<span class="op">,</span> <span class="dt">int</span> rounds<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> wins_a <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> wins_b <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> rounds<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        Move move_a <span class="op">=</span> a<span class="op">.</span>choose<span class="op">();</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        Move move_b <span class="op">=</span> b<span class="op">.</span>choose<span class="op">();</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>move_a <span class="op">==</span> winner_against<span class="op">(</span>move_b<span class="op">))</span> <span class="op">{</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>            <span class="op">++</span>wins_a<span class="op">;</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>move_b <span class="op">==</span> winner_against<span class="op">(</span>move_a<span class="op">))</span> <span class="op">{</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>            <span class="op">++</span>wins_b<span class="op">;</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>        a<span class="op">.</span>see<span class="op">(</span>move_b<span class="op">);</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        b<span class="op">.</span>see<span class="op">(</span>move_a<span class="op">);</span></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> wins_a <span class="op">&lt;&lt;</span> <span class="st">&quot; : &quot;</span> <span class="op">&lt;&lt;</span> wins_b <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Player <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="op">~</span>Player<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> Move choose<span class="op">()</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="dt">void</span> see<span class="op">(</span>Move<span class="op">)</span> <span class="op">{}</span>  <span class="co">// called with the opponent&#39;s move</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> AlwaysRock <span class="op">:</span> <span class="kw">public</span> Player <span class="op">{</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    Move choose<span class="op">()</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> Move<span class="op">::</span>rock<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Random <span class="op">:</span> <span class="kw">public</span> Player <span class="op">{</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    Move choose<span class="op">()</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="kw">static_cast</span><span class="op">&lt;</span>Move<span class="op">&gt;(</span><span class="va">pick_</span><span class="op">(</span><span class="va">generator_</span><span class="op">));</span> <span class="op">}</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>mt19937 <span class="va">generator_</span><span class="op">{</span><span class="bu">std::</span>random_device<span class="op">{}()};</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>uniform_int_distribution<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> <span class="va">pick_</span><span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">2</span><span class="op">};</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="co">// Plays what would have won the round before.</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Copycat <span class="op">:</span> <span class="kw">public</span> Player <span class="op">{</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    Move choose<span class="op">()</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">next_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> see<span class="op">(</span>Move move<span class="op">)</span> <span class="kw">override</span> <span class="op">{</span> <span class="va">next_</span> <span class="op">=</span> winner_against<span class="op">(</span>move<span class="op">);</span> <span class="op">}</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    Move <span class="va">next_</span> <span class="op">=</span> Move<span class="op">::</span>paper<span class="op">;</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>Beberapa pilihan dalam desain ini:</p>
+<ul>
+<li><code>choose</code> adalah pure virtual: setiap pemain harus
+memutuskan dengan suatu cara. <code>see</code> punya badan fungsi
+kosong: kebanyakan pemain boleh mengabaikannya. Sebuah base class boleh
+mencampur kedua jenis itu.</li>
+<li><code>choose</code> tidak <code>const</code>. <code>Random</code>
+mengubah generator-nya di setiap panggilan, dan <code>Copycat</code>
+bisa saja menyimpan riwayat. Fungsi <code>const</code> akan melarang hal
+itu.</li>
+<li>Generator-nya adalah member <code>Random</code>, dibuat sekali saja.
+<code>std::mt19937</code> baru di setiap panggilan <code>choose</code>
+akan lebih mahal dan tidak memberi keuntungan apa pun.</li>
+</ul>
+<p>Fungsi yang menjalankan permainan hanya memakai
+<code>Player&amp;</code>:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> play<span class="op">(</span>Player<span class="op">&amp;</span> a<span class="op">,</span> Player<span class="op">&amp;</span> b<span class="op">,</span> <span class="dt">int</span> rounds<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> wins_a <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> wins_b <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> rounds<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>        Move move_a <span class="op">=</span> a<span class="op">.</span>choose<span class="op">();</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>        Move move_b <span class="op">=</span> b<span class="op">.</span>choose<span class="op">();</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>move_a <span class="op">==</span> winner_against<span class="op">(</span>move_b<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>            <span class="op">++</span>wins_a<span class="op">;</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>move_b <span class="op">==</span> winner_against<span class="op">(</span>move_a<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>            <span class="op">++</span>wins_b<span class="op">;</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>        a<span class="op">.</span>see<span class="op">(</span>move_b<span class="op">);</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>        b<span class="op">.</span>see<span class="op">(</span>move_a<span class="op">);</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> wins_a <span class="op">&lt;&lt;</span> <span class="st">&quot; : &quot;</span> <span class="op">&lt;&lt;</span> wins_b <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Salah satu hasil jalannya:</p>
 <pre><code>0 : 1000
-333 : 315</code></pre>
-<p>Setelah ronde pertama, <code>Copycat</code> selalu menang melawan
-pemain yang tidak pernah berganti langkah. Melawan langkah acak, tidak
-ada strategi yang lebih unggul.</p>
+337 : 356</code></pre>
+<p>Baris pertama adalah <code>AlwaysRock</code> melawan
+<code>Copycat</code>. Telusuri beberapa ronde pertama:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Ronde</th>
+<th><code>AlwaysRock</code></th>
+<th><code>Copycat</code> (<code>next_</code>)</th>
+<th>Pemenang</th>
+<th><code>Copycat</code> melihat</th>
+<th><code>next_</code> baru</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>batu</td>
+<td>kertas</td>
+<td>Copycat</td>
+<td>batu</td>
+<td>kertas</td>
+</tr>
+<tr>
+<td>2</td>
+<td>batu</td>
+<td>kertas</td>
+<td>Copycat</td>
+<td>batu</td>
+<td>kertas</td>
+</tr>
+<tr>
+<td>3</td>
+<td>batu</td>
+<td>kertas</td>
+<td>Copycat</td>
+<td>batu</td>
+<td>kertas</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Copycat</code> mulai dengan kertas, yang kebetulan mengalahkan
+batu, dan sejak itu ia selalu memainkan langkah yang mengalahkan langkah
+terakhir lawannya. Melawan pemain yang tidak pernah berganti langkah,
+cara itu memenangkan setiap ronde. Kalau ia mulai dengan gunting, ia
+akan kalah di ronde pertama dan menang di semua ronde lainnya. Melawan
+langkah acak, tidak ada strategi yang lebih unggul: baris kedua berbeda
+dari satu jalan ke jalan berikutnya, dan kedua angkanya tetap sekitar
+sepertiga dari 1000.</p>
 <p><code>play</code> menerima <code>Player&amp;</code>, jadi di sini
 <code>unique_ptr</code> tidak diperlukan. Para pemainnya adalah variabel
-biasa.</p>
+biasa di <code>main</code>, dan mereka hidup sampai <code>main</code>
+selesai. <code>unique_ptr</code> baru diperlukan kalau program membuat
+pemain yang tipenya baru diketahui saat berjalan, misalnya dari command
+line.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Memanggil <code>see</code> sebelum kedua pemain memilih. Akibatnya
+<code>b</code> akan melihat langkah <code>a</code> sebelum memilih, dan
+<code>Copycat</code> bisa curang. Loop-nya lebih dulu mengambil kedua
+langkah, baru kemudian memberi tahu masing-masing pemain langkah
+lawannya.</li>
+<li>Menulis <code>play(Player a, Player b, ...)</code>.
+<code>Player</code> abstract, jadi ini tidak bisa di-compile. Kalau
+tidak abstract, para pemainnya akan terkena slicing dan bermain dengan
+versi base class.</li>
+</ul>
 
     </article>
     <nav class="pager">

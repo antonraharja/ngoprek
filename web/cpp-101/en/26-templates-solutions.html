@@ -121,6 +121,14 @@ solutions</h1>
 <p><strong>How to think about it.</strong> Replace <code>int</code> with
 <code>T</code> where it means the element. Elements may now be large, so
 the loop uses a reference.</p>
+<p>Go through the original line by line and ask, for each
+<code>int</code>: is this the type of an element? In
+<code>largest</code>, all three are: the result, the type inside the
+vector, and <code>best</code>. The loop variable is one too, and it
+becomes <code>const T&amp;</code>, because copying every string of a
+long vector just to compare it would be wasted work. For
+<code>int</code> the reference costs nothing extra, so one version suits
+both.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>T largest<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
@@ -135,96 +143,335 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <pre><code>9
 1.5
 plum</code></pre>
+<p>For strings, <code>&gt;</code> compares letter by letter, like a
+dictionary for words in lower case. <code>"plum"</code> comes after
+<code>"pear"</code>, because the second letters differ and
+<code>l</code> comes after <code>e</code>. The template does not know
+anything about strings. It only uses <code>&gt;</code>, and each type
+brings its own meaning of <code>&gt;</code>.</p>
+<p>The template still has the rule of the original: the vector must not
+be empty. <code>values.at(0)</code> on an empty vector stops the program
+with an error instead of reading memory that does not exist.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li><code>largest({4, 9, 2})</code>. With a template, the compiler
 cannot guess the type from bare braces. Write
 <code>std::vector&lt;int&gt;{4, 9, 2}</code>.</li>
+<li>Forgetting to change the return type.
+<code>int largest(const std::vector&lt;T&gt;&amp;)</code> compiles for
+<code>int</code> and <code>double</code>, but for <code>double</code>
+the result is cut to a whole number, and for strings it does not compile
+at all.</li>
 </ul>
+<p><a class="src-link" href="../exercises/26/homework/solutions/01-largest-wrong.cpp" target="_blank" rel="noopener"><code>exercises/26/homework/solutions/01-largest-wrong.cpp</code></a>
+keeps the braces of the original <code>main</code>:</p>
+<pre><code>exercises/26/homework/solutions/01-largest-wrong.cpp: In function ‘int main()’:
+exercises/26/homework/solutions/01-largest-wrong.cpp:22:25: error: no matching function for call to ‘largest(&lt;brace-enclosed initializer list&gt;)’
+   22 |     std::cout &lt;&lt; largest({4, 9, 2}) &lt;&lt; &quot;\n&quot;;
+      |                  ~~~~~~~^~~~~~~~~~~
+exercises/26/homework/solutions/01-largest-wrong.cpp:22:25: note: there is 1 candidate
+exercises/26/homework/solutions/01-largest-wrong.cpp:11:3: note: candidate 1: ‘template&lt;class T&gt; T largest(const std::vector&lt;T&gt;&amp;)’
+   11 | T largest(const std::vector&lt;T&gt;&amp; values) {
+      |   ^~~~~~~
+exercises/26/homework/solutions/01-largest-wrong.cpp:11:3: note: template argument deduction/substitution failed:
+exercises/26/homework/solutions/01-largest-wrong.cpp:22:25: note:   couldn’t deduce template parameter ‘T’
+   22 |     std::cout &lt;&lt; largest({4, 9, 2}) &lt;&lt; &quot;\n&quot;;</code></pre>
+<p>"Couldn't deduce template parameter <code>T</code>": the braces are
+not a vector yet. They could become a vector, but only once
+<code>T</code> is known, and <code>T</code> is what the compiler was
+trying to find out. With a normal function that takes
+<code>std::vector&lt;int&gt;</code>, there is nothing to find out, which
+is why the original compiled.</p>
 <h2 id="problem-2--print-all">Problem 2 — Print all</h2>
 <p><strong>How to think about it.</strong> A comma belongs between two
 elements, so before every element except the first.</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_all<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>ranges::range <span class="kw">auto</span><span class="op">&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;[&quot;</span><span class="op">;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> first <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>first<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>            <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span><span class="op">;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> value<span class="op">;</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        first <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>There are two ways to say "between". Print a comma after every
+element except the last, or before every element except the first. In a
+range of any kind, you cannot easily tell whether an element is the last
+one, but you can always remember whether you have printed one before. So
+a <code>bool</code> called <code>first</code> starts as
+<code>true</code> and becomes <code>false</code> after the first
+element.</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_all<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>ranges::range <span class="kw">auto</span><span class="op">&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;[&quot;</span><span class="op">;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> first <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>first<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>            <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span><span class="op">;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> value<span class="op">;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        first <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>[1, 2, 3]
 [apple, pear]
 [a, b, c]</code></pre>
-<p>A string is a range of characters, so it works too.</p>
+<p>A string is a range of characters, so it works too. A
+<code>std::set</code> keeps its elements sorted, which is why
+<code>apple</code> is printed before <code>pear</code>, although the
+code lists them the other way round.</p>
+<p>Trace <code>print_all</code> for <code>{1, 2, 3}</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Element</th>
+<th><code>first</code> before</th>
+<th>Printed</th>
+<th><code>first</code> after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td><code>[</code></td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>true</code></td>
+<td><code>1</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>false</code></td>
+<td><code>, 2</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>false</code></td>
+<td><code>, 3</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><code>]</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>A comma after every element. That is the first idea most people
+write, in
+<a class="src-link" href="../exercises/26/homework/solutions/02-print-all-wrong.cpp" target="_blank" rel="noopener"><code>exercises/26/homework/solutions/02-print-all-wrong.cpp</code></a>:</li>
+</ul>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> value <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span><span class="op">;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>[1, 2, 3, ]
+[]</code></pre>
+<p>The empty vector is right by luck. The other one has a comma too
+many.</p>
+<ul>
+<li>Calling it with a <code>std::map</code>. A map is a range, so the
+concept lets it through, but its elements are pairs of key and value,
+and <code>&lt;&lt;</code> cannot print a pair.
+<a class="src-link" href="../exercises/26/homework/solutions/02-print-all-map-wrong.cpp" target="_blank" rel="noopener"><code>exercises/26/homework/solutions/02-print-all-map-wrong.cpp</code></a>
+shows how long such a message is. It is counted here, not printed. The
+number depends on the version of g++:</li>
+</ul>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o print-map exercises/26/homework/solutions/02-print-all-map-wrong.cpp 2&gt;&amp;1 | wc -l
+352</code></pre>
+<p>The first lines are all you need:</p>
+<pre><code>exercises/26/homework/solutions/02-print-all-map-wrong.cpp: In instantiation of ‘void print_all(const auto:10&amp;) [with auto:10 = std::map&lt;std::__cxx11::basic_string&lt;char&gt;, int&gt;]’:
+exercises/26/homework/solutions/02-print-all-map-wrong.cpp:28:14:   required from here
+   28 |     print_all(ages);
+      |     ~~~~~~~~~^~~~~~
+exercises/26/homework/solutions/02-print-all-map-wrong.cpp:20:19: error: no match for ‘operator&lt;&lt;’ (operand types are ‘std::ostream’ {aka ‘std::basic_ostream&lt;char&gt;’} and ‘const std::pair&lt;const std::__cxx11::basic_string&lt;char&gt;, int&gt;’)
+   20 |         std::cout &lt;&lt; value;</code></pre>
+<p>"In instantiation of" with <code>auto:10 = std::map&lt;...&gt;</code>
+says which type was filled in. "Required from here" is your call. The
+error is "no match for <code>operator&lt;&lt;</code>" with a
+<code>std::pair</code> on the right. The remaining lines list every
+<code>&lt;&lt;</code> that the compiler tried, and none of them is
+useful. To print a map, loop over it with
+<code>const auto&amp; [key, value]</code> as in Chapter 15, or write a
+separate <code>print_all</code> for maps.</p>
 <h2 id="problem-3--queue">Problem 3 — Queue</h2>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Queue <span class="op">{</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> push<span class="op">(</span>T value<span class="op">)</span> <span class="op">{</span> <span class="va">values_</span><span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>value<span class="op">));</span> <span class="op">}</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">// The queue must not be empty.</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    T pop<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        T front <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span><span class="va">values_</span><span class="op">.</span>front<span class="op">());</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">values_</span><span class="op">.</span>pop_front<span class="op">();</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> front<span class="op">;</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>size_t size<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">values_</span><span class="op">.</span>size<span class="op">();</span> <span class="op">}</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> empty<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">values_</span><span class="op">.</span>empty<span class="op">();</span> <span class="op">}</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>deque<span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="va">values_</span><span class="op">;</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p><strong>How to think about it.</strong> Start from <code>Stack</code>
+and ask what changes. A stack takes from the end where it puts. A queue
+puts at the back and takes from the front. So <code>push</code> stays
+the same, and <code>pop</code> must look at the front.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Queue <span class="op">{</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> push<span class="op">(</span>T value<span class="op">)</span> <span class="op">{</span> <span class="va">values_</span><span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>value<span class="op">));</span> <span class="op">}</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">// The queue must not be empty.</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    T pop<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        T front <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span><span class="va">values_</span><span class="op">.</span>front<span class="op">());</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">values_</span><span class="op">.</span>pop_front<span class="op">();</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> front<span class="op">;</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>size_t size<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">values_</span><span class="op">.</span>size<span class="op">();</span> <span class="op">}</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> empty<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">values_</span><span class="op">.</span>empty<span class="op">();</span> <span class="op">}</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>deque<span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="va">values_</span><span class="op">;</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<pre><code>2 waiting
+Keiko
+Arif</code></pre>
 <p>The difference with the stack is one word: <code>front</code> in
 place of <code>back</code>. Removing the first element of a vector would
 move all the others. <code>std::deque</code> does not have that
 problem.</p>
-<p>The library has <code>std::queue</code> and
-<code>std::stack</code>.</p>
+<p>How large is the difference? A vector keeps its elements side by
+side, starting at the first place.
+<code>values_.erase(values_.begin())</code> must move every remaining
+element one place forward. For a queue with 10,000 people, every
+<code>pop</code> moves 9,999 strings. A <code>std::deque</code> stores
+its elements in blocks and remembers where the first one is, so
+<code>pop_front</code> only moves that mark.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>std::vector</code></th>
+<th><code>std::deque</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>add or remove at the back</td>
+<td>fast</td>
+<td>fast</td>
+</tr>
+<tr>
+<td>add or remove at the front</td>
+<td>slow: moves all elements</td>
+<td>fast</td>
+</tr>
+<tr>
+<td>elements side by side in memory</td>
+<td>yes</td>
+<td>in blocks</td>
+</tr>
+<tr>
+<td>use for</td>
+<td>almost everything</td>
+<td>queues, and lists that grow at both ends</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>size</code> returns <code>std::size_t</code>, the type that
+<code>size()</code> of every standard container returns. Returning
+<code>int</code> would compile, with a conversion that
+<code>-Wall</code> does not mention, but it would not match the rest of
+the library.</p>
+<p>The library has <code>std::queue</code> and <code>std::stack</code>,
+in <code>&lt;queue&gt;</code> and <code>&lt;stack&gt;</code>. They are
+class templates built in the same way: a small class around a
+<code>std::deque</code>.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Calling <code>pop</code> on an empty queue. <code>front()</code> of
+an empty deque is undefined behaviour, as <code>back()</code> is for the
+stack. The loop in <code>main</code> asks <code>empty()</code> before
+every <code>pop</code>.</li>
+<li><code>T front = values_.front();</code> without
+<code>std::move</code>. It works, but it copies a string that is removed
+right after.</li>
+</ul>
 <h2 id="challenge--grid">Challenge — Grid</h2>
 <p><strong>How to think about it.</strong> The position in the vector is
 <code>row * columns + column</code>, as on the tic-tac-toe board. Put it
 in one private function. <code>at</code> exists twice: the
 <code>const</code> version is for a grid that may only be read, which
 <code>operator&lt;&lt;</code> needs.</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Grid <span class="op">{</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    Grid<span class="op">(</span><span class="dt">int</span> rows<span class="op">,</span> <span class="dt">int</span> columns<span class="op">,</span> <span class="at">const</span> T<span class="op">&amp;</span> start<span class="op">)</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        <span class="op">:</span> <span class="va">rows_</span><span class="op">(</span>rows<span class="op">),</span> <span class="va">columns_</span><span class="op">(</span>columns<span class="op">),</span> <span class="va">cells_</span><span class="op">(</span>rows <span class="op">*</span> columns<span class="op">,</span> start<span class="op">)</span> <span class="op">{}</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    T<span class="op">&amp;</span> at<span class="op">(</span><span class="dt">int</span> row<span class="op">,</span> <span class="dt">int</span> column<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">cells_</span><span class="op">.</span>at<span class="op">(</span>index<span class="op">(</span>row<span class="op">,</span> column<span class="op">));</span> <span class="op">}</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> T<span class="op">&amp;</span> at<span class="op">(</span><span class="dt">int</span> row<span class="op">,</span> <span class="dt">int</span> column<span class="op">)</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">cells_</span><span class="op">.</span>at<span class="op">(</span>index<span class="op">(</span>row<span class="op">,</span> column<span class="op">));</span> <span class="op">}</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> rows<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">rows_</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> columns<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">columns_</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>size_t index<span class="op">(</span><span class="dt">int</span> row<span class="op">,</span> <span class="dt">int</span> column<span class="op">)</span> <span class="at">const</span> <span class="op">{</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>column <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> column <span class="op">&gt;=</span> <span class="va">columns_</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">cells_</span><span class="op">.</span>size<span class="op">();</span>  <span class="co">// outside, so at() stops the program</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> row <span class="op">*</span> <span class="va">columns_</span> <span class="op">+</span> column<span class="op">;</span></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">rows_</span><span class="op">;</span></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">columns_</span><span class="op">;</span></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="va">cells_</span><span class="op">;</span></span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>Picture a grid of 2 rows and 4 columns, stored row after row in one
+vector of 8 cells:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>column 0</th>
+<th>column 1</th>
+<th>column 2</th>
+<th>column 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>row 0</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>row 1</td>
+<td>4</td>
+<td>5</td>
+<td>6</td>
+<td>7</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each number is the position in the vector. A row is
+<code>columns</code> cells long, so row 1 starts at position 4, and
+<code>map.at(1, 2)</code> is position <code>1 * 4 + 2 = 6</code>.</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Grid <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    Grid<span class="op">(</span><span class="dt">int</span> rows<span class="op">,</span> <span class="dt">int</span> columns<span class="op">,</span> <span class="at">const</span> T<span class="op">&amp;</span> start<span class="op">)</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>        <span class="op">:</span> <span class="va">rows_</span><span class="op">(</span>rows<span class="op">),</span> <span class="va">columns_</span><span class="op">(</span>columns<span class="op">),</span> <span class="va">cells_</span><span class="op">(</span>rows <span class="op">*</span> columns<span class="op">,</span> start<span class="op">)</span> <span class="op">{}</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    T<span class="op">&amp;</span> at<span class="op">(</span><span class="dt">int</span> row<span class="op">,</span> <span class="dt">int</span> column<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">cells_</span><span class="op">.</span>at<span class="op">(</span>index<span class="op">(</span>row<span class="op">,</span> column<span class="op">));</span> <span class="op">}</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> T<span class="op">&amp;</span> at<span class="op">(</span><span class="dt">int</span> row<span class="op">,</span> <span class="dt">int</span> column<span class="op">)</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">cells_</span><span class="op">.</span>at<span class="op">(</span>index<span class="op">(</span>row<span class="op">,</span> column<span class="op">));</span> <span class="op">}</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> rows<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">rows_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> columns<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">columns_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>size_t index<span class="op">(</span><span class="dt">int</span> row<span class="op">,</span> <span class="dt">int</span> column<span class="op">)</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>column <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> column <span class="op">&gt;=</span> <span class="va">columns_</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">cells_</span><span class="op">.</span>size<span class="op">();</span>  <span class="co">// outside, so at() stops the program</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> row <span class="op">*</span> <span class="va">columns_</span> <span class="op">+</span> column<span class="op">;</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">rows_</span><span class="op">;</span></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">columns_</span><span class="op">;</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="va">cells_</span><span class="op">;</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 <pre><code>. . . .
 . . # .
 0 5
 0 0</code></pre>
+<p>Why two versions of <code>at</code>? <code>operator&lt;&lt;</code>
+receives <code>const Grid&lt;T&gt;&amp;</code>, and on a
+<code>const</code> object only <code>const</code> functions may be
+called. That version returns <code>const T&amp;</code>, so nobody can
+change a cell through it. The other version, for a grid that may be
+changed, returns <code>T&amp;</code>, which makes
+<code>map.at(1, 2) = '#'</code> and <code>counts.at(0, 1) += 5</code>
+work. The compiler picks the version by looking at whether the grid is
+<code>const</code>.</p>
+<p><code>operator&lt;&lt;</code> is a template too, written outside the
+class. It works for every <code>Grid&lt;T&gt;</code> whose
+<code>T</code> can be printed with <code>&lt;&lt;</code>. A
+<code>Grid&lt;char&gt;</code> and a <code>Grid&lt;int&gt;</code> use it
+in the same way.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li>Trusting <code>cells_.at</code> alone. On a grid of 4 columns,
 column 5 of row 0 would silently be column 1 of row 1.</li>
+<li><code>row * rows_ + column</code>. On a square grid, this is right
+by accident, so test with one that is not square, such as 2 by 4.</li>
+<li>Only one <code>at</code>, without <code>const</code>. Then
+<code>operator&lt;&lt;</code> with its
+<code>const Grid&lt;T&gt;&amp;</code> does not compile, because it may
+not call a function that could change the grid.</li>
 </ul>
 
     </article>

@@ -167,6 +167,16 @@ You win.</code></pre>
 untuk menang.</li>
 <li>Tidak ada pesan dari sanitizer.</li>
 </ul>
+<p>Peta versi yang sudah jadi:</p>
+<pre><code>   Kitchen ---east/west--- Garden
+      |                    (key)
+ north/south
+      |
+    Hall
+      |
+   down/up
+      |
+    Vault (locked, needs the key)</code></pre>
 <h2 id="file">File</h2>
 <p><code>starter/</code> dan <code>finished/</code> di
 <a class="src-link" href="../projects/05-text-adventure/" target="_blank" rel="noopener"><code>projects/05-text-adventure/</code></a> berisi <code>world.h</code>,
@@ -175,14 +185,27 @@ untuk menang.</li>
 <pre><code>$ cd projects/05-text-adventure/starter
 $ g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o adventure main.cpp world.cpp
 $ ./adventure</code></pre>
+<p>Starter-nya bisa di-compile dan dijalankan. Ia menampilkan ruangan
+pertama dan mengenal satu perintah:</p>
+<pre><code>Hall
+Dust lies on the floor. A clock has stopped at four.
+&gt; look
+I do not understand &quot;look&quot;.
+&gt; quit</code></pre>
+<p>Proyek ini sengaja dibagi menjadi dua bagian. <code>world.h</code>
+dan <code>world.cpp</code> tahu tentang ruangan dan pintu, dan tidak
+tahu apa pun tentang pemain atau perintah. <code>main.cpp</code> berisi
+game-nya: pemain, perintah, dan aturannya. Kamu bisa mengubah aturan
+tanpa menyentuh world-nya, dan baris compile-nya menyebutkan kedua file
+<code>.cpp</code>, seperti di Bab 20.</p>
 <h2 id="siapa-pemilik-ruangannya">Siapa pemilik ruangannya?</h2>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Room <span class="op">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string description<span class="op">;</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> Room<span class="op">*&gt;</span> exits<span class="op">;</span>  <span class="co">// direction to room, not owned</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> items<span class="op">;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Room <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string description<span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> Room<span class="op">*&gt;</span> exits<span class="op">;</span>  <span class="co">// direction to room, not owned</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> items<span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 <p>Dapur punya pintu keluar ke aula, dan aula punya pintu keluar ke
 dapur. Keduanya tidak bisa saling memiliki. Jadi <code>World</code>
 memiliki semua ruangan, dan pintu keluarnya adalah pointer biasa yang
@@ -194,8 +217,76 @@ pointer. Dengan <code>unique_ptr</code>, hanya pointer kecilnya yang
 berpindah. Ruangannya tetap di tempat.</p>
 <p>Pintu keluar valid selama world-nya ada, dan di <code>main</code>
 world dibuat paling awal dan dihancurkan paling akhir.</p>
+<p>Setiap bagian dari rancangan ini menjawab sebuah pertanyaan:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pertanyaan</th>
+<th>Pilihan</th>
+<th>Alasan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>siapa pemilik sebuah ruangan?</td>
+<td><code>World</code>, lewat <code>unique_ptr</code></td>
+<td>pemiliknya satu, dan ruangannya tidak pernah berpindah</td>
+</tr>
+<tr>
+<td>bagaimana sebuah ruangan menyebut tetangganya?</td>
+<td><code>Room*</code> di pintu keluarnya</td>
+<td>hanya melihat, dan pintu keluar bisa diubah belakangan</td>
+</tr>
+<tr>
+<td>bagaimana pintu keluar ditemukan?</td>
+<td><code>std::map</code> dari arah ke ruangan</td>
+<td>pencarian berdasarkan nama, dan <code>describe</code> menampilkannya
+dalam urutan yang tetap</td>
+</tr>
+<tr>
+<td>apa yang dikembalikan <code>add_room</code>?</td>
+<td><code>Room&amp;</code></td>
+<td>ruangannya selalu ada, jadi tidak ada kasus
+<code>nullptr</code></td>
+</tr>
+<tr>
+<td>apa yang diterima <code>connect</code>?</td>
+<td>dua <code>Room&amp;</code></td>
+<td>pintu butuh dua ruangan yang sungguhan</td>
+</tr>
+<tr>
+<td>di mana pemainnya?</td>
+<td><code>Room* here</code> di dalam pemain</td>
+<td>berganti di setiap <code>go</code></td>
+</tr>
+<tr>
+<td>apa yang dibawa pemain?</td>
+<td><code>std::vector&lt;std::string&gt;</code></td>
+<td>barang hanya berupa nama, dan urutan pengambilannya tetap
+tersimpan</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>add_room</code> bisa mengembalikan reference hanya karena ada
+<code>unique_ptr</code>. Reference itu menunjuk ke object
+<code>Room</code> di heap, bukan ke elemen vector, dan object itu tetap
+di tempatnya selagi vector-nya membesar.</p>
+<div class="try-this">
+<p>Buktikan poin terakhir itu. Di salinan versi yang sudah jadi, ubah
+<code>rooms_</code> di <code>world.h</code> menjadi
+<code>std::vector&lt;Room&gt;</code>, dan di <code>add_room</code>
+masukkan <code>Room{}</code> lalu ambil <code>rooms_.back()</code>
+secara langsung. Compile dengan sanitizer dan mulai game-nya.
+AddressSanitizer melaporkan <code>heap-use-after-free</code> di
+<code>connect</code>, sebelum ruangan pertama ditampilkan:
+reference-reference di <code>main</code> diambil sebelum vector
+memindahkan ruangan-ruangannya.</p>
+</div>
 <h2 id="buat-selangkah-demi-selangkah">Buat selangkah demi
 selangkah</h2>
+<p>Compile dan mainkan setelah setiap langkah, dengan sanitizer menyala.
+Sebuah langkah selesai kalau game-nya berperilaku seperti yang
+dijelaskan dan tidak ada pesan sanitizer yang muncul.</p>
 <ol type="1">
 <li><code>connect</code>, dan <code>describe</code> dengan pintu
 keluarnya.</li>
@@ -204,6 +295,51 @@ bisa berganti.</li>
 <li><code>take</code> dan <code>bag</code>.</li>
 <li>Pintu yang terkunci dan akhir permainan.</li>
 </ol>
+<h3 id="langkah-1-pintu">Langkah 1: pintu</h3>
+<p><code>connect</code> menyimpan dua pointer: <code>&amp;b</code> di
+pintu keluar <code>a</code> dengan kunci <code>direction</code>, dan
+<code>&amp;a</code> di pintu keluar <code>b</code> dengan kunci
+<code>back</code>. Lalu lengkapi <code>describe</code> dengan satu baris
+yang menampilkan pintu keluarnya, dan satu baris untuk setiap barang.
+Lakukan loop atas map-nya dengan structured binding, seperti di Bab
+15.</p>
+<p>Uji: mulai game-nya. Aula harus menampilkan
+<code>Exits: north</code>. Tambahkan <code>connect</code> kedua dari
+aula di <code>main</code> dan periksa bahwa kedua arah muncul, dalam
+urutan abjad. Lalu tambahkan ruangan-ruangan lain yang kamu
+inginkan.</p>
+<h3 id="langkah-2-berjalan">Langkah 2: berjalan</h3>
+<p>Buat struct <code>Player</code> dengan <code>Room* here</code> dan
+isi dengan aula. <code>go</code> mencari arahnya di pintu keluar
+<code>here</code>. Kalau ada, <code>here</code> menjadi ruangan di balik
+pintu itu, dan ruangan baru itu dideskripsikan. Kalau tidak ada, katakan
+begitu dan tetap di tempat.</p>
+<p>Perintah yang diikuti sebuah kata, seperti <code>go north</code>,
+membaca kata pertama ke <code>command</code> dan kata kedua dengan satu
+<code>std::cin &gt;&gt; word</code> lagi.</p>
+<p>Uji: berjalanlah ke setiap ruangan dan kembali. Coba arah yang tidak
+ada, misalnya <code>go west</code> di aula, dan periksa bahwa kamu tetap
+di tempatmu. Lalu <code>look</code> harus mendeskripsikan ruangan tempat
+kamu berada, bukan aula.</p>
+<h3 id="langkah-3-barang">Langkah 3: barang</h3>
+<p>Taruh barang di beberapa ruangan di <code>main</code>.
+<code>take</code> mencari di barang milik <code>here</code> dengan
+<code>std::ranges::find</code>. Kalau barangnya ada, masukkan ke tas
+lalu hapus dari ruangannya. <code>bag</code> menampilkan apa yang kamu
+bawa.</p>
+<p>Uji: ambil sebuah barang, <code>look</code>, dan periksa bahwa barang
+itu sudah tidak ada di ruangan. <code>take</code> lagi barang yang sama:
+game-nya harus mengatakan bahwa barang itu tidak ada di sini. Ambil
+barang yang tidak pernah ada. Lalu <code>bag</code> harus menampilkan
+persis apa yang sudah kamu ambil.</p>
+<h3 id="langkah-4-tujuan">Langkah 4: tujuan</h3>
+<p>Pilih satu ruangan sebagai tujuan dan satu barang sebagai kuncinya.
+Di <code>go</code>, sebelum berpindah, periksa apakah ruangan tujuannya
+adalah ruangan yang terkunci dan pemain tidak membawa kuncinya. Loop
+utama berakhir saat pemain sampai di tujuan.</p>
+<p>Uji: coba pintu yang terkunci tanpa kunci, lalu ambil kuncinya dan
+coba lagi. Uji juga <code>quit</code> dan Ctrl + D di prompt. Keduanya
+harus mengakhiri game dengan rapi, tanpa pesan sanitizer.</p>
 <h2 id="petunjuk">Petunjuk</h2>
 <ul>
 <li><code>room.exits.find(direction)</code> mengembalikan iterator ke
@@ -213,7 +349,46 @@ dulu dengan <code>room.exits.end()</code>.</li>
 <li>Jangan pakai <code>room.exits[direction]</code> untuk mencari
 sesuatu. Itu menambahkan pintu keluar yang menuju
 <code>nullptr</code>.</li>
+<li>Hapus barang dari ruangan hanya setelah barang itu disalin ke tas.
+<code>erase</code> menghancurkan elemennya, dan iterator yang
+dikembalikan <code>find</code> tidak valid lagi sesudahnya.</li>
+<li><code>Room*</code> dan <code>Room&amp;</code> sama-sama bisa merujuk
+ke ruangan saat ini. Pakai pointer di tempat yang harus berganti, dan
+kirim <code>*here</code> ke fungsi yang hanya mendeskripsikannya,
+sehingga fungsi itu menerima <code>const Room&amp;</code>.</li>
 </ul>
+<h2 id="kesalahan-umum">Kesalahan umum</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Gejala</th>
+<th>Kemungkinan penyebab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sebuah <code>go</code> crash dengan segmentation fault, atau
+sanitizer melaporkan <code>SEGV</code></td>
+<td>sebuah pintu keluar menuju <code>nullptr</code>:
+<code>connect</code> belum lengkap, atau <code>[]</code> dipakai untuk
+mencari</td>
+</tr>
+<tr>
+<td><code>describe</code> menampilkan pintu keluar yang tidak pernah
+kamu buat</td>
+<td>pencarian dengan <code>exits[direction]</code> menambahkannya</td>
+</tr>
+<tr>
+<td>pintu hanya bekerja satu arah</td>
+<td><code>connect</code> hanya menyimpan satu dari kedua pointer</td>
+</tr>
+<tr>
+<td><code>heap-use-after-free</code> di awal</td>
+<td>ruangan disimpan di <code>std::vector&lt;Room&gt;</code>, atau
+reference ke ruangan diambil sebelum ruangan lain ditambahkan</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="ide-pengembangan">Ide pengembangan</h2>
 <ul>
 <li><code>drop ITEM</code>.</li>

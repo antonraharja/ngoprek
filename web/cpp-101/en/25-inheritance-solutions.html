@@ -118,6 +118,13 @@ solutions</h1>
 <p>The solution files are in
 <a class="src-link" href="../exercises/25/homework/solutions/" target="_blank" rel="noopener"><code>exercises/25/homework/solutions/</code></a>.</p>
 <h2 id="problem-1--animals">Problem 1 — Animals</h2>
+<p><strong>How to think about it.</strong> Start with what every animal
+can do, and nothing more: make a sound. That one function goes into the
+base class, pure virtual, because there is no sound that an animal of no
+kind makes. Each animal then writes its own version with
+<code>override</code>. The vector holds
+<code>std::unique_ptr&lt;Animal&gt;</code>, so that cats and cows fit in
+the same list.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Animal <span class="op">{</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
@@ -134,13 +141,34 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string sound<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="st">&quot;moo&quot;</span><span class="op">;</span> <span class="op">}</span></span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<pre><code>meow
+moo</code></pre>
+<p>The loop in <code>main</code> never names <code>Cat</code> or
+<code>Cow</code>. Only the two lines that create the animals do. A third
+animal needs one new class and one new <code>push_back</code>.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li>Forgetting <code>public</code> in
-<code>class Cat : public Animal</code>. Then nobody outside may know
-that a cat is an animal, and <code>push_back</code> does not
-compile.</li>
+<code>class Cat : public Animal</code>. For a <code>class</code>,
+inheritance is private unless you say otherwise. Then nobody outside
+<code>Cat</code> may know that a cat is an animal, so a pointer to a
+<code>Cat</code> cannot become a pointer to an <code>Animal</code>, and
+<code>push_back</code> does not compile.</li>
+<li>Giving <code>Animal</code> a <code>sound()</code> that returns
+<code>""</code>. It compiles, but a new animal that forgets its own
+<code>sound</code> stays silent and nobody notices. With
+<code>= 0</code>, the compiler notices.</li>
 </ul>
+<p><a class="src-link" href="../exercises/25/homework/solutions/01-animals-wrong.cpp" target="_blank" rel="noopener"><code>exercises/25/homework/solutions/01-animals-wrong.cpp</code></a>
+makes the first mistake, <code>class Cat : Animal</code>:</p>
+<pre><code>exercises/25/homework/solutions/01-animals-wrong.cpp: In function ‘int main()’:
+exercises/25/homework/solutions/01-animals-wrong.cpp:25:19: error: no matching function for call to ‘std::vector&lt;std::unique_ptr&lt;Animal&gt; &gt;::push_back(std::__detail::__unique_ptr_t&lt;Cat&gt;)’
+   25 |     farm.push_back(std::make_unique&lt;Cat&gt;());</code></pre>
+<p>The message does not mention <code>public</code> at all. It says that
+it found no <code>push_back</code> that accepts a pointer to a
+<code>Cat</code>. When a conversion from a derived class to its base
+fails, check the line with the colon. The exact name of the type in the
+message differs between g++ versions.</p>
 <h2 id="problem-2--the-wrong-function">Problem 2 — The wrong
 function</h2>
 <p>The compiler says:</p>
@@ -152,93 +180,253 @@ function</h2>
 <code>apply(double)</code> without <code>const</code>. For C++, these
 are two different functions, so nothing was replaced. <code>show</code>
 calls the one it knows, which returns the full price.</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> HalfPrice <span class="op">:</span> <span class="kw">public</span> Discount <span class="op">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> apply<span class="op">(</span><span class="dt">double</span> price<span class="op">)</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> price <span class="op">/</span> <span class="dv">2</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>Read the warning word by word. "Was hidden" means:
+<code>HalfPrice</code> has a function with the same name, but not the
+same signature. The <code>const</code> after the parameter list is part
+of the signature, just like the parameter types. The warning
+<code>-Woverloaded-virtual</code> is part of <code>-Wall</code> from g++
+13 on. Without <code>-Wall</code>, there is no message at all, and the
+program prints 100.</p>
+<p>Trace the call:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>show(HalfPrice{})</code></td>
+<td><code>discount</code> refers to a <code>HalfPrice</code>, with the
+static type <code>const Discount&amp;</code></td>
+</tr>
+<tr>
+<td><code>discount.apply(100)</code></td>
+<td>the object is <code>const</code>, so only a <code>const</code>
+function can be called</td>
+</tr>
+<tr>
+<td>look up <code>apply</code> in the table of
+<code>HalfPrice</code></td>
+<td>it has no replacement for <code>apply(double) const</code>, so the
+entry is still the one of <code>Discount</code></td>
+</tr>
+<tr>
+<td>result</td>
+<td>100</td>
+</tr>
+</tbody>
+</table></div>
+<p>The fix is to add the <code>const</code>, and <code>override</code>
+with it:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> HalfPrice <span class="op">:</span> <span class="kw">public</span> Discount <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> apply<span class="op">(</span><span class="dt">double</span> price<span class="op">)</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> price <span class="op">/</span> <span class="dv">2</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<pre><code>half price: 50</code></pre>
 <p>With <code>override</code> in the original, this would have been an
 error in place of a warning. That is what <code>override</code> is
 for.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Removing <code>const</code> from the base class in place of adding
+it to the derived one. That also makes the warning go away, but now
+<code>show</code> with its <code>const Discount&amp;</code> cannot call
+<code>apply</code> at all.</li>
+</ul>
 <h2 id="problem-3--triangle">Problem 3 — Triangle</h2>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Triangle <span class="op">:</span> <span class="kw">public</span> Shape <span class="op">{</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    Triangle<span class="op">(</span><span class="dt">double</span> base<span class="op">,</span> <span class="dt">double</span> height<span class="op">)</span> <span class="op">:</span> <span class="va">base_</span><span class="op">(</span>base<span class="op">),</span> <span class="va">height_</span><span class="op">(</span>height<span class="op">)</span> <span class="op">{}</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> area<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">base_</span> <span class="op">*</span> <span class="va">height_</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="st">&quot;triangle&quot;</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> <span class="va">base_</span><span class="op">;</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> <span class="va">height_</span><span class="op">;</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p><strong>How to think about it.</strong> Copy the shape of
+<code>Square</code>: a constructor that stores the measurements,
+<code>area</code>, and <code>name</code>. The signatures must be exactly
+the ones in <code>Shape</code>, <code>const</code> included. Write
+<code>override</code> on both, then the compiler checks that for
+you.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Triangle <span class="op">:</span> <span class="kw">public</span> Shape <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    Triangle<span class="op">(</span><span class="dt">double</span> base<span class="op">,</span> <span class="dt">double</span> height<span class="op">)</span> <span class="op">:</span> <span class="va">base_</span><span class="op">(</span>base<span class="op">),</span> <span class="va">height_</span><span class="op">(</span>height<span class="op">)</span> <span class="op">{}</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> area<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">base_</span> <span class="op">*</span> <span class="va">height_</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="st">&quot;triangle&quot;</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> <span class="va">base_</span><span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> <span class="va">height_</span><span class="op">;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 <p>The total is the sum pattern: a variable before the loop and
 <code>total += shape-&gt;area();</code> inside.</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> shape <span class="op">:</span> shapes<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">: </span><span class="sc">{:.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> shape<span class="op">-&gt;</span>name<span class="op">(),</span> shape<span class="op">-&gt;</span>area<span class="op">());</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    total <span class="op">+=</span> shape<span class="op">-&gt;</span>area<span class="op">();</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;total: </span><span class="sc">{:.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> total<span class="op">);</span></span></code></pre></div>
 <pre><code>square: 9.00
 triangle: 12.00
 total: 21.00</code></pre>
+<p><code>total</code> is a <code>double</code>, like the areas. With
+<code>int total</code>, each <code>+=</code> would cut off the
+fractions, and a triangle with an area of 7.5 would count as 7.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Forgetting <code>const</code> on <code>area</code>, and also
+<code>override</code>. Then the class does not replace
+<code>area() const</code>, and stays abstract.</li>
+<li><code>int total = 0;</code>, which cuts off the fractions of every
+area.</li>
+</ul>
+<p><a class="src-link" href="../exercises/25/homework/solutions/03-add-triangle-wrong.cpp" target="_blank" rel="noopener"><code>exercises/25/homework/solutions/03-add-triangle-wrong.cpp</code></a>
+makes the first mistake. Only the lines of the compiler output that
+matter are shown:</p>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o add-triangle exercises/25/homework/solutions/03-add-triangle-wrong.cpp
+exercises/25/homework/solutions/03-add-triangle-wrong.cpp:16:20: warning: ‘virtual double Shape::area() const’ was hidden [-Woverl
+   16 |     virtual double area() const = 0;
+/usr/include/c++/15/bits/unique_ptr.h:1084:30: error: invalid new-expression of abstract class type ‘Triangle’
+exercises/25/homework/solutions/03-add-triangle-wrong.cpp:20:7: note:   because the following virtual functions are pure within ‘T
+exercises/25/homework/solutions/03-add-triangle-wrong.cpp:16:20: note:     ‘virtual double Shape::area() const’
+   16 |     virtual double area() const = 0;</code></pre>
+<p>The warning is the cause: the function without <code>const</code>
+hides the one in <code>Shape</code>. The error is the result:
+<code>area() const</code> is still pure in <code>Triangle</code>, so
+<code>Triangle</code> is abstract and <code>make_unique</code> cannot
+create one. When two messages appear, the first one is often the reason
+for the second.</p>
 <h2 id="challenge--strategies">Challenge — Strategies</h2>
 <p><strong>How to think about it.</strong> The game only needs one thing
 from a player: a move. How the player decides is its own business. The
 solution adds a second function, <code>see</code>, with which a player
 learns what the opponent did. Players that do not care inherit the empty
 version.</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Player <span class="op">{</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="op">~</span>Player<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> Move choose<span class="op">()</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="dt">void</span> see<span class="op">(</span>Move<span class="op">)</span> <span class="op">{}</span>  <span class="co">// called with the opponent&#39;s move</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> AlwaysRock <span class="op">:</span> <span class="kw">public</span> Player <span class="op">{</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    Move choose<span class="op">()</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> Move<span class="op">::</span>rock<span class="op">;</span> <span class="op">}</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Random <span class="op">:</span> <span class="kw">public</span> Player <span class="op">{</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    Move choose<span class="op">()</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="kw">static_cast</span><span class="op">&lt;</span>Move<span class="op">&gt;(</span><span class="va">pick_</span><span class="op">(</span><span class="va">generator_</span><span class="op">));</span> <span class="op">}</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>mt19937 <span class="va">generator_</span><span class="op">{</span><span class="bu">std::</span>random_device<span class="op">{}()};</span></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>uniform_int_distribution<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> <span class="va">pick_</span><span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">2</span><span class="op">};</span></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="co">// Plays what would have won the round before.</span></span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Copycat <span class="op">:</span> <span class="kw">public</span> Player <span class="op">{</span></span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    Move choose<span class="op">()</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">next_</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> see<span class="op">(</span>Move move<span class="op">)</span> <span class="kw">override</span> <span class="op">{</span> <span class="va">next_</span> <span class="op">=</span> winner_against<span class="op">(</span>move<span class="op">);</span> <span class="op">}</span></span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    Move <span class="va">next_</span> <span class="op">=</span> Move<span class="op">::</span>paper<span class="op">;</span></span>
-<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> play<span class="op">(</span>Player<span class="op">&amp;</span> a<span class="op">,</span> Player<span class="op">&amp;</span> b<span class="op">,</span> <span class="dt">int</span> rounds<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> wins_a <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> wins_b <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> rounds<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>        Move move_a <span class="op">=</span> a<span class="op">.</span>choose<span class="op">();</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        Move move_b <span class="op">=</span> b<span class="op">.</span>choose<span class="op">();</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>move_a <span class="op">==</span> winner_against<span class="op">(</span>move_b<span class="op">))</span> <span class="op">{</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>            <span class="op">++</span>wins_a<span class="op">;</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>move_b <span class="op">==</span> winner_against<span class="op">(</span>move_a<span class="op">))</span> <span class="op">{</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>            <span class="op">++</span>wins_b<span class="op">;</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>        a<span class="op">.</span>see<span class="op">(</span>move_b<span class="op">);</span></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        b<span class="op">.</span>see<span class="op">(</span>move_a<span class="op">);</span></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> wins_a <span class="op">&lt;&lt;</span> <span class="st">&quot; : &quot;</span> <span class="op">&lt;&lt;</span> wins_b <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Player <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="op">~</span>Player<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> Move choose<span class="op">()</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="dt">void</span> see<span class="op">(</span>Move<span class="op">)</span> <span class="op">{}</span>  <span class="co">// called with the opponent&#39;s move</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> AlwaysRock <span class="op">:</span> <span class="kw">public</span> Player <span class="op">{</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    Move choose<span class="op">()</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> Move<span class="op">::</span>rock<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Random <span class="op">:</span> <span class="kw">public</span> Player <span class="op">{</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    Move choose<span class="op">()</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="kw">static_cast</span><span class="op">&lt;</span>Move<span class="op">&gt;(</span><span class="va">pick_</span><span class="op">(</span><span class="va">generator_</span><span class="op">));</span> <span class="op">}</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>mt19937 <span class="va">generator_</span><span class="op">{</span><span class="bu">std::</span>random_device<span class="op">{}()};</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>uniform_int_distribution<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> <span class="va">pick_</span><span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">2</span><span class="op">};</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a><span class="co">// Plays what would have won the round before.</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Copycat <span class="op">:</span> <span class="kw">public</span> Player <span class="op">{</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    Move choose<span class="op">()</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">next_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> see<span class="op">(</span>Move move<span class="op">)</span> <span class="kw">override</span> <span class="op">{</span> <span class="va">next_</span> <span class="op">=</span> winner_against<span class="op">(</span>move<span class="op">);</span> <span class="op">}</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>    Move <span class="va">next_</span> <span class="op">=</span> Move<span class="op">::</span>paper<span class="op">;</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>Some choices in this design:</p>
+<ul>
+<li><code>choose</code> is pure virtual: every player must decide
+somehow. <code>see</code> has an empty body: most players may ignore it.
+A base class can mix both kinds.</li>
+<li><code>choose</code> is not <code>const</code>. <code>Random</code>
+changes its generator with every call, and <code>Copycat</code> could
+keep a history. A <code>const</code> function would forbid that.</li>
+<li>The generator is a member of <code>Random</code>, created once. A
+new <code>std::mt19937</code> in every call to <code>choose</code> would
+cost more and gain nothing.</li>
+</ul>
+<p>The function that runs the game uses only
+<code>Player&amp;</code>:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> play<span class="op">(</span>Player<span class="op">&amp;</span> a<span class="op">,</span> Player<span class="op">&amp;</span> b<span class="op">,</span> <span class="dt">int</span> rounds<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> wins_a <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> wins_b <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> rounds<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>        Move move_a <span class="op">=</span> a<span class="op">.</span>choose<span class="op">();</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>        Move move_b <span class="op">=</span> b<span class="op">.</span>choose<span class="op">();</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>move_a <span class="op">==</span> winner_against<span class="op">(</span>move_b<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>            <span class="op">++</span>wins_a<span class="op">;</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>move_b <span class="op">==</span> winner_against<span class="op">(</span>move_a<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>            <span class="op">++</span>wins_b<span class="op">;</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>        a<span class="op">.</span>see<span class="op">(</span>move_b<span class="op">);</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>        b<span class="op">.</span>see<span class="op">(</span>move_a<span class="op">);</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> wins_a <span class="op">&lt;&lt;</span> <span class="st">&quot; : &quot;</span> <span class="op">&lt;&lt;</span> wins_b <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>One run printed:</p>
 <pre><code>0 : 1000
-333 : 315</code></pre>
-<p>After the first round, <code>Copycat</code> wins every time against a
-player who never changes. Against random moves, no strategy has an
-advantage.</p>
+337 : 356</code></pre>
+<p>The first line is <code>AlwaysRock</code> against
+<code>Copycat</code>. Trace the first rounds:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Round</th>
+<th><code>AlwaysRock</code></th>
+<th><code>Copycat</code> (<code>next_</code>)</th>
+<th>Winner</th>
+<th><code>Copycat</code> sees</th>
+<th>New <code>next_</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>rock</td>
+<td>paper</td>
+<td>Copycat</td>
+<td>rock</td>
+<td>paper</td>
+</tr>
+<tr>
+<td>2</td>
+<td>rock</td>
+<td>paper</td>
+<td>Copycat</td>
+<td>rock</td>
+<td>paper</td>
+</tr>
+<tr>
+<td>3</td>
+<td>rock</td>
+<td>paper</td>
+<td>Copycat</td>
+<td>rock</td>
+<td>paper</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Copycat</code> starts with paper, which happens to beat rock,
+and from then on it always plays what beats the last move. Against a
+player who never changes, that wins every round. If it started with
+scissors, it would lose the first round and win all the others. Against
+random moves, no strategy has an advantage: the second line differs from
+run to run, and both numbers stay near a third of 1000.</p>
 <p><code>play</code> takes <code>Player&amp;</code>, so here no
-<code>unique_ptr</code> is needed. The players are normal variables.</p>
+<code>unique_ptr</code> is needed. The players are normal variables in
+<code>main</code>, and they live until <code>main</code> ends. A
+<code>unique_ptr</code> is only needed when the program creates players
+whose type it learns while running, for example from the command
+line.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Calling <code>see</code> before both players have chosen. Then
+<code>b</code> would see the move of <code>a</code> before choosing, and
+<code>Copycat</code> could cheat. The loop first takes both moves, then
+tells each player the other one.</li>
+<li>Writing <code>play(Player a, Player b, ...)</code>.
+<code>Player</code> is abstract, so this does not compile. If it were
+not abstract, the players would be sliced and play with the base
+version.</li>
+</ul>
 
     </article>
     <nav class="pager">

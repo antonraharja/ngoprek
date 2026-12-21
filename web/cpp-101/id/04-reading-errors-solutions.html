@@ -115,9 +115,15 @@ try {
     <article>
       <h1 id="04-membaca-error-compiler--solusi-pr">04. Membaca error compiler
 — Solusi PR</h1>
-<p>File solusinya ada di
-<a class="src-link" href="../exercises/04/homework/solutions/" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/</code></a>.</p>
+<p>File solusinya ada di <a class="src-link" href="../exercises/04/homework/solutions/" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/</code></a>.
+File yang namanya memuat <code>after</code> atau <code>break-it</code>
+sengaja tidak bisa di-compile: file-file itu adalah keadaan antara yang
+dijelaskan di bawah, supaya kamu bisa meng-compile-nya dan membandingkan
+pesannya dengan milikmu.</p>
 <h2 id="soal-1--perbaiki-satu">Soal 1 — Perbaiki satu</h2>
+<p><strong>Cara memikirkannya.</strong> Mula-mula hanya pesan pertama
+yang penting. Pesan itu menyebut sebuah baris dan mengatakan apa yang
+salah di situ. Cari karakter yang kurang atau berlebih di baris itu.</p>
 <p>Pesan-pesan pertamanya:</p>
 <pre><code>exercises/04/homework/01-fix-one.cpp:10:18: warning: missing terminating &quot; character
    10 |     std::cout &lt;&lt; &quot;Level 1\n;
@@ -134,6 +140,34 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#c
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Pesan-pesan lainnya adalah efek samping dan hilang bersama yang
 pertama.</p>
+<p>Ini seluruh daftar yang dicetak g++ untuk file yang rusak:</p>
+<pre><code>exercises/04/homework/01-fix-one.cpp:10:18: warning: missing terminating &quot; character
+   10 |     std::cout &lt;&lt; &quot;Level 1\n;
+      |                  ^
+exercises/04/homework/01-fix-one.cpp:10:18: error: missing terminating &quot; character
+   10 |     std::cout &lt;&lt; &quot;Level 1\n;
+      |                  ^~~~~~~~~~~
+exercises/04/homework/01-fix-one.cpp: In function ‘int main()’:
+exercises/04/homework/01-fix-one.cpp:11:5: error: expected primary-expression before ‘return’
+   11 |     return 0;
+      |     ^~~~~~</code></pre>
+<p>Error terakhir,
+<code>expected primary-expression before 'return'</code>, menyebut baris
+11, padahal baris 11 sendiri tidak salah. Karena string-nya tidak pernah
+ditutup, <code>;</code> menjadi bagian dari teks, dan pernyataan di
+baris 10 tidak pernah berakhir. Compiler lalu menemukan
+<code>return</code> di tempat yang seharusnya berisi sisa pernyataan
+<code>std::cout</code>. Karena itulah kamu mulai dari pesan pertama:
+pesan terakhir menunjuk baris yang tidak ada salahnya.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Menaruh tanda kutip setelah titik koma: <code>"Level 1\n;"</code>.
+<code>;</code> sekarang menjadi bagian dari teks, jadi pernyataannya
+tidak punya akhir, dan g++ melaporkan
+<code>expected ';' before 'return'</code>. Kalau kamu menambahkan
+<code>;</code> lagi setelah tanda kutip, file itu ter-compile, dan
+mencetak <code>;</code> di baris setelah <code>Level 1</code>.</li>
+</ul>
 <h2 id="soal-2--perbaiki-tiga">Soal 2 — Perbaiki tiga</h2>
 <p><strong>Cara memikirkannya.</strong> Perbaiki error pertama saja,
 lalu compile lagi.</p>
@@ -144,52 +178,208 @@ di akhirnya.</li>
 <li><code>}</code> penutup <code>main</code> tidak ada di akhir
 file.</li>
 </ol>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Level 1</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Level 2</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Level 3</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Meng-compile file aslinya menghasilkan error untuk ketiga kesalahan,
+ditambah satu note dan satu warning:</p>
+<pre><code>exercises/04/homework/02-fix-three.cpp: In function ‘int main()’:
+exercises/04/homework/02-fix-three.cpp:10:29: error: expected ‘;’ before ‘std’
+   10 |     std::cout &lt;&lt; &quot;Level 1\n&quot;
+      |                             ^
+      |                             ;
+   11 |     std::cout &lt;&lt; &quot;Level 2\n&quot;;
+      |     ~~~
+exercises/04/homework/02-fix-three.cpp:12:9: error: ‘cout’ was not declared in this scope; did you mean ‘std::cout’?
+   12 |     std:cout &lt;&lt; &quot;Level 3\n&quot;;
+      |         ^~~~
+      |         std::cout
+In file included from exercises/04/homework/02-fix-three.cpp:7:
+/usr/include/c++/15/iostream:65:18: note: ‘std::cout’ declared here
+   65 |   extern ostream cout;          ///&lt; Linked to standard output
+      |                  ^~~~
+exercises/04/homework/02-fix-three.cpp:13:14: error: expected ‘}’ at end of input
+   13 |     return 0;
+      |              ^
+exercises/04/homework/02-fix-three.cpp:9:12: note: to match this ‘{’
+    9 | int main() {
+      |            ^
+exercises/04/homework/02-fix-three.cpp:12:5: warning: label ‘std’ defined but not used [-Wunused-label]
+   12 |     std:cout &lt;&lt; &quot;Level 3\n&quot;;
+      |     ^~~</code></pre>
+<p>Setelah perbaikan pertama, yaitu <code>;</code> yang kurang, file-nya
+menjadi
+<a class="src-link" href="../exercises/04/homework/solutions/02-fix-three-after-1.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/02-fix-three-after-1.cpp</code></a>,
+dan pesan pertamanya tentang <code>cout</code>:</p>
+<pre><code>exercises/04/homework/solutions/02-fix-three-after-1.cpp: In function ‘int main()’:
+exercises/04/homework/solutions/02-fix-three-after-1.cpp:12:9: error: ‘cout’ was not declared in this scope; did you mean ‘std::cout’?
+   12 |     std:cout &lt;&lt; &quot;Level 3\n&quot;;
+      |         ^~~~
+      |         std::cout</code></pre>
+<p>Saran <code>did you mean 'std::cout'?</code> menunjukkan apa yang
+salah. Dengan satu titik dua, <code>std:</code> bukan bagian dari nama.
+Compiler membaca <code>cout</code> sendirian sebagai nama, dan tidak ada
+<code>cout</code> di luar <code>std</code>. Pesan terakhir dari daftar
+lengkapnya menjelaskan sisanya: <code>std:</code> yang diikuti satu
+titik dua adalah cara C++ menandai <strong>label</strong>, yaitu nama
+untuk sebuah posisi di kode, dan g++ memberi warning bahwa label ini
+tidak pernah dipakai. Kamu tidak akan membutuhkan label di buku ini.
+Kalau kamu melihat warning tentang label, cari titik dua yang
+kurang.</p>
+<p>Setelah perbaikan kedua,
+<a class="src-link" href="../exercises/04/homework/solutions/02-fix-three-after-2.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/02-fix-three-after-2.cpp</code></a>,
+tinggal kurung kurawalnya:</p>
+<pre><code>exercises/04/homework/solutions/02-fix-three-after-2.cpp: In function ‘int main()’:
+exercises/04/homework/solutions/02-fix-three-after-2.cpp:13:14: error: expected ‘}’ at end of input
+   13 |     return 0;
+      |              ^
+exercises/04/homework/solutions/02-fix-three-after-2.cpp:9:12: note: to match this ‘{’
+    9 | int main() {
+      |            ^</code></pre>
+<p>Note itu menunjukkan <code>{</code> di baris 9 yang tidak pernah
+ditutup. Tambahkan <code>}</code> di akhir file:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Level 1</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Level 2</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Level 3</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Dengan tiga kesalahan kecil, kamu sebenarnya bisa memperbaiki
+semuanya sekaligus dari daftar pertama. Kalau kesalahannya lebih banyak,
+atau saling menyebabkan, loop perbaiki-satu-lalu-compile lebih cepat,
+karena setiap compile menunjukkan keadaan file saat ini, bukan daftar
+efek samping yang sudah usang.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li>Mencari <code>}</code> yang kurang di baris yang disebut g++. Yang
 disebut g++ adalah akhir file, tempat ia berhenti mencari.</li>
+<li>Mengabaikan warning tentang label. Warning itu adalah petunjuk untuk
+kesalahan satu titik dua.</li>
 </ul>
 <h2 id="soal-3--output-yang-salah">Soal 3 — Output yang salah</h2>
+<p><strong>Cara memikirkannya.</strong> Bandingkan apa yang dicetak
+program dengan apa yang seharusnya dicetak, lalu cari baris yang membuat
+perbedaan itu. Kemudian baca baris itu seperti komputer membacanya, satu
+<code>&lt;&lt;</code> demi satu <code>&lt;&lt;</code>.</p>
 <p>Yang dicetak:</p>
 <pre><code>Apples: 4
 Pears: 5
 Total: 45</code></pre>
 <p><code>&lt;&lt; 4 &lt;&lt; 5</code> mencetak 4, lalu 5 tepat di
 sebelahnya. Tidak ada yang dijumlahkan. Pakai <code>+</code>:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Total: &quot;</span> <span class="op">&lt;&lt;</span> <span class="dv">4</span> <span class="op">+</span> <span class="dv">5</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Total: &quot;</span> <span class="op">&lt;&lt;</span> <span class="dv">4</span> <span class="op">+</span> <span class="dv">5</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <p>Compiler tidak memberi warning karena mencetak dua angka sepenuhnya
 sah. Hanya manusia yang bisa melihat bahwa bukan itu yang
 diinginkan.</p>
-<h2 id="tantangan--rusakkan">Tantangan — Rusakkan</h2>
+<p>Kalau dibaca bagian demi bagian, baris yang salah itu mengirim tiga
+hal ke output: teks <code>"Total: "</code>, angka 4, dan angka 5. Setiap
+<code>&lt;&lt;</code> mencetak bagian berikutnya tepat setelah bagian
+sebelumnya. Untuk mencetak satu angka, yaitu jumlahnya, harus ada satu
+bagian, <code>4 + 5</code>, di antara dua <code>&lt;&lt;</code>.</p>
+<p><strong>Kesalahan umum.</strong></p>
 <ul>
-<li><strong>Tanpa <code>int</code>:</strong> C++ mewajibkan sebuah tipe
-di depan setiap nama fungsi. Untuk <code>main</code>, g++ hanya memberi
-warning:
-<code>ISO C++ forbids declaration of 'main' with no type</code>.</li>
-<li><strong>Tanpa <code>{</code> pertama:</strong> g++ mengharapkan isi
-<code>main</code> dan melaporkan error di baris berikutnya, bukan di
-baris tempat kamu menghapusnya.</li>
-<li><strong><code>Main</code>:</strong> file-nya bisa di-compile, tetapi
-langkah terakhir, <strong>linking</strong>, gagal dengan
+<li>Menulis <code>"Total: 9"</code>. Baris yang dicetak benar, tetapi
+programnya tidak lagi menjumlahkan apa pun. Kalau apelnya berubah
+menjadi 6, hasilnya salah lagi.</li>
+</ul>
+<h2 id="tantangan--rusakkan">Tantangan — Rusakkan</h2>
+<p><strong>Cara memikirkannya.</strong> Ubah satu hal, compile, catat
+pesan pertamanya, lalu batalkan perubahan itu sebelum perubahan
+berikutnya. Dua perubahan sekaligus menghasilkan pesan yang sulit
+dicocokkan dengan salah satu perubahannya.</p>
+<h3 id="tanpa-int">Tanpa <code>int</code></h3>
+<p><a class="src-link" href="../exercises/04/homework/solutions/04-break-it-no-int.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/04-break-it-no-int.cpp</code></a>:</p>
+<pre><code>exercises/04/homework/solutions/04-break-it-no-int.cpp:9:1: warning: ISO C++ forbids declaration of ‘main’ with no type [-Wpedantic]
+    9 | main() {
+      | ^~~~</code></pre>
+<p>C++ mewajibkan sebuah tipe di depan setiap nama fungsi. Untuk
+<code>main</code>, g++ hanya memberi warning:
+<code>ISO C++ forbids declaration of 'main' with no type</code>. Program
+tetap dibuat, dan bisa dijalankan. Jangan mengandalkan itu: "ISO C++
+forbids" berarti kodenya bukan C++ yang valid. g++ menerimanya dengan
+warning, tetapi compiler lain mungkin menolaknya.</p>
+<h3 id="tanpa--pertama">Tanpa <code>{</code> pertama</h3>
+<p><a class="src-link" href="../exercises/04/homework/solutions/04-break-it-no-brace.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/04-break-it-no-brace.cpp</code></a>:</p>
+<pre><code>exercises/04/homework/solutions/04-break-it-no-brace.cpp:10:5: error: expected initializer before ‘std’
+   10 |     std::cout &lt;&lt; &quot;All systems go.\n&quot;;
+      |     ^~~
+exercises/04/homework/solutions/04-break-it-no-brace.cpp:11:5: error: expected unqualified-id before ‘return’
+   11 |     return 0;
+      |     ^~~~~~
+exercises/04/homework/solutions/04-break-it-no-brace.cpp:12:1: error: expected declaration before ‘}’ token
+   12 | }
+      | ^</code></pre>
+<p>g++ mengharapkan isi <code>main</code> dan melaporkan error di baris
+berikutnya, bukan di baris tempat kamu menghapusnya. Tanpa
+<code>{</code>, baris <code>int main()</code> bukan awal isi sebuah
+fungsi, dan compiler mencoba membaca yang mengikutinya sebagai hal lain.
+Error-error berikutnya berasal dari penyebab yang sama:
+<code>return</code> dan <code>}</code> tidak boleh ada di luar
+fungsi.</p>
+<h3 id="main"><code>Main</code></h3>
+<p><a class="src-link" href="../exercises/04/homework/solutions/04-break-it-capital-main.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/04-break-it-capital-main.cpp</code></a>:</p>
+<pre><code>/usr/bin/x86_64-linux-gnu-ld.bfd: /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/Scrt1.o...
+(.text+0x1b): undefined reference to `main&#39;
+collect2: error: ld returned 1 exit status</code></pre>
+<p>File-nya bisa di-compile, tetapi langkah terakhir,
+<strong>linking</strong>, gagal dengan
 <code>undefined reference to 'main'</code>. C++ membedakan huruf besar
 dan huruf kecil, jadi sekarang tidak ada <code>main</code>. Pesan linker
-tidak punya nomor baris, dan itulah cara mengenalinya.</li>
-<li><strong>Tanpa <code>std::</code>:</strong>
-<code>'cout' was not declared in this scope</code>, dengan saran untuk
-menulis <code>std::cout</code>.</li>
-</ul>
+tidak punya nomor baris, dan itulah cara mengenalinya.</p>
+<p><strong>Linker</strong> adalah bagian dari build yang berjalan
+setelah compiler. Linker menggabungkan kode-mu yang sudah di-compile
+dengan kode standard library menjadi satu program, dan menambahkan kode
+awal yang memanggil <code>main</code>. Kode awal itu membutuhkan fungsi
+bernama <code>main</code>, dan fungsi itu tidak ada, yang ada hanya
+<code>Main</code>. Tidak ada baris di file-mu yang salah menurut aturan
+C++, dan itulah sebabnya tidak ada nomor baris.
+<code>collect2: error: ld returned 1 exit status</code> hanya mengatakan
+bahwa linker, yaitu <code>ld</code>, gagal.</p>
+<h3 id="tanpa-std">Tanpa <code>std::</code></h3>
+<p><a class="src-link" href="../exercises/04/homework/solutions/04-break-it-no-std.cpp" target="_blank" rel="noopener"><code>exercises/04/homework/solutions/04-break-it-no-std.cpp</code></a>:</p>
+<pre><code>exercises/04/homework/solutions/04-break-it-no-std.cpp: In function ‘int main()’:
+exercises/04/homework/solutions/04-break-it-no-std.cpp:10:5: error: ‘cout’ was not declared in this scope; did you mean ‘std::cout’?
+   10 |     cout &lt;&lt; &quot;All systems go.\n&quot;;
+      |     ^~~~
+      |     std::cout</code></pre>
+<p><code>'cout' was not declared in this scope</code>, dengan saran
+untuk menulis <code>std::cout</code>. <code>#include</code>-nya masih
+ada, jadi <code>std::cout</code> ada. Yang kurang hanya nama
+lengkapnya.</p>
 <p>Sekarang kamu bisa mengenali keempatnya saat terjadi tanpa
 sengaja.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Perubahan</th>
+<th>Jenis</th>
+<th>Pesan pertama</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>hapus <code>int</code></td>
+<td>warning</td>
+<td><code>ISO C++ forbids declaration of 'main' with no type</code></td>
+</tr>
+<tr>
+<td>hapus <code>{</code></td>
+<td>error</td>
+<td><code>expected initializer before 'std'</code></td>
+</tr>
+<tr>
+<td><code>Main</code></td>
+<td>error linker</td>
+<td><code>undefined reference to 'main'</code></td>
+</tr>
+<tr>
+<td>hapus <code>std::</code></td>
+<td>error</td>
+<td><code>'cout' was not declared in this scope</code></td>
+</tr>
+</tbody>
+</table></div>
 
     </article>
     <nav class="pager">

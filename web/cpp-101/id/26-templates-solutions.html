@@ -120,6 +120,14 @@ try {
 <p><strong>Cara memikirkannya.</strong> Ganti <code>int</code> dengan
 <code>T</code> di tempat yang berarti elemen. Elemennya sekarang bisa
 berukuran besar, jadi loop-nya memakai reference.</p>
+<p>Telusuri kode aslinya baris demi baris, dan untuk setiap
+<code>int</code>, tanyakan: apakah ini tipe sebuah elemen? Di
+<code>largest</code>, ketiganya adalah tipe elemen: hasilnya, tipe di
+dalam vector, dan <code>best</code>. Variabel loop-nya juga, dan ia
+menjadi <code>const T&amp;</code>, karena menyalin setiap string dari
+vector yang panjang hanya untuk membandingkannya adalah kerja yang
+sia-sia. Untuk <code>int</code>, reference tidak menambah biaya, jadi
+satu versi cocok untuk keduanya.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>T largest<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
@@ -134,97 +142,340 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <pre><code>9
 1.5
 plum</code></pre>
+<p>Untuk string, <code>&gt;</code> membandingkan huruf demi huruf,
+seperti kamus untuk kata-kata berhuruf kecil. <code>"plum"</code> berada
+setelah <code>"pear"</code>, karena huruf keduanya berbeda dan
+<code>l</code> berada setelah <code>e</code>. Template-nya tidak tahu
+apa-apa tentang string. Ia hanya memakai <code>&gt;</code>, dan setiap
+tipe membawa arti <code>&gt;</code> miliknya sendiri.</p>
+<p>Template-nya masih punya aturan dari kode aslinya: vector-nya tidak
+boleh kosong. <code>values.at(0)</code> pada vector kosong menghentikan
+program dengan error, bukan membaca memory yang tidak ada.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li><code>largest({4, 9, 2})</code>. Dengan template, compiler tidak
 bisa menebak tipe dari kurung kurawal saja. Tulis
 <code>std::vector&lt;int&gt;{4, 9, 2}</code>.</li>
+<li>Lupa mengubah tipe hasilnya.
+<code>int largest(const std::vector&lt;T&gt;&amp;)</code> berhasil
+di-compile untuk <code>int</code> dan <code>double</code>, tetapi untuk
+<code>double</code> hasilnya dipotong menjadi bilangan bulat, dan untuk
+string kode itu sama sekali tidak bisa di-compile.</li>
 </ul>
+<p><a class="src-link" href="../exercises/26/homework/solutions/01-largest-wrong.cpp" target="_blank" rel="noopener"><code>exercises/26/homework/solutions/01-largest-wrong.cpp</code></a>
+mempertahankan kurung kurawal dari <code>main</code> aslinya:</p>
+<pre><code>exercises/26/homework/solutions/01-largest-wrong.cpp: In function ‘int main()’:
+exercises/26/homework/solutions/01-largest-wrong.cpp:22:25: error: no matching function for call to ‘largest(&lt;brace-enclosed initializer list&gt;)’
+   22 |     std::cout &lt;&lt; largest({4, 9, 2}) &lt;&lt; &quot;\n&quot;;
+      |                  ~~~~~~~^~~~~~~~~~~
+exercises/26/homework/solutions/01-largest-wrong.cpp:22:25: note: there is 1 candidate
+exercises/26/homework/solutions/01-largest-wrong.cpp:11:3: note: candidate 1: ‘template&lt;class T&gt; T largest(const std::vector&lt;T&gt;&amp;)’
+   11 | T largest(const std::vector&lt;T&gt;&amp; values) {
+      |   ^~~~~~~
+exercises/26/homework/solutions/01-largest-wrong.cpp:11:3: note: template argument deduction/substitution failed:
+exercises/26/homework/solutions/01-largest-wrong.cpp:22:25: note:   couldn’t deduce template parameter ‘T’
+   22 |     std::cout &lt;&lt; largest({4, 9, 2}) &lt;&lt; &quot;\n&quot;;</code></pre>
+<p>"Couldn't deduce template parameter <code>T</code>": kurung kurawal
+itu belum menjadi vector. Ia bisa menjadi vector, tetapi hanya setelah
+<code>T</code> diketahui, dan <code>T</code> justru yang sedang dicari
+compiler. Dengan fungsi biasa yang menerima
+<code>std::vector&lt;int&gt;</code>, tidak ada yang perlu dicari, karena
+itulah kode aslinya berhasil di-compile.</p>
 <h2 id="soal-2--cetak-semua">Soal 2 — Cetak semua</h2>
 <p><strong>Cara memikirkannya.</strong> Koma berada di antara dua
 elemen, jadi sebelum setiap elemen kecuali yang pertama.</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_all<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>ranges::range <span class="kw">auto</span><span class="op">&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;[&quot;</span><span class="op">;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> first <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>first<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>            <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span><span class="op">;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> value<span class="op">;</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        first <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Ada dua cara untuk menyatakan "di antara". Cetak koma setelah setiap
+elemen kecuali yang terakhir, atau sebelum setiap elemen kecuali yang
+pertama. Pada range jenis apa pun, kamu tidak mudah mengetahui apakah
+sebuah elemen adalah yang terakhir, tetapi kamu selalu bisa mengingat
+apakah kamu sudah pernah mencetak satu elemen. Jadi sebuah
+<code>bool</code> bernama <code>first</code> dimulai dengan
+<code>true</code> dan menjadi <code>false</code> setelah elemen
+pertama.</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_all<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>ranges::range <span class="kw">auto</span><span class="op">&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;[&quot;</span><span class="op">;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> first <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span>first<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>            <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span><span class="op">;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> value<span class="op">;</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>        first <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>[1, 2, 3]
 [apple, pear]
 [a, b, c]</code></pre>
-<p>String adalah range berisi karakter, jadi string juga bisa
-dipakai.</p>
+<p>String adalah range berisi karakter, jadi string juga bisa dipakai.
+<code>std::set</code> menyimpan elemennya dalam keadaan terurut, karena
+itulah <code>apple</code> dicetak sebelum <code>pear</code>, walaupun
+kodenya menuliskannya dengan urutan sebaliknya.</p>
+<p>Telusuri <code>print_all</code> untuk <code>{1, 2, 3}</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Elemen</th>
+<th><code>first</code> sebelum</th>
+<th>Dicetak</th>
+<th><code>first</code> sesudah</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td></td>
+<td></td>
+<td><code>[</code></td>
+<td><code>true</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td><code>true</code></td>
+<td><code>1</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>false</code></td>
+<td><code>, 2</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>false</code></td>
+<td><code>, 3</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><code>]</code></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Koma setelah setiap elemen. Itu ide pertama yang ditulis kebanyakan
+orang, di
+<a class="src-link" href="../exercises/26/homework/solutions/02-print-all-wrong.cpp" target="_blank" rel="noopener"><code>exercises/26/homework/solutions/02-print-all-wrong.cpp</code></a>:</li>
+</ul>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> value <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span><span class="op">;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>[1, 2, 3, ]
+[]</code></pre>
+<p>Vector kosongnya benar karena kebetulan. Yang satunya lagi kelebihan
+satu koma.</p>
+<ul>
+<li>Memanggilnya dengan <code>std::map</code>. Map adalah range, jadi
+concept-nya meloloskannya, tetapi elemennya adalah pasangan key dan
+value, dan <code>&lt;&lt;</code> tidak bisa mencetak pasangan.
+<a class="src-link" href="../exercises/26/homework/solutions/02-print-all-map-wrong.cpp" target="_blank" rel="noopener"><code>exercises/26/homework/solutions/02-print-all-map-wrong.cpp</code></a>
+menunjukkan betapa panjangnya pesan seperti itu. Di sini pesannya
+dihitung, tidak dicetak. Jumlahnya bergantung pada versi g++:</li>
+</ul>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o print-map exercises/26/homework/solutions/02-print-all-map-wrong.cpp 2&gt;&amp;1 | wc -l
+352</code></pre>
+<p>Beberapa baris pertama sudah cukup:</p>
+<pre><code>exercises/26/homework/solutions/02-print-all-map-wrong.cpp: In instantiation of ‘void print_all(const auto:10&amp;) [with auto:10 = std::map&lt;std::__cxx11::basic_string&lt;char&gt;, int&gt;]’:
+exercises/26/homework/solutions/02-print-all-map-wrong.cpp:28:14:   required from here
+   28 |     print_all(ages);
+      |     ~~~~~~~~~^~~~~~
+exercises/26/homework/solutions/02-print-all-map-wrong.cpp:20:19: error: no match for ‘operator&lt;&lt;’ (operand types are ‘std::ostream’ {aka ‘std::basic_ostream&lt;char&gt;’} and ‘const std::pair&lt;const std::__cxx11::basic_string&lt;char&gt;, int&gt;’)
+   20 |         std::cout &lt;&lt; value;</code></pre>
+<p>"In instantiation of" dengan
+<code>auto:10 = std::map&lt;...&gt;</code> mengatakan tipe mana yang
+diisikan. "Required from here" adalah panggilanmu. Error-nya adalah "no
+match for <code>operator&lt;&lt;</code>" dengan sebuah
+<code>std::pair</code> di sebelah kanan. Baris-baris sisanya mendaftar
+setiap <code>&lt;&lt;</code> yang dicoba compiler, dan tidak ada yang
+berguna. Untuk mencetak map, telusuri dengan
+<code>const auto&amp; [key, value]</code> seperti di Bab 15, atau tulis
+<code>print_all</code> terpisah untuk map.</p>
 <h2 id="soal-3--antrean">Soal 3 — Antrean</h2>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Queue <span class="op">{</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> push<span class="op">(</span>T value<span class="op">)</span> <span class="op">{</span> <span class="va">values_</span><span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>value<span class="op">));</span> <span class="op">}</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">// The queue must not be empty.</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    T pop<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        T front <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span><span class="va">values_</span><span class="op">.</span>front<span class="op">());</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">values_</span><span class="op">.</span>pop_front<span class="op">();</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> front<span class="op">;</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>size_t size<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">values_</span><span class="op">.</span>size<span class="op">();</span> <span class="op">}</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> empty<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">values_</span><span class="op">.</span>empty<span class="op">();</span> <span class="op">}</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>deque<span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="va">values_</span><span class="op">;</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p><strong>Cara memikirkannya.</strong> Mulailah dari <code>Stack</code>
+dan tanyakan apa yang berubah. Stack mengambil dari ujung tempat ia
+menaruh. Antrean menaruh di belakang dan mengambil dari depan. Jadi
+<code>push</code> tetap sama, dan <code>pop</code> harus melihat ke
+depan.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Queue <span class="op">{</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> push<span class="op">(</span>T value<span class="op">)</span> <span class="op">{</span> <span class="va">values_</span><span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>value<span class="op">));</span> <span class="op">}</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="co">// The queue must not be empty.</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    T pop<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        T front <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span><span class="va">values_</span><span class="op">.</span>front<span class="op">());</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">values_</span><span class="op">.</span>pop_front<span class="op">();</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> front<span class="op">;</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>size_t size<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">values_</span><span class="op">.</span>size<span class="op">();</span> <span class="op">}</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> empty<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">values_</span><span class="op">.</span>empty<span class="op">();</span> <span class="op">}</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>deque<span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="va">values_</span><span class="op">;</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<pre><code>2 waiting
+Keiko
+Arif</code></pre>
 <p>Bedanya dengan stack hanya satu kata: <code>front</code> menggantikan
 <code>back</code>. Menghapus elemen pertama sebuah vector akan
 memindahkan semua elemen lainnya. <code>std::deque</code> tidak punya
 masalah itu.</p>
+<p>Seberapa besar bedanya? Vector menyimpan elemennya berdampingan,
+mulai dari tempat pertama. <code>values_.erase(values_.begin())</code>
+harus memindahkan setiap elemen yang tersisa satu tempat ke depan. Untuk
+antrean berisi 10.000 orang, setiap <code>pop</code> memindahkan 9.999
+string. <code>std::deque</code> menyimpan elemennya dalam blok-blok dan
+mengingat di mana elemen pertamanya, jadi <code>pop_front</code> hanya
+memindahkan tanda itu.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>std::vector</code></th>
+<th><code>std::deque</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>menambah atau menghapus di belakang</td>
+<td>cepat</td>
+<td>cepat</td>
+</tr>
+<tr>
+<td>menambah atau menghapus di depan</td>
+<td>lambat: memindahkan semua elemen</td>
+<td>cepat</td>
+</tr>
+<tr>
+<td>elemen berdampingan di memory</td>
+<td>ya</td>
+<td>dalam blok</td>
+</tr>
+<tr>
+<td>dipakai untuk</td>
+<td>hampir semua hal</td>
+<td>antrean, dan daftar yang tumbuh di kedua ujung</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>size</code> mengembalikan <code>std::size_t</code>, tipe yang
+dikembalikan <code>size()</code> dari setiap container standar.
+Mengembalikan <code>int</code> juga berhasil di-compile, dengan konversi
+yang tidak disebutkan <code>-Wall</code>, tetapi tidak cocok dengan
+bagian library lainnya.</p>
 <p>Standard library punya <code>std::queue</code> dan
-<code>std::stack</code>.</p>
+<code>std::stack</code>, di <code>&lt;queue&gt;</code> dan
+<code>&lt;stack&gt;</code>. Keduanya template class yang dibangun dengan
+cara yang sama: sebuah class kecil yang membungkus
+<code>std::deque</code>.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Memanggil <code>pop</code> pada antrean kosong. <code>front()</code>
+dari deque kosong adalah undefined behaviour, sama seperti
+<code>back()</code> untuk stack. Loop di <code>main</code> menanyakan
+<code>empty()</code> sebelum setiap <code>pop</code>.</li>
+<li><code>T front = values_.front();</code> tanpa
+<code>std::move</code>. Ini berhasil, tetapi menyalin string yang
+langsung dihapus sesudahnya.</li>
+</ul>
 <h2 id="tantangan--grid">Tantangan — Grid</h2>
 <p><strong>Cara memikirkannya.</strong> Posisi di dalam vector adalah
 <code>row * columns + column</code>, seperti pada papan tic-tac-toe.
 Taruh rumus itu di satu fungsi private. <code>at</code> ada dua: versi
 <code>const</code> dipakai untuk grid yang hanya boleh dibaca, dan versi
 itulah yang dibutuhkan <code>operator&lt;&lt;</code>.</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Grid <span class="op">{</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    Grid<span class="op">(</span><span class="dt">int</span> rows<span class="op">,</span> <span class="dt">int</span> columns<span class="op">,</span> <span class="at">const</span> T<span class="op">&amp;</span> start<span class="op">)</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        <span class="op">:</span> <span class="va">rows_</span><span class="op">(</span>rows<span class="op">),</span> <span class="va">columns_</span><span class="op">(</span>columns<span class="op">),</span> <span class="va">cells_</span><span class="op">(</span>rows <span class="op">*</span> columns<span class="op">,</span> start<span class="op">)</span> <span class="op">{}</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    T<span class="op">&amp;</span> at<span class="op">(</span><span class="dt">int</span> row<span class="op">,</span> <span class="dt">int</span> column<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">cells_</span><span class="op">.</span>at<span class="op">(</span>index<span class="op">(</span>row<span class="op">,</span> column<span class="op">));</span> <span class="op">}</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> T<span class="op">&amp;</span> at<span class="op">(</span><span class="dt">int</span> row<span class="op">,</span> <span class="dt">int</span> column<span class="op">)</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">cells_</span><span class="op">.</span>at<span class="op">(</span>index<span class="op">(</span>row<span class="op">,</span> column<span class="op">));</span> <span class="op">}</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> rows<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">rows_</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> columns<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">columns_</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>size_t index<span class="op">(</span><span class="dt">int</span> row<span class="op">,</span> <span class="dt">int</span> column<span class="op">)</span> <span class="at">const</span> <span class="op">{</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>column <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> column <span class="op">&gt;=</span> <span class="va">columns_</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">cells_</span><span class="op">.</span>size<span class="op">();</span>  <span class="co">// outside, so at() stops the program</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> row <span class="op">*</span> <span class="va">columns_</span> <span class="op">+</span> column<span class="op">;</span></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">rows_</span><span class="op">;</span></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">columns_</span><span class="op">;</span></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="va">cells_</span><span class="op">;</span></span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>Bayangkan grid dengan 2 baris dan 4 kolom, yang disimpan baris demi
+baris dalam satu vector berisi 8 sel:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>kolom 0</th>
+<th>kolom 1</th>
+<th>kolom 2</th>
+<th>kolom 3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>baris 0</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr>
+<td>baris 1</td>
+<td>4</td>
+<td>5</td>
+<td>6</td>
+<td>7</td>
+</tr>
+</tbody>
+</table></div>
+<p>Setiap angka adalah posisi di dalam vector. Satu baris panjangnya
+<code>columns</code> sel, jadi baris 1 dimulai di posisi 4, dan
+<code>map.at(1, 2)</code> adalah posisi <code>1 * 4 + 2 = 6</code>.</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Grid <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    Grid<span class="op">(</span><span class="dt">int</span> rows<span class="op">,</span> <span class="dt">int</span> columns<span class="op">,</span> <span class="at">const</span> T<span class="op">&amp;</span> start<span class="op">)</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>        <span class="op">:</span> <span class="va">rows_</span><span class="op">(</span>rows<span class="op">),</span> <span class="va">columns_</span><span class="op">(</span>columns<span class="op">),</span> <span class="va">cells_</span><span class="op">(</span>rows <span class="op">*</span> columns<span class="op">,</span> start<span class="op">)</span> <span class="op">{}</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    T<span class="op">&amp;</span> at<span class="op">(</span><span class="dt">int</span> row<span class="op">,</span> <span class="dt">int</span> column<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">cells_</span><span class="op">.</span>at<span class="op">(</span>index<span class="op">(</span>row<span class="op">,</span> column<span class="op">));</span> <span class="op">}</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> T<span class="op">&amp;</span> at<span class="op">(</span><span class="dt">int</span> row<span class="op">,</span> <span class="dt">int</span> column<span class="op">)</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">cells_</span><span class="op">.</span>at<span class="op">(</span>index<span class="op">(</span>row<span class="op">,</span> column<span class="op">));</span> <span class="op">}</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> rows<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">rows_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> columns<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">columns_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>size_t index<span class="op">(</span><span class="dt">int</span> row<span class="op">,</span> <span class="dt">int</span> column<span class="op">)</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>column <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> column <span class="op">&gt;=</span> <span class="va">columns_</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="va">cells_</span><span class="op">.</span>size<span class="op">();</span>  <span class="co">// outside, so at() stops the program</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> row <span class="op">*</span> <span class="va">columns_</span> <span class="op">+</span> column<span class="op">;</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">rows_</span><span class="op">;</span></span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">columns_</span><span class="op">;</span></span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="va">cells_</span><span class="op">;</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 <pre><code>. . . .
 . . # .
 0 5
 0 0</code></pre>
+<p>Kenapa ada dua versi <code>at</code>? <code>operator&lt;&lt;</code>
+menerima <code>const Grid&lt;T&gt;&amp;</code>, dan pada object
+<code>const</code> hanya fungsi <code>const</code> yang boleh dipanggil.
+Versi itu mengembalikan <code>const T&amp;</code>, jadi tidak ada yang
+bisa mengubah sel melaluinya. Versi lainnya, untuk grid yang boleh
+diubah, mengembalikan <code>T&amp;</code>, sehingga
+<code>map.at(1, 2) = '#'</code> dan <code>counts.at(0, 1) += 5</code>
+bisa dipakai. Compiler memilih versinya dengan melihat apakah grid-nya
+<code>const</code>.</p>
+<p><code>operator&lt;&lt;</code> juga sebuah template, yang ditulis di
+luar class. Ia bekerja untuk setiap <code>Grid&lt;T&gt;</code> yang
+<code>T</code>-nya bisa dicetak dengan <code>&lt;&lt;</code>.
+<code>Grid&lt;char&gt;</code> dan <code>Grid&lt;int&gt;</code>
+memakainya dengan cara yang sama.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li>Mengandalkan <code>cells_.at</code> saja. Pada grid dengan 4 kolom,
 kolom 5 di baris 0 akan diam-diam menjadi kolom 1 di baris 1.</li>
+<li><code>row * rows_ + column</code>. Pada grid persegi, ini benar
+karena kebetulan, jadi uji dengan grid yang tidak persegi, misalnya 2
+kali 4.</li>
+<li>Hanya satu <code>at</code>, tanpa <code>const</code>. Akibatnya
+<code>operator&lt;&lt;</code> dengan
+<code>const Grid&lt;T&gt;&amp;</code>-nya tidak bisa di-compile, karena
+ia tidak boleh memanggil fungsi yang mungkin mengubah grid.</li>
 </ul>
 
     </article>

@@ -117,47 +117,132 @@ try {
 <p>File solusinya ada di
 <a class="src-link" href="../exercises/22/homework/solutions/" target="_blank" rel="noopener"><code>exercises/22/homework/solutions/</code></a>.</p>
 <h2 id="soal-1--tanpa-delete">Soal 1 — Tanpa delete</h2>
+<p><strong>Cara memikirkannya.</strong> <code>new Player{"Keiko"}</code>
+membuat object dan mengembalikan pointer biasa yang memilikinya.
+<code>std::make_unique&lt;Player&gt;(...)</code> membuat object yang
+sama dan mengembalikan <code>unique_ptr</code> yang memilikinya. Pemilik
+itu menghapusnya di akhir <code>main</code>, jadi baris
+<code>delete</code> tidak punya tugas lagi.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> player <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Player<span class="op">&gt;(</span><span class="st">&quot;Keiko&quot;</span><span class="op">);</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="op">--</span>player<span class="op">-&gt;</span>lives<span class="op">;</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> player<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> player<span class="op">-&gt;</span>lives <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>Keiko 2</code></pre>
 <p>Hanya pembuatannya yang berubah, dan <code>delete</code>-nya hilang.
 <code>-&gt;</code> bekerja seperti sebelumnya.</p>
+<p><code>Player</code> tidak punya constructor. Ia adalah aggregate,
+yaitu struct yang member-nya diisi berurutan, seperti di Bab 17.
+<code>make_unique</code> meneruskan <code>"Keiko"</code> di dalam tanda
+kurung biasa, <code>Player("Keiko")</code>, dan C++20 juga mengizinkan
+tanda kurung biasa untuk aggregate. <code>lives</code> tetap memakai
+nilai default-nya, 3.</p>
 <p>Sejujurnya, jawaban terbaiknya adalah
 <code>Player player{"Keiko"};</code>. Di sini tidak ada yang memerlukan
 heap.</p>
+<h3 id="percobaan-yang-salah">Percobaan yang salah</h3>
+<p>Tetap memakai <code>new</code> dan hanya mengganti tipenya:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Player<span class="op">&gt;</span> player <span class="op">=</span> <span class="kw">new</span> Player<span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">};</span></span></code></pre></div>
+<pre><code>exercises/22/homework/solutions/01-no-delete-assign.cpp: In function ‘int main()’:
+exercises/22/homework/solutions/01-no-delete-assign.cpp:17:38: error: conversion from ‘Player*’ to non-scalar ...
+   17 |     std::unique_ptr&lt;Player&gt; player = new Player{&quot;Keiko&quot;};</code></pre>
+<p><code>unique_ptr</code> bisa dibuat dari pointer biasa, tetapi tidak
+dengan <code>=</code>. Library sengaja membuat konversi itu
+<strong>explicit</strong>, supaya pointer biasa tidak pernah dimiliki
+secara tidak sengaja.
+<code>std::unique_ptr&lt;Player&gt; player(new Player{"Keiko"});</code>
+bisa di-compile, tetapi <code>make_unique</code> lebih pendek dan tidak
+pernah punya <code>new</code> yang bisa terpisah dari pemiliknya.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li><code>std::make_unique&lt;Player&gt;{"Keiko"}</code> dengan kurung
+kurawal. <code>make_unique</code> adalah fungsi, jadi argumennya ditulis
+di dalam tanda kurung biasa.</li>
+<li>Tetap menulis <code>delete player;</code> di akhir.
+<code>player</code> bukan lagi pointer biasa, jadi compiler
+menolaknya.</li>
+</ul>
 <h2 id="soal-2--serah-terima">Soal 2 — Serah terima</h2>
 <p><strong>Cara memikirkannya.</strong> Mengambil alih kepemilikan
 berarti parameternya berupa <code>unique_ptr</code> yang diterima
 sebagai nilai. Pemanggilnya jadi harus menulis <code>std::move</code>,
 sehingga semua orang bisa melihat bahwa mobilnya sudah berpindah
 tangan.</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Garage <span class="op">{</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> park<span class="op">(</span><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Car<span class="op">&gt;</span> car<span class="op">)</span> <span class="op">{</span> <span class="va">cars_</span><span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>car<span class="op">));</span> <span class="op">}</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Car<span class="op">&gt;</span> leave<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span><span class="va">cars_</span><span class="op">.</span>empty<span class="op">())</span> <span class="op">{</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">nullptr</span><span class="op">;</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Car<span class="op">&gt;</span> car <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span><span class="va">cars_</span><span class="op">.</span>back<span class="op">());</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">cars_</span><span class="op">.</span>pop_back<span class="op">();</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> car<span class="op">;</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Car<span class="op">&gt;&gt;</span> <span class="va">cars_</span><span class="op">;</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>Garasi ini harus bisa menampung mobil berapa pun banyaknya dan
+mengembalikan yang terakhir lebih dulu.
+<code>std::vector&lt;std::unique_ptr&lt;Car&gt;&gt;</code> bisa
+melakukan keduanya: <code>push_back</code> menambah di akhir, dan
+<code>back</code> serta <code>pop_back</code> bekerja di akhir.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Garage <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> park<span class="op">(</span><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Car<span class="op">&gt;</span> car<span class="op">)</span> <span class="op">{</span> <span class="va">cars_</span><span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>car<span class="op">));</span> <span class="op">}</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Car<span class="op">&gt;</span> leave<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span><span class="va">cars_</span><span class="op">.</span>empty<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Car<span class="op">&gt;</span> car <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span><span class="va">cars_</span><span class="op">.</span>back<span class="op">());</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">cars_</span><span class="op">.</span>pop_back<span class="op">();</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> car<span class="op">;</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Car<span class="op">&gt;&gt;</span> <span class="va">cars_</span><span class="op">;</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>Garage garage<span class="op">;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>garage<span class="op">.</span>park<span class="op">(</span><span class="bu">std::</span>make_unique<span class="op">&lt;</span>Car<span class="op">&gt;(</span><span class="st">&quot;D 1234 AB&quot;</span><span class="op">));</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> mine <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Car<span class="op">&gt;(</span><span class="st">&quot;B 77 KO&quot;</span><span class="op">);</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>garage<span class="op">.</span>park<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>mine<span class="op">));</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="kw">auto</span> car <span class="op">=</span> garage<span class="op">.</span>leave<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> car<span class="op">-&gt;</span>plate <span class="op">&lt;&lt;</span> <span class="st">&quot; leaves</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;empty</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>B 77 KO leaves
 D 1234 AB leaves
 empty</code></pre>
+<p><code>leave</code> bekerja dalam dua langkah.
+<code>std::move(cars_.back())</code> mengambil mobil dari elemen
+terakhir, yang setelah itu menjadi <code>unique_ptr</code> kosong.
+<code>pop_back</code> membuang elemen kosong itu.
+<code>return car;</code> menyerahkan mobilnya kepada pemanggil. Di sana
+tidak perlu <code>std::move</code>: variabel lokal yang di-return
+di-move secara otomatis.</p>
+<p><code>while (auto car = garage.leave())</code> mendefinisikan
+<code>car</code> dan memeriksanya dalam satu langkah. Loop berjalan
+selama <code>leave</code> mengembalikan mobil, dan berhenti di
+<code>nullptr</code> yang pertama. Setiap <code>car</code> berakhir di
+akhir putarannya, jadi setiap mobil dihancurkan setelah ia keluar.</p>
+<p>Mengapa <code>B 77 KO</code> lebih dulu? Mobil itu diparkir paling
+akhir, dan yang diparkir paling akhir adalah yang pertama keluar.</p>
+<h3 id="percobaan-yang-salah-1">Percobaan yang salah</h3>
+<p>Memanggil <code>park</code> tanpa <code>std::move</code>:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> mine <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Car<span class="op">&gt;(</span><span class="st">&quot;B 77 KO&quot;</span><span class="op">);</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>garage<span class="op">.</span>park<span class="op">(</span>mine<span class="op">);</span></span></code></pre></div>
+<pre><code>exercises/22/homework/solutions/02-hand-over-no-move.cpp: In function ‘int main()’:
+exercises/22/homework/solutions/02-hand-over-no-move.cpp:37:16: error: use of deleted function ‘std::unique_pt...
+   37 |     garage.park(mine);</code></pre>
+<p>Parameter <code>park</code> adalah <code>unique_ptr</code> baru.
+Untuk mengisinya dari <code>mine</code>, compiler harus meng-copy
+<code>mine</code>, dan itu dilarang. Di sini error-nya bekerja
+sebagaimana mestinya: pemanggil harus menyatakan serah terimanya. Dengan
+<code>garage.park(std::move(mine))</code>, mobilnya menjadi milik
+garasi, dan <code>mine</code> kosong.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li><code>return cars_.back();</code> adalah penyalinan, jadi tidak bisa
 di-compile.</li>
 <li><code>pop_back()</code> sebelum mobilnya dikeluarkan. Itu
 menghancurkan mobilnya.</li>
+<li><code>void park(std::unique_ptr&lt;Car&gt;&amp; car)</code>, sebuah
+reference. Kode ini bisa di-compile, tetapi pemanggil tidak bisa melihat
+bahwa mobilnya diambil, dan
+<code>park(std::make_unique &lt;Car&gt;(...))</code> tidak bisa
+di-compile lagi, karena object sementara tidak bisa terikat ke reference
+yang bukan <code>const</code>.</li>
 </ul>
 <h2 id="soal-3--siapa-pemiliknya">Soal 3 — Siapa pemiliknya?</h2>
 <p><strong>Cara memikirkannya.</strong> <code>report</code> membaca data
@@ -165,47 +250,186 @@ seorang musuh. Fungsi itu tidak peduli di mana musuhnya berada atau
 siapa pemiliknya. Jadi parameternya <code>const Enemy&amp;</code>, dan
 dengan begitu fungsinya bisa dipakai untuk musuh mana pun, termasuk
 variabel biasa.</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> report<span class="op">(</span><span class="at">const</span> Enemy<span class="op">&amp;</span> enemy<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> enemy<span class="op">.</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> enemy<span class="op">.</span>health <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> enemy <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Enemy<span class="op">&gt;(</span><span class="st">&quot;Slime&quot;</span><span class="op">);</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    report<span class="op">(*</span>enemy<span class="op">);</span></span></code></pre></div>
+<p>Lalu tanyakan berapa pemiliknya. Hanya <code>main</code> yang
+menyimpan musuh itu, jadi <code>unique_ptr</code> sudah cukup.
+<code>shared_ptr</code> akan menambah penghitung yang tidak dibutuhkan
+siapa pun.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> report<span class="op">(</span><span class="at">const</span> Enemy<span class="op">&amp;</span> enemy<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> enemy<span class="op">.</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> enemy<span class="op">.</span>health <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> enemy <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Enemy<span class="op">&gt;(</span><span class="st">&quot;Slime&quot;</span><span class="op">);</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    report<span class="op">(*</span>enemy<span class="op">);</span></span></code></pre></div>
+<pre><code>Slime 30</code></pre>
+<p><code>*enemy</code> memberikan object-nya, dan parameter reference
+merujuk ke object itu tanpa copy. Versi aslinya mengirim
+<code>shared_ptr</code> sebagai nilai. Setiap pemanggilan membuat copy
+dari pointer itu, menambah 1 pada hitungannya, lalu menguranginya lagi
+di akhir <code>report</code>. Itu pekerjaan yang sia-sia, dan tipenya
+menjanjikan kepada pembaca bahwa <code>report</code> mungkin menyimpan
+musuh itu.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Parameter</th>
+<th>Yang dikatakan kepada pembaca</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>const Enemy&amp;</code></td>
+<td>aku hanya melihat</td>
+</tr>
+<tr>
+<td><code>Enemy&amp;</code></td>
+<td>aku mungkin mengubahnya</td>
+</tr>
+<tr>
+<td><code>const Enemy*</code></td>
+<td>aku hanya melihat, dan mungkin tidak ada musuhnya</td>
+</tr>
+<tr>
+<td><code>std::unique_ptr&lt;Enemy&gt;</code></td>
+<td>aku mengambil alihnya</td>
+</tr>
+<tr>
+<td><code>std::shared_ptr&lt;Enemy&gt;</code></td>
+<td>aku menjadi satu pemilik tambahan</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li><code>void report(std::unique_ptr&lt;Enemy&gt; enemy)</code>. Itu
+mengambil musuhnya dari <code>main</code>, dan musuh itu dihancurkan di
+akhir <code>report</code>.</li>
+<li><code>void report(const std::unique_ptr&lt;Enemy&gt;&amp; enemy)</code>.
+Ini bekerja, tetapi hanya untuk musuh di dalam <code>unique_ptr</code>.
+<code>const Enemy&amp;</code> bekerja untuk semuanya.</li>
+</ul>
 <h2 id="tantangan--search-tree">Tantangan — Search tree</h2>
 <p><strong>Cara memikirkannya.</strong> Setiap bagian dari tree adalah
 tree juga. Tempat yang kosong diisi node baru. Kalau tidak kosong,
 teruskan tugasnya ke bagian kiri atau kanan. Untuk mencetak secara
 berurutan: semua yang di kiri, lalu node ini, lalu semua yang di
 kanan.</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> insert<span class="op">(</span><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Node<span class="op">&gt;&amp;</span> node<span class="op">,</span> <span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>node<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>        node <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Node<span class="op">&gt;();</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        node<span class="op">-&gt;</span>value <span class="op">=</span> value<span class="op">;</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>value <span class="op">&lt;</span> node<span class="op">-&gt;</span>value<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        insert<span class="op">(</span>node<span class="op">-&gt;</span>left<span class="op">,</span> value<span class="op">);</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        insert<span class="op">(</span>node<span class="op">-&gt;</span>right<span class="op">,</span> value<span class="op">);</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_sorted<span class="op">(</span><span class="at">const</span> Node<span class="op">*</span> node<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>node <span class="op">==</span> <span class="kw">nullptr</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    print_sorted<span class="op">(</span>node<span class="op">-&gt;</span>left<span class="op">.</span>get<span class="op">());</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> node<span class="op">-&gt;</span>value <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    print_sorted<span class="op">(</span>node<span class="op">-&gt;</span>right<span class="op">.</span>get<span class="op">());</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> insert<span class="op">(</span><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Node<span class="op">&gt;&amp;</span> node<span class="op">,</span> <span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>node<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>        node <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Node<span class="op">&gt;();</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>        node<span class="op">-&gt;</span>value <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>value <span class="op">&lt;</span> node<span class="op">-&gt;</span>value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>        insert<span class="op">(</span>node<span class="op">-&gt;</span>left<span class="op">,</span> value<span class="op">);</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>        insert<span class="op">(</span>node<span class="op">-&gt;</span>right<span class="op">,</span> value<span class="op">);</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_sorted<span class="op">(</span><span class="at">const</span> Node<span class="op">*</span> node<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>node <span class="op">==</span> <span class="kw">nullptr</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    print_sorted<span class="op">(</span>node<span class="op">-&gt;</span>left<span class="op">.</span>get<span class="op">());</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> node<span class="op">-&gt;</span>value <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    print_sorted<span class="op">(</span>node<span class="op">-&gt;</span>right<span class="op">.</span>get<span class="op">());</span></span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>20 30 40 50 60 70</code></pre>
 <p><code>insert</code> menerima reference ke <code>unique_ptr</code>,
 karena fungsi itu harus bisa mengisi pointer yang kosong.
 <code>print_sorted</code> hanya melihat, jadi parameternya pointer
 biasa.</p>
+<p>Jalur setiap nilai, dari akar ke bawah:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dimasukkan</th>
+<th>Dibandingkan dengan</th>
+<th>Masuk ke</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>50</td>
+<td>(tree kosong)</td>
+<td>akar</td>
+</tr>
+<tr>
+<td>30</td>
+<td>50</td>
+<td>kiri 50</td>
+</tr>
+<tr>
+<td>70</td>
+<td>50</td>
+<td>kanan 50</td>
+</tr>
+<tr>
+<td>20</td>
+<td>50, lalu 30</td>
+<td>kiri 30</td>
+</tr>
+<tr>
+<td>40</td>
+<td>50, lalu 30</td>
+<td>kanan 30</td>
+</tr>
+<tr>
+<td>60</td>
+<td>50, lalu 70</td>
+<td>kiri 70</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tree yang terbentuk:</p>
+<pre><code>        50
+       /  \
+     30    70
+    /  \   /
+  20   40 60</code></pre>
+<p><code>print_sorted(50)</code> mula-mula mencetak seluruh bagian kiri,
+yaitu <code>print_sorted(30)</code>: 20, 30, 40. Lalu ia mencetak 50.
+Lalu bagian kanan, <code>print_sorted(70)</code>: 60, 70. Setiap
+pemanggilan berhenti di anak yang kosong, tempat <code>node</code>
+bernilai <code>nullptr</code>. Itulah kasus dasarnya.</p>
+<h3 id="percobaan-yang-salah-2">Percobaan yang salah</h3>
+<p>Pointer biasa sebagai parameter <code>insert</code>:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> insert<span class="op">(</span>Node<span class="op">*</span> node<span class="op">,</span> <span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>node <span class="op">==</span> <span class="kw">nullptr</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>        node <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Node<span class="op">&gt;();</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>        node<span class="op">-&gt;</span>value <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span>value <span class="op">&lt;</span> node<span class="op">-&gt;</span>value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>        insert<span class="op">(</span>node<span class="op">-&gt;</span>left<span class="op">.</span>get<span class="op">(),</span> value<span class="op">);</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>        insert<span class="op">(</span>node<span class="op">-&gt;</span>right<span class="op">.</span>get<span class="op">(),</span> value<span class="op">);</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
+<pre><code>exercises/22/homework/solutions/04-tree-plain.cpp: In function ‘void insert(Node*, int)’:
+exercises/22/homework/solutions/04-tree-plain.cpp:19:38: error: cannot convert ‘std::__detail::__uni...
+   19 |         node = std::make_unique&lt;Node&gt;();
+      |                ~~~~~~~~~~~~~~~~~~~~~~^~
+      |                                      |</code></pre>
+<p>Compiler menolak mengubah pemilik menjadi pointer biasa. Bahkan kalau
+dipaksa dengan <code>.release()</code>, gagasannya tetap salah:
+<code>node</code> adalah copy dari pointer milik pemanggil. Mengubah
+copy itu tidak mengisi tempat kosong milik pemanggil, dan akarnya akan
+tetap kosong. Fungsinya harus mengubah <code>unique_ptr</code> milik
+pemanggil, jadi ia butuh reference ke <code>unique_ptr</code> itu.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li><code>void insert(std::unique_ptr&lt;Node&gt; node, int value)</code>,
+sebagai nilai. Itu sebuah copy, jadi tidak bisa di-compile, dan dengan
+<code>std::move</code> pemanggilnya akan kehilangan tree-nya.</li>
+<li>Mencetak node sebelum bagian kiri. Hasilnya 50 30 20 40 70 60, yaitu
+urutan yang kamu pakai untuk meng-copy tree, bukan urutan yang
+tersortir.</li>
+</ul>
 <p><code>std::map</code> dan <code>std::set</code> dibangun dengan cara
-ini, ditambah pekerjaan ekstra supaya tree-nya tetap seimbang.</p>
+ini, ditambah pekerjaan ekstra supaya tree-nya tetap seimbang. Masukkan
+10, 20, 30, 40 ke tree ini, dan setiap node hanya punya anak kanan:
+tree-nya menjadi list, dan pencarian menjadi lambat. Tree yang seimbang
+menyusun ulang dirinya untuk menghindari hal itu.</p>
 
     </article>
     <nav class="pager">

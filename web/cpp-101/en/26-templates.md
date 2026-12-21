@@ -4,6 +4,12 @@
 made from one piece of code. That code is a **template**. You can write
 your own.
 
+The problem templates solve: you write a function that searches a
+vector of `int`, and next week you need the same function for a vector
+of strings. Copying it and replacing `int` with `std::string` works,
+but then a bug fixed in one copy stays in the other. A template is the
+function written once, with the type left open.
+
 ## Function templates
 
 ```cpp
@@ -41,17 +47,130 @@ std::cout << contains(names, std::string("Budi")) << "\n";
 `contains(numbers, 4)`, the compiler sees that `T` must be `int` and
 writes that version for you. For strings it writes another.
 
+You can picture it like this. The template is a form with a blank. For
+each type that appears in a call, the compiler fills in the blank and
+compiles the result as if you had typed it:
+
+| Call | `T` | The function the compiler writes |
+|---|---|---|
+| `contains(numbers, 4)` | `int` | `bool contains(const std::vector<int>&, const int&)` |
+| `contains(names, std::string("Budi"))` | `std::string` | `bool contains(const std::vector<std::string>&, const std::string&)` |
+
+Writing a version for a type is called **instantiating** the template.
+A template that is never called is never instantiated, and the compiler
+only checks its general shape.
+
+### How the compiler finds T
+
+The compiler looks at the arguments and asks: which `T` makes the
+parameter types match? This is called **deduction**.
+`exercises/26/05-deduction.cpp` uses a template with two parameters of
+the same type:
+
+```cpp
+#include <iostream>
+#include <string>
+
+template <typename T>
+T larger(const T& a, const T& b) {
+    return a > b ? a : b;
+}
+
+int main() {
+    std::cout << larger(3, 8) << "\n";                  // T is int
+    std::cout << larger(2.5, 1.5) << "\n";              // T is double
+    std::cout << larger(std::string("pear"), std::string("apple")) << "\n";
+    std::cout << larger<double>(3, 2.5) << "\n";        // T named: double
+    return 0;
+}
+```
+
+    8
+    2.5
+    pear
+    3
+
 You rarely have to name the type. If you want to, put it in angle
-brackets: `contains<int>(numbers, 4)`.
+brackets: `contains<int>(numbers, 4)`. The last line of `main` does
+that. With `larger<double>`, `T` is fixed before the arguments are
+looked at, and the `int` 3 is converted to a `double` like in any
+normal call.
+
+Without `<double>`, the call `larger(3, 2.5)` has no answer. The first
+argument says `T` is `int`, the second says `double`, and the compiler
+does not pick one for you. `exercises/26/06-deduction-error.cpp`:
+
+    exercises/26/06-deduction-error.cpp: In function ‘int main()’:
+    exercises/26/06-deduction-error.cpp:15:24: error: no matching function for call to ‘larger(int, double)’
+       15 |     std::cout << larger(3, 2.5) << "\n";
+          |                  ~~~~~~^~~~~~~~
+    exercises/26/06-deduction-error.cpp:15:24: note: there is 1 candidate
+    exercises/26/06-deduction-error.cpp:10:3: note: candidate 1: ‘template<class T> T larger(const T&, const T&)’
+       10 | T larger(const T& a, const T& b) {
+          |   ^~~~~~
+    exercises/26/06-deduction-error.cpp:10:3: note: template argument deduction/substitution failed:
+    exercises/26/06-deduction-error.cpp:15:24: note:   deduced conflicting types for parameter ‘const T’ (‘int’ and ‘double’)
+       15 |     std::cout << larger(3, 2.5) << "\n";
+
+Read it from the top. "No matching function" names the call. The
+candidate is your template. The last note gives the reason: conflicting
+types, `int` and `double`. The fix is to make the arguments agree,
+`larger(3.0, 2.5)`, or to name `T`. Older versions of g++, such as 13,
+lay out the notes a little differently, but the reason in the last note
+is the same.
 
 Templates are worked out while compiling. They cost nothing while the
-program runs.
+program runs: the version for `int` is exactly as fast as a function you
+had written for `int` yourself. The price is paid while compiling. Each
+type means one more function to compile, and the program file grows a
+little.
 
 ## Concepts
 
 A template works for every type that supports what its body does.
 `contains` needs `==`. What if a type does not fit? Before C++20, the
 error message came from deep inside the template and was hard to read.
+
+`exercises/26/07-no-equals-error.cpp` calls `contains` with a struct
+`Point`, which has no `==`:
+
+    exercises/26/07-no-equals-error.cpp: In instantiation of ‘bool contains(const std::vector<T>&, const T&) [with T = Point]’:
+    exercises/26/07-no-equals-error.cpp:26:20:   required from here
+       26 |     return contains(points, Point{3, 4}) ? 0 : 1;
+          |            ~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+    exercises/26/07-no-equals-error.cpp:17:19: error: no match for ‘operator==’ (operand types are ‘const Point’ and ‘const Point’)
+       17 |         if (value == wanted) {
+          |             ~~~~~~^~~~~~~~~
+
+The message starts with "In instantiation of": the compiler was filling
+in `T = Point`. "Required from here" is the line in `main` that caused
+it. Only then comes the error itself, inside the template, at `==`.
+Here that is readable because the template is short. Inside a large
+library template, the line with the error can be hundreds of lines
+away from your own code, and the message can be a screen long.
+
+Worse is a type that fits by accident. `exercises/26/11-no-concept.cpp`
+calls `sum` without any check on `T`, with strings:
+
+```cpp
+template <typename T>
+T sum(const std::vector<T>& values) {
+    T total = 0;
+    for (T value : values) {
+        total += value;
+    }
+    return total;
+}
+```
+
+    terminate called after throwing an instance of 'std::logic_error'
+      what():  basic_string: construction from null is not valid
+
+It compiles without a warning. `T total = 0;` becomes
+`std::string total = 0;`, and C++20 allows that line, because `0` can
+also mean "a pointer to nothing", and a string can be made from a
+pointer to characters. While running, the string notices that there are
+no characters and stops the program. Chapter 27 explains the message.
 
 A **concept** states what a type must be able to do:
 
@@ -82,20 +201,119 @@ gives:
           |     ~~~^~~~~~~
 
 More lines follow, and one of them says that the constraint `Number` was
-not satisfied.
+not satisfied. The error is now at the call in `main`, the place where
+the mistake is, and not somewhere inside `sum`. And strings no longer
+get through by accident.
 
-Many concepts are ready to use: `std::integral` and
-`std::floating_point` from `<concepts>`, `std::ranges::range` for
-anything you can loop over.
+A concept is a test on a type, answered while compiling. You can read
+`concept Number = std::integral<T> || std::floating_point<T>;` as: "a
+type is a `Number` if it is a whole number type or a floating point
+type". `||` and `&&` combine concepts like conditions.
 
-There is a short form with `auto`:
+### Ready-made concepts
+
+Many concepts are ready to use:
+
+| Concept | Header | True for types that |
+|---|---|---|
+| `std::integral` | `<concepts>` | are whole numbers: `int`, `long long`, `char`, `bool` |
+| `std::floating_point` | `<concepts>` | are `float`, `double` or `long double` |
+| `std::equality_comparable` | `<concepts>` | can be compared with `==` and `!=` |
+| `std::totally_ordered` | `<concepts>` | can also be compared with `<`, `>`, `<=` and `>=` |
+| `std::ranges::range` | `<ranges>` | you can loop over: vectors, strings, sets, maps |
+
+`contains` needs exactly what `std::equality_comparable` describes.
+`exercises/26/08-standard-concepts.cpp` uses it, and gives `Point` a
+`==`:
+
+```cpp
+struct Point {
+    int x = 0;
+    int y = 0;
+    bool operator==(const Point&) const = default;
+};
+
+template <std::equality_comparable T>
+bool contains(const std::vector<T>& values, const T& wanted) {
+    for (const T& value : values) {
+        if (value == wanted) {
+            return true;
+        }
+    }
+```
+
+    true
+    false
+
+`bool operator==(const Point&) const = default;` asks the compiler to
+write `==` for you, comparing the members one by one, as in Chapter 19.
+Remove that line, and the error is at the call again, with a note that
+`Point` does not satisfy `equality_comparable`.
+
+### A concept of your own
+
+A concept can also list what you want to write with a type. That is a
+**requires expression**. `exercises/26/09-requires.cpp` accepts
+anything with an `area()` that gives a number:
+
+```cpp
+template <typename T>
+concept HasArea = requires(const T& shape) {
+    { shape.area() } -> std::convertible_to<double>;
+};
+
+struct Circle {
+    double radius = 0;
+    double area() const { return std::numbers::pi * radius * radius; }
+};
+
+struct Square {
+    double side = 0;
+    double area() const { return side * side; }
+};
+
+void print_area(const HasArea auto& shape) {
+    std::cout << "area: " << shape.area() << "\n";
+}
+```
+
+    area: 3.14159
+    area: 9
+
+Read the concept as: "take a `const T` called `shape`. It must be
+possible to write `shape.area()`, and the result must convert to a
+`double`." The body of a requires expression is never run. The compiler
+only checks whether it would compile.
+
+There is a short form with `auto`, used for `print_area` above:
 
 ```cpp
 void print_all(const std::ranges::range auto& values);
 ```
 
-This is a template too. The lambdas with `auto` parameters that you
-wrote in Chapter 16 work the same way.
+This is a template too. Each `auto` in a parameter list is a new type
+parameter, and the concept in front of it is the requirement. The
+lambdas with `auto` parameters that you wrote in Chapter 16 work the
+same way.
+
+### Templates or virtual functions?
+
+`print_area` looks like `print` in Chapter 25: one function for many
+shapes. `Circle` and `Square` here have no base class. Both tools give
+"one piece of code, many types", but they decide at different times:
+
+| | Template with a concept | Virtual function |
+|---|---|---|
+| Which version runs is decided | while compiling | while running |
+| The types need | the right functions, no common base | a common base class |
+| Mixed types in one vector | no: a vector holds one type | yes, through `unique_ptr<Base>` |
+| Cost | none while running, more to compile | a hidden pointer and a lookup per call |
+| Errors | at compile time, at the call | at compile time, in the class |
+
+Use a template when the type is known where you call the function, as
+with `contains` or `sum`. Use virtual functions when one list must
+hold different types at the same time, as with the shapes in Chapter
+25.
 
 ## Class templates
 
@@ -146,7 +364,57 @@ std::cout << numbers.pop() + 1 << "\n";
     red
     6
 
-For a class you normally write the type: `Stack<int>`.
+For a class you normally write the type: `Stack<int>`. `Stack` alone is
+not a type, only the name of the template. `Stack<int>` and
+`Stack<std::string>` are two unrelated classes. You cannot assign one to
+the other, and a function that takes a `Stack<int>&` does not accept a
+`Stack<std::string>`.
+
+Inside the class, `T` is used like any type: for the vector, for the
+parameter of `push`, for the result of `pop`. Some details:
+
+- `push` takes `T value` by value and moves it into the vector. For a
+  string variable that is one copy at the call and then a cheap move,
+  the pattern that Chapter 23 uses for constructors.
+- `pop` takes the last element out with `std::move` before removing it.
+  On an empty stack, `values_.back()` is undefined behaviour. The
+  comment above `pop` makes that the caller's job. Chapter 27 shows
+  ways for a function to refuse work it cannot do.
+- The member functions are written inside the class. That keeps the
+  template in one place, which matters, as the next section shows.
+
+When the constructor has an argument of type `T`, the compiler can find
+`T` itself, as for functions. This is called **class template argument
+deduction**. `exercises/26/10-class-deduction.cpp` has a small `Box`:
+
+```cpp
+int main() {
+    std::vector numbers{3, 1, 4};        // std::vector<int>
+    Box number(42);                      // Box<int>
+    Box name(std::string("Keiko"));      // Box<std::string>
+    Box text("Arif");                    // Box<const char*>, not a string
+
+    std::cout << numbers.size() << " " << number.get() << " " << name.get().size() << "\n";
+    std::cout << text.get() << "\n";
+```
+
+    3 42 5
+    Arif
+
+The last `Box` is the trap. `"Arif"` is not a `std::string` but an
+array of characters, which turns into a `const char*`. That `Box` has a
+pointer inside, with no `size()` and none of the other string
+functions. Printing it still works, because `<<` knows how to print a
+`const char*`, so the mistake can stay hidden for a while. `Stack` has
+no constructor that takes a value, so there is nothing to deduce from,
+and you must write `Stack<std::string>`.
+
+::: note
+Template parameters can also be numbers. `std::array<int, 3>` from
+Chapter 14 is a class template with a type and a size. The size is part
+of the type: a `std::array<int, 3>` and a `std::array<int, 4>` are
+different types, and the size must be known while compiling.
+:::
 
 ## Two things to know
 
@@ -156,10 +424,45 @@ For a class you normally write the type: `Stack<int>`.
 - **Start without one.** Write the function for the type you need. Turn
   it into a template when a second type appears.
 
+The first rule surprises everyone once. `exercises/26/template-in-cpp/`
+splits a template the way Chapter 20 splits a normal function: the
+declaration in `largest.h`, the body in `largest.cpp`.
+
+    $ (cd exercises/26/template-in-cpp && g++ -std=c++20 -Wall -Wextra -pedantic -o largest main.cpp largest.cpp)
+    /usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/ccXXXXXX.o: in function `main':
+    main.cpp:(.text+0x4d): undefined reference to `int largest<int>(std::vector<int, std::allocator<int> > const&)'
+    collect2: error: ld returned 1 exit status
+
+Both files compile. The linker fails. Follow what happens:
+
+1. `main.cpp` sees only the declaration. It needs `largest<int>`, so it
+   leaves a note for the linker: "somebody must provide
+   `largest<int>`".
+2. `largest.cpp` has the body, but nobody in that file calls `largest`
+   with any type. A template that is not instantiated produces no
+   code, so `largest.cpp` provides nothing.
+3. The linker finds the note but no function, and reports an
+   `undefined reference`.
+
+The fix is to move the body into `largest.h` and delete `largest.cpp`.
+That is why the solutions of this chapter, and the class templates of
+the standard library, are entirely in headers.
+
 ::: try-this
 Call `contains(names, "Budi")`, without `std::string`, in
 `exercises/26/01-template.cpp`. Read the message: the compiler finds two
 different answers for `T`.
+:::
+
+::: try-this
+In `exercises/26/08-standard-concepts.cpp`, change
+`std::equality_comparable` to `std::totally_ordered`. `Point` has `==`
+but no `<`. Read the message and find the line that names the concept.
+:::
+
+::: try-this
+Fix `exercises/26/template-in-cpp/` by moving the body of `largest` into
+the header. Then compile `main.cpp` alone.
 :::
 
 ## Homework

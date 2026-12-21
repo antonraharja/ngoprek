@@ -118,44 +118,78 @@ try {
 on a map that is fine. For a bank account it is not: no code should be
 able to set the balance to whatever it likes. A <strong>class</strong>
 controls what may be done with its data.</p>
-<h2 id="a-class-with-rules">A class with rules</h2>
+<h2 id="why-a-struct-is-not-enough">Why a struct is not enough</h2>
+<p>Here is an account as a struct, with a function that checks every
+withdrawal:</p>
 <div class="sourceCode" id="cb1"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Account <span class="op">{</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Account<span class="op">(</span><span class="bu">std::</span>string owner<span class="op">)</span> <span class="op">:</span> <span class="va">owner_</span><span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>owner<span class="op">))</span> <span class="op">{}</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> deposit<span class="op">(</span><span class="dt">int</span> amount<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>amount <span class="op">&lt;=</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">balance_</span> <span class="op">+=</span> amount<span class="op">;</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> withdraw<span class="op">(</span><span class="dt">int</span> amount<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>amount <span class="op">&lt;=</span> <span class="dv">0</span> <span class="op">||</span> amount <span class="op">&gt;</span> <span class="va">balance_</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>        <span class="va">balance_</span> <span class="op">-=</span> amount<span class="op">;</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> balance<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">balance_</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> owner<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">owner_</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">owner_</span><span class="op">;</span></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">balance_</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>Account account<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">);</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>account<span class="op">.</span>deposit<span class="op">(</span><span class="dv">100</span><span class="op">);</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!</span>account<span class="op">.</span>withdraw<span class="op">(</span><span class="dv">250</span><span class="op">))</span> <span class="op">{</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Not enough money.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>account<span class="op">.</span>withdraw<span class="op">(</span><span class="dv">30</span><span class="op">);</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> account<span class="op">.</span>owner<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; has &quot;</span> <span class="op">&lt;&lt;</span> account<span class="op">.</span>balance<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Account <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string owner<span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> balance <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> withdraw<span class="op">(</span>Account<span class="op">&amp;</span> account<span class="op">,</span> <span class="dt">int</span> amount<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>amount <span class="op">&lt;=</span> <span class="dv">0</span> <span class="op">||</span> amount <span class="op">&gt;</span> account<span class="op">.</span>balance<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    account<span class="op">.</span>balance <span class="op">-=</span> amount<span class="op">;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    Account account<span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">100</span><span class="op">};</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    withdraw<span class="op">(</span>account<span class="op">,</span> <span class="dv">250</span><span class="op">);</span>  <span class="co">// refused, as it should be</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>    account<span class="op">.</span>balance <span class="op">-=</span> <span class="dv">250</span><span class="op">;</span>  <span class="co">// nothing stops this line</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> account<span class="op">.</span>owner <span class="op">&lt;&lt;</span> <span class="st">&quot; has &quot;</span> <span class="op">&lt;&lt;</span> account<span class="op">.</span>balance <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>Keiko has -150</code></pre>
+<p><code>withdraw</code> refuses the 250, as it should. But the next
+line takes the money anyway, straight from the member. The check exists,
+but nobody is forced to use it. In a program of 50 lines you can see
+this. In a program of 50,000 lines, written by several people, someone
+will write <code>account.balance -= amount</code> somewhere, because it
+is shorter. Then the balance is negative, and the bug shows up far from
+the line that caused it.</p>
+<p>The rule "the balance is never negative" needs more than a function
+that respects it. It needs a type that makes every other way
+impossible.</p>
+<h2 id="a-class-with-rules">A class with rules</h2>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Account <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Account<span class="op">(</span><span class="bu">std::</span>string owner<span class="op">)</span> <span class="op">:</span> <span class="va">owner_</span><span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>owner<span class="op">))</span> <span class="op">{}</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> deposit<span class="op">(</span><span class="dt">int</span> amount<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>amount <span class="op">&lt;=</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">balance_</span> <span class="op">+=</span> amount<span class="op">;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> withdraw<span class="op">(</span><span class="dt">int</span> amount<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>amount <span class="op">&lt;=</span> <span class="dv">0</span> <span class="op">||</span> amount <span class="op">&gt;</span> <span class="va">balance_</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>        <span class="va">balance_</span> <span class="op">-=</span> amount<span class="op">;</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> balance<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">balance_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> owner<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">owner_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">owner_</span><span class="op">;</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">balance_</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>Account account<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">);</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>account<span class="op">.</span>deposit<span class="op">(</span><span class="dv">100</span><span class="op">);</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!</span>account<span class="op">.</span>withdraw<span class="op">(</span><span class="dv">250</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Not enough money.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>account<span class="op">.</span>withdraw<span class="op">(</span><span class="dv">30</span><span class="op">);</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> account<span class="op">.</span>owner<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; has &quot;</span> <span class="op">&lt;&lt;</span> account<span class="op">.</span>balance<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>Not enough money.
 Keiko has 70</code></pre>
 <p>What is new:</p>
@@ -174,47 +208,275 @@ convention of this book, so you can tell them from parameters.</li>
 never be negative. A rule that always holds for a class is called an
 <strong>invariant</strong>. Protecting one is the main reason to use a
 class.</p>
+<p><code>withdraw</code> returns <code>bool</code> to say whether it
+worked. The class does not print a message itself. Whoever calls it
+decides what to tell the user. That keeps the rules of the account apart
+from the way the program talks, and the same class works in a program
+without a terminal.</p>
 <p>Going around the rules does not compile. From
 <a class="src-link" href="../exercises/18/02-private-error.cpp" target="_blank" rel="noopener"><code>exercises/18/02-private-error.cpp</code></a>:</p>
 <pre><code>exercises/18/02-private-error.cpp: In function ‘int main()’:
 exercises/18/02-private-error.cpp:18:13: error: ‘int Counter::value_’ is private within this context
    18 |     counter.value_ = 1000;
       |             ^~~~~~</code></pre>
+<p>The message says that <code>value_</code> is private "within this
+context". The context is <code>main</code>, named on the first line, and
+<code>main</code> is not part of the class. The compiler checks this
+rule while compiling. A private member costs nothing at run time; the
+program is exactly as fast as with a struct. The protection is only for
+the people who write and read the code, which is where the bugs come
+from.</p>
+<div class="note">
+<p><code>private</code> is about names in the code, not about security.
+It stops a programmer from using a member by accident. It does not hide
+the data from someone who looks at the program's memory, so it is no
+place to keep passwords safe.</p>
+</div>
 <h2 id="const-member-functions">const member functions</h2>
 <p><code>int balance() const</code> promises that the function does not
 change the object. That matters: through a
 <code>const Account&amp;</code>, only <code>const</code> functions can
 be called. Put <code>const</code> on every member function that only
 looks.</p>
+<p>Here is what happens when the <code>const</code> is missing. In
+<a class="src-link" href="../exercises/18/05-const-error.cpp" target="_blank" rel="noopener"><code>exercises/18/05-const-error.cpp</code></a>, <code>value()</code> only
+reads, but it is not marked <code>const</code>, and a function receives
+the counter as a <code>const Counter&amp;</code>:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Counter <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> add<span class="op">()</span> <span class="op">{</span> <span class="op">++</span><span class="va">value_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value<span class="op">()</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">value_</span><span class="op">;</span> <span class="op">}</span>  <span class="co">// const is missing</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">value_</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> report<span class="op">(</span><span class="at">const</span> Counter<span class="op">&amp;</span> counter<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> counter<span class="op">.</span>value<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>exercises/18/05-const-error.cpp: In function ‘void report(const Counter&amp;)’:
+exercises/18/05-const-error.cpp:19:31: error: passing ‘const Counter’ as ‘this’ argument discards qualifiers [-fpermissive]
+   19 |     std::cout &lt;&lt; counter.value() &lt;&lt; &quot;\n&quot;;
+      |                  ~~~~~~~~~~~~~^~
+exercises/18/05-const-error.cpp:12:9: note:   in call to ‘int Counter::value()’
+   12 |     int value() { return value_; }  // const is missing
+      |         ^~~~~</code></pre>
+<p>The message needs some translation:</p>
+<ul>
+<li><strong><code>this</code></strong> is the object a member function
+is called on. In <code>counter.value()</code>, <code>this</code> is
+<code>counter</code>.</li>
+<li><strong>"discards qualifiers"</strong> means that calling the
+function would drop the <code>const</code>. The compiler cannot know
+that <code>value</code> only reads, because it was not promised. So it
+refuses.</li>
+<li>The <code>note:</code> points at the function that needs the
+fix.</li>
+</ul>
+<p>Adding <code>const</code> after <code>value()</code> fixes it. Inside
+a <code>const</code> member function, the compiler checks the promise:
+<code>++value_;</code> there would be an error.</p>
+<p>The mistake shows up late, often only when someone first passes the
+object as a <code>const</code> reference. That is why the habit matters:
+decide for each member function whether it changes the object, when you
+write it.</p>
 <h2 id="the-constructor">The constructor</h2>
 <p>A <strong>constructor</strong> runs when an object is created. It has
 the name of the class and no return type:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">explicit</span> Account<span class="op">(</span><span class="bu">std::</span>string owner<span class="op">)</span> <span class="op">:</span> <span class="va">owner_</span><span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>owner<span class="op">))</span> <span class="op">{}</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">explicit</span> Account<span class="op">(</span><span class="bu">std::</span>string owner<span class="op">)</span> <span class="op">:</span> <span class="va">owner_</span><span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>owner<span class="op">))</span> <span class="op">{}</span></span></code></pre></div>
 <p>The part after the <code>:</code> is the <strong>member initialiser
 list</strong>. It gives the members their first values.
 <code>balance_</code> is not in it, so it uses its default, 0.</p>
 <p><code>std::move(owner)</code> hands the text over to
 <code>owner_</code> in place of copying it again. Chapter 23 explains
 it. <code>owner_(owner)</code> would work as well.</p>
-<p><code>explicit</code> prevents the compiler from turning a string
-into an account by accident. Put it on constructors with one
-parameter.</p>
+<p>The members are always created in the order in which they are
+declared in the class, not in the order of the list. Write the list in
+the same order. If you mix them up, <code>-Wall</code> warns about it
+(<code>-Wreorder</code>), and a member that uses another one in its
+initial value could use it before it exists.</p>
+<p>Why a list after the <code>:</code>, and not assignments in the body?
+By the time the body <code>{ ... }</code> runs, all members already
+exist. An assignment there would first create <code>owner_</code> empty
+and then replace its text. The list creates it with the right value at
+once. For an <code>int</code> the difference is small. For a member that
+cannot be changed later, such as a <code>const</code> member, the list
+is the only way to give it a value that comes from the constructor's
+arguments.</p>
 <p>An <code>Account</code> without an owner makes no sense, and now
 there is no way to create one: <code>Account account;</code> does not
-compile.</p>
+compile. From <a class="src-link" href="../exercises/18/06-no-default.cpp" target="_blank" rel="noopener"><code>exercises/18/06-no-default.cpp</code></a>:</p>
+<pre><code>exercises/18/06-no-default.cpp: In function ‘int main()’:
+exercises/18/06-no-default.cpp:20:13: error: no matching function for call to ‘Account::Account()’
+   20 |     Account account;
+      |             ^~~~~~~
+exercises/18/06-no-default.cpp:20:13: note: there are 3 candidates
+exercises/18/06-no-default.cpp:12:14: note: candidate 1: ‘Account::Account(std::string)’
+   12 |     explicit Account(std::string owner) : owner_(std::move(owner)) {}
+      |              ^~~~~~~
+exercises/18/06-no-default.cpp:12:14: note: candidate expects 1 argument, 0 provided
+exercises/18/06-no-default.cpp:10:7: note: candidate 2: ‘constexpr Account::Account(const Account&amp;)’
+   10 | class Account {
+      |       ^~~~~~~
+exercises/18/06-no-default.cpp:10:7: note: candidate expects 1 argument, 0 provided
+exercises/18/06-no-default.cpp:10:7: note: candidate 3: ‘constexpr Account::Account(Account&amp;&amp;)’
+exercises/18/06-no-default.cpp:10:7: note: candidate expects 1 argument, 0 provided</code></pre>
+<p><code>Account::Account()</code> is a constructor with no arguments,
+which the line would need. The notes list the constructors that do
+exist. Candidate 1 is yours, and it "expects 1 argument". Candidates 2
+and 3 are constructors the compiler wrote for this class, to copy and to
+move an object; Chapter 23 explains them. Each of them also needs one
+argument, and the line gives none.</p>
+<p>When you write no constructor at all, the compiler writes one without
+arguments for you, which gives each member its default. That is why
+<code>Counter counter;</code> works. As soon as you write a constructor
+yourself, that free one disappears, because the compiler assumes your
+constructor says what an object needs.</p>
+<h2 id="explicit">explicit</h2>
+<p><code>explicit</code> prevents the compiler from turning a value into
+an object by accident. Here is a class without it:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Die <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    Die<span class="op">(</span><span class="dt">int</span> sides<span class="op">)</span> <span class="op">:</span> <span class="va">sides_</span><span class="op">(</span>sides<span class="op">)</span> <span class="op">{}</span>  <span class="co">// no explicit</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> sides<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">sides_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">sides_</span> <span class="op">=</span> <span class="dv">6</span><span class="op">;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> describe<span class="op">(</span><span class="at">const</span> Die<span class="op">&amp;</span> die<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;a die with &quot;</span> <span class="op">&lt;&lt;</span> die<span class="op">.</span>sides<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; sides</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    Die normal<span class="op">(</span><span class="dv">6</span><span class="op">);</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    describe<span class="op">(</span>normal<span class="op">);</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    describe<span class="op">(</span><span class="dv">3</span><span class="op">);</span>  <span class="co">// meant &quot;three dice&quot;? This makes a die with 3 sides.</span></span></code></pre></div>
+<pre><code>a die with 6 sides
+a die with 3 sides</code></pre>
+<p><code>describe</code> wants a <code>Die</code>, and it gets the
+number 3. The compiler sees a constructor that takes an
+<code>int</code>, so it quietly creates a temporary <code>Die</code>
+with 3 sides and passes that. Perhaps the caller meant "describe three
+dice". The program compiles and does something else.</p>
+<p>With <code>explicit</code>, from
+<a class="src-link" href="../exercises/18/08-explicit-error.cpp" target="_blank" rel="noopener"><code>exercises/18/08-explicit-error.cpp</code></a>:</p>
+<pre><code>exercises/18/08-explicit-error.cpp: In function ‘int main()’:
+exercises/18/08-explicit-error.cpp:24:14: error: invalid initialization of reference of type ‘const Die&amp;’ from expression of type ‘int’
+   24 |     describe(3);
+      |              ^
+exercises/18/08-explicit-error.cpp:18:26: note: in passing argument 1 of ‘void describe(const Die&amp;)’
+   18 | void describe(const Die&amp; die) {
+      |               ~~~~~~~~~~~^~~</code></pre>
+<p>The compiler now says that it cannot make a
+<code>const Die&amp;</code> from an <code>int</code>. The conversion
+still exists, but only when you ask for it.
+<code>describe(Die(6))</code> still works, because there the
+<code>Die</code> is created on purpose. Only the hidden conversion is
+gone. Put <code>explicit</code> on constructors with one parameter,
+unless the conversion is really what you want.</p>
+<h2 id="keeping-an-invariant">Keeping an invariant</h2>
+<p>The invariant of <code>Account</code> was simple. Here is a class
+where it takes more work: a clock that shows the time of day. Internally
+it stores the minutes since midnight, and the invariant is "always from
+0 to 1439":</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Clock <span class="op">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    Clock<span class="op">(</span><span class="dt">int</span> hours<span class="op">,</span> <span class="dt">int</span> minutes<span class="op">)</span> <span class="op">{</span> set<span class="op">(</span>hours <span class="op">*</span> <span class="dv">60</span> <span class="op">+</span> minutes<span class="op">);</span> <span class="op">}</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> add_minutes<span class="op">(</span><span class="dt">int</span> minutes<span class="op">)</span> <span class="op">{</span> set<span class="op">(</span><span class="va">since_midnight_</span> <span class="op">+</span> minutes<span class="op">);</span> <span class="op">}</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> hours<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">since_midnight_</span> <span class="op">/</span> <span class="dv">60</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> minutes<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">since_midnight_</span> <span class="op">%</span> <span class="dv">60</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string text<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:02}</span><span class="st">:</span><span class="sc">{:02}</span><span class="st">&quot;</span><span class="op">,</span> hours<span class="op">(),</span> minutes<span class="op">());</span> <span class="op">}</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">static</span> <span class="kw">constexpr</span> <span class="dt">int</span> minutes_per_day <span class="op">=</span> <span class="dv">24</span> <span class="op">*</span> <span class="dv">60</span><span class="op">;</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Brings any number of minutes into the range 0 to 1439.</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> set<span class="op">(</span><span class="dt">int</span> total<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>        <span class="va">since_midnight_</span> <span class="op">=</span> <span class="op">(</span>total <span class="op">%</span> minutes_per_day <span class="op">+</span> minutes_per_day<span class="op">)</span> <span class="op">%</span> minutes_per_day<span class="op">;</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">since_midnight_</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>  <span class="co">// always 0 to 1439</span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>Clock alarm<span class="op">(</span><span class="dv">6</span><span class="op">,</span> <span class="dv">30</span><span class="op">);</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;alarm      &quot;</span> <span class="op">&lt;&lt;</span> alarm<span class="op">.</span>text<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>alarm<span class="op">.</span>add_minutes<span class="op">(</span><span class="dv">45</span><span class="op">);</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;+45 min    &quot;</span> <span class="op">&lt;&lt;</span> alarm<span class="op">.</span>text<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>alarm<span class="op">.</span>add_minutes<span class="op">(-</span><span class="dv">8</span> <span class="op">*</span> <span class="dv">60</span><span class="op">);</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;-8 hours   &quot;</span> <span class="op">&lt;&lt;</span> alarm<span class="op">.</span>text<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>Clock odd<span class="op">(</span><span class="dv">25</span><span class="op">,</span> <span class="dv">70</span><span class="op">);</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;25:70 is   &quot;</span> <span class="op">&lt;&lt;</span> odd<span class="op">.</span>text<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>alarm      06:30
++45 min    07:15
+-8 hours   23:15
+25:70 is   02:10</code></pre>
+<p>Every change goes through the private member function
+<code>set</code>, which brings any number into the range. A member
+function can be private too: it is a helper for the class, and code
+outside cannot call it.</p>
+<p>The calculation in <code>set</code> handles numbers below 0 as well.
+In C++, <code>%</code> of a negative number is negative or 0, so one
+<code>%</code> is not enough. The steps for the <code>-8 hours</code>
+line:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>since_midnight_ + minutes</code></td>
+<td>435 − 480 = −45</td>
+</tr>
+<tr>
+<td><code>% minutes_per_day</code></td>
+<td>−45</td>
+</tr>
+<tr>
+<td><code>+ minutes_per_day</code></td>
+<td>1395</td>
+</tr>
+<tr>
+<td><code>% minutes_per_day</code></td>
+<td>1395, which is 23:15</td>
+</tr>
+</tbody>
+</table></div>
+<p>And for <code>Clock odd(25, 70)</code>: 25 × 60 + 70 = 1570, then 130
+after the <code>%</code>, then 1570 again after <code>+ 1440</code>,
+then 130, which is 02:10. The constructor uses <code>set</code> as well,
+so even a strange start time gives a valid clock.</p>
+<p><code>static constexpr int minutes_per_day</code> is a constant that
+belongs to the class. <code>static</code> means that there is one for
+the whole class, not one copy in each object. It is private, because it
+is a detail of how the clock counts.</p>
+<p>Because every function that changes the clock keeps the invariant,
+the other functions can rely on it. <code>hours()</code> never has to
+check whether the number is valid. That is the benefit of an invariant:
+it is checked in a few places and trusted everywhere else.</p>
 <h2 id="hiding-the-details">Hiding the details</h2>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Dice <span class="op">{</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Dice<span class="op">(</span><span class="dt">int</span> sides<span class="op">)</span> <span class="op">:</span> <span class="va">distribution_</span><span class="op">(</span><span class="dv">1</span><span class="op">,</span> sides<span class="op">)</span> <span class="op">{}</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> roll<span class="op">()</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">distribution_</span><span class="op">(</span><span class="va">generator_</span><span class="op">);</span> <span class="op">}</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>mt19937 <span class="va">generator_</span><span class="op">{</span><span class="bu">std::</span>random_device<span class="op">{}()};</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>uniform_int_distribution<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> <span class="va">distribution_</span><span class="op">;</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Dice <span class="op">{</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Dice<span class="op">(</span><span class="dt">int</span> sides<span class="op">)</span> <span class="op">:</span> <span class="va">distribution_</span><span class="op">(</span><span class="dv">1</span><span class="op">,</span> sides<span class="op">)</span> <span class="op">{}</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> roll<span class="op">()</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">distribution_</span><span class="op">(</span><span class="va">generator_</span><span class="op">);</span> <span class="op">}</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>mt19937 <span class="va">generator_</span><span class="op">{</span><span class="bu">std::</span>random_device<span class="op">{}()};</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>uniform_int_distribution<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> <span class="va">distribution_</span><span class="op">;</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 <p>Compare this with Chapter 11. All the parts of
 <code>&lt;random&gt;</code> are inside, and the user only sees
 <code>die.roll()</code>. If you later change how the numbers are made,
@@ -222,6 +484,39 @@ no other code has to change. This separation between what a class does
 and how it does it is called <strong>encapsulation</strong>.</p>
 <p><code>roll</code> is not <code>const</code>, because the generator
 changes with each number.</p>
+<p>The <code>Clock</code> shows the same idea. It could have stored
+<code>hours_</code> and <code>minutes_</code> as two members. Then
+<code>add_minutes</code> would need to carry minutes over into hours,
+and hours over midnight. The code that uses the clock would not notice
+the difference: it calls <code>add_minutes</code>, <code>hours()</code>
+and <code>text()</code> either way. The public functions are a promise;
+the private members are a choice you may change later.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part of a class</th>
+<th>Who sees it</th>
+<th>Can change later without breaking other code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>public member functions</td>
+<td>everyone</td>
+<td>no, every caller depends on them</td>
+</tr>
+<tr>
+<td>private member functions</td>
+<td>the class</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>private data members</td>
+<td>the class</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="struct-or-class">struct or class?</h2>
 <p>In C++ they are almost the same. The only difference is that members
 of a <code>struct</code> are public by default and those of a
@@ -232,6 +527,15 @@ combination of values is fine.</li>
 <li><strong><code>class</code></strong> when there are rules to
 protect.</li>
 </ul>
+<p>A <code>Point</code> with <code>x</code> and <code>y</code> is a
+struct: every pair of numbers is a valid point. A <code>Clock</code> is
+a class: 25:70 is not a valid time, so something must stop it.</p>
+<p>A sign that a class has gone wrong is a pair of functions for every
+member, such as <code>get_balance()</code> and
+<code>set_balance(int)</code>. A <code>set_balance</code> that accepts
+any number protects nothing, and the class is a struct with extra
+typing. Ask instead what a user needs to do: deposit and withdraw, not
+set.</p>
 <p>Not everything needs a class. Functions and structs are a good design
 too.</p>
 <div class="try-this">
@@ -239,6 +543,12 @@ too.</p>
 <code>transfer_to(Account&amp; other, int amount)</code> to
 <code>Account</code>. Use <code>withdraw</code> and
 <code>deposit</code>, and return whether it worked.</p>
+</div>
+<div class="try-this">
+<p>In <a class="src-link" href="../exercises/18/09-clock.cpp" target="_blank" rel="noopener"><code>exercises/18/09-clock.cpp</code></a>, add a member function
+<code>bool is_morning() const</code> that is true before 12:00. Then
+remove <code>const</code> from <code>hours()</code> and compile. Which
+functions now fail, and why?</p>
 </div>
 <h2 id="homework">Homework</h2>
 <div class="homework">

@@ -3,6 +3,11 @@
 This chapter answers one question: when you pass a variable to a
 function, does the function get the variable or a copy of it?
 
+The answer decides two things. Can the function change your variable?
+And does the computer have to copy the value first, which for a long
+text or a list of a million numbers takes time and memory? C++ lets you
+choose, for each parameter, and the choice is written in the type.
+
 ## A copy by default
 
 ```cpp
@@ -32,6 +37,54 @@ when the function ends. The variable in `main` is untouched.
 another name for the caller's variable. What the function does to it
 happens to the original.
 
+Chapter 12 showed that each call gets its own variables. For
+`heal_copy`, that means a new `int` called `health` is created, and the
+50 is copied into it. There are now two variables with the value 50,
+one in `main` and one in `heal_copy`. Adding 20 changes the second one.
+When the function returns, the second one is destroyed, and the 70 is
+lost.
+
+For `heal`, no new `int` is created. The name `health` inside the
+function refers to the variable of `main` itself. There is only one
+variable, and it ends up with 70.
+
+Copying by default is the safe choice. When you call a function, you
+can be sure it does not change your variables, unless its parameter
+type says `&`. You can see that from the declaration alone, without
+reading the body.
+
+The classic example is a swap. With copies, the function swaps its own
+two variables and nothing else:
+
+```cpp
+void swap_copies(int a, int b) {
+    int old_a = a;
+    a = b;
+    b = old_a;
+}
+
+void swap_values(int& a, int& b) {
+    int old_a = a;
+    a = b;
+    b = old_a;
+}
+
+int main() {
+    int left = 1;
+    int right = 2;
+    swap_copies(left, right);
+    std::cout << "after swap_copies: " << left << " " << right << "\n";
+    swap_values(left, right);
+    std::cout << "after swap_values: " << left << " " << right << "\n";
+```
+
+    after swap_copies: 1 2
+    after swap_values: 2 1
+
+The two functions have exactly the same body. Only the parameter types
+differ, and with them the result. The standard library has this
+function ready as `std::swap`, in `<utility>`.
+
 ## What a reference is
 
 ```cpp
@@ -50,6 +103,62 @@ std::cout << "score " << score << ", same " << same << ", copy " << copy << "\n"
 `same` and `score` are two names for one place in memory. `copy` has its
 own place. A reference must be connected when it is created, and it
 stays connected to the same variable.
+
+Picture memory as a row of boxes. `score` is one box. `copy` is a second
+box, which received a copy of what was in the first. `same` is not a
+box at all. It is a second label stuck on the box of `score`. Whatever
+you do through either label happens to the same box.
+
+"It stays connected" has a consequence that surprises many people. An
+`=` with a reference on the left does not move the label. It copies a
+value into the box:
+
+```cpp
+int keiko = 10;
+int arif = 20;
+int& player = keiko;
+
+player = arif;
+player += 1;
+```
+
+    keiko 21, arif 20
+
+`player = arif;` does not make `player` a name for `arif`. It stores 20
+in the variable that `player` names, which is `keiko`. Then `+= 1`
+makes it 21. `arif` is never touched. There is no way to connect a
+reference to another variable later, and that is why it must be
+connected when it is created: `int& player;` on its own does not
+compile.
+
+A reference must also be connected to a variable, something with a
+place in memory. Try to pass a plain number to `heal`:
+
+```cpp
+void heal(int& health) {
+    health += 20;
+}
+
+int main() {
+    heal(50);
+    return 0;
+}
+```
+
+    exercises/13/06-no-variable.cpp: In function ‘int main()’:
+    exercises/13/06-no-variable.cpp:12:10: error: cannot bind non-const lvalue reference of type ‘int&’ to an rvalue of type ‘int’
+       12 |     heal(50);
+          |          ^~
+    exercises/13/06-no-variable.cpp:7:16: note: initializing argument 1 of ‘void heal(int&)’
+        7 | void heal(int& health) {
+          |           ~~~~~^~~~~~
+
+The words are technical, but the meaning is simple. An **lvalue** is
+something with a place in memory, such as a variable. It can stand on
+the left of an `=`. An **rvalue** is a value without a place, such as
+the number 50 or the result of `a + b`. `heal` wants a place to write
+the new health into, and `50` has none. The `note` points to the
+parameter that caused the problem.
 
 ## const references
 
@@ -74,6 +183,47 @@ compiler holds you to the promise. It also accepts text typed directly
 into the call, such as `count_letter("tattoo", 't')`, which a plain `&`
 does not.
 
+    5
+    3
+
+For `count_letter("tattoo", 't')`, there is no `std::string` variable
+to connect to. The compiler creates a temporary string from the quoted
+text, connects `text` to it, and destroys it after the call. That is
+allowed for a `const` reference, because the function cannot write into
+the temporary. For a plain `&` it is refused, as with `heal(50)`,
+because a change to a temporary would be lost without anyone noticing.
+
+The promise is checked. A function that takes a `const` reference and
+tries to change it does not compile:
+
+```cpp
+#include <string>
+
+void shout(const std::string& text) {
+    text += "!";
+}
+
+int main() {
+    std::string word = "goal";
+    shout(word);
+    return 0;
+}
+```
+
+    exercises/13/07-const-promise.cpp: In function ‘void shout(const std::string&)’:
+    exercises/13/07-const-promise.cpp:10:10: error: no match for ‘operator+=’ (operand types are ‘const std::strin...
+
+The message is long, because `std::string` has a long real name. Look
+for the important words: the operand types are `const std::string` and
+a piece of text. There is no `+=` for a `const` string, because `+=`
+changes it. The lines that follow the first error list the `+=`
+functions that do exist and explain why each one does not fit. You can
+usually stop reading after the first two lines.
+
+This is the most useful kind of compiler error. The mistake is found
+when you build the program, not by a user weeks later, and the message
+points to the exact line.
+
 ## Which one to use
 
 | Parameter | Use it for |
@@ -82,9 +232,50 @@ does not.
 | `const std::string& x` | reading strings, vectors and your own types |
 | `std::string& x` | changing the caller's variable |
 
+Why not pass everything as a `const` reference? For small values, a
+copy is as cheap as a reference, or cheaper. A reference is passed as
+the address of the variable, and every use inside the function has to
+follow that address. An `int` is no larger than an address. Copying it
+is the simplest thing the computer can do.
+
+For a `std::string`, a copy means asking for new memory and copying
+every character. For a text of a few letters that is fast, but it is
+never free, and in a loop it adds up. The `const&` costs the same no
+matter how long the text is.
+
 Prefer returning a result over changing a parameter. `score =
 add_bonus(score, 50);` shows the change in the calling line.
 `add_bonus(score, 50);` hides it.
+
+```cpp
+int with_bonus(int score, int bonus) {
+    return score + bonus;
+}
+
+void add_bonus(int& score, int bonus) {
+    score += bonus;
+}
+
+int main() {
+    int a = 100;
+    a = with_bonus(a, 50);
+    int b = 100;
+    add_bonus(b, 50);
+    int c = with_bonus(100, 50);
+    std::cout << a << " " << b << " " << c << "\n";
+```
+
+    150 150 150
+
+All three give 150, but they read differently. `a = with_bonus(a, 50);`
+says in the calling line that `a` changes. `add_bonus(b, 50);` looks
+the same as a call that only reads `b`; you have to know the function
+to know that `b` changes. And only `with_bonus` can be used with a plain
+number, as for `c`, or in the middle of a calculation.
+
+Use a non-`const` reference when changing the caller's variable is the
+whole point of the function, as in `swap` or `order`, or when the
+object is large and you change only a small part of it.
 
 ## std::string_view
 
@@ -97,12 +288,62 @@ bool is_command(std::string_view text) {
 }
 ```
 
+    true
+    false
+
 It works with a `std::string` and with quoted text, never copies the
 characters, and is passed without `&`. It has `size`, `find`, `substr`
 and most other reading functions of `std::string`.
 
+Inside, a `std::string_view` is only two numbers: where the text starts
+in memory, and how many characters it has. Copying a view copies those
+two numbers, not the text. That is why it is passed by value, like an
+`int`.
+
+`substr` on a view returns another view of a part of the same text. No
+characters are copied:
+
+```cpp
+std::string_view first_word(std::string_view text) {
+    auto space = text.find(' ');
+    if (space == std::string_view::npos) {
+        return text;
+    }
+    return text.substr(0, space);
+}
+
+int main() {
+    std::string line = "copy this text";
+    std::string_view word = first_word(line);
+    std::cout << "[" << word << "] has " << word.size() << " characters\n";
+    std::cout << "[" << first_word("single") << "]\n";
+
+    std::string owned{word};
+    owned += "!";
+    std::cout << owned << " " << line << "\n";
+```
+
+    [copy] has 4 characters
+    [single]
+    copy! copy this text
+
+`first_word` returns a view of the first four characters of `line`. When
+you need a string of your own, to keep or to change, create one from
+the view: `std::string owned{word};`. Then `owned` has its own copy of
+the characters, and adding the `!` does not affect `line`.
+
+`find` on a view returns `std::string_view::npos` when it finds
+nothing, the same idea as `std::string::npos` in Chapter 7.
+
 It does not own the text. Use it for parameters. Do not keep one after
 the string it looks at is gone.
+
+| You want to | Use |
+|---|---|
+| read a text in a function | `std::string_view` or `const std::string&` |
+| change the caller's text | `std::string&` |
+| keep a text, in a variable or a container | `std::string` |
+| return a new text | `std::string` |
 
 ## A reference that outlives its variable
 
@@ -111,19 +352,55 @@ Never return a reference to a variable that belongs to the function:
 ```cpp
 const std::string& broken() {
     std::string text = "hello";
-    return text;   // warning: reference to local variable 'text' returned
+    return text;
 }
 ```
 
+    exercises/13/09-dangling.cpp: In function ‘const std::string& broken()’:
+    exercises/13/09-dangling.cpp:12:12: warning: reference to local variable ‘text’ returned [-Wreturn-local-addr]
+       12 |     return text;
+          |            ^~~~
+    exercises/13/09-dangling.cpp:11:17: note: declared here
+       11 |     std::string text = "hello";
+
 `text` is destroyed when the function ends, so the reference points to
 nothing. This is a **dangling reference**, and using it is undefined
-behaviour. Return by value: `std::string fine() { ... }`. The compiler
-is good at avoiding the copy there.
+behaviour. This program asks for the size of the string through the
+dangling reference:
+
+    $ ./dangling
+    Segmentation fault (core dumped)
+
+Here it crashed. It could just as well have printed a wrong number, or
+5 by luck, and then failed on another day. Undefined behaviour means
+that the rules of C++ no longer say what the program does. That is why
+the compiler warns. Treat the warning as an error.
+
+The fix is to return by value: `std::string fine() { ... }`. The
+compiler is good at avoiding the copy there. It builds the string
+directly in the place where the caller wants it.
+
+Returning a reference is fine when the variable lives longer than the
+call. A function that receives a reference and returns that same
+reference is safe, because the caller's variable still exists. A
+function that returns a reference to its own local variable is never
+safe.
+
+The same problem exists for `std::string_view`. A view of a string that
+has been destroyed is a dangling view. A view of quoted text, such as
+`first_word("single")`, is safe, because quoted text exists for the
+whole run of the program.
 
 ::: try-this
 Remove the `&` from `heal` in `exercises/13/01-copy-or-reference.cpp`
 and run it. Then put it back and call `heal(50)`. Read the error: there
 is no variable to connect to.
+:::
+
+::: try-this
+In `exercises/13/11-two-names.cpp`, add `arif += 5;` at the end and print
+both again. Does `player` follow? Then change `int& player = keiko;` to
+`int player = keiko;` and predict the output before you run it.
 :::
 
 ## Homework

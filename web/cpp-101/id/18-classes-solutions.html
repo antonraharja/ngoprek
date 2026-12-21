@@ -120,6 +120,11 @@ try {
 <p><strong>Cara memikirkannya.</strong> Satu angka private dan tiga
 fungsi kecil. Hanya <code>value</code> yang tidak mengubah apa pun, jadi
 hanya <code>value</code> yang <code>const</code>.</p>
+<p>Tulis bagian public lebih dulu, sebagai daftar hal yang boleh
+dilakukan pemakainya: menghitung satu lagi, mulai lagi dari 0, dan
+melihat angkanya. Lalu tanyakan apa yang harus diingat class itu untuk
+melakukannya. Satu <code>int</code> sudah cukup. Ia private, jadi ketiga
+fungsi itulah satu-satunya jalan masuk.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Counter <span class="op">{</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
@@ -130,10 +135,35 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">value_</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>Counter visitors<span class="op">;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>visitors<span class="op">.</span>increment<span class="op">();</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>visitors<span class="op">.</span>increment<span class="op">();</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> visitors<span class="op">.</span>value<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>visitors<span class="op">.</span>reset<span class="op">();</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> visitors<span class="op">.</span>value<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>2
+0</code></pre>
+<p>Tidak ada constructor. <code>value_</code> punya nilai default 0, dan
+compiler menuliskan constructor tanpa argumen, jadi
+<code>Counter visitors;</code> berjalan.</p>
+<p>Invariant-nya di sini adalah "nilainya hanya naik satu, atau kembali
+ke 0". Nilainya tidak bisa negatif dan tidak bisa melompat. Kode yang
+memakai <code>Counter</code> bisa mengandalkan hal itu tanpa membaca
+class-nya.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li>Menambahkan <code>set_value</code>. Kalau begitu, class-nya tidak
 melindungi apa pun.</li>
+<li>Lupa memberi <code>const</code> pada <code>value</code>. Semuanya
+tetap berjalan di file ini, tetapi fungsi yang menerima
+<code>const Counter&amp;</code> tidak bisa membaca nilainya. Bab ini
+menunjukkan error-nya, dari
+<a class="src-link" href="../exercises/18/05-const-error.cpp" target="_blank" rel="noopener"><code>exercises/18/05-const-error.cpp</code></a>.</li>
+<li>Mengembalikan <code>int&amp;</code> dari <code>value</code>.
+Reference ke member private membuat pemanggil bisa menulis
+<code>visitors.value() = 1000;</code>, dan member-nya tidak lagi
+terlindungi. Kembalikan salinan angkanya.</li>
 </ul>
 <h2 id="soal-2--termostat">Soal 2 — Termostat</h2>
 <p><strong>Cara memikirkannya.</strong> Invariant-nya adalah "antara 10
@@ -141,94 +171,281 @@ dan 30". Nilai default 20 memenuhinya, jadi satu-satunya fungsi yang
 mengubah nilainya juga harus memenuhinya.
 <code>std::clamp(x, low, high)</code> dari
 <code>&lt;algorithm&gt;</code> melakukan persis hal ini.</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Thermostat <span class="op">{</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> set<span class="op">(</span><span class="dt">double</span> temperature<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">temperature_</span> <span class="op">=</span> <span class="bu">std::</span>clamp<span class="op">(</span>temperature<span class="op">,</span> lowest<span class="op">,</span> highest<span class="op">);</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> temperature<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">temperature_</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">static</span> <span class="kw">constexpr</span> <span class="dt">double</span> lowest <span class="op">=</span> <span class="dv">10</span><span class="op">;</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">static</span> <span class="kw">constexpr</span> <span class="dt">double</span> highest <span class="op">=</span> <span class="dv">30</span><span class="op">;</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> <span class="va">temperature_</span> <span class="op">=</span> <span class="dv">20</span><span class="op">;</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Thermostat <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> set<span class="op">(</span><span class="dt">double</span> temperature<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">temperature_</span> <span class="op">=</span> <span class="bu">std::</span>clamp<span class="op">(</span>temperature<span class="op">,</span> lowest<span class="op">,</span> highest<span class="op">);</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> temperature<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">temperature_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">static</span> <span class="kw">constexpr</span> <span class="dt">double</span> lowest <span class="op">=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">static</span> <span class="kw">constexpr</span> <span class="dt">double</span> highest <span class="op">=</span> <span class="dv">30</span><span class="op">;</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> <span class="va">temperature_</span> <span class="op">=</span> <span class="dv">20</span><span class="op">;</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<pre><code>24.5
+30</code></pre>
+<p><code>std::clamp</code> mengembalikan nilai itu sendiri kalau ada di
+dalam rentang, dan batas terdekat kalau tidak:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>temperature</code></th>
+<th><code>std::clamp(temperature, lowest, highest)</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>24.5</td>
+<td>24.5</td>
+</tr>
+<tr>
+<td>500</td>
+<td>30</td>
+</tr>
+<tr>
+<td>−3</td>
+<td>10</td>
+</tr>
+<tr>
+<td>10</td>
+<td>10</td>
+</tr>
+</tbody>
+</table></div>
 <p>Member <code>static constexpr</code> adalah konstanta milik class,
-bukan milik setiap object.</p>
+bukan milik setiap object. Konstanta ini private, karena batas-batasnya
+adalah detail termostat ini. Kode di luar hanya butuh <code>set</code>
+dan <code>temperature</code>.</p>
+<p>Batasnya bertipe <code>double</code>, sama seperti suhunya, dan itu
+penting. <code>std::clamp</code> meminta ketiga argumennya bertipe sama.
+Kalau angkanya ditulis langsung, pemanggilannya tidak bisa di-compile.
+Dari <a class="src-link" href="../exercises/18/10-clamp-types.cpp" target="_blank" rel="noopener"><code>exercises/18/10-clamp-types.cpp</code></a>:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> temperature <span class="op">=</span> <span class="dv">500</span><span class="op">;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>clamp<span class="op">(</span>temperature<span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="dv">30</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>exercises/18/10-clamp-types.cpp: In function ‘int main()’:
+exercises/18/10-clamp-types.cpp:12:28: error: no matching function for call to ‘clamp(double&amp;, int, int)’
+   12 |     std::cout &lt;&lt; std::clamp(temperature, 10, 30) &lt;&lt; &quot;\n&quot;;
+      |                  ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+exercises/18/10-clamp-types.cpp:12:28: note: there are 2 candidates
+In file included from /usr/include/c++/15/algorithm:63,
+                 from exercises/18/10-clamp-types.cpp:7:
+/usr/include/c++/15/bits/stl_algo.h:3636:5: note: candidate 1: ‘template&lt;class _Tp&gt; constexpr const _Tp&amp; std::clamp(const _Tp&amp;, const _Tp&amp;, const _Tp&amp;)’
+ 3636 |     clamp(const _Tp&amp; __val, const _Tp&amp; __lo, const _Tp&amp; __hi)
+      |     ^~~~~
+/usr/include/c++/15/bits/stl_algo.h:3636:5: note: template argument deduction/substitution failed:
+exercises/18/10-clamp-types.cpp:12:28: note:   deduced conflicting types for parameter ‘const _Tp’ (‘double’ and ‘int’)
+   12 |     std::cout &lt;&lt; std::clamp(temperature, 10, 30) &lt;&lt; &quot;\n&quot;;
+      |                  ~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+/usr/include/c++/15/bits/stl_algo.h:3656:5: note: candidate 2: ‘template&lt;class _Tp, class _Compare&gt; constexpr const _Tp&amp; std::clamp(const _Tp&amp;, const _Tp&amp;, const _Tp&amp;, _Compare)’
+ 3656 |     clamp(const _Tp&amp; __val, const _Tp&amp; __lo, const _Tp&amp; __hi, _Compare __comp)
+      |     ^~~~~
+/usr/include/c++/15/bits/stl_algo.h:3656:5: note: candidate expects 4 arguments, 3 provided</code></pre>
+<p>Note terakhir memberi alasannya: "deduced conflicting types ...
+(<code>double</code> and <code>int</code>)". <code>std::clamp</code>
+adalah sebuah template, fungsi yang ditulis sekali untuk tipe apa pun,
+seperti yang ditunjukkan Bab 26. Compiler menyimpulkan tipenya dari
+argumen, dan di sini ia menemukan dua tipe yang berbeda. Tulis
+<code>10.0</code> dan <code>30.0</code>, atau pakai konstanta dengan
+tipe yang tepat, seperti di solusi ini.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Membiarkan <code>temperature</code> public lalu menambahkan
+<code>set</code>. Kalau begitu <code>set</code> hanyalah saran, seperti
+struct di awal bab.</li>
+<li>Memeriksa dengan <code>if</code> lalu tidak melakukan apa-apa kalau
+nilainya di luar rentang. Soalnya mengatakan bahwa nilai di luar rentang
+menjadi batas terdekat, jadi 500 harus menghasilkan 30, bukan membiarkan
+nilai lama.</li>
+<li>Menulis pemeriksaannya dua kali, di constructor dan di
+<code>set</code>. Kalau kamu menambahkan constructor, biarkan ia
+memanggil <code>set</code>, supaya aturannya hanya ada di satu
+tempat.</li>
+</ul>
 <h2 id="soal-3--playlist">Soal 3 — Playlist</h2>
 <p><strong>Cara memikirkannya.</strong> Class ini butuh daftar lagu dan
 posisi lagu yang sekarang. Aturannya, posisi itu selalu valid. Putar
 kembali ke awal dengan <code>%</code>. Daftar kosong adalah kasus khusus
 di kedua fungsi, karena <code>% 0</code> akan membuat program crash.</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Playlist <span class="op">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> add<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> song<span class="op">)</span> <span class="op">{</span> <span class="va">songs_</span><span class="op">.</span>push_back<span class="op">(</span>song<span class="op">);</span> <span class="op">}</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> next<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span><span class="va">songs_</span><span class="op">.</span>empty<span class="op">())</span> <span class="op">{</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>            <span class="va">position_</span> <span class="op">=</span> <span class="op">(</span><span class="va">position_</span> <span class="op">+</span> <span class="dv">1</span><span class="op">)</span> <span class="op">%</span> <span class="va">songs_</span><span class="op">.</span>size<span class="op">();</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string current<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">songs_</span><span class="op">.</span>empty<span class="op">()</span> <span class="op">?</span> <span class="st">&quot;(empty)&quot;</span> <span class="op">:</span> <span class="va">songs_</span><span class="op">[</span><span class="va">position_</span><span class="op">];</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> <span class="va">songs_</span><span class="op">;</span></span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>size_t <span class="va">position_</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Playlist <span class="op">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> add<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> song<span class="op">)</span> <span class="op">{</span> <span class="va">songs_</span><span class="op">.</span>push_back<span class="op">(</span>song<span class="op">);</span> <span class="op">}</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> next<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(!</span><span class="va">songs_</span><span class="op">.</span>empty<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>            <span class="va">position_</span> <span class="op">=</span> <span class="op">(</span><span class="va">position_</span> <span class="op">+</span> <span class="dv">1</span><span class="op">)</span> <span class="op">%</span> <span class="va">songs_</span><span class="op">.</span>size<span class="op">();</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string current<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">songs_</span><span class="op">.</span>empty<span class="op">()</span> <span class="op">?</span> <span class="st">&quot;(empty)&quot;</span> <span class="op">:</span> <span class="va">songs_</span><span class="op">[</span><span class="va">position_</span><span class="op">];</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> <span class="va">songs_</span><span class="op">;</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>size_t <span class="va">position_</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>Playlist list<span class="op">;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> list<span class="op">.</span>current<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>list<span class="op">.</span>add<span class="op">(</span><span class="st">&quot;Intro&quot;</span><span class="op">);</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>list<span class="op">.</span>add<span class="op">(</span><span class="st">&quot;Main theme&quot;</span><span class="op">);</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> list<span class="op">.</span>current<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    list<span class="op">.</span>next<span class="op">();</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>(empty)
 Intro
 Main theme
 Intro</code></pre>
+<p>Posisinya selama loop, dengan dua lagu:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Langkah</th>
+<th><code>position_</code> sebelum</th>
+<th><code>current()</code></th>
+<th><code>position_</code> setelah <code>next()</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>Intro</td>
+<td>(0 + 1) % 2 = 1</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>Main theme</td>
+<td>(1 + 1) % 2 = 0</td>
+</tr>
+<tr>
+<td>3</td>
+<td>0</td>
+<td>Intro</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>current()</code> pada playlist kosong mengembalikan teks
+<code>(empty)</code> alih-alih membaca <code>songs_[0]</code>, yang
+tidak ada. Mengakses indeks pada vector kosong adalah undefined
+behaviour: program bisa crash, atau mengembalikan sampah. Mengembalikan
+teks tetap adalah salah satu cara menjaga class tetap aman. Bab 27
+menunjukkan bagaimana fungsi bisa melaporkan error sebagai gantinya.</p>
+<p><code>position_</code> bertipe <code>std::size_t</code>, tipe dari
+<code>songs_.size()</code>. Memakai <code>int</code> berarti mencampur
+tipe signed dan unsigned. Di sini itu berjalan, tetapi g++ memberi
+warning begitu dua nilai seperti itu dibandingkan, misalnya
+<code>position_ &lt; songs_.size()</code>.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li><code>position_ = position_ + 1;</code> tanpa diputar kembali.
+Setelah lagu terakhir, <code>current()</code> membaca melewati ujung
+vector.</li>
+<li>Memutar kembali di <code>current()</code> alih-alih di
+<code>next()</code>. Akibatnya <code>position_</code> terus membesar,
+dan invariant "posisinya selalu valid" hanya berlaku sesekali.</li>
+<li>Lupa kasus kosong di <code>next()</code>. <code>% 0</code> adalah
+pembagian dengan nol, yang merupakan undefined behaviour. Di Linux,
+program biasanya berhenti dengan
+<code>Floating point exception</code>.</li>
+</ul>
 <h2 id="tantangan--papan-tic-tac-toe">Tantangan — Papan tic-tac-toe</h2>
 <p><strong>Cara memikirkannya.</strong> Sembilan kotak muat dalam satu
 string. Baris dan kolom menjadi posisi dengan
 <code>row * 3 + column</code>. Hanya ada delapan garis kemenangan, jadi
 tulis semuanya dan periksa satu per satu.</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Board <span class="op">{</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> place<span class="op">(</span><span class="dt">int</span> row<span class="op">,</span> <span class="dt">int</span> column<span class="op">,</span> <span class="dt">char</span> mark<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>row <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> row <span class="op">&gt;</span> <span class="dv">2</span> <span class="op">||</span> column <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> column <span class="op">&gt;</span> <span class="dv">2</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        <span class="dt">char</span><span class="op">&amp;</span> cell <span class="op">=</span> <span class="va">cells_</span><span class="op">[</span>row <span class="op">*</span> <span class="dv">3</span> <span class="op">+</span> column<span class="op">];</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>cell <span class="op">!=</span> empty<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        cell <span class="op">=</span> mark<span class="op">;</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="co">// &#39;X&#39; or &#39;O&#39;, or &#39;.&#39; when nobody has won.</span></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> winner<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>        <span class="kw">constexpr</span> <span class="bu">std::</span>array<span class="op">&lt;</span><span class="bu">std::</span>array<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dv">3</span><span class="op">&gt;,</span> <span class="dv">8</span><span class="op">&gt;</span> lines <span class="op">=</span> <span class="op">{{</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>            <span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">},</span> <span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">5</span><span class="op">},</span> <span class="op">{</span><span class="dv">6</span><span class="op">,</span> <span class="dv">7</span><span class="op">,</span> <span class="dv">8</span><span class="op">},</span>  <span class="co">// rows</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>            <span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">6</span><span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">7</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">8</span><span class="op">},</span>  <span class="co">// columns</span></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>            <span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">8</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">6</span><span class="op">},</span>             <span class="co">// diagonals</span></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>        <span class="op">}};</span></span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>a<span class="op">,</span> b<span class="op">,</span> c<span class="op">]</span> <span class="op">:</span> lines<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span><span class="va">cells_</span><span class="op">[</span>a<span class="op">]</span> <span class="op">!=</span> empty <span class="op">&amp;&amp;</span> <span class="va">cells_</span><span class="op">[</span>a<span class="op">]</span> <span class="op">==</span> <span class="va">cells_</span><span class="op">[</span>b<span class="op">]</span> <span class="op">&amp;&amp;</span> <span class="va">cells_</span><span class="op">[</span>b<span class="op">]</span> <span class="op">==</span> <span class="va">cells_</span><span class="op">[</span>c<span class="op">])</span> <span class="op">{</span></span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> <span class="va">cells_</span><span class="op">[</span>a<span class="op">];</span></span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> empty<span class="op">;</span></span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> print<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> row <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> row <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> <span class="op">++</span>row<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>            <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="va">cells_</span><span class="op">.</span>substr<span class="op">(</span>row <span class="op">*</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">3</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a>    <span class="at">static</span> <span class="kw">constexpr</span> <span class="dt">char</span> empty <span class="op">=</span> <span class="ch">&#39;.&#39;</span><span class="op">;</span></span>
-<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">cells_</span> <span class="op">=</span> <span class="bu">std::</span>string<span class="op">(</span><span class="dv">9</span><span class="op">,</span> empty<span class="op">);</span></span>
-<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>Posisi di dalam string, disusun seperti papannya:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>kolom 0</th>
+<th>kolom 1</th>
+<th>kolom 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>baris 0</td>
+<td>0</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>baris 1</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+</tr>
+<tr>
+<td>baris 2</td>
+<td>6</td>
+<td>7</td>
+<td>8</td>
+</tr>
+</tbody>
+</table></div>
+<p>Setiap baris dimulai 3 lebih jauh dari baris di atasnya, jadi baris
+1, kolom 2 adalah 1 × 3 + 2 = 5. Garis kemenangannya adalah tiga baris
+(0 1 2, 3 4 5, 6 7 8), tiga kolom (0 3 6, 1 4 7, 2 5 8), dan dua
+diagonal (0 4 8, 2 4 6).</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Board <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> place<span class="op">(</span><span class="dt">int</span> row<span class="op">,</span> <span class="dt">int</span> column<span class="op">,</span> <span class="dt">char</span> mark<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>row <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> row <span class="op">&gt;</span> <span class="dv">2</span> <span class="op">||</span> column <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> column <span class="op">&gt;</span> <span class="dv">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>        <span class="dt">char</span><span class="op">&amp;</span> cell <span class="op">=</span> <span class="va">cells_</span><span class="op">[</span>row <span class="op">*</span> <span class="dv">3</span> <span class="op">+</span> column<span class="op">];</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>cell <span class="op">!=</span> empty<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>        cell <span class="op">=</span> mark<span class="op">;</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="co">// &#39;X&#39; or &#39;O&#39;, or &#39;.&#39; when nobody has won.</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">char</span> winner<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>        <span class="kw">constexpr</span> <span class="bu">std::</span>array<span class="op">&lt;</span><span class="bu">std::</span>array<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dv">3</span><span class="op">&gt;,</span> <span class="dv">8</span><span class="op">&gt;</span> lines <span class="op">=</span> <span class="op">{{</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>            <span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">},</span> <span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">5</span><span class="op">},</span> <span class="op">{</span><span class="dv">6</span><span class="op">,</span> <span class="dv">7</span><span class="op">,</span> <span class="dv">8</span><span class="op">},</span>  <span class="co">// rows</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>            <span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">6</span><span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">7</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="dv">8</span><span class="op">},</span>  <span class="co">// columns</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>            <span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">8</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">6</span><span class="op">},</span>             <span class="co">// diagonals</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>        <span class="op">}};</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>a<span class="op">,</span> b<span class="op">,</span> c<span class="op">]</span> <span class="op">:</span> lines<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="op">(</span><span class="va">cells_</span><span class="op">[</span>a<span class="op">]</span> <span class="op">!=</span> empty <span class="op">&amp;&amp;</span> <span class="va">cells_</span><span class="op">[</span>a<span class="op">]</span> <span class="op">==</span> <span class="va">cells_</span><span class="op">[</span>b<span class="op">]</span> <span class="op">&amp;&amp;</span> <span class="va">cells_</span><span class="op">[</span>b<span class="op">]</span> <span class="op">==</span> <span class="va">cells_</span><span class="op">[</span>c<span class="op">])</span> <span class="op">{</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> <span class="va">cells_</span><span class="op">[</span>a<span class="op">];</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>            <span class="op">}</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> empty<span class="op">;</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> print<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> row <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> row <span class="op">&lt;</span> <span class="dv">3</span><span class="op">;</span> <span class="op">++</span>row<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>            <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="va">cells_</span><span class="op">.</span>substr<span class="op">(</span>row <span class="op">*</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">3</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>    <span class="at">static</span> <span class="kw">constexpr</span> <span class="dt">char</span> empty <span class="op">=</span> <span class="ch">&#39;.&#39;</span><span class="op">;</span></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">cells_</span> <span class="op">=</span> <span class="bu">std::</span>string<span class="op">(</span><span class="dv">9</span><span class="op">,</span> empty<span class="op">);</span></span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>Board board<span class="op">;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>board<span class="op">.</span>place<span class="op">(</span><span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="ch">&#39;X&#39;</span><span class="op">);</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>board<span class="op">.</span>place<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="ch">&#39;O&#39;</span><span class="op">);</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>board<span class="op">.</span>place<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="ch">&#39;X&#39;</span><span class="op">);</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> <span class="st">&quot;taken square: &quot;</span> <span class="op">&lt;&lt;</span> board<span class="op">.</span>place<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="ch">&#39;O&#39;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>board<span class="op">.</span>place<span class="op">(</span><span class="dv">2</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="ch">&#39;O&#39;</span><span class="op">);</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>board<span class="op">.</span>place<span class="op">(</span><span class="dv">2</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="ch">&#39;X&#39;</span><span class="op">);</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>board<span class="op">.</span>print<span class="op">();</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;winner: &quot;</span> <span class="op">&lt;&lt;</span> board<span class="op">.</span>winner<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>taken square: false
 X..
 OX.
@@ -236,10 +453,32 @@ O.X
 winner: X</code></pre>
 <p><code>char&amp; cell</code> adalah reference ke kotaknya, jadi fungsi
 ini bisa mengujinya lalu mengubahnya tanpa mengulang perhitungan.</p>
+<p><code>place</code> memeriksa rentang sebelum menghitung posisinya.
+Dengan <code>row = 5</code>, posisinya akan menjadi 15, melewati ujung
+string. Urutan kedua pemeriksaan itulah yang menjaga
+<code>cells_[...]</code> tetap aman.</p>
+<p>Di <code>winner</code>, <code>const auto&amp; [a, b, c]</code>
+membongkar setiap garis menjadi tiga posisinya. Untuk papan di atas,
+garis <code>{0, 4, 8}</code> berisi <code>X</code>, <code>X</code>, dan
+<code>X</code>, jadi <code>winner</code> mengembalikan
+<code>'X'</code>.</p>
+<p>Class ini menjaga dua aturan: papannya selalu punya sembilan kotak,
+dan kotak yang sudah terisi tetap terisi. <code>place</code> adalah
+satu-satunya fungsi yang mengubah <code>cells_</code>, dan ia menolak
+kedua jenis langkah yang salah.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li>Lupa mengecualikan kotak kosong di <code>winner</code>. Tiga titik
 berderet akan memenangkan papan yang kosong.</li>
+<li><code>char cell = cells_[...]</code> tanpa <code>&amp;</code>. Kalau
+begitu <code>cell</code> adalah salinan, tandanya masuk ke salinan itu,
+dan papannya tetap kosong. <code>place</code> tetap mengembalikan
+<code>true</code>, jadi tidak ada yang menunjuk ke bug-nya kecuali papan
+yang dicetak.</li>
+<li><code>column * 3 + row</code>. Pemenangnya tetap ditemukan, karena
+daftar garis terlihat sama kalau baris dan kolom ditukar, tetapi
+<code>print</code> menampilkan papan yang dicerminkan terhadap
+diagonalnya.</li>
 </ul>
 
     </article>

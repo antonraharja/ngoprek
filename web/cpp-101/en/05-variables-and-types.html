@@ -118,6 +118,13 @@ try {
 value. In C++ every variable has a <strong>type</strong>, which says
 what kind of value it holds. The type is fixed when the variable is
 created and never changes.</p>
+<p>Why does the type matter so much? Memory is only a long row of bytes,
+and a byte is only a small number from 0 to 255. The same four bytes
+could mean a whole number, part of a decimal number or four letters. The
+type tells the compiler how many bytes the variable uses, how to read
+them, and which operations make sense. Because C++ knows all types while
+compiling, it can refuse a program that, for example, multiplies a name
+by a number, before that program ever runs.</p>
 <h2 id="creating-variables">Creating variables</h2>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
@@ -149,6 +156,11 @@ has key: true</code></pre>
 <p>A definition has a type, a name, and a starting value:</p>
 <div class="sourceCode" id="cb3"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> lives <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span></code></pre></div>
+<p>Read it from left to right: "create an <code>int</code> named
+<code>lives</code>, and put 3 in it". From this line on, the name
+<code>lives</code> means that place in memory. The variable exists until
+the closing <code>}</code> of the block it was created in. Here that is
+the end of <code>main</code>.</p>
 <p>These five types cover most of the book:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -190,45 +202,207 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#c
 The others are built into the language.</p>
 <p>A <code>bool</code> prints as <code>0</code> or <code>1</code>. After
 <code>std::boolalpha</code> is sent to <code>std::cout</code>, it prints
-as <code>false</code> or <code>true</code>.</p>
+as <code>false</code> or <code>true</code>. <code>std::boolalpha</code>
+changes <code>std::cout</code> itself, so every <code>bool</code>
+printed after it uses words, until the end of the program. That is why
+the solution files in this chapter send it once, near the top.</p>
+<h2 id="how-much-memory-a-type-uses">How much memory a type uses</h2>
+<p><code>sizeof</code> tells how many bytes a type takes. From
+<a class="src-link" href="../exercises/05/05-sizes.cpp" target="_blank" rel="noopener"><code>exercises/05/05-sizes.cpp</code></a>:</p>
+<pre><code>int:         4 bytes
+double:      8 bytes
+bool:        1 bytes
+char:        1 bytes
+std::string: 32 bytes</code></pre>
+<p>These are the sizes on the systems this book uses: Linux on a 64-bit
+processor, with g++. The standard only sets minimums, so other systems
+may differ. Two things are worth noticing:</p>
+<ul>
+<li>An <code>int</code> has 4 bytes, which is 32 bits. That limits how
+large it can get. Chapter 6 shows the largest value and what happens
+past it.</li>
+<li>A <code>std::string</code> is always 32 bytes here, whether it holds
+one letter or a whole book. The variable itself only keeps track of the
+text. When the text is long, the characters are stored in a separate
+piece of memory that the string manages for you. Chapter 22 calls that
+memory the heap.</li>
+</ul>
+<h2 id="a-char-is-a-number-and-so-is-a-bool">A char is a number, and so
+is a bool</h2>
+<p>A <code>char</code> is stored as a small whole number: the
+character's code. In the table that computers use for English letters,
+<code>'A'</code> is 65, <code>'B'</code> is 66, and so on.
+<code>std::cout</code> prints a <code>char</code> as a letter, but in a
+calculation it becomes a number. From
+<a class="src-link" href="../exercises/05/06-char-and-bool.cpp" target="_blank" rel="noopener"><code>exercises/05/06-char-and-bool.cpp</code></a>:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> letter <span class="op">=</span> <span class="ch">&#39;A&#39;</span><span class="op">;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">char</span> next <span class="op">=</span> letter <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> letter <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> next <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> letter <span class="op">+</span> <span class="dv">1</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> from_five <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> from_zero <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> from_five <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> from_zero <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="kw">true</span> <span class="op">+</span> <span class="kw">true</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>A B
+66
+1 0
+2</code></pre>
+<ul>
+<li><code>next</code> is a <code>char</code>, so it prints as the letter
+after <code>A</code>.</li>
+<li><code>letter + 1</code> is not stored anywhere. The result of the
+calculation is an <code>int</code>, 66, and an <code>int</code> prints
+as digits.</li>
+<li>Any number other than 0 becomes <code>true</code> when stored in a
+<code>bool</code>. Only 0 becomes <code>false</code>.</li>
+<li><code>true + true</code> is 2, because in a calculation
+<code>true</code> counts as 1.</li>
+</ul>
+<p>You will rarely calculate with letters on purpose. The point is to
+recognise the output: if a letter turns into a number such as 66, a
+<code>char</code> went through a calculation.</p>
 <h2 id="changing-a-variable">Changing a variable</h2>
 <p><code>lives = lives - 1;</code> is an <strong>assignment</strong>.
 The right side is worked out first, then the result is stored in the
 variable on the left. So <code>=</code> does not mean "is equal to".
 Read it as "becomes".</p>
+<p>That is why <code>lives = lives - 1;</code> makes sense, although as
+a maths equation it would be false. Step by step, for the program
+above:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th><code>lives</code> before</th>
+<th>Right side</th>
+<th><code>lives</code> after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int lives = 3;</code></td>
+<td>(does not exist)</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td><code>lives = lives - 1;</code></td>
+<td>3</td>
+<td>3 - 1 = 2</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>An assignment copies a value <strong>once</strong>. It does not link
+the two variables, the way a formula in a spreadsheet does. From
+<a class="src-link" href="../exercises/05/07-not-a-formula.cpp" target="_blank" rel="noopener"><code>exercises/05/07-not-a-formula.cpp</code></a>:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> price <span class="op">=</span> <span class="dv">2000</span><span class="op">;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> total <span class="op">=</span> price <span class="op">*</span> <span class="dv">3</span><span class="op">;</span></span></code></pre></div>
+<pre><code>total 6000
+price 5000, total 6000
+total 15000</code></pre>
+<p>When <code>price</code> changes to 5000, <code>total</code> stays
+6000. It was calculated from the value <code>price</code> had at that
+moment. To update it, the program has to calculate it again, which the
+last assignment does.</p>
 <p>An assignment has no type in front of it. Writing
 <code>int lives = 2;</code> a second time is an error, because it tries
-to create the variable again.</p>
+to create the variable again. From
+<a class="src-link" href="../exercises/05/08-redefine-error.cpp" target="_blank" rel="noopener"><code>exercises/05/08-redefine-error.cpp</code></a>:</p>
+<pre><code>exercises/05/08-redefine-error.cpp: In function ‘int main()’:
+exercises/05/08-redefine-error.cpp:11:9: error: redeclaration of ‘int lives’
+   11 |     int lives = 2;
+      |         ^~~~~</code></pre>
+<p>"Redeclaration" means the name was declared before in the same block.
+The fix is to remove <code>int</code>, which turns the line into an
+assignment.</p>
 <h2 id="always-give-a-starting-value">Always give a starting value</h2>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> score<span class="op">;</span>       <span class="co">// no starting value: its content is unpredictable</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> score <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>   <span class="co">// good</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> score<span class="op">;</span>       <span class="co">// no starting value: its content is unpredictable</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> score <span class="op">=</span> <span class="dv">0</span><span class="op">;</span>   <span class="co">// good</span></span></code></pre></div>
 <p>An <code>int</code>, <code>double</code> or <code>bool</code> inside
 a function that has no starting value holds whatever was in that memory
 before. Reading it is <strong>undefined behaviour</strong>: the standard
 makes no promise about the result, and it may change from run to run.
 This book always initialises.</p>
+<p>Why does C++ allow it at all? Filling memory takes a little time, and
+C++ was designed not to spend time you did not ask for. In a program
+that creates millions of variables and fills them right away, that
+mattered. For you it is only a trap.</p>
+<p>g++ often notices the problem.
+<a class="src-link" href="../exercises/05/09-uninitialised.cpp" target="_blank" rel="noopener"><code>exercises/05/09-uninitialised.cpp</code></a> prints <code>score</code>
+without giving it a value:</p>
+<pre><code>exercises/05/09-uninitialised.cpp: In function ‘int main()’:
+exercises/05/09-uninitialised.cpp:11:27: warning: ‘score’ is used uninitialized [-Wuninitialized]
+   11 |     std::cout &lt;&lt; score &lt;&lt; &quot;\n&quot;;
+      |                           ^~~~</code></pre>
+<p>This is a warning, so the program still compiles and runs, and prints
+whatever happened to be in those four bytes. Do not rely on the warning.
+In longer programs g++ cannot always see the problem, and then it says
+nothing.</p>
 <p>A <code>std::string</code> without a starting value is safe. It
 starts empty.</p>
+<h3 id="three-ways-to-write-the-starting-value">Three ways to write the
+starting value</h3>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> a <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> b<span class="op">{</span><span class="dv">3</span><span class="op">};</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> c<span class="op">{};</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> d<span class="op">{};</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> e<span class="op">{};</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string f<span class="op">{};</span></span></code></pre></div>
+<pre><code>3 3 0 0 0
+[]</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Written as</th>
+<th>Starts as</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int a = 3;</code></td>
+<td>3</td>
+<td>the most common style</td>
+</tr>
+<tr>
+<td><code>int b{3};</code></td>
+<td>3</td>
+<td>refuses a value that would lose information</td>
+</tr>
+<tr>
+<td><code>int c{};</code></td>
+<td>0</td>
+<td>empty braces give zero, <code>false</code> or empty text</td>
+</tr>
+</tbody>
+</table></div>
+<p>Empty braces are a short way to say "start at zero" for any type.
+They never leave the variable uninitialised.</p>
 <h2 id="values-that-do-not-change">Values that do not change</h2>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 05 example: const, constexpr and auto.</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o const-and-auto exercises/05/02-const-and-auto.cpp</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./const-and-auto</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> <span class="dt">int</span> seconds_per_minute <span class="op">=</span> <span class="dv">60</span><span class="op">;</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>string title <span class="op">=</span> <span class="st">&quot;Space Run&quot;</span><span class="op">;</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> minutes <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> price <span class="op">=</span> <span class="fl">2.5</span><span class="op">;</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> title <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> minutes <span class="op">*</span> seconds_per_minute <span class="op">&lt;&lt;</span> <span class="st">&quot; seconds</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;price &quot;</span> <span class="op">&lt;&lt;</span> price <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 05 example: const, constexpr and auto.</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o const-and-auto exercises/05/02-const-and-auto.cpp</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./const-and-auto</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">constexpr</span> <span class="dt">int</span> seconds_per_minute <span class="op">=</span> <span class="dv">60</span><span class="op">;</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>string title <span class="op">=</span> <span class="st">&quot;Space Run&quot;</span><span class="op">;</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> minutes <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> price <span class="op">=</span> <span class="fl">2.5</span><span class="op">;</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> title <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> minutes <span class="op">*</span> seconds_per_minute <span class="op">&lt;&lt;</span> <span class="st">&quot; seconds</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;price &quot;</span> <span class="op">&lt;&lt;</span> price <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <ul>
 <li><code>const</code> means the variable cannot be changed after it is
 created.</li>
@@ -242,13 +416,65 @@ board.</li>
 exercises/05/04-const-error.cpp:11:15: error: assignment of read-only variable ‘max_lives’
    11 |     max_lives = 6;
       |     ~~~~~~~~~~^~~</code></pre>
+<p>"Read-only variable" is how g++ describes a <code>const</code>. The
+variable was not changed, and the program was not built.</p>
 <p>Use <code>const</code> whenever a value should stay the same. It
-tells the reader, and the compiler enforces it.</p>
+tells the reader, and the compiler enforces it. In a long program, a
+<code>const</code> in front of a name is a promise you can rely on:
+wherever you read that name, it has the value it was given at the
+start.</p>
+<p>The difference between the two is <strong>when</strong> the value is
+known. A <code>constexpr</code> value must be worked out by the
+compiler, so it can only be built from literal values and other
+<code>constexpr</code> values. A <code>const</code> value may come from
+anything, also from a value that is only known while the program runs,
+such as something the user types. Chapter 8 reads such values. Here a
+<code>constexpr</code> is calculated from an ordinary variable, from
+<a class="src-link" href="../exercises/05/11-constexpr-error.cpp" target="_blank" rel="noopener"><code>exercises/05/11-constexpr-error.cpp</code></a>:</p>
+<pre><code>exercises/05/11-constexpr-error.cpp: In function ‘int main()’:
+exercises/05/11-constexpr-error.cpp:11:31: error: the value of ‘lives’ is not usable in a constant expression
+   11 |     constexpr int max_lives = lives * 2;
+      |                               ^~~~~</code></pre>
+<p><code>lives</code> is an ordinary variable. Its value could change
+before this line runs, so the compiler refuses to treat it as fixed.
+Making <code>lives</code> itself <code>constexpr</code> fixes the error,
+and so does changing <code>max_lives</code> to <code>const</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Use</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>constexpr</code></td>
+<td>the value is written in the program and never changes: 60 seconds, 9
+squares, a tax rate</td>
+</tr>
+<tr>
+<td><code>const</code></td>
+<td>the value is decided once while the program runs, then must not
+change</td>
+</tr>
+<tr>
+<td>neither</td>
+<td>the value changes: a score, a counter, a total</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="auto">auto</h2>
 <p>With <code>auto</code>, the compiler takes the type from the starting
 value. <code>auto minutes = 3;</code> makes an <code>int</code>, and
 <code>auto price = 2.5;</code> makes a <code>double</code>. The type is
 still fixed. <code>auto</code> only saves you from writing it.</p>
+<p>The type comes from how the value is written. <code>3</code> is an
+<code>int</code>, <code>3.0</code> and <code>2.5</code> are
+<code>double</code>s, <code>'A'</code> is a <code>char</code>, and
+<code>true</code> is a <code>bool</code>. So
+<code>auto count = 3.0;</code> makes a <code>double</code>, although the
+value is whole. Because <code>auto</code> needs a starting value to look
+at, <code>auto score;</code> on its own is an error.</p>
 <p>This book uses <code>auto</code> when the type is long or obvious
 from the right side, and writes the type otherwise.</p>
 <div class="note">
@@ -256,17 +482,90 @@ from the right side, and writes the type otherwise.</p>
 <code>std::string</code>. Quoted text by itself has an older, more basic
 type. Write <code>std::string name = "Keiko";</code>.</p>
 </div>
+<p>What goes wrong when you forget?
+<a class="src-link" href="../exercises/05/12-auto-text-error.cpp" target="_blank" rel="noopener"><code>exercises/05/12-auto-text-error.cpp</code></a> uses <code>auto</code>
+and then asks for the length:</p>
+<pre><code>exercises/05/12-auto-text-error.cpp: In function ‘int main()’:
+exercises/05/12-auto-text-error.cpp:11:23: error: request for member ‘size’ in ‘name’, which is of non-class type ‘const char*’
+   11 |     std::cout &lt;&lt; name.size() &lt;&lt; &quot;\n&quot;;
+      |                       ^~~~</code></pre>
+<p>The message names the type that <code>auto</code> chose:
+<code>const char*</code>. That is the basic text type from the C
+language. It has no member functions such as <code>size()</code>, which
+is what "non-class type" means. Chapter 7 shows what
+<code>std::string</code> can do that this type cannot. Chapter 21
+explains the <code>*</code>.</p>
 <h2 id="when-the-types-do-not-match">When the types do not match</h2>
 <p>C++ converts between number types, sometimes with a loss.
 <a class="src-link" href="../exercises/05/03-conversions.cpp" target="_blank" rel="noopener"><code>exercises/05/03-conversions.cpp</code></a> has
-<code>int whole = 3.99;</code> and <code>double exact = 7;</code>:</p>
+<code>int whole = 3.99;</code>, <code>int negative = -3.99;</code> and
+<code>double exact = 7;</code>:</p>
 <pre><code>3
+-3
 7</code></pre>
 <p><code>whole</code> is 3. The part after the decimal point is cut off,
-not rounded, and there was no warning. Writing the value in braces makes
-the compiler refuse such a loss:</p>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> whole<span class="op">{</span><span class="fl">3.99</span><span class="op">};</span>   <span class="co">// error: narrowing conversion</span></span></code></pre></div>
+not rounded, and there was no warning. Cutting off works towards zero,
+so <code>-3.99</code> becomes <code>-3</code>, not <code>-4</code>.
+Going from <code>int</code> to <code>double</code> is safe: 7 becomes
+7.0, and <code>std::cout</code> prints it without the
+<code>.0</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>From</th>
+<th>To</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int</code></td>
+<td><code>double</code></td>
+<td>exact, for the numbers in this book</td>
+</tr>
+<tr>
+<td><code>double</code></td>
+<td><code>int</code></td>
+<td>the decimals are cut off, towards zero</td>
+</tr>
+<tr>
+<td>any number</td>
+<td><code>bool</code></td>
+<td>0 becomes <code>false</code>, anything else <code>true</code></td>
+</tr>
+<tr>
+<td><code>int</code></td>
+<td><code>char</code></td>
+<td>the number becomes a character code</td>
+</tr>
+</tbody>
+</table></div>
+<p>Writing the value in braces makes the compiler refuse such a
+loss:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> whole<span class="op">{</span><span class="fl">3.99</span><span class="op">};</span>   <span class="co">// error: narrowing conversion</span></span></code></pre></div>
+<p>A conversion that may lose information is called
+<strong>narrowing</strong>. From
+<a class="src-link" href="../exercises/05/13-narrowing-error.cpp" target="_blank" rel="noopener"><code>exercises/05/13-narrowing-error.cpp</code></a>:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> price <span class="op">=</span> <span class="fl">2.75</span><span class="op">;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> whole<span class="op">{</span><span class="fl">3.99</span><span class="op">};</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> whole_price<span class="op">{</span>price<span class="op">};</span></span></code></pre></div>
+<pre><code>exercises/05/13-narrowing-error.cpp: In function ‘int main()’:
+exercises/05/13-narrowing-error.cpp:11:15: error: narrowing conversion of ‘3.9900000000000002e+0’ from ‘double’ to ‘int’ [-Wnarrowing]
+   11 |     int whole{3.99};
+      |               ^~~~
+exercises/05/13-narrowing-error.cpp:12:21: warning: narrowing conversion of ‘price’ from ‘double’ to ‘int’ [-Wnarrowing]
+   12 |     int whole_price{price};
+      |                     ^~~~~</code></pre>
+<p>Two things stand out. First, the value is shown as
+<code>3.9900000000000002</code>, not <code>3.99</code>. A
+<code>double</code> cannot store most decimal numbers exactly. Chapter 6
+explains why. Second, the literal <code>3.99</code> is an error, but
+<code>price</code> only gets a warning. g++ treats narrowing from a
+value written in the code as an error, and narrowing from a variable as
+a warning. The standard says both lines are wrong, so treat the warning
+the same way: fix it.</p>
 <p>Both styles, <code>int x = 3;</code> and <code>int x{3};</code>, are
 common. You will see both in other people's code.</p>
 <h2 id="names">Names</h2>
@@ -280,10 +579,67 @@ common. You will see both in other people's code.</p>
 <p>This book writes names in <code>snake_case</code>: lowercase words
 joined by underscores. Choose names that say what the value means.
 <code>max_lives</code> needs no comment, <code>m</code> does.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Allowed</th>
+<th>Good</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>lives_left</code></td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>2nd_place</code></td>
+<td>no, starts with a digit</td>
+<td></td>
+</tr>
+<tr>
+<td><code>second_place</code></td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>max lives</code></td>
+<td>no, contains a space</td>
+<td></td>
+</tr>
+<tr>
+<td><code>x</code></td>
+<td>yes</td>
+<td>only for a short calculation, such as a coordinate</td>
+</tr>
+<tr>
+<td><code>return</code></td>
+<td>no, belongs to the language</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>A good name answers "what is this value?" without looking at the rest
+of the program. Units help too: <code>distance_km</code> and
+<code>duration_minutes</code> cannot be mixed up with metres or
+seconds.</p>
 <div class="try-this">
 <p>In <a class="src-link" href="../exercises/05/01-variables.cpp" target="_blank" rel="noopener"><code>exercises/05/01-variables.cpp</code></a>, add a variable for the
 player's score, starting at 0. Add 100 to it and print it before and
 after.</p>
+</div>
+<div class="try-this">
+<p>In <a class="src-link" href="../exercises/05/06-char-and-bool.cpp" target="_blank" rel="noopener"><code>exercises/05/06-char-and-bool.cpp</code></a>, change
+<code>'A'</code> to <code>'a'</code> and run it. Lowercase letters have
+their own codes. What is the code of <code>'a'</code>? Then try
+<code>'0'</code>: the digit is not stored as 0.</p>
+</div>
+<div class="try-this">
+<p>In <a class="src-link" href="../exercises/05/04-const-error.cpp" target="_blank" rel="noopener"><code>exercises/05/04-const-error.cpp</code></a>, remove the line
+<code>max_lives = 6;</code>. The program now compiles. Then change
+<code>const</code> to <code>constexpr</code>. Does it still compile, and
+why?</p>
 </div>
 <h2 id="homework">Homework</h2>
 <div class="homework">

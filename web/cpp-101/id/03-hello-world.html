@@ -128,14 +128,80 @@ $ ./hello
 Hello, world!</code></pre>
 <p>Setiap file contoh memuat perintah compile-nya sendiri di komentar
 paling atas, jadi kamu bisa menyalinnya.</p>
+<p>Mencetak satu baris memang hasil yang kecil, tetapi program ini sudah
+punya bagian-bagian yang dimiliki setiap program C++ di buku ini: baris
+<code>#include</code>, fungsi <code>main</code>, pernyataan yang
+diakhiri titik koma, dan <code>return</code>. Bab ini membahas
+masing-masing, lalu menunjukkan cara mencetak lebih dari satu baris dan
+karakter yang sulit diketik.</p>
+<h2 id="apa-yang-dibuat-compiler">Apa yang dibuat compiler</h2>
+<p>Perintah compile tadi membaca satu file dan menulis file lain.
+Bandingkan ukuran keduanya dengan <code>wc -c</code>, yang menghitung
+jumlah byte di sebuah file:</p>
+<pre><code>$ wc -c exercises/03/01-hello.cpp hello
+  248 exercises/03/01-hello.cpp
+16120 hello
+16368 total</code></pre>
+<p>Source file-nya berupa teks beberapa ratus byte yang bisa kamu baca.
+Programnya jauh lebih besar, dan bukan teks. Isinya kode mesin, ditambah
+informasi yang dibutuhkan Linux untuk memuatnya dan menghubungkannya
+dengan kode standard library. Kalau dibuka di editor, yang terlihat
+kebanyakan simbol yang tidak bisa dibaca. Kamu tidak pernah mengedit
+programnya; kamu mengedit source-nya lalu meng-compile lagi.</p>
+<h2 id="compile-setelah-setiap-perubahan">Compile setelah setiap
+perubahan</h2>
+<p>Program adalah salinan dari isi source pada saat kamu
+meng-compile-nya. Mengubah source tidak mengubah programnya. Sesi ini
+menyalin contohnya, meng-compile dan menjalankannya, lalu mengubah
+salinannya:</p>
+<pre><code>$ cp exercises/03/01-hello.cpp greet.cpp
+$ g++ -std=c++20 -Wall -Wextra -pedantic -o greet greet.cpp
+$ ./greet
+Hello, world!
+$ sed -i &#39;s/world/Budi/&#39; greet.cpp
+$ ./greet
+Hello, world!
+$ g++ -std=c++20 -Wall -Wextra -pedantic -o greet greet.cpp
+$ ./greet
+Hello, Budi!</code></pre>
+<p>Perintah <code>sed</code> mengganti <code>world</code> dengan
+<code>Budi</code> di dalam <code>greet.cpp</code>. Hasilnya sama dengan
+membuka file itu di editor, mengganti katanya, lalu menyimpannya.
+<code>./greet</code> pertama setelah perubahan itu masih mencetak sapaan
+lama, karena programnya belum di-compile lagi. Teks barunya baru muncul
+setelah <code>g++</code> yang kedua.</p>
+<p>Kalau sebuah perubahan sepertinya tidak berpengaruh, inilah yang
+pertama kali diperiksa: apakah file-nya sudah disimpan, dan apakah sudah
+di-compile lagi? Menekan <strong>panah atas</strong> dua kali di
+terminal memunculkan lagi perintah compile-nya, jadi kebiasaan ini hanya
+makan beberapa tekanan tombol.</p>
 <h2 id="baris-demi-baris">Baris demi baris</h2>
 <p><code>#include &lt;iostream&gt;</code> memasukkan bagian standard
 library yang menangani input dan output. Tanpa baris itu compiler tidak
 tahu apa itu <code>std::cout</code>.</p>
+<p><code>#include</code> ditangani sebelum sisa proses compile: baris
+ini menyalin isi file lain, sebuah <strong>header</strong>, ke dalam
+file-mu di tempat itu. Header <code>&lt;iostream&gt;</code> berisi
+keterangan tentang <code>std::cout</code> dan semua yang berkaitan
+dengannya. Kurung sudut berarti header itu adalah salah satu header
+milik standard library sendiri. Baris yang diawali <code>#</code> adalah
+instruksi untuk langkah pertama ini, bukan pernyataan C++, jadi tidak
+diakhiri titik koma.</p>
 <p><code>int main() {</code> memulai <strong>fungsi main</strong>.
 Setiap program C++ punya tepat satu <code>main</code>, dan program
 dimulai dari sana. Kurung kurawal <code>{</code> dan <code>}</code>
 menandai awal dan akhirnya.</p>
+<ul>
+<li><code>main</code> adalah namanya. Nama ini harus ditulis persis
+seperti ini, dengan huruf kecil. C++ menganggap <code>Main</code> dan
+<code>main</code> dua nama yang berbeda.</li>
+<li><code>int</code> menyatakan bahwa <code>main</code> mengembalikan
+sebuah bilangan bulat saat selesai. Bagian berikutnya di subbab ini
+menunjukkan ke mana angka itu pergi.</li>
+<li><code>()</code> adalah daftar input yang diterima fungsi itu. Di
+sini daftarnya kosong. Bab 12 menunjukkan cara fungsi menerima
+input.</li>
+</ul>
 <p><code>std::cout &lt;&lt; "Hello, world!\n";</code> mencetak teks:</p>
 <ul>
 <li><code>std::cout</code> adalah output standar, biasanya terminalmu.
@@ -148,12 +214,24 @@ kirinya.</li>
 mengakhiri baris output.</li>
 <li>Titik koma <code>;</code> mengakhiri pernyataan.</li>
 </ul>
+<p><strong>Pernyataan</strong> (<em>statement</em>) adalah satu
+instruksi yang lengkap. Titik koma adalah cara compiler mengetahui di
+mana satu pernyataan berakhir dan pernyataan berikutnya dimulai. Yang
+penting bukan akhir barisnya: satu pernyataan bisa ditulis di beberapa
+baris, dan compiler baru berhenti di <code>;</code>.</p>
 <p><code>return 0;</code> mengakhiri program dan memberi tahu sistem
 bahwa program berhasil. Di <code>main</code> kamu boleh
 menghilangkannya, dan hasilnya sama. Buku ini menuliskannya.</p>
 <p><code>std::</code> di depan sebuah nama berarti nama itu milik
 <strong>standard library</strong>, kumpulan besar alat yang disertakan
 bersama C++.</p>
+<p>Lebih tepatnya, <code>std</code> adalah sebuah
+<strong>namespace</strong>: kelompok nama yang diberi nama, supaya
+nama-nama dari library yang berbeda tidak bentrok. <code>::</code>
+berarti "nama yang ada di dalam". <code>std::cout</code> adalah
+"<code>cout</code> yang ada di dalam <code>std</code>". Library untuk
+menggambar bisa punya <code>cout</code>-nya sendiri di namespace-nya
+sendiri, dan keduanya tidak akan tertukar.</p>
 <div class="note">
 <p>Banyak tutorial menulis <code>using namespace std;</code> supaya bisa
 menghilangkan <code>std::</code>. Baris itu menarik masuk semua nama
@@ -161,20 +239,55 @@ dari library, dan nama-nama itu bisa bentrok dengan namamu. Buku ini
 selalu menulis <code>std::</code>, seperti kebanyakan kode
 profesional.</p>
 </div>
+<h3 id="exit-code">Exit code</h3>
+<p>Angka yang dikembalikan <code>main</code> adalah <strong>exit
+code</strong> program. Shell menyimpannya setelah program selesai, dan
+<code>echo $?</code> mencetak exit code dari perintah terakhir. 0
+berarti berhasil, dan angka lain berarti ada yang salah.
+<a class="src-link" href="../exercises/03/04-exit-code.cpp" target="_blank" rel="noopener"><code>exercises/03/04-exit-code.cpp</code></a> mengembalikan 1:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Something went wrong.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o exit-code exercises/03/04-exit-code.cpp
+$ ./hello; echo $?
+Hello, world!
+0
+$ ./exit-code; echo $?
+Something went wrong.
+1</code></pre>
+<p><code>;</code> di antara kedua perintah menjalankannya satu per satu
+di baris yang sama. <code>echo $?</code> harus langsung mengikuti
+programnya, karena perintah berikutnya mengganti exit code itu dengan
+miliknya sendiri.</p>
+<p>Orang yang membaca output tidak melihat exit code. Exit code
+ditujukan untuk program lain. Misalnya, script yang meng-compile dan
+menjalankan banyak program memeriksanya untuk mengetahui apakah setiap
+langkah berhasil. <code>g++</code> sendiri mengembalikan exit code bukan
+nol kalau file-nya punya error.</p>
+<div class="try-this">
+<p>Compile lagi <a class="src-link" href="../exercises/03/01-hello.cpp" target="_blank" rel="noopener"><code>exercises/03/01-hello.cpp</code></a>, dan tambahkan
+<code>; echo $?</code> di akhir perintah compile-nya. Lalu salah ketik
+nama file-nya di perintah yang sama dan jalankan lagi. Exit code apa
+saja yang diberikan g++?</p>
+</div>
 <h2 id="lebih-dari-satu-hal">Lebih dari satu hal</h2>
 <p>Pernyataan dijalankan dari atas ke bawah. Satu pernyataan juga bisa
 mencetak beberapa hal, dengan <code>&lt;&lt;</code> di antaranya. Ini
 <a class="src-link" href="../exercises/03/02-several-lines.cpp" target="_blank" rel="noopener"><code>exercises/03/02-several-lines.cpp</code></a>:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;First line</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Same &quot;</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;line</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Score: &quot;</span> <span class="op">&lt;&lt;</span> <span class="dv">10</span> <span class="op">+</span> <span class="dv">5</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Two</span><span class="sc">\n</span><span class="st">lines from one string</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;First line</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Same &quot;</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;line</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Score: &quot;</span> <span class="op">&lt;&lt;</span> <span class="dv">10</span> <span class="op">+</span> <span class="dv">5</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Two</span><span class="sc">\n</span><span class="st">lines from one string</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Output:</p>
 <pre><code>First line
 Same line
@@ -184,13 +297,53 @@ lines from one string</code></pre>
 <p>Perhatikan <code>10 + 5</code>. Tidak ada tanda kutip, jadi C++
 menghitungnya dan mencetak 15. Dengan tanda kutip, <code>"10 + 5"</code>
 hanyalah teks dan akan dicetak apa adanya.</p>
+<p>Perbedaannya adalah antara <strong>teks</strong> dan
+<strong>nilai</strong>. Apa pun yang ada di antara tanda kutip adalah
+teks: compiler menyalin karakter-karakternya ke output dan tidak melihat
+artinya. <code>10 + 5</code> tanpa tanda kutip adalah perhitungan, yang
+dikerjakan saat program berjalan. <code>"Score: "</code> dan
+<code>15</code> kemudian dicetak berurutan.</p>
 <p>Program hanya pindah ke baris baru di tempat yang ada
 <code>\n</code>. Spasi juga tidak ditambahkan untukmu, karena itu
 <code>"Score: "</code> diakhiri dengan spasi.</p>
+<p>Setiap <code>&lt;&lt;</code> menambahkan satu bagian lagi ke output
+yang sama. Bagian-bagian itu dicetak berurutan, dari kiri ke kanan,
+tanpa apa pun di antaranya. Pernyataan kedua mencetak
+<code>"Same "</code> dan <code>"line\n"</code> sebagai satu baris,
+karena bagian pertamanya tidak punya <code>\n</code>. Pernyataan
+terakhir menunjukkan kebalikannya: satu string bisa berisi beberapa
+baris, karena <code>\n</code> boleh muncul di mana saja di dalamnya.</p>
 <div class="try-this">
 <p>Hapus <code>\n</code> pertama di file ini, lalu compile dan jalankan
 lagi. Apa yang terjadi pada output-nya? Ingat, kamu harus meng-compile
 setelah setiap perubahan.</p>
+</div>
+<h3 id="newline-terakhir">Newline terakhir</h3>
+<p>Kalau hal terakhir yang dicetak program tidak diakhiri
+<code>\n</code>, prompt terminal muncul di baris yang sama, tepat
+setelah output-nya, sehingga baris terakhir terlihat seperti
+<code>Hello, world!</code> dengan <code>budi@laptop:~/cpp-work$</code>
+menempel di ujungnya. Tidak ada yang rusak, tetapi sulit dibaca. Akhiri
+setiap baris output dengan <code>\n</code>, termasuk baris terakhir.</p>
+<div class="note">
+<p>Kode yang kamu temukan di internet sering mengakhiri baris dengan
+<code>std::endl</code>, bukan <code>\n</code>:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;With a newline character</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;With std::endl&quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>With a newline character
+With std::endl</code></pre>
+<p>Output-nya sama. <code>std::endl</code> menulis newline lalu juga
+<strong>mem-flush</strong> output-nya: memastikan semua yang sudah
+dicetak langsung diteruskan ke terminal, bukan sedikit kemudian dalam
+satu kumpulan yang lebih besar. Untuk output biasa itu tidak perlu, dan
+melakukannya di setiap baris bisa membuat program yang banyak mencetak
+menjadi lebih lambat. Buku ini memakai <code>\n</code>.</p>
 </div>
 <h2 id="escape-sequence">Escape sequence</h2>
 <p>Beberapa karakter tidak bisa diketik langsung di antara tanda kutip.
@@ -222,34 +375,163 @@ sequence</strong> untuk karakter itu:</p>
 </tr>
 </tbody>
 </table></div>
+<p>Masalahnya, tanda kutip punya tugas di dalam kode. Sebuah
+<code>"</code> mengakhiri string, jadi <code>"</code> yang harus dicetak
+butuh cara tulis lain. Backslash berarti "karakter berikutnya bukan yang
+biasanya". Begitu backslash punya tugas itu, backslash yang harus
+dicetak juga butuh cara tulis lain, yaitu <code>\\</code>.</p>
+<p>Escape sequence terdiri dari dua karakter di source dan satu karakter
+di output. <code>"\""</code> adalah string yang berisi satu karakter,
+yaitu tanda kutip ganda.</p>
 <p>Kalau teksnya punya banyak backslash atau tanda kutip, pakai
 <strong>raw string</strong>: <code>R"(...)"</code>. Semua yang ada di
 antara tanda kurung dipertahankan seperti yang diketik.</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;She said </span><span class="sc">\&quot;</span><span class="st">run</span><span class="sc">\&quot;</span><span class="st">.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Name:</span><span class="sc">\t</span><span class="st">Keiko</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;C:</span><span class="sc">\\</span><span class="st">Games</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">R&quot;(</span><span class="vs">Raw strings keep \n and &quot;quotes&quot; as typed.</span><span class="st">)&quot;</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;She said </span><span class="sc">\&quot;</span><span class="st">run</span><span class="sc">\&quot;</span><span class="st">.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Name:</span><span class="sc">\t</span><span class="st">Keiko</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;C:</span><span class="sc">\\</span><span class="st">Games</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">R&quot;(</span><span class="vs">Raw strings keep \n and &quot;quotes&quot; as typed.</span><span class="st">)&quot;</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <p>Output:</p>
 <pre><code>She said &quot;run&quot;.
 Name:	Keiko
 C:\Games
 Raw strings keep \n and &quot;quotes&quot; as typed.</code></pre>
+<p>Tab di <code>Name:\tKeiko</code> tidak mencetak spasi dalam jumlah
+tetap. Tab pindah ke tab stop berikutnya, yang di kebanyakan terminal
+ada setiap delapan kolom. Karena itulah tab berguna untuk meratakan
+kolom kata yang pendek, dan gagal kalau sebuah kata lebih panjang dari
+satu stop.</p>
+<h3 id="satu-backslash">Satu backslash</h3>
+<p>Windows menulis path folder dengan backslash. Menulis satu backslash
+langsung di dalam string, seperti di
+<a class="src-link" href="../exercises/03/06-unknown-escape.cpp" target="_blank" rel="noopener"><code>exercises/03/06-unknown-escape.cpp</code></a>, tidak menghasilkan apa
+yang terlihat:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;C:</span><span class="er">\G</span><span class="st">ames</span><span class="sc">\n</span><span class="st">ew</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>g++ memberi warning:</p>
+<pre><code>exercises/03/06-unknown-escape.cpp: In function ‘int main()’:
+exercises/03/06-unknown-escape.cpp:10:18: warning: unknown escape sequence: ‘\G’
+   10 |     std::cout &lt;&lt; &quot;C:\Games\new\n&quot;;
+      |                  ^~~~~~~~~~~~~~~~</code></pre>
+<p>Programnya tetap ter-compile. Program itu mencetak:</p>
+<pre><code>C:Games
+ew</code></pre>
+<p>Ada dua hal yang salah. <code>\G</code> bukan escape sequence yang
+dikenal C++, jadi g++ memberi warning dan hanya menyimpan
+<code>G</code>-nya. <code>\n</code> <em>adalah</em> escape sequence,
+jadi huruf <code>n</code> dari <code>new</code> menjadi pindah baris,
+dan tidak ada warning untuk itu. Kesalahan kedua lebih buruk: tidak ada
+yang memberitahukannya. Setiap backslash yang ingin kamu cetak harus
+ditulis <code>\\</code>, atau seluruh string-nya harus berupa raw
+string.</p>
+<h3 id="raw-string-lebih-jauh">Raw string lebih jauh</h3>
+<p>Raw string juga boleh berisi pindah baris sungguhan. Teksnya
+berlanjut ke baris-baris berikutnya di source sampai <code>)"</code>
+penutup, dan pindah barisnya dicetak apa adanya. Itu membuat gambar
+kecil mudah ditulis persis seperti tampilannya.
+<a class="src-link" href="../exercises/03/07-raw-lines.cpp" target="_blank" rel="noopener"><code>exercises/03/07-raw-lines.cpp</code></a>:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">R&quot;(</span><span class="vs">+------+</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="vs">| menu |</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="vs">+------+</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="st">)&quot;</span><span class="op">;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">R&quot;x(</span><span class="vs">The pattern &quot;)&quot; ends a raw string.</span><span class="st">)x&quot;</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>+------+
+| menu |
++------+
+The pattern &quot;)&quot; ends a raw string.</code></pre>
+<p>Baris-baris gambarnya dimulai di tepi kiri file. Spasi yang kamu
+taruh di depannya untuk mengindentasi kode juga akan ikut dicetak.</p>
+<p>Raw string berakhir di <code>)"</code> yang pertama. Kalau teksnya
+sendiri berisi <code>)"</code>, taruh beberapa karakter pilihanmu di
+antara <code>"</code> dan <code>(</code>, dan karakter yang sama di
+antara <code>)</code> dan <code>"</code> penutup. Di pernyataan kedua
+karakternya <code>x</code>, jadi string itu baru berakhir di
+<code>)x"</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Yang ingin kamu cetak</th>
+<th>Cara paling mudah</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>teks biasa</td>
+<td>string biasa</td>
+</tr>
+<tr>
+<td>teks dengan satu atau dua tanda kutip atau backslash</td>
+<td>string biasa dengan <code>\"</code> dan <code>\\</code></td>
+</tr>
+<tr>
+<td>teks dengan banyak backslash, seperti path atau gambar</td>
+<td>raw string</td>
+</tr>
+<tr>
+<td>beberapa baris yang terlihat seperti gambar</td>
+<td>raw string dengan pindah baris sungguhan</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="komentar-dan-tata-letak">Komentar dan tata letak</h2>
 <p><strong>Komentar</strong> adalah catatan untuk manusia. Compiler
 mengabaikannya:</p>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// One line. Everything after the two slashes is ignored.</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Go</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span>  <span class="co">// It can also follow code.</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">/* A block comment can</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">   cover several lines. */</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// One line. Everything after the two slashes is ignored.</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Go</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span>  <span class="co">// It can also follow code.</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co">/* A block comment can</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co">   cover several lines. */</span></span></code></pre></div>
 <p>Komentar yang baik menjelaskan <em>mengapa</em>, bukan <em>apa</em>.
 <code>// print Go</code> di atas baris itu tidak menambah apa-apa.
 <code>// the judge waits for this word</code> menambah informasi.</p>
+<p>Komentar juga berguna saat kamu menguji. Menaruh <code>//</code> di
+depan sebuah baris, yang disebut <strong>meng-comment out</strong>,
+membuang baris itu dari program tanpa menghapusnya. Hapus
+<code>//</code>-nya dan baris itu kembali. Di VS Code, <strong>Ctrl +
+/</strong> meng-comment out baris saat ini atau baris-baris yang
+dipilih, dan tombol yang sama menghapus <code>//</code> itu lagi.</p>
+<p>Setiap file contoh di buku ini dimulai dengan komentar yang
+menjelaskan apa yang ditunjukkan file itu dan cara meng-compile serta
+menjalankannya. Komentar di awal file adalah cara umum untuk memberi
+tahu pembaca berikutnya untuk apa file itu.</p>
 <p>Compiler juga mengabaikan spasi berlebih dan baris kosong. Manusia
 tidak. Beri indentasi empat spasi untuk kode di dalam kurung kurawal dan
 tulis satu pernyataan per baris.</p>
+<p>Untuk melihat betapa sedikitnya arti tata letak bagi compiler, ini
+program pertama sekali lagi,
+<a class="src-link" href="../exercises/03/05-layout.cpp" target="_blank" rel="noopener"><code>exercises/03/05-layout.cpp</code></a>:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>main<span class="op">(</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="op">){</span><span class="bu">std::</span>cout</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;&lt;</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;Hello, world!</span><span class="sc">\n</span><span class="st">&quot;</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="op">;</span><span class="cf">return</span> <span class="dv">0</span><span class="op">;}</span></span></code></pre></div>
+<p>Program ini ter-compile tanpa warning dan mencetak baris yang
+sama:</p>
+<pre><code>Hello, world!</code></pre>
+<p>Compiler membaca nama, simbol, string, dan angka, dan hanya butuh
+spasi di tempat dua nama akan menyatu kalau tidak dipisah:
+<code>intmain</code> akan menjadi satu nama yang tidak dikenal, jadi
+<code>int main</code> butuh spasinya. Semua hal lain tentang tata letak
+ditujukan untuk orang yang membaca kodenya, termasuk kamu sendiri
+seminggu kemudian. Tata letak yang konsisten membuat mudah melihat di
+mana setiap kurung kurawal dibuka dan ditutup, dan di situlah banyak
+error awal terjadi.</p>
 <h2 id="pr">PR</h2>
 <p>File awalnya ada di <a class="src-link" href="../exercises/03/homework/" target="_blank" rel="noopener"><code>exercises/03/homework/</code></a>. Semuanya
 sudah bisa di-compile dan mencetak <code>TODO</code>.</p>

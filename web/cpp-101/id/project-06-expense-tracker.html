@@ -119,6 +119,11 @@ Pengeluaran</h1>
 <code>expenses</code> mencatat pengeluaranmu di sebuah file teks. Proyek
 ini menggabungkan sebagian besar isi buku: struct dan class, beberapa
 file, map dan algoritma, error, file, argumen, CMake, dan test.</p>
+<p>Proyek ini lebih besar daripada proyek-proyek sebelumnya, jadi
+halaman ini sebagian besar membahas <strong>cara</strong> membuatnya:
+dengan urutan apa, apa yang diuji di setiap tahap, dan mengapa
+bagian-bagiannya dipisah seperti ini. Baca sekali sampai selesai sebelum
+kamu mulai.</p>
 <h2 id="apa-yang-harus-dibuat">Apa yang harus dibuat</h2>
 <pre><code>$ cd projects/06-expense-tracker/finished
 $ ./build/expenses add 2026-03-09 25000 food &quot;lunch with Arif&quot;
@@ -136,6 +141,12 @@ $ ./build/expenses remove 1
 $ ./build/expenses summary
 food             43000
 total            43000</code></pre>
+<p><code>add</code> tidak mencetak apa pun kalau berhasil, seperti
+kebanyakan tool Linux: tidak ada kabar berarti kabar baik.
+Pengeluarannya ditambahkan tidak berurutan, tetapi <code>list</code>
+tetap menampilkannya terurut menurut tanggal. Perjalanan naik bus
+bernomor 1 karena paling awal, jadi <code>remove 1</code>
+menghapusnya.</p>
 <p>Kesalahan menghasilkan satu pesan yang jelas dan exit status 1:</p>
 <pre><code>$ ./build/expenses add 2026-02-31 5000 food
 expenses: not a date: 2026-02-31
@@ -149,6 +160,10 @@ usage: expenses COMMAND
   list                              show every expense with its number
   summary                           show the total of each category
   remove NUMBER                     remove an expense</code></pre>
+<p>Setiap pesan diawali nama programnya dan menyebutkan apa yang salah
+dengan nilai yang mana. Tanpa perintah, tool ini mencetak cara
+pemakaiannya, jadi pengguna yang lupa perintah-perintahnya bisa
+menemukannya.</p>
 <p>Persyaratan:</p>
 <ul>
 <li>Datanya ada di <code>expenses.txt</code>, di folder tempat kamu
@@ -169,6 +184,77 @@ bagiannya:</p>
 <p>Catatannya adalah semua yang ada setelah <code>|</code> ketiga, jadi
 catatan itu sendiri boleh berisi <code>|</code>. Kamu bisa membuka
 file-nya di editor.</p>
+<p>Kenapa format ini? Beberapa pilihan, dan alasannya:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pilihan</th>
+<th>Alasan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>teks biasa, satu baris per pengeluaran</td>
+<td>kamu bisa membaca dan memperbaikinya di editor apa pun, dan baris
+yang rusak tidak memengaruhi baris lain</td>
+</tr>
+<tr>
+<td><code>|</code> di antara bagian-bagiannya</td>
+<td>jarang muncul di kategori atau catatan, tidak seperti spasi atau
+koma</td>
+</tr>
+<tr>
+<td>catatan sebagai bagian terakhir</td>
+<td>boleh berisi apa saja, termasuk <code>|</code>, karena ia berlanjut
+sampai akhir baris</td>
+</tr>
+<tr>
+<td>tanggal sebagai <code>YYYY-MM-DD</code></td>
+<td>mengurutkan teksnya berarti mengurutkan tanggalnya:
+<code>2026-03-08</code> berada sebelum <code>2026-03-11</code> huruf
+demi huruf</td>
+</tr>
+<tr>
+<td>jumlah dalam rupiah bulat di <code>long long</code></td>
+<td>tanpa pecahan, jadi tanpa masalah pembulatan seperti
+<code>0.1 + 0.2</code> di Bab 29, dan ada ruang untuk jumlah yang sangat
+besar</td>
+</tr>
+</tbody>
+</table></div>
+<p>Format tanggalnya layak diperhatikan lagi. Tanggal seperti
+<code>09-03-2026</code> akan mengelompokkan tanggal 9 setiap bulan, apa
+pun tahunnya. Dengan tahun di depan, urutan teks dan urutan waktu
+menjadi sama, jadi ledger bisa mengurutkan berdasarkan tanggal sebagai
+string.</p>
+<h2 id="file-yang-rusak">File yang rusak</h2>
+<p>Seseorang menyunting <code>expenses.txt</code> dengan tangan dan
+mengetik <code>lots</code> sebagai pengganti jumlah. Tool ini melaporkan
+barisnya dan tidak mengubah apa pun:</p>
+<pre><code>$ echo &quot;2026-03-10|lots|food|cake&quot; &gt;&gt; expenses.txt
+$ ./build/expenses list; echo $?
+expenses: line 3 is not a valid expense
+1
+$ ./build/expenses add 2026-03-12 5000 food; echo $?
+expenses: line 3 is not a valid expense
+1
+$ cat expenses.txt
+2026-03-09|25000|food|lunch with Arif
+2026-03-11|18000|food|
+2026-03-10|lots|food|cake</code></pre>
+<p><code>add</code> juga menolak, dan file-nya masih berisi baris yang
+rusak itu dan tidak ada baris baru. Itulah persyaratan terpenting proyek
+ini. Pikirkan apa yang akan dilakukan program yang paling sederhana:
+memuat file, melewati baris yang tidak bisa dibaca, menambahkan
+pengeluaran baru, lalu menyimpan. Penyimpanan itu hanya akan menulis
+baris-baris yang dipahami, dan pengeluaran yang rusak akan hilang
+selamanya, tanpa sepatah kata pun. Tool yang menyimpan datamu tidak
+boleh menghancurkan data itu demi menyelesaikan pekerjaannya.</p>
+<p>Desainnya membuat hal ini mudah. <code>add</code> selalu berupa
+"muat, ubah, simpan", dan pemuatan melempar exception di baris rusak
+pertama. Exception itu keluar dari <code>add</code> sebelum penyimpanan
+tercapai, dan <code>main</code> mencetak pesannya. Pengguna lalu bisa
+membuka file-nya di baris 3, memperbaikinya, dan mencoba lagi.</p>
 <h2 id="bagian-bagiannya">Bagian-bagiannya</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -210,18 +296,68 @@ file-nya di editor.</p>
 bukan nama file. Program memberinya sebuah file, dan test memberinya
 <code>std::istringstream</code>. Jadi test-nya tidak membutuhkan file
 apa pun.</p>
+<p>Pembagiannya mengikuti satu aturan: makin ke bawah, makin sedikit
+yang diketahui sebuah bagian tentang dunia luar. <code>Expense</code>
+tidak tahu apa-apa tentang file atau command line. <code>Ledger</code>
+tahu tentang baris teks, tetapi tidak tahu dari mana asalnya. Hanya
+<code>main.cpp</code> yang tahu tentang <code>expenses.txt</code>,
+<code>argv</code>, dan <code>std::cerr</code>. Semua yang ada di bawah
+<code>main.cpp</code> bisa diuji dengan beberapa string, dan semua yang
+ada di <code>main.cpp</code> cukup tipis untuk dicoba dengan tangan.</p>
+<p><code>Ledger</code> menjaga vector-nya tetap private dan menyediakan
+<code>expenses()</code> untuk membacanya. Kode di luar bisa melihat
+pengeluarannya, tetapi tidak bisa menambahkan satu pun tanpa
+<code>add</code>, yang menjaga semuanya tetap terurut. Itulah class dari
+Bab 18 yang menjaga sebuah aturan.</p>
 <h2 id="starter">Starter</h2>
 <p><a class="src-link" href="../projects/06-expense-tracker/starter/" target="_blank" rel="noopener"><code>projects/06-expense-tracker/starter/</code></a> adalah kerangka
 yang lengkap: header, test, dan <code>CMakeLists.txt</code> sudah
 selesai. Isi <code>expense.cpp</code>, <code>ledger.cpp</code>, dan
 <code>main.cpp</code> adalah tugasmu. Kerangka ini sudah bisa di-build
 apa adanya, dan hampir semua test gagal:</p>
-<pre><code>$ cd projects/06-expense-tracker/starter
+<pre><code>$ cd ../starter
 $ cmake -S . -B build
 $ cmake --build build
-$ ./build/ledger_test</code></pre>
-<p>Setiap pemeriksaan yang gagal mencetak file dan barisnya. Buat
-semuanya lolos dari atas ke bawah:</p>
+[ 14%] Building CXX object CMakeFiles/ledger.dir/expense.cpp.o
+[ 28%] Building CXX object CMakeFiles/ledger.dir/ledger.cpp.o
+[ 42%] Linking CXX static library libledger.a
+[ 42%] Built target ledger
+[ 57%] Building CXX object CMakeFiles/expenses.dir/main.cpp.o
+[ 71%] Linking CXX executable expenses
+[ 71%] Built target expenses
+[ 85%] Building CXX object CMakeFiles/ledger_test.dir/ledger_test.cpp.o
+[100%] Linking CXX executable ledger_test
+[100%] Built target ledger_test
+$ ./build/ledger_test
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:10: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:11: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:12: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:13: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:20: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:21: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:23: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:28: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:29: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:31: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:32: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:41: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:42: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:43: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:45: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:47: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:48: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:56: check failed
+/home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:65: check failed</code></pre>
+<p>(Output perintah pertama tidak ditampilkan di sini.)</p>
+<p>Build-nya membuat tiga target: library <code>ledger</code> dengan
+<code>expense.cpp</code> dan <code>ledger.cpp</code>, program
+<code>expenses</code>, dan program test <code>ledger_test</code>. Kedua
+program di-link ke library yang sama, seperti di Bab 29.</p>
+<p>Setiap pemeriksaan yang gagal mencetak file dan barisnya. Buka
+<code>ledger_test.cpp</code> di samping output-nya, dan nomor-nomor
+baris itu mengarah ke pemeriksaannya. Beberapa pemeriksaan sudah lolos,
+karena isi fungsi di starter kebetulan memberi jawaban yang benar
+untuknya. Buat sisanya lolos dari atas ke bawah:</p>
 <ol type="1">
 <li><code>parse_amount</code>, dengan <code>std::from_chars</code>
 seperti di Bab 27.</li>
@@ -239,6 +375,152 @@ dengan tangan.</li>
 lebih cepat tanpa sanitizer, jalankan
 <code>cmake -S . -B release -DSANITIZE=OFF</code> dan build folder
 <code>release</code>.</p>
+<p><code>SANITIZE</code> adalah sebuah <code>option</code> di
+<code>CMakeLists.txt</code>: sakelar dengan nilai default, di sini
+<code>ON</code>, yang bisa diubah dengan <code>-D</code> di command
+line. <code>if(SANITIZE)</code> lalu menambahkan opsi-opsi dari Bab 24
+ke setiap compile dan link.</p>
+<h2 id="membangunnya-bertahap">Membangunnya bertahap</h2>
+<p>Setelah setiap tahap, jalankan <code>cmake --build build</code> dan
+<code>./build/ledger_test</code>. Daftar kegagalannya makin pendek.
+Jangan pindah ke tahap berikutnya selama masih ada pemeriksaan tahap ini
+yang gagal: tahap-tahap berikutnya dibangun di atas tahap
+sebelumnya.</p>
+<h3 id="tahap-1-jumlah-uang">Tahap 1: jumlah uang</h3>
+<p>Pemeriksaan untuk <code>parse_amount</code> adalah lima baris pertama
+test-nya. Pemeriksaan itu meminta angka di atas 0, tanpa apa pun lagi di
+teksnya. <code>parse_int</code> dari Bab 27 sudah melakukan hampir semua
+ini. Ada dua perbedaan: tipenya <code>long long</code>, dan 0 serta
+bilangan negatif ditolak.</p>
+<p>Selesai kalau: daftar kegagalan tidak lagi memuat baris 10 sampai
+14.</p>
+<h3 id="tahap-2-tanggal">Tahap 2: tanggal</h3>
+<p>Tanggal harus berbentuk <code>YYYY-MM-DD</code>, dengan tanda hubung
+di posisi 4 dan 7, dan tanggal itu harus ada. Periksa bentuknya dulu:
+panjangnya, lalu tanda hubungnya, lalu bahwa ketiga bagiannya angka.
+Baru setelah itu tanyakan apakah tanggalnya ada. Pemeriksaannya mencakup
+29 Februari di tahun kabisat dan di tahun yang bukan kabisat, serta
+<code>2026-3-9</code>, yang merupakan tanggal yang ada tetapi bentuknya
+salah.</p>
+<p><code>std::chrono::year_month_day</code> dibuat dari sebuah
+<code>std::chrono::year</code>, sebuah <code>std::chrono::month</code>,
+dan sebuah <code>std::chrono::day</code>, dan <code>ok()</code>
+mengatakan apakah hari itu ada. Kalau itu terlalu banyak bagian library
+baru sekaligus, <code>days_in_month</code> dan <code>is_leap</code>
+milikmu dari Bab 27 melakukan pekerjaan yang sama.</p>
+<p>Selesai kalau: daftar kegagalan tidak lagi memuat baris-baris
+<code>test_is_date</code>.</p>
+<h3 id="tahap-3-satu-baris-teks">Tahap 3: satu baris teks</h3>
+<p><code>to_line</code> cukup satu <code>std::format</code>.
+<code>from_line</code> adalah kebalikannya, dan yang lebih sulit. Pakai
+<code>std::getline</code> dengan <code>'|'</code> untuk tiga bagian
+pertama dan <code>std::getline</code> biasa untuk sisanya, seperti di PR
+CSV Bab 28. Lalu periksa setiap bagian: tanggal yang ada, jumlah di atas
+0, kategori yang tidak kosong. Catatannya boleh kosong.</p>
+<p>Pemeriksaan <code>from_line(to_line(lunch)) == lunch</code> adalah
+<strong>round trip</strong> (perjalanan pulang-pergi): apa pun yang
+ditulis harus kembali tanpa berubah. Ini bekerja karena
+<code>Expense</code> punya <code>==</code> default, yang membandingkan
+keempat member-nya.</p>
+<p>Selesai kalau: <code>test_lines</code> tidak mengeluarkan pesan.</p>
+<h3 id="tahap-4-ledger">Tahap 4: ledger</h3>
+<p><code>add</code> harus menjaga vector-nya tetap terurut menurut
+tanggal. Cara paling sederhana adalah menambahkan di akhir lalu
+mengurutkan lagi. Pakai pengurutan yang mempertahankan urutan penambahan
+untuk pengeluaran dengan tanggal yang sama, seperti
+<code>std::ranges::stable_sort</code>. Pengurutan biasa mungkin
+menukarnya, dan nomor-nomor di <code>list</code> akan berubah tanpa
+alasan yang terlihat.</p>
+<p><code>remove</code> menghitung mulai dari 1, sama seperti
+<code>list</code>. Posisi 0 dan posisi setelah yang terakhir harus
+mengembalikan <code>false</code> dan tidak mengubah apa pun. Itulah
+batas-batas yang diperiksa test-nya.</p>
+<p><code>totals_by_category</code> adalah pola menghitung dengan
+<code>std::map</code>, dari Bab 15.</p>
+<p>Selesai kalau: <code>test_ledger</code> tidak mengeluarkan pesan.</p>
+<h3 id="tahap-5-muat-dan-simpan">Tahap 5: muat dan simpan</h3>
+<p><code>save</code> menulis satu baris per pengeluaran.
+<code>load</code> membaca baris demi baris, membuat setiap pengeluaran
+dengan <code>from_line</code>, dan melempar
+<code>std::runtime_error</code> untuk baris pertama yang tidak valid.
+Pesannya harus memuat <code>line</code> dan nomornya, dihitung mulai
+dari 1, karena test-nya mencari <code>line 2</code>.</p>
+<p>Putuskan apa yang dilakukan terhadap baris kosong, misalnya baris
+yang ditinggalkan editor di akhir file. Versi jadinya melewatinya. Apa
+pun keputusanmu, nomor baris tetap harus menghitungnya, kalau tidak
+pesannya akan menunjuk ke baris yang salah.</p>
+<p>Selesai kalau: program test mencetak
+<code>all checks passed</code>.</p>
+<h3 id="tahap-6-perintah-perintahnya">Tahap 6: perintah-perintahnya</h3>
+<p>Sekarang <code>main.cpp</code>. Tulis satu fungsi per perintah dan
+coba masing-masing dengan tangan sebelum menulis yang berikutnya.
+Rencana untuk mencobanya:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Coba</th>
+<th>Yang diharapkan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>list</code> tanpa <code>expenses.txt</code></td>
+<td>tidak ada apa-apa, exit status 0</td>
+</tr>
+<tr>
+<td><code>add</code> dengan pengeluaran yang valid, lalu
+<code>list</code></td>
+<td>pengeluaran itu, nomor 1</td>
+</tr>
+<tr>
+<td>tiga <code>add</code> dengan tanggal tidak berurutan, lalu
+<code>list</code></td>
+<td>terurut menurut tanggal</td>
+</tr>
+<tr>
+<td><code>add 2026-02-31 5000 food</code></td>
+<td><code>not a date</code>, exit status 1, file tidak berubah</td>
+</tr>
+<tr>
+<td><code>add 2026-03-12 cheap food</code></td>
+<td><code>not an amount</code>, exit status 1</td>
+</tr>
+<tr>
+<td><code>add</code> dengan argumen terlalu sedikit atau terlalu
+banyak</td>
+<td>pesan yang mendaftar argumen <code>add</code>, exit status 1</td>
+</tr>
+<tr>
+<td><code>remove 0</code>, <code>remove 9</code>,
+<code>remove x</code></td>
+<td>sebuah pesan, exit status 1, file tidak berubah</td>
+</tr>
+<tr>
+<td><code>summary</code></td>
+<td>satu baris per kategori, terurut, dan totalnya</td>
+</tr>
+<tr>
+<td>baris rusak di <code>expenses.txt</code>, lalu <code>list</code> dan
+<code>add</code></td>
+<td>nomor barisnya, exit status 1, file tidak berubah</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pakai <code>cat expenses.txt</code> setelah setiap perintah yang
+mengubah sesuatu, dan <code>echo $?</code> setelah setiap perintah yang
+seharusnya gagal. Kalau semuanya sudah bekerja, versi jadinya lolos test
+yang sama:</p>
+<pre><code>$ cd ../finished
+$ ./build/ledger_test
+all checks passed
+$ ctest --test-dir build
+Test project /home/budi/cpp-work/projects/06-expense-tracker/finished/build
+    Start 1: ledger
+1/1 Test #1: ledger ...........................   Passed    0.01 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.01 sec</code></pre>
 <h2 id="petunjuk">Petunjuk</h2>
 <ul>
 <li>Biarkan fungsi-fungsi di <code>main.cpp</code> melempar
@@ -252,6 +534,22 @@ saat itu.</li>
 baris lalu ubah kembali. Kalau hasilnya berbeda, kategorinya berisi
 sesuatu yang akan merusak file.</li>
 </ul>
+<p>Beberapa detail di balik petunjuk-petunjuk ini:</p>
+<ul>
+<li>Dengan satu <code>catch</code> di <code>main</code>, setiap perintah
+bisa berhenti dengan sebuah pesan dari mana pun masalahnya ditemukan,
+dan <code>main</code> mengubahnya menjadi satu baris di
+<code>std::cerr</code> dan exit status 1. Tidak ada fungsi yang harus
+meneruskan kode error ke atas secara manual.</li>
+<li><code>expenses.txt</code> yang tidak ada bukanlah error.
+<code>std::filesystem::exists</code> dari Bab 28 membedakan "belum ada
+file", yang berarti ledger kosong, dari "file yang tidak bisa dibuka",
+yang merupakan error.</li>
+<li>Round trip di petunjuk terakhir menangkap kategori seperti
+<code>food|drinks</code>. Kalau ditulis ke file, kategori itu akan
+menjadi dua bagian, dan <code>load</code> berikutnya akan gagal di baris
+itu. Menolaknya di <code>add</code> menjaga file-nya tetap valid.</li>
+</ul>
 <h2 id="ide-pengembangan">Ide pengembangan</h2>
 <ul>
 <li><code>summary 2026-03</code> untuk satu bulan saja.</li>
@@ -263,6 +561,13 @@ melampauinya.</li>
 crash tidak pernah merusak datamu.</li>
 </ul>
 <p>Tulis sebuah test sebelum mengerjakan setiap ide.</p>
+<p>Untuk ide terakhir: saat ini, <code>save</code> mengosongkan
+<code>expenses.txt</code> lalu menulisnya lagi. Kalau program terhenti
+di tengah jalan, misalnya karena listrik padam, file-nya tertinggal
+setengah tertulis. Menulis ke <code>expenses.txt.new</code> lalu
+mengganti namanya dengan <code>std::filesystem::rename</code>
+menggantikan file lama dalam satu langkah, jadi file-nya selalu berupa
+versi lama atau versi baru.</p>
 <h2 id="apa-selanjutnya">Apa selanjutnya</h2>
 <p>Sekarang kamu bisa menulis program yang berguna dalam C++. Beberapa
 arah dari sini:</p>

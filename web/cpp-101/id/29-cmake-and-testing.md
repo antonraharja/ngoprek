@@ -31,11 +31,40 @@ target_compile_options(hello PRIVATE -Wall -Wextra -pedantic)
 | `add_executable` | program `hello`, dan source file-nya |
 | `target_compile_options` | warning-nya |
 
+Ketiga baris `set` itu satu kesatuan. `CMAKE_CXX_STANDARD 20` meminta
+C++20. `CMAKE_CXX_STANDARD_REQUIRED ON` membuat CMake berhenti dengan
+error kalau compiler-nya tidak mendukung C++20, alih-alih diam-diam
+memakai standar yang lebih lama. `CMAKE_CXX_EXTENSIONS OFF` meminta C++
+standar tanpa tambahan khusus g++, jadi CMake memberikan `-std=c++20`
+dan bukan `-std=gnu++20`.
+
+`target_compile_options(hello PRIVATE ...)` memberikan opsinya ke target
+`hello`. **Target** adalah sesuatu yang di-build oleh CMake: sebuah
+program, atau, nanti di bab ini, sebuah library. `PRIVATE` berarti:
+hanya untuk mem-build target ini.
+
+`VERSION 3.22` adalah batas minimum, bukan versi yang harus kamu miliki.
+Ubuntu 24.04 memasang CMake 3.28, dan versi yang lebih baru juga bisa
+dipakai. Jalankan `cmake --version` untuk melihat versimu.
+
 Setelah itu ada dua perintah:
 
     $ cd exercises/29/hello-cmake
     $ cmake -S . -B build
+    -- The CXX compiler identification is GNU 15.2.0
+    -- Detecting CXX compiler ABI info
+    -- Detecting CXX compiler ABI info - done
+    -- Check for working CXX compiler: /usr/bin/c++ - skipped
+    -- Detecting CXX compile features
+    -- Detecting CXX compile features - done
+    -- Configuring done (0.1s)
+    -- Generating done (0.0s)
+    -- Build files have been written to: /home/budi/cpp-work/exercises/29/hello-cmake/build
     $ cmake --build build
+    [ 33%] Building CXX object CMakeFiles/hello.dir/main.cpp.o
+    [ 66%] Building CXX object CMakeFiles/hello.dir/greeting.cpp.o
+    [100%] Linking CXX executable hello
+    [100%] Built target hello
     $ ./build/hello
     Hello, CMake
 
@@ -46,6 +75,83 @@ Setelah itu ada dua perintah:
 
 Semua file yang dihasilkan masuk ke `build/`. Kamu boleh menghapus folder
 itu kapan saja. Kalau kamu memakai Git, jangan masukkan folder itu.
+
+Perintah pertama adalah yang lambat. CMake mencari compiler C++, menguji
+apa saja yang bisa dilakukannya, dan menulis instruksi build ke dalam
+`build/`. Baris-baris yang diawali `--` melaporkan langkah-langkah itu.
+Isi persisnya bergantung pada versi CMake dan versi compiler-nya.
+
+### Hanya yang berubah
+
+Bab 20 menunjukkan dua langkah di balik setiap build: setiap file `.cpp`
+di-compile menjadi object file, dan linker menggabungkan object file itu
+menjadi program. CMake menyimpan object file di `build/`, jadi ia bisa
+melewati file yang tidak berubah. `touch` menandai sebuah file sebagai
+berubah tanpa mengubah isinya:
+
+    $ touch greeting.cpp
+    $ cmake --build build
+    [ 33%] Building CXX object CMakeFiles/hello.dir/greeting.cpp.o
+    [ 66%] Linking CXX executable hello
+    [100%] Built target hello
+    $ cmake --build build
+    [100%] Built target hello
+    $ touch greeting.h
+    $ cmake --build build
+    [ 33%] Building CXX object CMakeFiles/hello.dir/greeting.cpp.o
+    [ 66%] Building CXX object CMakeFiles/hello.dir/main.cpp.o
+    [100%] Linking CXX executable hello
+    [100%] Built target hello
+
+| Yang berubah | Di-compile ulang | Di-link ulang |
+|---|---|---|
+| `greeting.cpp` | `greeting.cpp` | ya |
+| tidak ada | tidak ada | tidak |
+| `greeting.h` | `main.cpp` dan `greeting.cpp`, yang sama-sama meng-include-nya | ya |
+
+CMake mengingat header mana saja yang di-include oleh setiap file `.cpp`.
+Perubahan di sebuah header membuat setiap file yang meng-include-nya
+di-compile ulang, dan itu satu alasan lagi untuk menjaga header tetap
+kecil. Makin banyak source file sebuah program, makin banyak waktu yang
+dihemat: perubahan di satu file `.cpp` selalu hanya memakan satu compile
+dan satu link, seberapa pun besar programnya.
+
+### Apa yang dijalankan CMake
+
+`cmake --build build` tidak meng-compile apa pun sendiri. Ia menjalankan
+`make`, yang menjalankan compiler. `--verbose` menampilkan
+perintah-perintahnya. Di sini hanya dua baris dengan compiler yang
+ditampilkan:
+
+    $ cmake --build build --verbose
+    /usr/bin/c++   -std=c++20 -Wall -Wextra -pedantic -MD -MT CMakeFiles/hello.dir/greeting.cpp.o -MF CMakeFiles/hello.dir/greeting.cpp.o.d -o CMakeFiles/hello.dir/greeting.cpp.o -c /home/budi/cpp-work/exercises/29/hello-cmake/greeting.cpp
+    /usr/bin/c++ -Wl,--dependency-file=CMakeFiles/hello.dir/link.d CMakeFiles/hello.dir/main.cpp.o CMakeFiles/hello.dir/greeting.cpp.o -o hello
+    $ ls build
+    CMakeCache.txt
+    CMakeFiles
+    Makefile
+    cmake_install.cmake
+    hello
+    $ cd ../../..
+
+Baris pertama meng-compile `greeting.cpp` menjadi `greeting.cpp.o`,
+dengan `-std=c++20` dan warning dari `CMakeLists.txt`. `-c` berarti
+"hanya compile, jangan link", seperti di Bab 20. Baris kedua me-link
+kedua object file menjadi `hello`. `/usr/bin/c++` adalah nama lain untuk
+`g++` di Ubuntu. Ini perintah-perintah yang dulu kamu ketik sendiri.
+
+Di dalam `build/`, `Makefile` adalah file yang ditulis CMake untuk
+`make`, dan `CMakeCache.txt` menyimpan jawaban dari langkah pertama.
+Program `hello` juga ada di sana, karena itulah ia dijalankan sebagai
+`./build/hello`.
+
+::: note
+CMake juga bisa mem-build versi yang dioptimalkan. `cmake -S . -B release
+-DCMAKE_BUILD_TYPE=Release` menyiapkan folder kedua, `release`, yang
+build-nya menambahkan `-O3 -DNDEBUG`: kode yang lebih cepat, dan
+`assert` dari Bab 24 dimatikan. Folder `build` tetap memakai
+pengaturannya sendiri, jadi keduanya bisa ada berdampingan.
+:::
 
 ## Testing
 
@@ -85,6 +191,12 @@ int main() {
 }
 ```
 
+Setiap baris `check` punya bentuk yang sama: panggil fungsinya dengan
+input yang kamu pilih, lalu bandingkan dengan `==` terhadap hasil yang
+kamu tahu benar. `Parts{"a", "b", "c"}` membuat vector yang diharapkan
+di tempat itu juga. Dua vector sama kalau panjangnya sama dan elemennya
+sama dengan urutan yang sama.
+
 `check` berasal dari header kecil:
 
 ```cpp
@@ -107,6 +219,18 @@ lokasinya. `std::source_location` dari C++20 memberikan file dan baris
 tempat pemanggilan. `inline` membuat kode ini boleh berada di header,
 meskipun ada aturan di Bab 20.
 
+Bagaimana `check` tahu baris pemanggilannya, dan bukan barisnya sendiri?
+Triknya ada di argumen default. Argumen default diisi di tempat
+panggilan, jadi `std::source_location::current()` dievaluasi di
+`text_test.cpp`, di baris setiap `check`. Di dalam `check`,
+`where.line()` lalu memberikan baris itu. Karena itulah kegagalan
+menunjuk ke pemeriksaan yang gagal, yaitu baris yang ingin kamu lihat.
+
+`failures` adalah variabel global, juga `inline`, supaya ia hanya ada
+sekali meskipun beberapa file test meng-include `check.h`. Ia menghitung,
+dan tidak berhenti di kegagalan pertama. Dengan begitu satu kali jalan
+mendaftar semua yang rusak.
+
 Exit status program test memberi tahu apakah semuanya berjalan baik.
 CMake membawa tool bernama **CTest** yang memeriksanya:
 
@@ -122,6 +246,20 @@ add_test(NAME text COMMAND text_test)
 `add_library` mengumpulkan kode yang dipakai bersama oleh program dan
 test. `target_link_libraries` menambahkannya ke test.
 
+| Perintah | Arti |
+|---|---|
+| `add_library(text text.cpp)` | compile `text.cpp` sekali, menjadi library bernama `text` |
+| `enable_testing()` | proyek ini punya test |
+| `add_executable(text_test text_test.cpp)` | test-nya adalah program tersendiri, dengan `main`-nya sendiri |
+| `target_link_libraries(text_test PRIVATE text)` | link library itu ke test |
+| `add_test(NAME text COMMAND text_test)` | CTest menjalankan `text_test` dan menamai test-nya `text` |
+
+Program dan test-nya sama-sama membutuhkan `split`, tetapi masing-masing
+butuh `main`-nya sendiri. Library-nya menyimpan semuanya kecuali `main`,
+dan hanya di-compile sekali. Program sungguhan akan mendapat
+`add_executable` kedua dengan `main.cpp`-nya sendiri, yang di-link ke
+library yang sama. Proyek akhir di-build persis seperti itu.
+
     $ cmake -S . -B build
     $ cmake --build build
     $ ctest --test-dir build --output-on-failure
@@ -135,6 +273,11 @@ test. `target_link_libraries` menambahkannya ke test.
 
 (Output kedua perintah `cmake` tidak ditampilkan di sini.)
 
+`--test-dir build` memberi tahu CTest di mana build-nya.
+`--output-on-failure` menampilkan apa yang dicetak test yang gagal, dan
+di situlah pesan dari `check` muncul. Test yang lulus tidak mencetak
+apa-apa, dan CTest hanya melaporkan `Passed`.
+
 ## Apa yang diuji
 
 - Kasus **normal**.
@@ -146,9 +289,52 @@ test. `target_link_libraries` menambahkannya ke test.
 
 Lihat test untuk `split`. Empat dari lima test-nya menguji batas.
 
+| Pemeriksaan | Jenis | Apa yang bisa salah |
+|---|---|---|
+| `"a,b,c"` | normal | loop dasarnya |
+| `"one"` | batas: tanpa pemisah | loop-nya tetap harus mengembalikan satu bagian |
+| `"a,,b"` | batas: dua pemisah berturut-turut | bagian kosong di tengah bisa hilang |
+| `""` | batas: teks kosong | hasilnya harus satu bagian kosong, bukan tidak ada |
+| `"a,"` | batas: pemisah di akhir | bagian terakhir yang kosong bisa hilang |
+
+Header-nya menjanjikan bahwa `"a,,b"` punya bagian kosong. Test-nya
+mengubah janji itu menjadi sesuatu yang diperiksa komputer. Bug tinggal
+di batas-batas, karena kasus normal adalah yang kamu pikirkan saat
+menulis kodenya.
+
 Fungsi yang mengembalikan hasil mudah diuji. Fungsi yang membaca dan
 mencetak tidak. Itulah alasan praktis untuk memisahkan keduanya, seperti
 yang kamu lakukan sejak Bab 12.
+
+### Membandingkan double
+
+`==` tidak masalah untuk bilangan bulat dan string. Untuk `double`, itu
+jebakan, karena kebanyakan pecahan desimal tidak bisa disimpan dengan
+tepat. `exercises/29/01-float-compare.cpp`:
+
+```cpp
+bool close_to(double a, double b) {
+    return std::abs(a - b) < 1e-9;
+}
+
+int main() {
+    double sum = 0.1 + 0.2;
+    std::cout << std::boolalpha;
+    std::cout << "0.1 + 0.2 == 0.3:         " << (sum == 0.3) << "\n";
+    std::cout << "close_to(0.1 + 0.2, 0.3): " << close_to(sum, 0.3) << "\n";
+    std::cout.precision(17);
+    std::cout << "0.1 + 0.2 is " << sum << "\n";
+```
+
+    0.1 + 0.2 == 0.3:         false
+    close_to(0.1 + 0.2, 0.3): true
+    0.1 + 0.2 is 0.30000000000000004
+
+`double` menyimpan angka dalam basis 2, dan 0.1 dalam basis 2 punya digit
+yang tidak ada habisnya, seperti 1/3 dalam basis 10. Jumlahnya meleset
+sedikit sekali. Uji hasil perhitungan dengan toleransi, seperti yang
+dilakukan `close_to`. Nilai seperti 2.5, yang tepat dalam basis 2, boleh
+dibandingkan dengan `==`, seperti yang dilakukan di PR.
 
 ::: note
 Proyek yang lebih besar memakai library testing seperti GoogleTest atau
@@ -163,10 +349,127 @@ memutuskan apa yang harus dilakukan fungsi itu, misalnya untuk teks
 kosong, sebelum memikirkan caranya. Setelah itu, compiler dan test
 memberi tahu kapan kamu selesai.
 
+`exercises/29/test-first/` melakukan ini untuk fungsi yang membaca nilai
+dari 0 sampai 100. Header-nya ditulis lebih dulu. Header itulah keputusan
+tentang apa yang dilakukan fungsinya:
+
+```cpp
+#pragma once
+
+#include <string_view>
+
+// Reads a score from 0 to 100. Throws std::invalid_argument for anything
+// else: no number, more than a number, or a number outside 0 to 100.
+int parse_score(std::string_view text);
+```
+
+Lalu test-nya, satu atau lebih untuk setiap janji di header:
+
+```cpp
+bool refuses(std::string_view text) {
+    try {
+        parse_score(text);
+    } catch (const std::invalid_argument&) {
+        return true;
+    }
+    return false;
+}
+```
+
+`refuses` adalah pola untuk menguji exception: panggil fungsinya di dalam
+`try`, kembalikan `true` dari `catch`, dan `false` kalau tidak ada
+exception yang datang. Hasil `parse_score` sengaja dibuang: yang penting
+hanya apakah ia melempar exception.
+
+Versi pertama fungsinya cukup bisa di-compile, supaya test-nya bisa
+dijalankan:
+
+```cpp
+int parse_score(std::string_view) {
+    return 0;
+}
+```
+
+Dengan file ini sebagai pengganti `score.cpp`, test-nya berjalan dan
+gagal:
+
+    $ ctest --test-dir build --output-on-failure
+    Test project /home/budi/cpp-work/exercises/29/test-first/build
+        Start 1: score
+    1/1 Test #1: score ............................***Failed    0.00 sec
+    /home/budi/cpp-work/exercises/29/test-first/score_test.cpp:19: check failed
+    /home/budi/cpp-work/exercises/29/test-first/score_test.cpp:21: check failed
+    /home/budi/cpp-work/exercises/29/test-first/score_test.cpp:22: check failed
+    /home/budi/cpp-work/exercises/29/test-first/score_test.cpp:23: check failed
+    /home/budi/cpp-work/exercises/29/test-first/score_test.cpp:24: check failed
+    /home/budi/cpp-work/exercises/29/test-first/score_test.cpp:25: check failed
+
+
+    0% tests passed, 1 tests failed out of 1
+
+    Total Test time (real) =   0.00 sec
+
+    The following tests FAILED:
+    	  1 - score (Failed)
+    Errors while running CTest
+
+Enam dari tujuh pemeriksaan gagal. Baris 19 adalah pemeriksaan pertama di
+`main`, yang untuk `"88"`. Baris 20 tidak ada: pemeriksaan untuk `"0"`
+lulus secara kebetulan, karena stub-nya mengembalikan 0 untuk semua
+input. Itu wajar: test hanya bisa membuktikan bahwa ada yang salah,
+tidak pernah membuktikan bahwa semuanya benar. Nomor-nomor baris itu
+mengarah ke pemeriksaannya, dan masing-masing mengatakan apa yang masih
+harus ditulis. Versi yang sebenarnya:
+
+```cpp
+#include "score.h"
+
+#include <charconv>
+#include <stdexcept>
+#include <string>
+
+int parse_score(std::string_view text) {
+    int value = 0;
+    const char* end = text.data() + text.size();
+    auto [stopped, error] = std::from_chars(text.data(), end, value);
+    if (error != std::errc{} || stopped != end || value < 0 || value > 100) {
+        throw std::invalid_argument("not a score: " + std::string(text));
+    }
+    return value;
+}
+```
+
+    $ ctest --test-dir build --output-on-failure
+    Test project /home/budi/cpp-work/exercises/29/test-first/build
+        Start 1: score
+    1/1 Test #1: score ............................   Passed    0.00 sec
+
+    100% tests passed, 0 tests failed out of 1
+
+    Total Test time (real) =   0.00 sec
+
+Urutan kerjanya: putuskan, uji, tulis, sampai semua pemeriksaan lulus.
+Kalau nanti kamu mengubah `parse_score`, misalnya supaya menerima spasi di
+akhir, pemeriksaan yang lama menjaga semua yang sudah berfungsi.
+
 ::: try-this
 Rusak `split` dengan sengaja: ubah `end - start` menjadi `end`. Build dan
 jalankan test-nya, lalu lihat pemeriksaan mana yang menemukannya. Setelah
 itu kembalikan seperti semula.
+:::
+
+::: try-this
+Salin `score-stub.cpp` menimpa `score.cpp` di `exercises/29/test-first/`.
+Lalu buat pemeriksaannya lulus satu per satu: pertama `"88"`, lalu
+batas-batasnya, lalu yang harus ditolak. Build dan jalankan `ctest`
+setelah setiap langkah.
+:::
+
+::: try-this
+Di `exercises/29/hello-cmake/`, tambahkan baris yang salah ke
+`greeting.cpp`, misalnya `;` yang hilang, lalu jalankan
+`cmake --build build`. Pesan compiler-nya sama seperti tanpa CMake.
+Setelah itu perbaiki.
 :::
 
 ## PR

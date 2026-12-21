@@ -117,6 +117,14 @@ try {
 <p>Sekarang kamu bisa menulis loop yang mengurutkan, mencari, dan
 menghitung. Standard library sudah punya semuanya, teruji dan cepat, di
 <code>&lt;algorithm&gt;</code>.</p>
+<p><strong>Algoritma</strong> di sini berarti fungsi siap pakai yang
+mengerjakan pekerjaan umum pada satu range elemen utuh: vector, array,
+string. Memakainya punya dua kelebihan dibandingkan menulis loop-nya
+sendiri. Kodenya mengatakan apa yang dikerjakannya, <code>sort</code>
+atau <code>count</code>, bukan bagaimana caranya. Dan loop di dalamnya
+sudah diperiksa banyak orang selama bertahun-tahun, jadi kesalahan dari
+PR Bab 14, seperti memulai dari 0 atau membaca satu posisi melewati
+akhir, tidak mungkin terjadi.</p>
 <h2 id="algoritma-yang-sering-dipakai">Algoritma yang sering
 dipakai</h2>
 <div class="sourceCode" id="cb1"><pre
@@ -176,6 +184,51 @@ found 88</code></pre>
 </tbody>
 </table></div>
 <p>Semuanya bisa dipakai pada vector, array, maupun string.</p>
+<p>Kata <code>ranges</code> di nama-nama itu menandai versi C++20, yang
+menerima container utuh. Kode lama memakai versi tanpa
+<code>ranges</code>, yang meminta kedua ujungnya:
+<code>std::sort(v.begin(), v.end())</code>. Pekerjaannya sama. Buku ini
+memakai versi <code>ranges</code> di mana pun versi itu ada.</p>
+<p>"Di tempat" berarti <code>sort</code> mengubah vector yang kamu
+berikan. Tidak ada salinan yang terurut; urutan aslinya hilang. Kalau
+kamu masih membutuhkannya, salin dulu vector-nya dan urutkan
+salinannya.</p>
+<h3 id="bagaimana-teks-diurutkan">Bagaimana teks diurutkan</h3>
+<p><code>sort</code> memakai <code>&lt;</code> untuk membandingkan.
+Untuk angka, itulah urutan yang kamu harapkan. Untuk string, ia
+membandingkan karakter demi karakter, menurut kodenya, seperti key
+sebuah map di Bab 15:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> words <span class="op">=</span> <span class="op">{</span><span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="st">&quot;Zebra&quot;</span><span class="op">,</span> <span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;10&quot;</span><span class="op">,</span> <span class="st">&quot;9&quot;</span><span class="op">};</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::sort<span class="op">(</span>words<span class="op">);</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> word <span class="op">:</span> words<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> word <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>10 9 Zebra apple banana
+banana apple Zebra 9 10</code></pre>
+<p>Angka datang sebelum huruf besar, dan huruf besar sebelum huruf
+kecil. Jadi <code>"10"</code> datang sebelum <code>"9"</code>, dan
+<code>Zebra</code> sebelum <code>apple</code>. Pengurutan kedua
+memberikan <code>std::ranges::greater()</code>, perbandingan siap pakai
+yang berarti "yang lebih besar dulu", dan urutannya terbalik.</p>
+<h3 id="nilai-awal-accumulate">Nilai awal accumulate</h3>
+<p><code>std::accumulate</code> lebih tua dan meminta kedua ujung
+range-nya. <code>0</code> adalah nilai awalnya dan sekaligus menentukan
+tipenya: untuk <code>double</code>, tulis <code>0.0</code>, kalau tidak,
+bagian desimalnya hilang.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> prices <span class="op">=</span> <span class="op">{</span><span class="fl">1.5</span><span class="op">,</span> <span class="fl">2.25</span><span class="op">,</span> <span class="fl">0.75</span><span class="op">};</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>accumulate<span class="op">(</span>prices<span class="op">.</span>begin<span class="op">(),</span> prices<span class="op">.</span>end<span class="op">(),</span> <span class="dv">0</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>accumulate<span class="op">(</span>prices<span class="op">.</span>begin<span class="op">(),</span> prices<span class="op">.</span>end<span class="op">(),</span> <span class="fl">0.0</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>3
+4.5</code></pre>
+<p>Dengan <code>0</code>, jumlahnya disimpan di sebuah <code>int</code>.
+Setiap langkah menambahkan satu harga dan menyimpan hasilnya di
+<code>int</code> itu, jadi bagian desimalnya terpotong setiap kali: 0 +
+1.5 menjadi 1, 1 + 2.25 menjadi 3, 3 + 0.75 menjadi 3. Dengan
+<code>0.0</code>, jumlahnya <code>double</code>, dan hasilnya 4.5 yang
+benar. Compiler tidak memberi warning, karena setiap konversi itu
+diizinkan.</p>
 <h2 id="iterator-dalam-satu-menit">Iterator dalam satu menit</h2>
 <p><code>find</code> tidak mengembalikan posisi. Yang dikembalikan
 adalah <strong>iterator</strong>, yaitu nilai yang menunjuk ke sebuah
@@ -185,35 +238,107 @@ elemen. <code>*found</code> adalah elemen itu sendiri.</p>
 terakhir</strong>. Kalau <code>find</code> tidak menemukan apa pun, yang
 dikembalikan adalah <code>end()</code>. Jadi bandingkan dulu dengan
 <code>end()</code>, dan baru setelah itu gunakan <code>*</code>.</p>
-<p><code>std::accumulate</code> lebih tua dan meminta kedua ujung
-range-nya. <code>0</code> adalah nilai awalnya dan sekaligus menentukan
-tipenya: untuk <code>double</code>, tulis <code>0.0</code>, kalau tidak,
-bagian desimalnya hilang.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> scores <span class="op">=</span> <span class="op">{</span><span class="dv">72</span><span class="op">,</span> <span class="dv">95</span><span class="op">,</span> <span class="dv">58</span><span class="op">,</span> <span class="dv">88</span><span class="op">};</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> first <span class="op">=</span> scores<span class="op">.</span>begin<span class="op">();</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;first: &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">*</span>first <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">++</span>first<span class="op">;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;next: &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">*</span>first <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> found <span class="op">=</span> <span class="bu">std::</span>ranges::find<span class="op">(</span>scores<span class="op">,</span> <span class="dv">58</span><span class="op">);</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>found <span class="op">!=</span> scores<span class="op">.</span>end<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;58 is at position &quot;</span> <span class="op">&lt;&lt;</span> found <span class="op">-</span> scores<span class="op">.</span>begin<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> missing <span class="op">=</span> <span class="bu">std::</span>ranges::find<span class="op">(</span>scores<span class="op">,</span> <span class="dv">100</span><span class="op">);</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;100 found: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> <span class="op">(</span>missing <span class="op">!=</span> scores<span class="op">.</span>end<span class="op">())</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> best <span class="op">=</span> <span class="bu">std::</span>ranges::max_element<span class="op">(</span>scores<span class="op">);</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;best &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">*</span>best <span class="op">&lt;&lt;</span> <span class="st">&quot; at position &quot;</span> <span class="op">&lt;&lt;</span> best <span class="op">-</span> scores<span class="op">.</span>begin<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>first: 72
+next: 95
+58 is at position 2
+100 found: false
+best 95 at position 1</code></pre>
+<p>Iterator untuk vector bekerja seperti jari yang menunjuk satu elemen.
+<code>*first</code> membaca elemen di bawah jari itu.
+<code>++first</code> menggeser jarinya ke elemen berikutnya.
+Mengurangkan <code>scores.begin()</code> memberi jarak dari awal, yaitu
+posisinya: <code>found - scores.begin()</code> adalah 2, karena 58
+adalah elemen ketiga.</p>
+<p><code>end()</code> sama sekali tidak menunjuk ke elemen. Ia menandai
+tempat range itu berhenti. Loop dari <code>begin()</code> sampai
+<code>end()</code> mengunjungi setiap elemen, dan pencarian yang sampai
+ke <code>end()</code> tidak menemukan apa-apa. Karena itulah setiap
+hasil pencarian harus dibandingkan dengan <code>end()</code> sebelum
+<code>*</code>: <code>*end()</code> adalah undefined behaviour, seperti
+<code>scores[3]</code> di Bab 14.</p>
+<p><code>std::ranges::max</code> mengembalikan nilai terbesar.
+<code>std::ranges::max_element</code> mengembalikan iterator ke nilai
+itu, jadi kamu juga tahu di mana letaknya. Pasangan yang sama ada untuk
+yang terkecil: <code>min</code> dan <code>min_element</code>.</p>
+<p>Bab 14 memakai <code>queue.begin() + 2</code> untuk
+<code>insert</code> dan <code>erase</code>. Itu ide yang sama: iterator
+dua elemen sesudah yang pertama.</p>
 <h2 id="lambda">Lambda</h2>
 <p>Bagaimana kalau kamu ingin mengurutkan nama berdasarkan panjangnya?
 Kamu harus memberi tahu <code>sort</code> cara membandingkannya. Caranya
 dengan mengirim sebuah fungsi, dan <strong>lambda</strong> adalah fungsi
 yang ditulis tepat di tempat kamu membutuhkannya:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::sort<span class="op">(</span>names<span class="op">,</span> <span class="op">[](</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> a<span class="op">,</span> <span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;</span> b<span class="op">.</span>size<span class="op">();</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="op">});</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::sort<span class="op">(</span>names<span class="op">,</span> <span class="op">[](</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> a<span class="op">,</span> <span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;</span> b<span class="op">.</span>size<span class="op">();</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="op">});</span></span></code></pre></div>
 <p>Bagian-bagiannya adalah:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>captures<span class="op">](</span>parameters<span class="op">)</span> <span class="op">{</span> body <span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="op">[</span>captures<span class="op">](</span>parameters<span class="op">)</span> <span class="op">{</span> body <span class="op">}</span></span></code></pre></div>
+<p>Lambda adalah sebuah nilai, jadi bisa disimpan di variabel dan
+dipanggil seperti fungsi lain:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> square <span class="op">=</span> <span class="op">[](</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> n <span class="op">*</span> n<span class="op">;</span> <span class="op">};</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> greet <span class="op">=</span> <span class="op">[](</span><span class="at">const</span> <span class="dt">char</span><span class="op">*</span> name<span class="op">)</span> <span class="op">{</span> <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Hello, &quot;</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="op">};</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> square<span class="op">(</span><span class="dv">7</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>greet<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">);</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>greet<span class="op">(</span><span class="st">&quot;Arif&quot;</span><span class="op">);</span></span></code></pre></div>
+<pre><code>49
+Hello, Keiko
+Hello, Arif</code></pre>
+<p>Variabelnya butuh <code>auto</code>, karena setiap lambda punya
+tipenya sendiri, yang tidak punya nama yang bisa kamu tulis. Tipe
+kembaliannya ditentukan dari <code>return</code> di isinya:
+<code>n * n</code> adalah <code>int</code>, jadi <code>square</code>
+mengembalikan <code>int</code>. <code>greet</code> tidak punya
+<code>return</code> dan tidak mengembalikan apa-apa.</p>
 <p>Untuk pengurutan, fungsinya menjawab: apakah <code>a</code> harus ada
 sebelum <code>b</code>? Gunakan <code>&lt;</code> atau
 <code>&gt;</code>, jangan pernah <code>&lt;=</code>, karena dua nilai
 yang sama tidak saling mendahului.</p>
+<p><code>sort</code> memanggil lambda itu berkali-kali, setiap kali
+dengan dua elemen, dan memindahkan keduanya sesuai jawabannya.
+<code>sort</code> mengandalkan jawaban-jawaban itu konsisten. Kalau
+<code>a</code> datang sebelum <code>b</code>, maka <code>b</code> tidak
+boleh datang sebelum <code>a</code>. Dengan <code>&lt;=</code>, dua nama
+yang sama masing-masing akan datang sebelum yang lain. Itu undefined
+behaviour: <code>sort</code> bisa menghasilkan urutan yang salah, atau
+bahkan membaca di luar vector. Aturannya sederhana: perbandingannya
+harus bernilai salah untuk dua nilai yang sama.</p>
+<p>Di contoh ini, semua nama punya panjang yang berbeda. Kalau dua nama
+sama panjangnya, lambda-nya mengatakan tidak ada yang datang lebih dulu,
+dan <code>sort</code> boleh menaruh keduanya dalam urutan mana pun.
+<code>std::ranges::stable_sort</code> menjaga elemen-elemen yang sama
+tetap dalam urutan aslinya, kalau kamu membutuhkan itu.</p>
+<h3 id="capture">Capture</h3>
 <p>Kurung sikunya berisi daftar variabel dari luar yang boleh dipakai
 oleh lambda:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>size_t limit <span class="op">=</span> <span class="dv">4</span><span class="op">;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> is_long <span class="op">=</span> <span class="op">[</span>limit<span class="op">](</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> name<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> name<span class="op">.</span>size<span class="op">()</span> <span class="op">&gt;</span> limit<span class="op">;</span> <span class="op">};</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>ranges::count_if<span class="op">(</span>names<span class="op">,</span> is_long<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; long names</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>erase_if<span class="op">(</span>names<span class="op">,</span> is_long<span class="op">);</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> names<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; names left</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>size_t limit <span class="op">=</span> <span class="dv">4</span><span class="op">;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> is_long <span class="op">=</span> <span class="op">[</span>limit<span class="op">](</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> name<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> name<span class="op">.</span>size<span class="op">()</span> <span class="op">&gt;</span> limit<span class="op">;</span> <span class="op">};</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>ranges::count_if<span class="op">(</span>names<span class="op">,</span> is_long<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; long names</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>erase_if<span class="op">(</span>names<span class="op">,</span> is_long<span class="op">);</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> names<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; names left</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>Al Sari Keiko Budiman
 2 long names
 2 names left</code></pre>
@@ -221,40 +346,256 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#c
 <code>[&amp;limit]</code> akan memberinya reference, sehingga lambda
 bisa mengubah aslinya. Lambda bisa disimpan dalam variabel
 <code>auto</code> dan dipakai beberapa kali.</p>
+<p>Lambda hanya melihat variabel yang di-capture-nya. Lupakan
+capture-nya, dan compiler akan mengatakannya:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> limit <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> above <span class="op">=</span> <span class="op">[](</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> n <span class="op">&gt;</span> limit<span class="op">;</span> <span class="op">};</span></span></code></pre></div>
+<pre><code>exercises/16/09-not-captured.cpp: In lambda function:
+exercises/16/09-not-captured.cpp:14:41: error: ‘limit’ is not captured
+   14 |     auto above = [](int n) { return n &gt; limit; };
+      |                                         ^~~~~
+exercises/16/09-not-captured.cpp:14:19: note: the lambda has no capture-default
+   14 |     auto above = [](int n) { return n &gt; limit; };</code></pre>
+<p>Note-nya mengatakan lambda itu tidak punya "capture-default". Itu
+adalah <code>[=]</code>, yang menyalin setiap variabel yang dipakai
+isinya, atau <code>[&amp;]</code>, yang mengambil reference ke setiap
+variabel itu. Keduanya pendek, tetapi menyembunyikan variabel mana saja
+yang diandalkan lambda-nya. Buku ini menyebut setiap capture satu per
+satu.</p>
+<p>Salinan dibuat ketika lambda-nya dibuat, bukan ketika dipanggil.
+Reference mengikuti variabelnya:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> limit <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> above <span class="op">=</span> <span class="op">[</span>limit<span class="op">](</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> n <span class="op">&gt;</span> limit<span class="op">;</span> <span class="op">};</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>limit <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;above: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>ranges::count_if<span class="op">(</span>numbers<span class="op">,</span> above<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> calls <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::sort<span class="op">(</span>numbers<span class="op">,</span> <span class="op">[&amp;</span>calls<span class="op">](</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">++</span>calls<span class="op">;</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a <span class="op">&lt;</span> b<span class="op">;</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="op">});</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;sorted with &quot;</span> <span class="op">&lt;&lt;</span> calls <span class="op">&lt;&lt;</span> <span class="st">&quot; comparisons</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>above: 2
+sorted with 9 comparisons</code></pre>
+<p><code>limit</code> diisi 0 setelah lambda-nya dibuat, tetapi
+<code>above</code> tetap memakai salinannya sendiri, 5, jadi ia
+menghitung 8 dan 9. <code>calls</code> di-capture sebagai reference,
+jadi setiap <code>++calls</code> di dalam lambda mengubah variabel di
+<code>main</code>, dan sesudahnya variabel itu berisi jumlah
+perbandingan yang dibuat <code>sort</code>. Jumlah itu bergantung pada
+library dan pada urutan elemen-elemennya.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Capture</th>
+<th>Yang didapat lambda</th>
+<th>Pakai kalau</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>[]</code></td>
+<td>tidak ada dari luar</td>
+<td>parameternya sudah cukup</td>
+</tr>
+<tr>
+<td><code>[limit]</code></td>
+<td>salinan, dibuat saat lambda dibuat</td>
+<td>ia hanya membaca nilainya</td>
+</tr>
+<tr>
+<td><code>[&amp;calls]</code></td>
+<td>reference</td>
+<td>ia harus mengubah variabelnya</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="algoritma-yang-menerima-kondisi">Algoritma yang menerima
+kondisi</h3>
 <p>Banyak algoritma punya versi berakhiran <code>_if</code> yang
 menerima kondisi: <code>count_if</code>, <code>find_if</code>.
 <code>std::ranges::any_of</code>, <code>all_of</code>, dan
 <code>none_of</code> menjawab ya atau tidak. <code>std::erase_if</code>
 menghapus semua elemen yang cocok.</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> temperatures <span class="op">=</span> <span class="op">{</span><span class="dv">29</span><span class="op">,</span> <span class="dv">31</span><span class="op">,</span> <span class="dv">34</span><span class="op">,</span> <span class="dv">30</span><span class="op">,</span> <span class="dv">36</span><span class="op">,</span> <span class="dv">28</span><span class="op">};</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> is_hot <span class="op">=</span> <span class="op">[](</span><span class="dt">int</span> t<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> t <span class="op">&gt;=</span> <span class="dv">33</span><span class="op">;</span> <span class="op">};</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha<span class="op">;</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;any hot day: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>ranges::any_of<span class="op">(</span>temperatures<span class="op">,</span> is_hot<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;all hot: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>ranges::all_of<span class="op">(</span>temperatures<span class="op">,</span> is_hot<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;none below 20: &quot;</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>          <span class="op">&lt;&lt;</span> <span class="bu">std::</span>ranges::none_of<span class="op">(</span>temperatures<span class="op">,</span> <span class="op">[](</span><span class="dt">int</span> t<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> t <span class="op">&lt;</span> <span class="dv">20</span><span class="op">;</span> <span class="op">})</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;hot days: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>ranges::count_if<span class="op">(</span>temperatures<span class="op">,</span> is_hot<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> first_hot <span class="op">=</span> <span class="bu">std::</span>ranges::find_if<span class="op">(</span>temperatures<span class="op">,</span> is_hot<span class="op">);</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>first_hot <span class="op">!=</span> temperatures<span class="op">.</span>end<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;first hot day: day &quot;</span> <span class="op">&lt;&lt;</span> first_hot <span class="op">-</span> temperatures<span class="op">.</span>begin<span class="op">()</span> <span class="op">+</span> <span class="dv">1</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>erase_if<span class="op">(</span>temperatures<span class="op">,</span> is_hot<span class="op">);</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> t <span class="op">:</span> temperatures<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> t <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>any hot day: true
+all hot: false
+none below 20: true
+hot days: 2
+first hot day: day 3
+29 31 30 28</code></pre>
+<p>Kondisi adalah lambda yang menerima satu elemen dan mengembalikan
+<code>bool</code>. <code>is_hot</code> disimpan sekali dan dipakai oleh
+empat algoritma. <code>find_if</code> mengembalikan iterator, seperti
+<code>find</code>, jadi posisinya didapat dengan mengurangkan
+<code>begin()</code>. Hari ke-3 adalah posisi 2, ditambah satu untuk
+orang yang menghitung dari 1.</p>
+<p><code>std::erase_if</code> mengubah vector-nya, seperti
+<code>sort</code>. Itulah cara yang aman untuk menghapus elemen yang
+cocok dengan sebuah kondisi. Bab 14 memperingatkan agar tidak menghapus
+elemen di dalam range-based <code>for</code>; <code>erase_if</code>
+mengerjakannya dengan benar dalam satu panggilan.</p>
 <h2 id="view">View</h2>
 <p>Sebuah <strong>view</strong> melihat suatu range dengan cara lain
 tanpa menyalinnya. View disambung dengan <code>|</code>, seperti
 perintah dalam pipeline:</p>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> is_even <span class="op">=</span> <span class="op">[](</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> n <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">0</span><span class="op">;</span> <span class="op">};</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> square <span class="op">=</span> <span class="op">[](</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> n <span class="op">*</span> n<span class="op">;</span> <span class="op">};</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> n <span class="op">:</span> numbers <span class="op">|</span> <span class="bu">std::</span>views::filter<span class="op">(</span>is_even<span class="op">)</span> <span class="op">|</span> <span class="bu">std::</span>views::transform<span class="op">(</span>square<span class="op">))</span> <span class="op">{</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> n <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> n <span class="op">:</span> numbers <span class="op">|</span> <span class="bu">std::</span>views::reverse <span class="op">|</span> <span class="bu">std::</span>views::take<span class="op">(</span><span class="dv">3</span><span class="op">))</span> <span class="op">{</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> n <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> is_even <span class="op">=</span> <span class="op">[](</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> n <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">0</span><span class="op">;</span> <span class="op">};</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> square <span class="op">=</span> <span class="op">[](</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> n <span class="op">*</span> n<span class="op">;</span> <span class="op">};</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> n <span class="op">:</span> numbers <span class="op">|</span> <span class="bu">std::</span>views::filter<span class="op">(</span>is_even<span class="op">)</span> <span class="op">|</span> <span class="bu">std::</span>views::transform<span class="op">(</span>square<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> n <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> n <span class="op">:</span> numbers <span class="op">|</span> <span class="bu">std::</span>views::reverse <span class="op">|</span> <span class="bu">std::</span>views::take<span class="op">(</span><span class="dv">3</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> n <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>4 16 36
 6 5 4</code></pre>
 <p>Baca dari kiri ke kanan: angka-angkanya, hanya yang genap,
 dikuadratkan. View berasal dari <code>&lt;ranges&gt;</code> dan baru ada
 di C++20.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>View</th>
+<th>Hasilnya</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>std::views::filter(f)</code></td>
+<td>hanya elemen yang membuat <code>f</code> bernilai benar</td>
+</tr>
+<tr>
+<td><code>std::views::transform(f)</code></td>
+<td><code>f</code> diterapkan pada setiap elemen</td>
+</tr>
+<tr>
+<td><code>std::views::reverse</code></td>
+<td>elemen-elemennya dari yang terakhir ke yang pertama</td>
+</tr>
+<tr>
+<td><code>std::views::take(n)</code></td>
+<td><code>n</code> elemen pertama, atau kurang</td>
+</tr>
+</tbody>
+</table></div>
+<p>View tidak mengerjakan tugasnya saat dibuat. Ia menunggu sampai
+sebuah loop meminta elemen berikutnya, lalu mengerjakan secukupnya untuk
+memberikannya. Program ini mencetak satu baris setiap kali filter
+menguji sebuah angka:</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> is_even <span class="op">=</span> <span class="op">[](</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;  test &quot;</span> <span class="op">&lt;&lt;</span> n <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> n <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> evens <span class="op">=</span> numbers <span class="op">|</span> <span class="bu">std::</span>views::filter<span class="op">(</span>is_even<span class="op">);</span></span>
+<span id="cb23-7"><a href="#cb23-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;view created</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb23-8"><a href="#cb23-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> n <span class="op">:</span> evens <span class="op">|</span> <span class="bu">std::</span>views::take<span class="op">(</span><span class="dv">2</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb23-9"><a href="#cb23-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;got &quot;</span> <span class="op">&lt;&lt;</span> n <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb23-10"><a href="#cb23-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>view created
+  test 1
+  test 2
+got 2
+  test 3
+  test 4
+got 4
+  test 5
+  test 6</code></pre>
+<p><code>view created</code> muncul pertama: membuat <code>evens</code>
+tidak menguji apa-apa. Lalu setiap putaran loop meminta satu elemen, dan
+filter menguji angka-angka sampai menemukan yang genap. Setelah angka
+genap kedua, loop-nya maju sekali lagi, yang membuat filter menguji 5
+dan 6, lalu <code>take</code> melaporkan bahwa ia sudah memberikan dua.
+Tidak pernah ada vector baru berisi angka genap yang dibangun.</p>
+<p>View tidak memiliki elemen-elemennya. Ia melihat vector-nya, seperti
+<code>std::string_view</code> melihat sebuah string. Vector-nya harus
+tetap ada selama view dipakai. Di <code>for</code> atas view dari vector
+lokal, seperti di sini, itu selalu terpenuhi.</p>
+<p><code>std::views::reverse</code> juga jawaban mudah untuk masalah
+menghitung mundur di Bab 14:
+<code>for (int n : numbers | std::views::reverse)</code> berjalan dari
+elemen terakhir ke elemen pertama, tanpa indeks yang bisa salah.</p>
 <h2 id="loop-atau-algoritma">Loop atau algoritma?</h2>
 <p>Kalau nama sebuah algoritma menggambarkan apa yang kamu inginkan,
 gunakan. <code>sort</code> dan <code>count_if</code> memberi tahu
 pembaca lebih banyak daripada sebuah loop. Kalau kamu butuh tiga lambda
 hanya untuk menghindari loop sederhana, tulis saja loop-nya.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Tugas</th>
+<th>Loop</th>
+<th>Algoritma</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>jumlah elemen-elemennya</td>
+<td>empat baris</td>
+<td><code>std::accumulate</code></td>
+</tr>
+<tr>
+<td>apakah ada elemen yang negatif</td>
+<td>loop dengan <code>break</code></td>
+<td><code>std::ranges::any_of</code></td>
+</tr>
+<tr>
+<td>mengurutkan</td>
+<td>banyak baris, mudah salah</td>
+<td><code>std::ranges::sort</code></td>
+</tr>
+<tr>
+<td>mencetak dengan koma di antaranya</td>
+<td>pendek dan jelas</td>
+<td>tidak ada yang cocok</td>
+</tr>
+<tr>
+<td>beberapa hasil dalam satu kali jalan</td>
+<td>satu loop</td>
+<td>satu algoritma per hasil</td>
+</tr>
+</tbody>
+</table></div>
+<p>Baris terakhir itu penting. Tertinggi, terendah, dan jumlah dengan
+tiga algoritma menelusuri vector-nya tiga kali. Untuk beberapa ribu
+elemen itu tidak ada bedanya, dan tiga baris itu lebih mudah dibaca.
+Kalau suatu saat itu penting, satu loop bisa mengerjakan ketiganya.</p>
 <div class="try-this">
 <p>Di <a class="src-link" href="../exercises/16/02-lambdas.cpp" target="_blank" rel="noopener"><code>exercises/16/02-lambdas.cpp</code></a>, urutkan namanya menurut
 abjad dari Z ke A.</p>
+</div>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/16/08-captures.cpp" target="_blank" rel="noopener"><code>exercises/16/08-captures.cpp</code></a>, ubah
+<code>[limit]</code> menjadi <code>[&amp;limit]</code> dan jalankan
+lagi. Mengapa hitungannya berbeda? Lalu urutkan vector berisi 50 angka
+dan lihat berapa perbandingan yang dibuat.</p>
 </div>
 <h2 id="pr">PR</h2>
 <div class="homework">

@@ -121,6 +121,11 @@ PR</h1>
 pertamamu</h2>
 <p><strong>Cara memikirkannya.</strong> Salin file dari bab ini. Ada dua
 hal yang berubah: namanya, dan daftar source file-nya.</p>
+<p>Lihat isi folder-nya dulu: <code>main.cpp</code>,
+<code>temperature.cpp</code>, dan <code>temperature.h</code>. Hanya file
+<code>.cpp</code> yang masuk ke <code>add_executable</code>. Header-nya
+ditemukan lewat <code>#include</code> di setiap file <code>.cpp</code>,
+jadi tidak perlu dicantumkan.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">cmake_minimum_required</span>(<span class="ot">VERSION</span> <span class="dt">3.22</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">project</span>(temperature <span class="ot">LANGUAGES</span> <span class="ot">CXX</span>)</span>
@@ -131,58 +136,257 @@ class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb1-1"><a href
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">add_executable</span>(<span class="bn">temperature</span> main.cpp temperature.cpp)</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">target_compile_options</span>(<span class="bn">temperature</span> <span class="ot">PRIVATE</span> -Wall -Wextra -pedantic)</span></code></pre></div>
+<p>Target-nya bernama <code>temperature</code>, jadi
+<code>target_compile_options</code> juga harus menyebut
+<code>temperature</code>. Nama di <code>project</code> boleh berbeda
+dari nama programnya. Nama itu menamai seluruh proyek, yang bisa punya
+beberapa target.</p>
+<pre><code>$ cd exercises/29/homework/solutions/01-cmake
+$ cmake -S . -B build
+$ cmake --build build
+[ 33%] Building CXX object CMakeFiles/temperature.dir/main.cpp.o
+[ 66%] Building CXX object CMakeFiles/temperature.dir/temperature.cpp.o
+[100%] Linking CXX executable temperature
+[100%] Built target temperature
+$ ./build/temperature
+212
+$ cd ../../../../..</code></pre>
+<p>(Output perintah pertama tidak ditampilkan di sini.)</p>
+<p>100 derajat Celsius sama dengan 212 derajat Fahrenheit, jadi
+programnya bekerja.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li>Lupa mencantumkan <code>temperature.cpp</code>. Akibatnya muncul
 <code>undefined reference</code> dari Bab 20.</li>
 <li>Mengetik <code>cmake</code> tanpa <code>-B build</code>. Akibatnya
 file yang dihasilkan tercampur dengan source file-mu.</li>
+<li>Menjalankan <code>cmake -S . -B build</code> di folder yang
+salah.</li>
 </ul>
+<p>Berikut kesalahan pertama, di folder PR, dengan
+<code>add_executable(temperature main.cpp)</code>:</p>
+<pre><code>$ cd exercises/29/homework/01-cmake
+$ cmake --build build
+[ 50%] Building CXX object CMakeFiles/temperature.dir/main.cpp.o
+[100%] Linking CXX executable temperature
+/usr/bin/x86_64-linux-gnu-ld.bfd: CMakeFiles/temperature.dir/main.cpp.o: in function `main&#39;:
+main.cpp:(.text+0x15): undefined reference to `to_fahrenheit(double)&#39;
+collect2: error: ld returned 1 exit status
+gmake[2]: *** [CMakeFiles/temperature.dir/build.make:101: temperature] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/temperature.dir/all] Error 2
+gmake: *** [Makefile:91: all] Error 2
+$ cd ../../../..</code></pre>
+<p>Langkah compile berhasil: <code>main.cpp</code> bisa di-compile,
+karena header-nya mendeklarasikan <code>to_fahrenheit</code>. Link-nya
+gagal, karena tidak ada object file yang berisi fungsi itu. Baris-baris
+yang diawali <code>gmake</code> berasal dari <code>make</code>, yang
+melaporkan bahwa langkah itu gagal. Di beberapa sistem baris-baris itu
+diawali <code>make</code>, bukan <code>gmake</code>. Baca pesan linker
+di atasnya, seperti di Bab 20.</p>
+<p>Lalu kesalahan ketiga, di <a class="src-link" href="../exercises/29" target="_blank" rel="noopener"><code>exercises/29</code></a>, yang tidak punya
+<code>CMakeLists.txt</code>:</p>
+<pre><code>$ (cd exercises/29 &amp;&amp; cmake -S . -B build)
+CMake Error: The source directory &quot;/home/budi/cpp-work/exercises/29&quot; does not appear to contain CMakeLists.txt.
+Specify --help for usage, or press the help button on the CMake GUI.</code></pre>
+<p>CMake menyebutkan di mana ia mencari. Pindah ke folder yang berisi
+<code>CMakeLists.txt</code> lalu coba lagi.</p>
 <h2 id="soal-2--temukan-bug-nya">Soal 2 — Temukan bug-nya</h2>
 <p><strong>Cara memikirkannya.</strong> Satu-satunya test memakai tiga
 nilai yang sudah urut. Komentarnya menjanjikan lebih: fungsi itu
 mengurutkan, dan menangani jumlah nilai yang genap. Uji kedua janji
 itu:</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">})</span> <span class="op">==</span> <span class="dv">2</span><span class="op">);</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">3</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">})</span> <span class="op">==</span> <span class="dv">2</span><span class="op">);</span>     <span class="co">// not sorted</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">4</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">2</span><span class="op">})</span> <span class="op">==</span> <span class="fl">2.5</span><span class="op">);</span>  <span class="co">// an even number</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">7</span><span class="op">})</span> <span class="op">==</span> <span class="dv">7</span><span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">})</span> <span class="op">==</span> <span class="dv">2</span><span class="op">);</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">3</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">})</span> <span class="op">==</span> <span class="dv">2</span><span class="op">);</span>     <span class="co">// not sorted</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">4</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">2</span><span class="op">})</span> <span class="op">==</span> <span class="fl">2.5</span><span class="op">);</span>  <span class="co">// an even number</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">7</span><span class="op">})</span> <span class="op">==</span> <span class="dv">7</span><span class="op">);</span></span></code></pre></div>
 <p>Pemeriksaan kedua dan ketiga gagal dengan fungsi aslinya. Fungsi itu
-tidak mengurutkan dan tidak menghitung rata-rata. Versi yang sudah
-diperbaiki:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;median.h&quot;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;algorithm&gt;</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstddef&gt;</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> median<span class="op">(</span><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> values<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>ranges::sort<span class="op">(</span>values<span class="op">);</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>size_t middle <span class="op">=</span> values<span class="op">.</span>size<span class="op">()</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>values<span class="op">.</span>size<span class="op">()</span> <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> values<span class="op">[</span>middle<span class="op">];</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">(</span>values<span class="op">[</span>middle <span class="op">-</span> <span class="dv">1</span><span class="op">]</span> <span class="op">+</span> values<span class="op">[</span>middle<span class="op">])</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+tidak mengurutkan dan tidak menghitung rata-rata. Kalau dijalankan
+dengan <code>median.cpp</code> yang asli, pemeriksaan baru itu
+melaporkan:</p>
+<pre><code>$ cd exercises/29/homework/02-find-the-bug
+$ ctest --test-dir build --output-on-failure
+Test project /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/build
+    Start 1: median
+1/1 Test #1: median ...........................***Failed    0.00 sec
+/home/budi/cpp-work/exercises/29/homework/02-find-the-bug/median_test.cpp:7: check failed
+/home/budi/cpp-work/exercises/29/homework/02-find-the-bug/median_test.cpp:8: check failed
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.00 sec
+
+The following tests FAILED:
+	  1 - median (Failed)
+Errors while running CTest
+$ cd ../../../..</code></pre>
+<p>Telusuri versi aslinya, yang mengembalikan elemen di posisi
+<code>size / 2</code> tanpa mengurutkan:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pemeriksaan</th>
+<th>Nilai</th>
+<th><code>size / 2</code></th>
+<th>Dikembalikan</th>
+<th>Diharapkan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>baris 6</td>
+<td><code>{1, 2, 3}</code></td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>baris 7</td>
+<td><code>{3, 1, 2}</code></td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>baris 8</td>
+<td><code>{4, 1, 3, 2}</code></td>
+<td>2</td>
+<td>3</td>
+<td>2.5</td>
+</tr>
+<tr>
+<td>baris 9</td>
+<td><code>{7}</code></td>
+<td>0</td>
+<td>7</td>
+<td>7</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pemeriksaan pertama lulus karena kebetulan: nilainya sudah urut dan
+jumlahnya ganjil. Versi yang sudah diperbaiki:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;median.h&quot;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;algorithm&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstddef&gt;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> median<span class="op">(</span><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>ranges::sort<span class="op">(</span>values<span class="op">);</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>size_t middle <span class="op">=</span> values<span class="op">.</span>size<span class="op">()</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>values<span class="op">.</span>size<span class="op">()</span> <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> values<span class="op">[</span>middle<span class="op">];</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">(</span>values<span class="op">[</span>middle <span class="op">-</span> <span class="dv">1</span><span class="op">]</span> <span class="op">+</span> values<span class="op">[</span>middle<span class="op">])</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p><code>values</code> adalah parameter yang diterima sebagai salinan,
 jadi mengurutkannya tidak mengubah vector milik pemanggil.</p>
+<p>Untuk <code>{4, 1, 3, 2}</code>, pengurutan menghasilkan
+<code>{1, 2, 3, 4}</code>. <code>middle</code> bernilai 2, ukurannya
+genap, jadi hasilnya adalah rata-rata posisi 1 dan 2:
+<code>(2 + 3) / 2 = 2.5</code>. 2.5 tepat dalam <code>double</code>,
+jadi <code>==</code> di test-nya aman di sini, berbeda dengan
+<code>0.1 + 0.2</code> di bab ini.</p>
 <p>Test yang lolos hanya membuktikan apa yang diperiksanya.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Hanya memperbaiki pengurutannya. Akibatnya pemeriksaan untuk
+<code>{4, 1, 3, 2}</code> tetap gagal, dan <code>check</code>
+menyebutkan barisnya.</li>
+<li><code>values[middle - 1]</code> untuk ukuran ganjil. Elemen tengah
+dari 3 nilai ada di posisi 1, yaitu <code>3 / 2</code>, bukan
+<code>3 / 2 - 1</code>.</li>
+<li><code>(values[middle - 1] + values[middle]) / 2</code> ditulis
+dengan <code>int</code>. Untuk <code>double</code>, pembagiannya
+mempertahankan pecahan. Dengan bilangan bulat, baris yang sama akan
+menghasilkan 2.</li>
+</ul>
 <h2 id="soal-3--uji-fungsimu-sendiri">Soal 3 — Uji fungsimu sendiri</h2>
 <p>Pemeriksaan yang berguna untuk <code>is_palindrome</code>: teks
 kosong, satu huruf, panjang genap dan ganjil, dan kata yang hanya
 berbeda di pasangan tengahnya. Untuk <code>trim</code>: tanpa spasi,
 hanya spasi, spasi di dalam teks, dan teks kosong.</p>
+<p><strong>Cara memikirkannya.</strong> Folder-nya punya bentuk yang
+sama dengan <a class="src-link" href="../exercises/29/tested/" target="_blank" rel="noopener"><code>exercises/29/tested/</code></a>: header berisi deklarasi,
+source file berisi isinya, <code>check.h</code>, file test dengan
+<code>main</code> yang penuh pemeriksaan, dan
+<code>CMakeLists.txt</code> dengan <code>add_library</code>,
+<code>add_executable</code>, <code>target_link_libraries</code>, dan
+<code>add_test</code>. Salin <code>CMakeLists.txt</code> itu dan ganti
+nama-namanya.</p>
+<p>Lalu telusuri batas-batasnya satu per satu dan tuliskan jawabannya
+sebelum kamu menulis pemeriksaannya. Untuk <code>trim</code>, putuskan:
+apakah <code>"  "</code> dipangkas menjadi <code>""</code>? Apakah tab
+termasuk spasi? Apa pun keputusanmu, sebuah pemeriksaan mencatatnya.</p>
+<p>Latihan yang berguna: sebelum menjalankan test, rusak fungsinya
+dengan sengaja dengan satu cara, misalnya memulai loop dari 1, bukan
+dari 0, lalu lihat apakah salah satu pemeriksaanmu menyadarinya. Kalau
+tidak ada, berarti ada pemeriksaan yang kurang.</p>
 <h2 id="tantangan--test-lebih-dulu">Tantangan — Test lebih dulu</h2>
 <p>Kasus yang baik adalah 1, 4, 9, 14, 40, 90, 400, 1994
 (<code>MCMXCIV</code>), dan 2026. Salah satu cara menulis fungsinya:
 simpan daftar nilai dan simbol dari besar ke kecil, termasuk 900, 400,
 90, 40, 9, dan 4. Selama angkanya paling tidak sebesar nilai itu,
 tambahkan simbolnya dan kurangkan nilainya.</p>
+<p><strong>Cara memikirkannya.</strong> Setiap kasus di daftar itu
+menguji satu aturan: 1 simbol yang paling sederhana, 4 dan 9 aturan
+pengurangan, 14 simbol setelah pasangan pengurangan, 40 dan 90 aturan
+pengurangan untuk puluhan, 400 untuk ratusan, 1994 hampir semua aturan
+sekaligus, dan 2026 tahun biasa.</p>
+<p>Ikuti caranya untuk 1994, dengan daftar 1000, 900, 500, 400, 100, 90,
+50, 40, 10, 9, 5, 4, 1:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Sisa angka</th>
+<th>Nilai terbesar yang muat</th>
+<th>Simbol yang ditambahkan</th>
+<th>Teks sejauh ini</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1994</td>
+<td>1000</td>
+<td><code>M</code></td>
+<td><code>M</code></td>
+</tr>
+<tr>
+<td>994</td>
+<td>900</td>
+<td><code>CM</code></td>
+<td><code>MCM</code></td>
+</tr>
+<tr>
+<td>94</td>
+<td>90</td>
+<td><code>XC</code></td>
+<td><code>MCMXC</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td><code>IV</code></td>
+<td><code>MCMXCIV</code></td>
+</tr>
+<tr>
+<td>0</td>
+<td></td>
+<td></td>
+<td>selesai</td>
+</tr>
+</tbody>
+</table></div>
 <p>Tidak ada angka Romawi untuk 0. Mengembalikan teks kosong, melempar
 <code>std::invalid_argument</code>, dan mengembalikan
 <code>std::optional</code> semuanya bisa dipertanggungjawabkan. Yang
 penting, ada test yang mencatat keputusanmu.</p>
+<p>Hal yang sama berlaku untuk bilangan negatif dan bilangan yang sangat
+besar. Orang Romawi tidak punya simbol di atas <code>M</code> untuk
+pemakaian sehari-hari, jadi 4000 akan menjadi <code>MMMM</code>. Kamu
+boleh mengizinkannya, atau menolak semua yang di atas 3999. Putuskan,
+lalu tulis pemeriksaannya.</p>
 
     </article>
     <nav class="pager">

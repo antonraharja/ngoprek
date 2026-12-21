@@ -147,6 +147,9 @@ menit.</li>
 kepadamu, dan <code>finished.cpp</code>.</p>
 <pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o trip-planner projects/01-trip-planner/starter.cpp
 $ ./trip-planner</code></pre>
+<p>Cobalah menyelesaikan program dari starter sebelum kamu membuka
+<code>finished.cpp</code>. Kalau kamu macet, buka file itu hanya untuk
+satu langkah, lalu tutup lagi.</p>
 <h2 id="rencanakan-dulu">Rencanakan dulu</h2>
 <p>Tulis rumusnya sebelum kodenya:</p>
 <ul>
@@ -156,7 +159,194 @@ $ ./trip-planner</code></pre>
 <li>bagian per orang = biaya / jumlah orang</li>
 </ul>
 <p>Lalu hitung contohnya dengan tangan, supaya kamu punya angka
-pembanding.</p>
+pembanding. Untuk perjalanan ke Yogyakarta:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Nilai</th>
+<th>Perhitungan</th>
+<th>Hasil</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>waktu dalam jam</td>
+<td>430 / 70</td>
+<td>6.142857...</td>
+</tr>
+<tr>
+<td>waktu dalam menit</td>
+<td>6.142857... * 60</td>
+<td>368.57..., dibulatkan 369</td>
+</tr>
+<tr>
+<td>jam dan menit</td>
+<td>369 / 60 dan 369 % 60</td>
+<td>6 h 9 min</td>
+</tr>
+<tr>
+<td>liter</td>
+<td>430 / 12</td>
+<td>35.833...</td>
+</tr>
+<tr>
+<td>biaya</td>
+<td>35.833... * 10000</td>
+<td>358333.33...</td>
+</tr>
+<tr>
+<td>bagian per orang</td>
+<td>358333.33... / 4</td>
+<td>89583.33...</td>
+</tr>
+</tbody>
+</table></div>
+<p>Inilah angka-angka yang harus dicetak programmu, dibulatkan seperti
+yang ditampilkan di output. Kalau hasilmu berbeda, kamu tahu baris tabel
+mana yang perlu diperiksa.</p>
+<p>Lalu tentukan tipe setiap nilai, seperti di Bab 5:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Nilai</th>
+<th>Tipe</th>
+<th>Alasan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tujuan</td>
+<td><code>std::string</code></td>
+<td>teks, boleh mengandung spasi</td>
+</tr>
+<tr>
+<td>jarak, kecepatan, pemakaian bahan bakar, harga bahan bakar</td>
+<td><code>double</code></td>
+<td>hasil ukur, boleh punya desimal</td>
+</tr>
+<tr>
+<td>jumlah orang</td>
+<td><code>int</code></td>
+<td>dihitung satu per satu</td>
+</tr>
+<tr>
+<td>menit per jam</td>
+<td><code>constexpr int</code></td>
+<td>tetap, tidak pernah berubah</td>
+</tr>
+<tr>
+<td>total menit, jam, menit</td>
+<td><code>int</code></td>
+<td>bilangan bulat untuk <code>/</code> dan <code>%</code></td>
+</tr>
+<tr>
+<td>liter, biaya, bagian per orang</td>
+<td><code>double</code></td>
+<td>hasil perhitungan <code>double</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="bangun-secara-bertahap">Bangun secara bertahap</h2>
+<p>Jangan menulis seluruh program lalu meng-compile-nya untuk pertama
+kali. Tambahkan satu tahap, compile, jalankan, dan bandingkan dengan
+tabel di atas. Kalau ada yang salah, kesalahannya ada di beberapa baris
+yang baru saja kamu tambahkan.</p>
+<h3 id="tahap-1-baca-semuanya">Tahap 1: baca semuanya</h3>
+<p>Starter membaca tujuan dengan <code>std::getline</code>. Itu
+pembacaan pertama di program, jadi belum ada baris baru yang menunggu,
+dan <code>std::ws</code> tidak dibutuhkan. Semua nilai sesudahnya adalah
+angka tunggal, yang dibaca dengan <code>&gt;&gt;</code>.</p>
+<p>Tambahkan variabelnya, satu pertanyaan dan satu <code>&gt;&gt;</code>
+untuk setiap nilai. Beri setiap variabel nilai awal 0. Lalu cetak
+kembali setiap nilai, satu per baris, sebelum melakukan perhitungan apa
+pun.</p>
+<p><strong>Uji:</strong> ketik contoh Yogyakarta. Keenam nilai harus
+kembali persis seperti yang kamu ketik. Coba juga tujuan yang mengandung
+spasi, seperti <code>Banda Aceh</code>. Kalau yang kembali hanya
+<code>Banda</code>, berarti tujuannya dibaca dengan
+<code>&gt;&gt;</code>.</p>
+<h3 id="tahap-2-waktu-tempuh">Tahap 2: waktu tempuh</h3>
+<p>Hitung waktu dalam menit sebagai <code>double</code>, bulatkan dengan
+<code>std::round</code>, lalu konversikan ke <code>int</code> dengan
+<code>static_cast</code>. Kemudian pecah dengan <code>/</code> dan
+<code>%</code>, seperti di PR Bab 6. Cetak jam dan menit dalam satu
+baris, masih tanpa format.</p>
+<p><strong>Uji:</strong> contohnya harus menghasilkan 6 dan 9. Coba juga
+perjalanan yang waktunya kamu ketahui tanpa kalkulator: 120 km dengan 60
+km/jam tepat 2 jam, jadi 2 dan 0. 90 km dengan 60 km/jam menjadi 1 dan
+30.</p>
+<h3 id="tahap-3-bahan-bakar-dan-biaya">Tahap 3: bahan bakar dan
+biaya</h3>
+<p>Tambahkan liter, biaya, dan bagian per orang. Ketiganya baris pendek,
+masing-masing memakai baris sebelumnya.</p>
+<p><strong>Uji:</strong> bandingkan ketiganya dengan tabel. 35.833...,
+358333.33..., dan 89583.33... mungkin dicetak sebagai
+<code>35.8333</code>, <code>358333</code>, dan <code>89583.3</code>,
+karena <code>std::cout</code> menampilkan 6 digit penting. Itu tidak
+masalah di tahap ini. Pemformatan dilakukan berikutnya.</p>
+<h3 id="tahap-4-output">Tahap 4: output</h3>
+<p>Ganti output uji dengan rencananya. Pakai satu pola untuk keempat
+baris: label selebar 16 di kiri, nilai selebar 14 di kanan, total 30.
+Garisnya adalah string kosong yang diisi <code>-</code> sampai 30
+karakter.</p>
+<ul>
+<li>Liter dengan satu desimal: <code>{:&gt;14.1f}</code>.</li>
+<li>Uang tanpa desimal: <code>{:&gt;14.0f}</code>. Rupiah tidak punya
+satuan lebih kecil yang dipakai sehari-hari, jadi desimal hanya akan
+mengganggu.</li>
+<li>Waktu terdiri dari dua angka dan sedikit teks, bukan satu nilai.
+Format dulu menjadi string, dengan <code>{:02}</code> untuk menitnya,
+lalu masukkan string itu ke kolom selebar 14 yang sama.</li>
+</ul>
+<p><strong>Uji:</strong> output-nya harus sama dengan contoh di awal
+halaman ini, karakter demi karakter. Spasi ikut dihitung.</p>
+<h2 id="pilihan-desain">Pilihan desain</h2>
+<p><strong>Bulatkan totalnya, lalu pecah.</strong> Program membulatkan
+total menit sekali, lalu memecahnya. Membulatkan bagian-bagiannya secara
+terpisah menjadi salah di dekat jam penuh. Ambil contoh 419.9 km dengan
+60 km/jam, yaitu 419.9 menit. Memotong jamnya menghasilkan 6, dan
+membulatkan sisa 59.9 menit menghasilkan 60, jadi hasilnya akan menjadi
+<code>6 h 60 min</code>. Membulatkan 419.9 lebih dulu menghasilkan 420,
+dan 420 / 60 serta 420 % 60 menghasilkan 7 dan 0.</p>
+<p><strong>Simpan nilai lengkapnya, bulatkan saat mencetak.</strong>
+Liternya disimpan sebagai 35.833... dan hanya ditampilkan sebagai 35.8.
+Biayanya dihitung dari nilai lengkap itu. Kalau liternya dibulatkan dulu
+menjadi 35.8, biayanya akan menjadi 358000, bukan 358333. Membulatkan
+terlalu awal membuat setiap hasil sesudahnya sedikit salah.</p>
+<p><strong>Beri nama angka 60.</strong>
+<code>constexpr int minutes_per_hour = 60;</code> muncul di tiga
+perhitungan. Dengan nama, setiap baris menjelaskan apa yang
+dilakukannya.</p>
+<h2 id="menguji-tanpa-mengetik">Menguji tanpa mengetik</h2>
+<p>Setiap uji butuh enam jawaban. Seperti yang ditunjukkan Bab 8,
+<code>printf</code> bisa mengetiknya untukmu. Di sini program jadinya
+diuji dengan dua perjalanan dari pilihan desain dan tahap 2, dengan
+mengirim jawabannya lewat pipe:</p>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o trip-planner projects/01-trip-planner/finished.cpp
+$ printf &#39;Bandung\n120\n60\n12\n10000\n2\n&#39; | ./trip-planner
+Destination: Distance (km): Average speed (km/h): Fuel use (km per litre): Fuel price per litre: People:
+Trip to Bandung
+------------------------------
+Driving time        2 h 00 min
+Fuel (litres)             10.0
+Fuel cost               100000
+Per person               50000
+$ printf &#39;Somewhere\n419.9\n60\n12\n10000\n3\n&#39; | ./trip-planner
+Destination: Distance (km): Average speed (km/h): Fuel use (km per litre): Fuel price per litre: People:
+Trip to Somewhere
+------------------------------
+Driving time        7 h 00 min
+Fuel (litres)             35.0
+Fuel cost               349917
+Per person              116639</code></pre>
+<p>Pertanyaan-pertanyaannya menyambung dalam satu baris, karena
+jawabannya tidak diketik sehingga tidak ditampilkan. Yang penting adalah
+hasilnya. Perjalanan pertama tepat 2 jam, dengan menit ditampilkan
+sebagai <code>00</code>. Perjalanan kedua menampilkan
+<code>7 h 00 min</code>, bukan <code>6 h 60 min</code>.</p>
+<p>Pakai perintah yang sama untuk versimu sendiri. Simpan beberapa baris
+seperti itu di sebuah file teks, dan kamu bisa menguji setiap tahap lagi
+dengan sekali tempel.</p>
 <h2 id="petunjuk">Petunjuk</h2>
 <ul>
 <li>Baca satu nilai dan cetak kembali sebelum kamu menambahkan yang
@@ -169,6 +359,9 @@ berikutnya.</li>
 <code>09</code>.</li>
 <li>Supaya waktu sejajar seperti angka lainnya, format dulu menjadi
 string, lalu taruh string itu di kolom yang lebar.</li>
+<li>Kalau program tidak menunggu jawaban, lihat baris sebelumnya.
+Pembacaan yang gagal, seperti huruf yang diketik untuk jarak, membuat
+setiap pembacaan sesudahnya ikut gagal.</li>
 </ul>
 <h2 id="coba-rusak-programnya">Coba rusak programnya</h2>
 <p>Masukkan 0 sebagai jumlah orang. Membagi <code>double</code> dengan
@@ -176,6 +369,24 @@ nol tidak menghentikan program. Hasilnya <code>inf</code>, singkatan
 dari infinity (tak hingga). Sebaliknya, membagi <code>int</code> dengan
 nol biasanya membuat program crash. Bagian 3 mengajarkan cara memeriksa
 input seperti itu.</p>
+<pre><code>$ printf &#39;Bandung\n150\n60\n12\n10000\n0\n&#39; | ./trip-planner
+Destination: Distance (km): Average speed (km/h): Fuel use (km per litre): Fuel price per litre: People:
+Trip to Bandung
+------------------------------
+Driving time        2 h 30 min
+Fuel (litres)             12.5
+Fuel cost               125000
+Per person                 inf</code></pre>
+<p><code>cost / people</code> adalah <code>double</code> dibagi
+<code>int</code>, jadi itu pembagian <code>double</code>, dan hasilnya
+<code>inf</code>. Program terus berjalan dan mencetaknya.</p>
+<p>Input lain lebih buruk. Kecepatan rata-rata 0 juga membuat waktunya
+tak hingga, dan mengonversi <code>double</code> yang tak hingga ke
+<code>int</code> dengan <code>static_cast</code> adalah undefined
+behaviour: waktu yang dicetak tidak bisa dipercaya. Huruf sebagai
+pengganti angka membuat setiap pembacaan sesudahnya gagal, seperti yang
+ditunjukkan Bab 8. Untuk sekarang, program ini memercayai penggunanya.
+Bagian 3 menambahkan pemeriksaannya.</p>
 <p>Berikutnya <a href="09-decisions.html">Bab 9, Keputusan</a>.</p>
 
     </article>

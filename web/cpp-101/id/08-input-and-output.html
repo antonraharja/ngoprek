@@ -149,6 +149,46 @@ sampai spasi berikutnya. Jadi ia membaca satu <strong>kata</strong>.
 Kalau kamu mengetik <code>Keiko Tanaka</code> sebagai nama,
 <code>Keiko</code> masuk ke <code>name</code> dan <code>Tanaka</code>
 tertinggal untuk pertanyaan berikutnya.</p>
+<h3 id="tempat-teks-yang-diketik-menunggu">Tempat teks yang diketik
+menunggu</h3>
+<p>Apa yang kamu ketik tidak dikirim ke program huruf demi huruf.
+Terminal mengumpulkan barisnya, supaya kamu masih bisa memperbaikinya
+dengan Backspace. Baru saat kamu menekan <strong>Enter</strong>, seluruh
+baris diserahkan ke program, termasuk karakter baris baru yang
+dihasilkan Enter. Baris itu masuk ke <strong>input buffer</strong>,
+tempat tunggu di dalam <code>std::cin</code>.</p>
+<p><code>&gt;&gt;</code> mengambil apa yang dibutuhkannya dari depan
+buffer dan membiarkan sisanya. Kalau buffer-nya kosong, program menunggu
+baris berikutnya. Ini menjelaskan sebagian besar kejutan seputar
+input:</p>
+<ul>
+<li>Satu baris bisa menjawab beberapa pertanyaan, karena
+<code>&gt;&gt;</code> yang kedua menemukan teksnya sudah menunggu.</li>
+<li>Teks yang tersisa setelah <code>&gt;&gt;</code> tetap ada untuk
+pembacaan berikutnya, termasuk baris baru dari Enter.</li>
+</ul>
+<p>Beberapa <code>&gt;&gt;</code> berturut-turut membaca beberapa nilai.
+Dari <a class="src-link" href="../exercises/08/05-two-values.cpp" target="_blank" rel="noopener"><code>exercises/08/05-two-values.cpp</code></a>, pertama dengan kedua
+angka di satu baris, lalu dengan Enter setelah masing-masing:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> width <span class="op">&gt;&gt;</span> height<span class="op">;</span></span></code></pre></div>
+<pre><code>Width and height: 3 4
+Area: 12
+
+Width and height: 3
+4
+Area: 12</code></pre>
+<p>Kedua percobaan memberi hasil yang sama. <code>&gt;&gt;</code> tidak
+peduli apakah nilainya dipisahkan spasi atau Enter. Di percobaan kedua,
+program menunggu input lagi, karena setelah <code>3</code> buffer-nya
+kosong.</p>
+<div class="note">
+<p>Pertanyaan-pertanyaannya diakhiri tanpa <code>\n</code>, tetapi tetap
+muncul sebelum program menunggu. Output biasanya dikumpulkan dan dicetak
+dalam potongan yang lebih besar, tetapi <code>std::cin</code> memastikan
+semua yang dikirim ke <code>std::cout</code> sudah dicetak sebelum
+menunggu input. Jadi pertanyaannya selalu muncul tepat waktu.</p>
+</div>
 <h2 id="membaca-satu-baris-penuh">Membaca satu baris penuh</h2>
 <p><code>std::getline(std::cin, text)</code> membaca semuanya sampai
 <strong>Enter</strong>, termasuk spasi.</p>
@@ -158,36 +198,116 @@ Enter masih menunggu. Sebuah <code>getline</code> tepat sesudahnya
 langsung menemukan baris baru itu dan mengembalikan string kosong.
 <code>std::ws</code> melewati spasi dan baris baru yang masih
 menunggu:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> year <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string title<span class="op">;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Year: &quot;</span><span class="op">;</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> year<span class="op">;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Title: &quot;</span><span class="op">;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>getline<span class="op">(</span><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> <span class="bu">std::</span>ws<span class="op">,</span> title<span class="op">);</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> title <span class="op">&lt;&lt;</span> <span class="st">&quot; (&quot;</span> <span class="op">&lt;&lt;</span> year <span class="op">&lt;&lt;</span> <span class="st">&quot;)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> year <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string title<span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Year: &quot;</span><span class="op">;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> year<span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Title: &quot;</span><span class="op">;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>getline<span class="op">(</span><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> <span class="bu">std::</span>ws<span class="op">,</span> title<span class="op">);</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> title <span class="op">&lt;&lt;</span> <span class="st">&quot; (&quot;</span> <span class="op">&lt;&lt;</span> year <span class="op">&lt;&lt;</span> <span class="st">&quot;)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>Year: 1999
 Title: The Iron Giant
 The Iron Giant (1999)</code></pre>
+<p>Ikuti buffer-nya langkah demi langkah. <code>\n</code> mewakili baris
+baru dari Enter:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Langkah</th>
+<th>Buffer sebelum</th>
+<th>Mengambil</th>
+<th>Buffer sesudah</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>kamu mengetik <code>1999</code> dan Enter</td>
+<td>(kosong)</td>
+<td></td>
+<td><code>1999\n</code></td>
+</tr>
+<tr>
+<td><code>std::cin &gt;&gt; year</code></td>
+<td><code>1999\n</code></td>
+<td><code>1999</code></td>
+<td><code>\n</code></td>
+</tr>
+<tr>
+<td><code>std::getline(std::cin, title)</code></td>
+<td><code>\n</code></td>
+<td>tidak ada, sampai <code>\n</code></td>
+<td>(kosong)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tanpa <code>std::ws</code>, <code>getline</code> melihat baris baru
+lebih dulu dan berhenti di situ, dengan judul kosong. Ia tidak menunggu,
+karena dari sudut pandangnya barisnya sudah lengkap.
+<code>std::cin &gt;&gt; std::ws</code> membuang spasi dan baris baru
+dari depan buffer, dan baru setelah itu <code>getline</code> mulai.
+Sekarang buffer-nya kosong, jadi <code>getline</code> menunggu kamu
+mengetik judulnya.</p>
+<p>Kenapa <code>&gt;&gt;</code> meninggalkan baris baru?
+<code>&gt;&gt;</code> berhenti di karakter pertama yang tidak mungkin
+menjadi bagian dari nilainya, dan membiarkan karakter itu untuk siapa
+pun yang membaca berikutnya. Itu juga yang membuat <code>3 4</code> bisa
+menjawab dua pertanyaan. <code>&gt;&gt;</code> sendiri tidak pernah
+terganggu oleh baris baru yang tersisa, karena ia melewati spasi dan
+baris baru sebelum membaca. Hanya <code>getline</code> yang
+menganggapnya sebagai satu baris.</p>
 <p>Aturan sederhananya: setelah <code>&gt;&gt;</code>, tulis
 <code>std::getline(std::cin &gt;&gt; std::ws, text)</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Dibaca dengan</th>
+<th>Membaca</th>
+<th>Berhenti di</th>
+<th>Melewati spasi dulu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>std::cin &gt;&gt; word</code></td>
+<td>satu kata atau angka</td>
+<td>spasi atau baris baru pertama</td>
+<td>ya</td>
+</tr>
+<tr>
+<td><code>std::getline(std::cin, text)</code></td>
+<td>satu baris penuh, termasuk spasi</td>
+<td>baris baru, yang ikut dibuang</td>
+<td>tidak</td>
+</tr>
+<tr>
+<td><code>std::getline(std::cin &gt;&gt; std::ws, text)</code></td>
+<td>satu baris penuh, termasuk spasi</td>
+<td>baris baru</td>
+<td>ya</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ada satu hal yang tidak bisa dilakukan <code>std::ws</code>: membaca
+baris kosong dengan sengaja. Baris kosong juga dilewatinya. Di buku ini
+hal itu tidak pernah dibutuhkan.</p>
 <h2 id="memformat-dengan-stdformat">Memformat dengan std::format</h2>
 <p>Menggabung banyak potongan dengan <code>&lt;&lt;</code> jadi sulit
 dibaca. <code>std::format</code> membuat string dari sebuah pola. Setiap
 <code>{}</code> diisi dengan nilai berikutnya:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string item <span class="op">=</span> <span class="st">&quot;Noodles&quot;</span><span class="op">;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> price <span class="op">=</span> <span class="fl">12.5</span><span class="op">;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st"> x </span><span class="sc">{}</span><span class="st"> = </span><span class="sc">{}\n</span><span class="st">&quot;</span><span class="op">,</span> count<span class="op">,</span> item<span class="op">,</span> count <span class="op">*</span> price<span class="op">);</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> count <span class="op">*</span> price<span class="op">);</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:&gt;10}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> item<span class="op">);</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:&lt;10}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> item<span class="op">);</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:^10}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> item<span class="op">);</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:05}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> count<span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string item <span class="op">=</span> <span class="st">&quot;Noodles&quot;</span><span class="op">;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> price <span class="op">=</span> <span class="fl">12.5</span><span class="op">;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st"> x </span><span class="sc">{}</span><span class="st"> = </span><span class="sc">{}\n</span><span class="st">&quot;</span><span class="op">,</span> count<span class="op">,</span> item<span class="op">,</span> count <span class="op">*</span> price<span class="op">);</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> count <span class="op">*</span> price<span class="op">);</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:&gt;10}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> item<span class="op">);</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:&lt;10}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> item<span class="op">);</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:^10}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> item<span class="op">);</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:05}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> count<span class="op">);</span></span></code></pre></div>
 <pre><code>3 x Noodles = 37.5
 37.50
 [   Noodles]
@@ -234,27 +354,120 @@ nilainya ditampilkan:</p>
 </tr>
 </tbody>
 </table></div>
+<p>Bagian-bagian setelah titik dua selalu datang dalam urutan yang sama:
+karakter pengisi, perataan, lebar, lalu titik dan presisi, dan terakhir
+huruf tipe seperti <code>f</code>. Setiap bagian boleh tidak ditulis.
+Baca <code>{:-&gt;10.2f}</code> sebagai "isi dengan <code>-</code>, rata
+kanan, lebar 10, 2 desimal, fixed-point (jumlah desimal tetap)".</p>
+<p>Desimalnya dibulatkan, bukan dipotong: <code>{:.2f}</code>
+menampilkan 37.456 sebagai <code>37.46</code>, dan 37.5 sebagai
+<code>37.50</code>. Nilai yang tersimpan tidak berubah. Hanya teksnya
+yang dibulatkan. Biasanya inilah tempat yang tepat untuk membulatkan:
+simpan nilai lengkapnya untuk perhitungan, dan bulatkan hanya yang
+dilihat pembaca.</p>
 <p><code>std::format</code> membutuhkan
 <code>#include &lt;format&gt;</code>. Compiler mencocokkan polanya
 dengan nilai-nilainya. Pola yang salah menjadi error saat compile,
 walaupun pesannya panjang dan membingungkan. Kalau kamu mendapat error
 berhalaman-halaman yang menyebut <code>format</code>, periksa dulu
 kurung kurawalmu.</p>
+<p>Sebagai contoh, <a class="src-link" href="../exercises/08/08-format-error.cpp" target="_blank" rel="noopener"><code>exercises/08/08-format-error.cpp</code></a> punya
+tiga <code>{}</code> tetapi hanya dua nilai:</p>
+<pre><code>exercises/08/08-format-error.cpp: In function ‘int main()’:
+exercises/08/08-format-error.cpp:11:30: error: call to consteval function ‘std::basic_format_string&lt;...
+   11 |     std::cout &lt;&lt; std::format(&quot;{} x {} = {}\n&quot;, 3, 12.5);
+      |                              ^~~~~~~~~~~~~~~~
+In file included from exercises/08/08-format-error.cpp:7:
+exercises/08/08-format-error.cpp:11:30:   in ‘constexpr’ expansion of ‘std::basic_format_string&lt;char...
+/usr/include/c++/15/format:4810:19:   in ‘constexpr’ expansion of ‘__scanner.std::__format::_Checkin...
+/usr/include/c++/15/format:4504:30:   in ‘constexpr’ expansion of ‘((std::__format::_Scanner&lt;char&gt;*)...
+/usr/include/c++/15/format:4537:28:   in ‘constexpr’ expansion of ‘((std::__format::_Scanner&lt;char&gt;*)...
+/usr/include/c++/15/format:313:56: error: call to non-‘constexpr’ function ‘void std::__format::__in...
+  313 |             __format::__invalid_arg_id_in_format_string();</code></pre>
+<p>Baris-baris yang panjang dipotong di sini. Sebagian besar isinya
+tentang bagian dalam library, dan ada dua baris yang penting. Error
+pertama menyebut barismu, 11, dan menunjuk ke polanya. Lengkapnya, baris
+itu diakhiri dengan "is not a constant expression", yang merupakan cara
+g++ melaporkan bahwa pemeriksaan polanya gagal. Lebih ke bawah, nama
+sebuah fungsi di library menyebut apa yang salah:
+<code>invalid_arg_id_in_format_string</code>, kurung kurawal yang
+merujuk ke nilai yang tidak ada. Teks persisnya berbeda antara versi
+g++, tetapi error pertama selalu menunjuk ke polamu.</p>
 <div class="note">
 <p>C++23 menambahkan <code>std::println("{}", x)</code>, yang memformat
 dan mencetak dalam satu langkah. Di C++20 kamu menulis
 <code>std::cout &lt;&lt; std::format(...)</code>.</p>
 </div>
+<h3 id="lebih-jauh-dengan-stdformat">Lebih jauh dengan std::format</h3>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string line <span class="op">=</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st"> scored </span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="dv">42</span><span class="op">);</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> line <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;length: &quot;</span> <span class="op">&lt;&lt;</span> line<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{0}</span><span class="st"> and </span><span class="sc">{1}</span><span class="st">, </span><span class="sc">{1}</span><span class="st"> and </span><span class="sc">{0}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;tea&quot;</span><span class="op">,</span> <span class="st">&quot;coffee&quot;</span><span class="op">);</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:+}</span><span class="st"> </span><span class="sc">{:+}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="op">-</span><span class="dv">5</span><span class="op">);</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st"> </span><span class="sc">{}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">true</span><span class="op">,</span> <span class="fl">2.50</span><span class="op">);</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{{}}</span><span class="st"> shows a pair of braces</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span></code></pre></div>
+<pre><code>Arif scored 42
+length: 14
+tea and coffee, coffee and tea
++5 -5
+true 2.5
+{} shows a pair of braces</code></pre>
+<ul>
+<li><code>std::format</code> mengembalikan <code>std::string</code>.
+Kamu bisa mencetaknya, menyimpannya, atau mengukurnya, seperti string
+lainnya.</li>
+<li><code>{0}</code> dan <code>{1}</code> memilih nilai berdasarkan
+posisinya, mulai dari 0. Satu nilai bisa dipakai lebih dari sekali. Kamu
+tidak boleh mencampur <code>{}</code> bernomor dan <code>{}</code> polos
+dalam satu pola. Compiler menolaknya.</li>
+<li><code>{:+}</code> selalu menampilkan tanda, juga untuk angka
+positif.</li>
+<li><code>bool</code> ditampilkan sebagai <code>true</code> atau
+<code>false</code>, tanpa <code>std::boolalpha</code>.</li>
+<li><code>double</code> tanpa pola ditampilkan sependek mungkin, jadi
+2.50 menjadi <code>2.5</code>.</li>
+<li><code>{{</code> dan <code>}}</code> mewakili satu <code>{</code> dan
+<code>}</code>.</li>
+</ul>
+<p>Karena hasilnya berupa string, pemformatan bisa dilakukan dalam dua
+langkah: pertama buat sepotong teks, lalu masukkan seluruh potongan itu
+ke dalam sebuah kolom. Proyek di akhir bagian ini membutuhkan persis
+itu.</p>
 <h2 id="tabel">Tabel</h2>
 <p>Pakai lebar yang sama di setiap baris, dan kolomnya akan sejajar:</p>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;10}{:&gt;5}{:&gt;10}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Item&quot;</span><span class="op">,</span> <span class="st">&quot;Qty&quot;</span><span class="op">,</span> <span class="st">&quot;Price&quot;</span><span class="op">);</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;10}{:&gt;5}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Noodles&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="fl">12.5</span><span class="op">);</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;10}{:&gt;5}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Iced tea&quot;</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="fl">8.0</span><span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;10}{:&gt;5}{:&gt;10}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Item&quot;</span><span class="op">,</span> <span class="st">&quot;Qty&quot;</span><span class="op">,</span> <span class="st">&quot;Price&quot;</span><span class="op">);</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;10}{:&gt;5}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Noodles&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="fl">12.5</span><span class="op">);</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;10}{:&gt;5}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Iced tea&quot;</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="fl">8.0</span><span class="op">);</span></span></code></pre></div>
 <pre><code>Item        Qty     Price
 Noodles       3     12.50
 Iced tea     10      8.00</code></pre>
 <p>Teks biasanya rata kiri dan angka rata kanan.</p>
+<p>Setiap baris punya tiga lebar yang sama: 10, 5, dan 10 karakter,
+total 25. Angka yang rata kanan menempatkan titik desimalnya saling
+bertumpuk, jadi <code>12.50</code> dan <code>8.00</code> mudah
+dibandingkan. Judul kolom memakai lebar yang sama dengan baris-barisnya,
+dengan perataan yang sama, sehingga setiap judul berada di atas
+kolomnya.</p>
+<p>Untuk merencanakan tabel, tulis nilai terlebar dari setiap kolom lalu
+tambahkan beberapa karakter ruang. Garis yang dibuat dengan
+<code>{:-&lt;25}</code> dan string kosong menggambar garis yang persis
+selebar tabelnya, seperti yang dilakukan struk di PR.</p>
+<h3 id="saat-nilainya-tidak-muat">Saat nilainya tidak muat</h3>
+<p>Lebar adalah ukuran minimum. Nilai yang lebih panjang tidak dipotong.
+Nilai itu mendorong sisa barisnya ke kanan. Dari
+<a class="src-link" href="../exercises/08/09-too-narrow.cpp" target="_blank" rel="noopener"><code>exercises/08/09-too-narrow.cpp</code></a>:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:&lt;5}</span><span class="st">][</span><span class="sc">{:&gt;4}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Tea&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">);</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:&lt;5}</span><span class="st">][</span><span class="sc">{:&gt;4}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Noodles&quot;</span><span class="op">,</span> <span class="dv">12345</span><span class="op">);</span></span></code></pre></div>
+<pre><code>[Tea  ][   3]
+[Noodles][12345]</code></pre>
+<p><code>Noodles</code> punya 7 karakter, di kolom selebar 5, jadi kolom
+kedua bergeser dua tempat ke kanan. Tidak ada yang hilang, tetapi
+tabelnya tidak lagi sejajar. Pilih lebar untuk nilai terpanjang yang
+kamu perkirakan.</p>
 <h2 id="bagaimana-kalau-input-nya-salah">Bagaimana kalau input-nya
 salah?</h2>
 <p>Kalau kamu mengetik <code>abc</code> padahal yang diharapkan
@@ -263,10 +476,52 @@ salah?</h2>
 tampak melaju begitu saja melewati sisa pertanyaannya. Bab 10
 menunjukkan cara mendeteksi hal ini dan bertanya lagi. Sampai saat itu,
 ketiklah apa yang diharapkan program.</p>
+<p>Dari <a class="src-link" href="../exercises/08/06-bad-input.cpp" target="_blank" rel="noopener"><code>exercises/08/06-bad-input.cpp</code></a>, yang menanyakan dua
+angka:</p>
+<pre><code>First number: abc
+Second number: 0 + 0 = 0</code></pre>
+<p>Pertanyaan kedua bahkan tidak ditunggu. Setelah pembacaan yang gagal,
+<code>std::cin</code> berada dalam <strong>fail state</strong> (keadaan
+gagal), dan setiap <code>&gt;&gt;</code> tidak melakukan apa-apa sampai
+program memulihkannya. <code>abc</code> juga masih ada di buffer, karena
+tidak pernah dibaca.</p>
+<p>Input yang diawali angka dibaca sebagian:</p>
+<pre><code>First number: 12abc
+Second number: 12 + 0 = 12</code></pre>
+<p><code>&gt;&gt;</code> membaca <code>12</code> dan berhenti di
+<code>a</code>, seperti ia berhenti di karakter apa pun yang tidak bisa
+menjadi bagian dari <code>int</code>. <code>abc</code> tertinggal di
+buffer. <code>&gt;&gt;</code> yang kedua menemukannya di sana, gagal,
+dan membuat <code>second</code> bernilai 0. Satu salah ketik memengaruhi
+dua pertanyaan.</p>
 <div class="try-this">
 <p>Jalankan <a class="src-link" href="../exercises/08/01-cin.cpp" target="_blank" rel="noopener"><code>exercises/08/01-cin.cpp</code></a> dan ketik
 <code>sixteen</code> sebagai umurnya. Lalu jalankan lagi dan ketik
 <code>Keiko 16</code> sebagai namanya. Jelaskan kedua hasilnya.</p>
+</div>
+<h2 id="mengetik-lebih-sedikit-saat-menguji">Mengetik lebih sedikit saat
+menguji</h2>
+<p>Mengetik jawaban yang sama setiap kali menguji lama-lama membosankan.
+Shell bisa mengirim input-nya untukmu. <code>printf</code> mencetak
+teks, <code>\n</code> adalah baris baru, dan <code>|</code> mengirim
+output satu program ke input program berikutnya:</p>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o cin exercises/08/01-cin.cpp
+$ printf &#39;Keiko\n16\n&#39; | ./cin
+Name: Age: Keiko will be 17 next year.</code></pre>
+<p>Programnya tidak bisa membedakannya: input buffer-nya menerima
+karakter yang sama seperti saat kamu mengetik. Jawabannya tidak muncul
+di layar, karena tidak ada yang mengetiknya, dan terminal hanya
+menampilkan apa yang kamu ketik. Karena itu output-nya menyambung dalam
+satu baris, dan itu normal.</p>
+<p>Ini buffer yang sama seperti sebelumnya, jadi aturannya juga sama.
+<code>printf 'Keiko 16\n' | ./cin</code> mengirim kedua jawaban dalam
+satu baris, dan programnya memberi hasil yang sama.</p>
+<div class="try-this">
+<p>Compile <a class="src-link" href="../exercises/08/02-getline.cpp" target="_blank" rel="noopener"><code>exercises/08/02-getline.cpp</code></a> dan kirimkan
+<code>printf '1999\nThe Iron Giant\n'</code> kepadanya. Lalu hapus
+<code>&gt;&gt; std::ws</code> dari programnya, compile lagi, dan kirim
+input yang sama. Apa yang terjadi pada judulnya? Pakai tabel buffer di
+atas untuk menjelaskannya.</p>
 </div>
 <h2 id="pr">PR</h2>
 <div class="homework">

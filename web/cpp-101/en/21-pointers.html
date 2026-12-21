@@ -118,7 +118,18 @@ try {
 <strong>address</strong>, a number. A <strong>pointer</strong> is a
 variable that holds an address. With pointers, objects can refer to each
 other, as the rooms of a game do.</p>
+<p>This chapter also asks a question that the earlier chapters could
+ignore: how long does an object exist? A pointer is only useful while
+the object it points at is still there. Most memory bugs in C++ come
+from losing track of that.</p>
 <h2 id="address-and-value">Address and value</h2>
+<p>Memory is a long row of numbered cells, one byte each. An
+<code>int</code> takes four cells next to each other. The number of the
+first cell is the address of the <code>int</code>. When you write
+<code>int score = 50;</code>, the compiler picks a place for
+<code>score</code> and remembers it. You use the name, the machine uses
+the address.</p>
+<p>A pointer stores such an address in a variable of its own:</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> score <span class="op">=</span> <span class="dv">50</span><span class="op">;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">*</span> pointer <span class="op">=</span> <span class="op">&amp;</span>score<span class="op">;</span></span>
@@ -164,16 +175,110 @@ points at something: false</code></pre>
 </tr>
 </tbody>
 </table></div>
+<p>Read the program line by line. <code>pointer = &amp;score</code>
+stores where <code>score</code> lives. <code>*pointer = 80</code> goes
+to that place and writes 80 there. There is only one <code>int</code>
+with the value, so <code>score</code> is now 80. Then
+<code>pointer = &amp;other</code> makes the same pointer refer to a
+different variable. <code>score</code> is not touched by that. Last,
+<code>nullptr</code> is a special value that means "no address at
+all".</p>
 <p>The symbols <code>*</code> and <code>&amp;</code> each have two jobs.
 After a type, they make a pointer or a reference. In front of a
 variable, <code>&amp;</code> takes the address and <code>*</code> goes
-to the value.</p>
+to the value. Going to the value is called
+<strong>dereferencing</strong> the pointer.</p>
+<p>The address itself is a number you can print. <code>std::cout</code>
+shows it in hexadecimal, with <code>0x</code> in front:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> score <span class="op">=</span> <span class="dv">50</span><span class="op">;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">*</span> pointer <span class="op">=</span> <span class="op">&amp;</span>score<span class="op">;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;address of score:   &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">&amp;</span>score <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;value of pointer:   &quot;</span> <span class="op">&lt;&lt;</span> pointer <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;address of pointer: &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">&amp;</span>pointer <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;size of an int:     &quot;</span> <span class="op">&lt;&lt;</span> <span class="kw">sizeof</span><span class="op">(</span>score<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; bytes</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;size of a pointer:  &quot;</span> <span class="op">&lt;&lt;</span> <span class="kw">sizeof</span><span class="op">(</span>pointer<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; bytes</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>address of score:   0x7ffd1bc19a9c
+value of pointer:   0x7ffd1bc19a9c
+address of pointer: 0x7ffd1bc19aa0
+size of an int:     4 bytes
+size of a pointer:  8 bytes</code></pre>
+<p>The first two lines are the same: the pointer holds the address of
+<code>score</code>. The pointer is a variable too, so it has an address
+of its own, the third line. On a 64-bit system an address takes 8 bytes,
+whatever type it points at.</p>
+<div class="try-this">
+<p>Run <a class="src-link" href="../exercises/21/04-addresses.cpp" target="_blank" rel="noopener"><code>exercises/21/04-addresses.cpp</code></a> two or three times.
+The addresses change. Linux puts the program at a different place on
+every start, so that attackers cannot guess where things are. The
+distance between <code>score</code> and <code>pointer</code> stays the
+same. Never store an address in a file to use it in a later run.</p>
+</div>
 <div class="warn">
 <p>Using <code>*pointer</code> while it is <code>nullptr</code> is
 undefined behaviour. In practice, the program usually stops with
 <code>Segmentation fault</code>. Always give a pointer a value when you
-create it, if only <code>nullptr</code>.</p>
+create it, if only <code>nullptr</code>. A pointer without a starting
+value, <code>int* pointer;</code>, holds an arbitrary address, and
+nothing tells you that it is wrong.</p>
 </div>
+<h3 id="where-the-star-goes">Where the star goes</h3>
+<p><code>int* pointer</code>, <code>int *pointer</code> and
+<code>int * pointer</code> mean the same thing. This book writes
+<code>int* pointer</code>, because the type is "pointer to
+<code>int</code>". There is one trap. The <code>*</code> belongs to each
+name separately:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">*</span> first<span class="op">,</span> second<span class="op">;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>first <span class="op">=</span> <span class="op">&amp;</span>score<span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>second <span class="op">=</span> <span class="op">&amp;</span>score<span class="op">;</span></span></code></pre></div>
+<pre><code>exercises/21/06-declare-error.cpp: In function ‘int main()’:
+exercises/21/06-declare-error.cpp:11:14: error: invalid conversion from ‘int*’ to ‘int’ [-fpermissive]
+   11 |     second = &amp;score;
+      |              ^~~~~~
+      |              |
+      |              int*</code></pre>
+<p>Only <code>first</code> is a pointer. <code>second</code> is a plain
+<code>int</code>, so it cannot take an address. The note
+<code>possible fix: dereference with '*'</code> is the compiler's guess,
+and here it is the wrong one. The real fix is one definition per line,
+which is the rule in this book anyway.</p>
+<h2 id="pointers-as-parameters">Pointers as parameters</h2>
+<p>A function gets copies of its arguments. To let a function change a
+variable of the caller, Chapter 13 used a reference. A pointer can do
+the same job. Both versions of <code>swap</code> below exchange two
+numbers:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> swap_with_pointers<span class="op">(</span><span class="dt">int</span><span class="op">*</span> a<span class="op">,</span> <span class="dt">int</span><span class="op">*</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> old_a <span class="op">=</span> <span class="op">*</span>a<span class="op">;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>a <span class="op">=</span> <span class="op">*</span>b<span class="op">;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">*</span>b <span class="op">=</span> old_a<span class="op">;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> swap_with_references<span class="op">(</span><span class="dt">int</span><span class="op">&amp;</span> a<span class="op">,</span> <span class="dt">int</span><span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> old_a <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> b<span class="op">;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> old_a<span class="op">;</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> left <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> right <span class="op">=</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    swap_with_pointers<span class="op">(&amp;</span>left<span class="op">,</span> <span class="op">&amp;</span>right<span class="op">);</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> left <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> right <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    swap_with_references<span class="op">(</span>left<span class="op">,</span> right<span class="op">);</span></span></code></pre></div>
+<pre><code>2 1
+1 2</code></pre>
+<p>The difference is at the call. With pointers the caller writes
+<code>&amp;left</code>, so the reader can see that <code>left</code> may
+change. Inside, the function must write <code>*a</code> each time. With
+references the call looks like any other call, and the body uses the
+names directly. A pointer parameter can also be <code>nullptr</code>, so
+a careful function checks it first. A reference cannot be empty, so
+there is nothing to check.</p>
 <h2 id="pointer-or-reference">Pointer or reference?</h2>
 <p>Both refer to another object. The differences:</p>
 <div class="table-wrap"><table>
@@ -196,57 +301,150 @@ create it, if only <code>nullptr</code>.</p>
 <td>used like the object itself</td>
 <td>needs <code>*</code> or <code>-&gt;</code></td>
 </tr>
+<tr>
+<td>must be set when it is created</td>
+<td>can be set later</td>
+</tr>
 </tbody>
 </table></div>
 <p>Use a reference when you can. Use a pointer when there may be nothing
 to point at, or when it has to change.</p>
 <p>A search that may fail is a typical case:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>Player<span class="op">*</span> find_player<span class="op">(</span><span class="bu">std::</span>vector<span class="op">&lt;</span>Player<span class="op">&gt;&amp;</span> players<span class="op">,</span> <span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> name<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span>Player<span class="op">&amp;</span> player <span class="op">:</span> players<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>player<span class="op">.</span>name <span class="op">==</span> name<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="op">&amp;</span>player<span class="op">;</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">nullptr</span><span class="op">;</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>Player<span class="op">*</span> player <span class="op">=</span> find_player<span class="op">(</span>players<span class="op">,</span> name<span class="op">))</span> <span class="op">{</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    player<span class="op">-&gt;</span>score <span class="op">+=</span> <span class="dv">5</span><span class="op">;</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> player<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot; now has &quot;</span> <span class="op">&lt;&lt;</span> player<span class="op">-&gt;</span>score <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot; is not playing</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>Player<span class="op">*</span> find_player<span class="op">(</span><span class="bu">std::</span>vector<span class="op">&lt;</span>Player<span class="op">&gt;&amp;</span> players<span class="op">,</span> <span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> name<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span>Player<span class="op">&amp;</span> player <span class="op">:</span> players<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>player<span class="op">.</span>name <span class="op">==</span> name<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="op">&amp;</span>player<span class="op">;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(</span>Player<span class="op">*</span> player <span class="op">=</span> find_player<span class="op">(</span>players<span class="op">,</span> name<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    player<span class="op">-&gt;</span>score <span class="op">+=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> player<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot; now has &quot;</span> <span class="op">&lt;&lt;</span> player<span class="op">-&gt;</span>score <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot; is not playing</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>Arif now has 100
 Sari is not playing</code></pre>
 <p><code>player-&gt;score</code> is short for
-<code>(*player).score</code>. In a condition, a pointer counts as
-<code>true</code> if it is not <code>nullptr</code>.</p>
+<code>(*player).score</code>. The brackets are needed in the long form,
+because <code>.</code> binds more strongly than <code>*</code>. In a
+condition, a pointer counts as <code>true</code> if it is not
+<code>nullptr</code>.</p>
+<p><code>find_player</code> returns the address of the element inside
+the vector, not of a copy. That is why the loop uses
+<code>Player&amp; player</code>. Changing <code>player-&gt;score</code>
+in <code>main</code> changes the element in <code>players</code>.</p>
+<p>A reference could not do this job. <code>find_player</code> would
+have to return something even when there is no such player. The usual
+ways out are a pointer that can be <code>nullptr</code>, as here, or a
+position, as Chapter 16's <code>find</code> returns an iterator that can
+be <code>end()</code>.</p>
+<h3 id="what-happens-without-the-check">What happens without the
+check</h3>
+<p>Leave out the <code>if</code> and look for a player who is not
+there:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>Player<span class="op">&gt;</span> players <span class="op">=</span> <span class="op">{{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">70</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="dv">95</span><span class="op">}};</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;looking for Sari&quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    Player<span class="op">*</span> player <span class="op">=</span> find_player<span class="op">(</span>players<span class="op">,</span> <span class="st">&quot;Sari&quot;</span><span class="op">);</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> player<span class="op">-&gt;</span>score <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span>  <span class="co">// no check for nullptr</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;done&quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span></code></pre></div>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o null-crash exercises/21/08-null-crash.cpp
+$ ./null-crash
+looking for Sari
+Segmentation fault (core dumped)</code></pre>
+<p>No warning, and no line <code>done</code>. The operating system
+stopped the program when it tried to read near address 0, which belongs
+to no one. <code>Segmentation fault</code> tells you that memory was
+used wrongly, but not where. Chapter 24 shows tools that name the line.
+The program uses <code>std::endl</code>, which flushes the output at
+once. With <code>"\n"</code>, the first line could still be waiting in a
+buffer when the program dies, and you would see nothing at all.</p>
+<h3 id="const-and-pointers">const and pointers</h3>
+<p>A pointer involves two things, the pointer and the value it points
+at. Either can be <code>const</code>, and the position of
+<code>const</code> says which:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Definition</th>
+<th>May change the value?</th>
+<th>May point elsewhere?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int* p</code></td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>const int* p</code></td>
+<td>no</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>int* const p</code></td>
+<td>yes</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>const int* const p</code></td>
+<td>no</td>
+<td>no</td>
+</tr>
+</tbody>
+</table></div>
+<p>Read it from right to left: <code>int* const p</code> is "p is a
+const pointer to int". The compiler enforces both:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">int</span><span class="op">*</span> view <span class="op">=</span> <span class="op">&amp;</span>score<span class="op">;</span>  <span class="co">// may not change the value</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>view <span class="op">=</span> <span class="op">&amp;</span>bonus<span class="op">;</span>             <span class="co">// fine: it may point elsewhere</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="op">*</span>view <span class="op">=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">*</span> <span class="at">const</span> fixed <span class="op">=</span> <span class="op">&amp;</span>score<span class="op">;</span> <span class="co">// may not point elsewhere</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="op">*</span>fixed <span class="op">=</span> <span class="dv">10</span><span class="op">;</span>               <span class="co">// fine: it may change the value</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>fixed <span class="op">=</span> <span class="op">&amp;</span>bonus<span class="op">;</span></span></code></pre></div>
+<pre><code>exercises/21/07-const-error.cpp: In function ‘int main()’:
+exercises/21/07-const-error.cpp:13:11: error: assignment of read-only location ‘* view’
+   13 |     *view = 10;
+      |     ~~~~~~^~~~
+exercises/21/07-const-error.cpp:17:11: error: assignment of read-only variable ‘fixed’
+   17 |     fixed = &amp;bonus;
+      |     ~~~~~~^~~~~~~~</code></pre>
+<p><code>const int*</code> is the common one. It is the pointer version
+of <code>const int&amp;</code>: a function can look at the value but not
+change it. The homework's <code>longest</code> returns such a
+pointer.</p>
 <h2 id="lifetime">Lifetime</h2>
 <p>Every object is created at one moment and destroyed at another. The
 time in between is its <strong>lifetime</strong>. For a normal variable,
 it ends at the closing brace of its block.</p>
 <p>A class can react to that. A <strong>destructor</strong>, written
 <code>~Name()</code>, runs when the object is destroyed:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Noisy <span class="op">{</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Noisy<span class="op">(</span><span class="bu">std::</span>string name<span class="op">)</span> <span class="op">:</span> <span class="va">name_</span><span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>name<span class="op">))</span> <span class="op">{</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;create &quot;</span> <span class="op">&lt;&lt;</span> <span class="va">name_</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Noisy<span class="op">()</span> <span class="op">{</span> <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;destroy &quot;</span> <span class="op">&lt;&lt;</span> <span class="va">name_</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">name_</span><span class="op">;</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>Noisy a<span class="op">(</span><span class="st">&quot;a&quot;</span><span class="op">);</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    Noisy b<span class="op">(</span><span class="st">&quot;b&quot;</span><span class="op">);</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    Noisy c<span class="op">(</span><span class="st">&quot;c&quot;</span><span class="op">);</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;end of the inner block</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;end of main</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Noisy <span class="op">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Noisy<span class="op">(</span><span class="bu">std::</span>string name<span class="op">)</span> <span class="op">:</span> <span class="va">name_</span><span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>name<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;create &quot;</span> <span class="op">&lt;&lt;</span> <span class="va">name_</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Noisy<span class="op">()</span> <span class="op">{</span> <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;destroy &quot;</span> <span class="op">&lt;&lt;</span> <span class="va">name_</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">name_</span><span class="op">;</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>Noisy a<span class="op">(</span><span class="st">&quot;a&quot;</span><span class="op">);</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    Noisy b<span class="op">(</span><span class="st">&quot;b&quot;</span><span class="op">);</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    Noisy c<span class="op">(</span><span class="st">&quot;c&quot;</span><span class="op">);</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;end of the inner block</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;end of main</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>create a
 create b
 create c
@@ -259,31 +457,209 @@ destroy a</code></pre>
 <code>a</code> at the end of <code>main</code>. Objects are destroyed in
 the opposite order of their creation. You never call the destructor
 yourself, and you cannot forget it. Chapter 23 builds on this.</p>
+<p>Why the opposite order? A later object may depend on an earlier one.
+<code>c</code> could hold a reference to <code>b</code>. If
+<code>b</code> went first, <code>c</code> would refer to something that
+is gone, for the last moment of its life. Destroying in reverse order
+means that whatever an object was built on is still there when the
+object goes.</p>
+<p>The same rule holds for every block, also for the body of a loop and
+of a function:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> visit<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    Noisy guest<span class="op">(</span><span class="st">&quot;guest&quot;</span><span class="op">);</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;in visit</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> round <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> round <span class="op">&lt;=</span> <span class="dv">2</span><span class="op">;</span> <span class="op">++</span>round<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>        Noisy step<span class="op">(</span><span class="st">&quot;step &quot;</span> <span class="op">+</span> <span class="bu">std::</span>to_string<span class="op">(</span>round<span class="op">));</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;round &quot;</span> <span class="op">&lt;&lt;</span> round <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    visit<span class="op">();</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>    visit<span class="op">();</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;end of main</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>create step 1
+round 1
+destroy step 1
+create step 2
+round 2
+destroy step 2
+create guest
+in visit
+destroy guest
+create guest
+in visit
+destroy guest
+end of main</code></pre>
+<p>Each round of the loop creates a new <code>step</code> and destroys
+it at the end of the round. Each call of <code>visit</code> creates a
+new <code>guest</code>. Nothing survives from one round or one call to
+the next. That is also why a local variable starts from its first value
+again on every call.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Kind of object</th>
+<th>Lifetime starts</th>
+<th>Lifetime ends</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>local variable</td>
+<td>at its definition</td>
+<td>at the closing brace of its block</td>
+</tr>
+<tr>
+<td>loop variable or loop body variable</td>
+<td>each round</td>
+<td>end of that round</td>
+</tr>
+<tr>
+<td>function parameter</td>
+<td>when the function is called</td>
+<td>when the function returns</td>
+</tr>
+<tr>
+<td>element of a vector</td>
+<td>when it is added</td>
+<td>when it is removed, or the vector ends</td>
+</tr>
+<tr>
+<td>temporary, such as <code>std::string("a") + "b"</code></td>
+<td>where it is made</td>
+<td>end of the full statement</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="dangling-pointers">Dangling pointers</h2>
 <p>A pointer does not keep an object alive. If the object is gone, the
 pointer still holds the old address:</p>
-<div class="sourceCode" id="cb9"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">*</span> pointer <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> number <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    pointer <span class="op">=</span> <span class="op">&amp;</span>number<span class="op">;</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="op">*</span>pointer<span class="op">;</span>   <span class="co">// undefined behaviour: number is gone</span></span></code></pre></div>
-<p>That is a <strong>dangling pointer</strong>. Two common ways to get
-one:</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">*</span> pointer <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> number <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    pointer <span class="op">=</span> <span class="op">&amp;</span>number<span class="op">;</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="op">*</span>pointer<span class="op">;</span>   <span class="co">// undefined behaviour: number is gone</span></span></code></pre></div>
+<p>That is a <strong>dangling pointer</strong>. The memory where
+<code>number</code> was is still there. It is simply free for other uses
+now. The next function call may put its own variables in the same place.
+So reading <code>*pointer</code> may give 5, or any other number, and
+writing through it may damage a variable that has nothing to do with it.
+That is what <strong>undefined behaviour</strong> means: the language
+makes no promise at all about what happens, and the result can change
+with the compiler, the options, or the day.</p>
+<p>Two common ways to get one:</p>
 <ul>
 <li>returning the address of a local variable</li>
 <li>keeping a pointer to an element of a vector, and then adding to the
 vector. When it runs out of room, it moves all its elements to a new
 place.</li>
 </ul>
+<p>The first one the compiler often catches:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">*</span> make_number<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> number <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">&amp;</span>number<span class="op">;</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>exercises/21/10-return-local.cpp: In function ‘int* make_number()’:
+exercises/21/10-return-local.cpp:11:12: warning: address of local variable ‘number’ returned [-Wreturn-local-addr]
+   11 |     return &amp;number;
+      |            ^~~~~~~</code></pre>
+<p><code>-Wall</code> turns this warning on. Treat it as an error. The
+compiler only sees simple cases like this one. If the address passes
+through another variable or another function first, there is no
+warning.</p>
+<p>The second one needs a closer look at how a vector stores its
+elements. They lie side by side in one piece of memory that the vector
+requests while the program runs. Chapter 22 calls that memory the heap.
+The vector asks for more room than it needs, its
+<strong>capacity</strong>. When <code>push_back</code> finds the room
+full, the vector gets a larger piece, copies or moves the elements over,
+and gives the old piece back. This program watches the address of the
+first element, <code>numbers.data()</code>:</p>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> numbers<span class="op">;</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="dt">int</span><span class="op">*</span> place <span class="op">=</span> numbers<span class="op">.</span>data<span class="op">();</span></span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> <span class="dv">20</span><span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    numbers<span class="op">.</span>push_back<span class="op">(</span>i<span class="op">);</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>numbers<span class="op">.</span>data<span class="op">()</span> <span class="op">!=</span> place<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;size &quot;</span> <span class="op">&lt;&lt;</span> numbers<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;, capacity &quot;</span></span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>                  <span class="op">&lt;&lt;</span> numbers<span class="op">.</span>capacity<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;: moved to a new place</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>        place <span class="op">=</span> numbers<span class="op">.</span>data<span class="op">();</span></span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>size 1, capacity 1: moved to a new place
+size 2, capacity 2: moved to a new place
+size 3, capacity 4: moved to a new place
+size 5, capacity 8: moved to a new place
+size 9, capacity 16: moved to a new place
+size 17, capacity 32: moved to a new place</code></pre>
+<p>In 20 calls to <code>push_back</code>, the capacity changed six
+times, and the elements moved five times: the first line is the first
+allocation, with nothing to move yet. The capacity doubles each time, so
+moves become rarer as the vector grows. With g++'s library the numbers
+are 1, 2, 4, 8 and so on. Other libraries use other steps. Any pointer,
+reference or iterator to an element is invalid after such a move, and
+you cannot see from the outside when it will happen.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Operation on a <code>std::vector</code></th>
+<th>Pointers to elements stay valid?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>reading, changing an element's value</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>push_back</code>, <code>insert</code> within the capacity</td>
+<td>yes, for elements before the change</td>
+</tr>
+<tr>
+<td><code>push_back</code>, <code>insert</code> beyond the capacity</td>
+<td>no, none</td>
+</tr>
+<tr>
+<td><code>erase</code></td>
+<td>only for elements before the erased one</td>
+</tr>
+<tr>
+<td><code>clear</code>, or the vector ends</td>
+<td>no, none</td>
+</tr>
+<tr>
+<td><code>reserve(n)</code> with a larger n</td>
+<td>no, none</td>
+</tr>
+</tbody>
+</table></div>
 <p>Rule: whoever uses a pointer must be sure that the object lives long
-enough. Chapter 24 shows tools that find mistakes of this kind.</p>
+enough. In practice that means three habits:</p>
+<ol type="1">
+<li>Keep pointers short-lived. Get the pointer, use it, and do not store
+it for later.</li>
+<li>Do not change a vector while you hold pointers into it.</li>
+<li>If an object must be found again later, remember its position or its
+name, not its address.</li>
+</ol>
+<p>Chapter 24 shows tools that find mistakes of this kind.</p>
 <div class="try-this">
-<p>In <a class="src-link" href="../exercises/21/01-pointer.cpp" target="_blank" rel="noopener"><code>exercises/21/01-pointer.cpp</code></a>, print
-<code>pointer</code> itself, without the <code>*</code>, before it
-becomes <code>nullptr</code>. That is the address. Run the program twice
-and compare.</p>
+<p>In <a class="src-link" href="../exercises/21/11-grow.cpp" target="_blank" rel="noopener"><code>exercises/21/11-grow.cpp</code></a>, add
+<code>numbers.reserve(20);</code> before the loop. Predict the output,
+then run it. How many lines are left, and why is there still one?</p>
+</div>
+<div class="note">
+<p>Older code uses C arrays, <code>int scores[3];</code>, and walks
+through them with pointer arithmetic, <code>*(scores + 1)</code>. You
+may meet that in other people's code. In this book a
+<code>std::vector</code> or <code>std::array</code> does the job, and
+indexes or ranges take the place of pointer arithmetic.</p>
 </div>
 <h2 id="homework">Homework</h2>
 <div class="homework">

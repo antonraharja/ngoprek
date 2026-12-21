@@ -128,6 +128,80 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 some other number. That depends on what the old piece of memory contains
 by then. It can work for weeks and fail on the day of the
 demonstration.</p>
+<h3 id="why-c-does-not-check">Why C++ does not check</h3>
+<p>Other languages check every access to a list and stop with a clear
+message. C++ does not, by design. A check costs a comparison on every
+access, and C++ is used where that matters: games, browsers, operating
+systems. So the language says: if a program reads outside a vector, uses
+a dangling pointer, or lets an <code>int</code> overflow, the result is
+<strong>undefined</strong>. The compiler may assume that it never
+happens, and it generates code that is fast for correct programs and
+does anything at all for wrong ones.</p>
+<p>"Anything at all" includes the right answer. That is the worst case,
+because the bug stays hidden. It may appear only with other input, on
+another computer, or after a change in a different part of the
+program.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Kind of bug</th>
+<th>Compiler warns?</th>
+<th>Visible when running?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>syntax or type error</td>
+<td>always, it stops</td>
+<td></td>
+</tr>
+<tr>
+<td>some dangling pointers, some unused values</td>
+<td>with <code>-Wall -Wextra</code></td>
+<td></td>
+</tr>
+<tr>
+<td>reading past the end, use after free</td>
+<td>rarely</td>
+<td>sometimes, by luck</td>
+</tr>
+<tr>
+<td>overflow of an <code>int</code></td>
+<td>rarely</td>
+<td>wrong numbers, maybe</td>
+</tr>
+<tr>
+<td>wrong logic</td>
+<td>no</td>
+<td>wrong output</td>
+</tr>
+</tbody>
+</table></div>
+<p>The tools in this chapter fill the empty places in that table.</p>
+<h2 id="let-the-compiler-help-first">Let the compiler help first</h2>
+<p>The cheapest tool is the one you already use:
+<code>-Wall -Wextra</code>. g++ knows some patterns of undefined
+behaviour and warns about them. The dangling pointer from Chapter 21,
+written out:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">*</span> pointer <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> number <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    pointer <span class="op">=</span> <span class="op">&amp;</span>number<span class="op">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="op">*</span>pointer <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span>  <span class="co">// number is gone</span></span></code></pre></div>
+<pre><code>exercises/24/06-dangling-scope.cpp: In function ‘int main()’:
+exercises/24/06-dangling-scope.cpp:15:30: warning: using dangling pointer ‘pointer’ to ‘number’ [-Wdangling-pointer=]
+   15 |     std::cout &lt;&lt; *pointer &lt;&lt; &quot;\n&quot;;  // number is gone
+      |                              ^~~~
+exercises/24/06-dangling-scope.cpp:12:13: note: ‘number’ declared here
+   12 |         int number = 5;</code></pre>
+<p><code>-Wdangling-pointer</code> is part of <code>-Wall</code>. It
+only sees simple cases, where everything happens inside one function. If
+the pointer passes through another function, or the object lives in a
+vector, as in <a class="src-link" href="../exercises/24/01-use-after-free.cpp" target="_blank" rel="noopener"><code>exercises/24/01-use-after-free.cpp</code></a>, the
+compiler stays silent. A warning is a gift. Fix every one before you
+look for anything else.</p>
 <h2 id="sanitizers">Sanitizers</h2>
 <p>g++ can build checks into the program. Add these options:</p>
 <pre><code>-g -fsanitize=address,undefined</code></pre>
@@ -141,8 +215,8 @@ rule violations.</li>
 <pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o moved exercises/24/01-use-after-free.cpp
 $ ./moved 2&gt;&amp;1 | head -5
 =================================================================
-==4711==ERROR: AddressSanitizer: heap-use-after-free on address 0x759041be0010 at pc 0x5
-READ of size 4 at 0x759041be0010 thread T0
+==4711==ERROR: AddressSanitizer: heap-use-after-free on address 0x75f2309e0010 at pc 0x5
+READ of size 4 at 0x75f2309e0010 thread T0
     #0 0x5581c0de in main exercises/24/01-use-after-free.cpp:13
     #1 0x5581c0de in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59</code></pre>
 <p>The report is long. Read it like a compiler error, from the top:</p>
@@ -155,9 +229,40 @@ happened. Look for the first one with <strong>your</strong> file. Here
 it is the line that prints <code>first</code>.</li>
 </ol>
 <p>Further down, the report also says where the memory was released:
-inside <code>push_back</code>.</p>
-<p>Programs with sanitizers run slower. Use them for all your
+inside <code>push_back</code>. It has three lists of functions, and each
+list has one line in your file. Filtered to those lines:</p>
+<pre><code>$ ./moved 2&gt;&amp;1 | grep -E &quot;^freed|^previously|in main &quot;
+    #0 0x5581c0de in main exercises/24/01-use-after-free.cpp:13
+freed by thread T0 here:
+    #9 0x5581c0de in main exercises/24/01-use-after-free.cpp:12
+previously allocated by thread T0 here:
+    #7 0x5581c0de in main exercises/24/01-use-after-free.cpp:10</code></pre>
+<p>That is the whole story of the bug in three lines. Line 10 created
+the vector and its memory. Line 12, the <code>push_back</code>, gave
+that memory back when it moved the elements. Line 13 read from it
+afterwards. Numbers such as <code>#9</code> count the library functions
+in between, which you can skip.</p>
+<h3 id="how-it-works">How it works</h3>
+<p>AddressSanitizer keeps a second, smaller map of memory, the
+<strong>shadow</strong> memory, with one entry for every 8 bytes. Each
+entry says whether those bytes may be used right now.
+<code>-fsanitize=address</code> makes the compiler add a look at the
+shadow before every read and write. Released memory is marked as
+forbidden and kept out of use for a while, so a late access lands on a
+forbidden place and is reported. Around every object it leaves a small
+forbidden gap, so a read one past the end is caught too.</p>
+<p>That bookkeeping costs. Programs with sanitizers run slower, often
+about twice as slow, and use more memory. Use them for all your
 development, and leave them out of the version you give to others.</p>
+<p>The sanitizer also catches the dangling pointer from the previous
+section, at run time, without relying on a warning:</p>
+<pre><code>$ g++ -std=c++20 -g -fsanitize=address,undefined -o dangling exercises/24/06-dangling-scope.cpp
+$ ./dangling 2&gt;&amp;1 | grep -E &quot;ERROR|&#39;number&#39;&quot;
+==4711==ERROR: AddressSanitizer: stack-use-after-scope on address 0x6c6d236f0020 at pc 0
+    [32, 36) &#39;number&#39; (line 12) &lt;== Memory access at offset 32 is inside this variable</code></pre>
+<p><code>stack-use-after-scope</code> is the stack version of the
+problem: a local variable whose block has ended. The second line names
+the variable and the line where it was defined.</p>
 <h2 id="more-examples">More examples</h2>
 <p><a class="src-link" href="../exercises/24/02-overflow.cpp" target="_blank" rel="noopener"><code>exercises/24/02-overflow.cpp</code></a> multiplies 1 to 13:</p>
 <pre><code>$ g++ -std=c++20 -g -fsanitize=address,undefined -o overflow exercises/24/02-overflow.cpp
@@ -166,6 +271,12 @@ exercises/24/02-overflow.cpp:11:17: runtime error: signed integer overflow: 4790
 1932053504</code></pre>
 <p>Without the sanitizer you would only see the last line, and perhaps
 believe it.</p>
+<p>13! is 6,227,020,800. An <code>int</code> holds at most
+2,147,483,647, so the result does not fit. The machine keeps only the
+lowest 32 bits of the product, which happen to make 1932053504. For
+signed types such as <code>int</code>, overflow is undefined behaviour.
+The fix is a larger type: <code>long long</code> holds up to about 9.2 ×
+10^18, enough for 20!.</p>
 <p><a class="src-link" href="../exercises/24/03-out-of-bounds.cpp" target="_blank" rel="noopener"><code>exercises/24/03-out-of-bounds.cpp</code></a> adds up three scores,
 but its loop uses <code>&lt;=</code> and reads a fourth. What you see
 depends on the compiler:</p>
@@ -179,7 +290,36 @@ something. With the sanitizers it stops with
 <code>heap-buffer-overflow</code>.</li>
 </ul>
 <p>Do not rely on the first. Professional programs are compiled with
-optimisation, and then that check is not there.</p>
+optimisation, and then that check is not there. With <code>-O2</code>,
+the optimisation level used for releases, the program prints a sum:</p>
+<pre><code>$ g++ -std=c++20 -O2 -o fast exercises/24/03-out-of-bounds.cpp
+$ ./fast
+60</code></pre>
+<p>The output looks right, and the program is still wrong. It read
+memory after the third score, which is not part of the vector, and added
+whatever it found there. Another program, another compiler or another
+run may find something else.</p>
+<p>You can switch the library check on yourself, in every g++ version
+this book supports and at every optimisation level, with
+<code>-D_GLIBCXX_ASSERTIONS</code>. That is the check g++ 15 turns on by
+itself for unoptimised builds.</p>
+<p>There is also a way that checks in every build, on every compiler:
+<code>at</code> in place of <code>[]</code>.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="bu">std::</span>size_t i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;=</span> scores<span class="op">.</span>size<span class="op">();</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    sum <span class="op">+=</span> scores<span class="op">.</span>at<span class="op">(</span>i<span class="op">);</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o at exercises/24/07-at.cpp
+$ ./at
+terminate called after throwing an instance of &#39;std::out_of_range&#39;
+  what():  vector::_M_range_check: __n (which is 3) &gt;= this-&gt;size() (which is 3)
+Aborted (core dumped)</code></pre>
+<p><code>at</code> throws an exception, which Chapter 27 explains.
+Nobody catches it here, so the program stops. The message is clearer
+than a crash: position 3 was asked for, and the size is 3. Use
+<code>at</code> where a wrong position is possible and the cost of a
+check does not matter, and <code>[]</code> in loops that cannot go
+wrong, such as a range-based <code>for</code>.</p>
 <h2 id="looking-inside-with-gdb">Looking inside with gdb</h2>
 <p>Sanitizers find broken rules. They do not find wrong logic.
 <a class="src-link" href="../exercises/24/04-debug-me.cpp" target="_blank" rel="noopener"><code>exercises/24/04-debug-me.cpp</code></a> should print the highest
@@ -212,7 +352,7 @@ $3 = 0
 (gdb) quit
 A debugging session is active.
 
-	Inferior 1 [process 36195] will be killed.
+	Inferior 1 [process 108816] will be killed.
 
 Quit anyway? (y or n) y</code></pre>
 <p>gdb shows the line that will run <strong>next</strong>. At the first
@@ -273,21 +413,139 @@ line</td>
 </tr>
 </tbody>
 </table></div>
+<p>Pressing Enter on an empty line repeats the last command, which saves
+typing <code>next</code> again and again. <code>-g</code> is what makes
+all of this work: it stores the names of variables and the line numbers
+in the program. A program compiled without <code>-g</code> can still be
+run in gdb, but you see only addresses.</p>
+<h3 id="when-a-program-crashes">When a program crashes</h3>
 <p>When a program crashes, run it in gdb and type <code>bt</code>. You
-see the line of the crash at once. VS Code can do the same with its own
-buttons, through the C/C++ extension.</p>
+see the line of the crash at once.
+<a class="src-link" href="../exercises/24/08-crash.cpp" target="_blank" rel="noopener"><code>exercises/24/08-crash.cpp</code></a> prints the scores of two players,
+and the second one is not in the list:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_score<span class="op">(</span><span class="at">const</span> Player<span class="op">*</span> player<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> player<span class="op">-&gt;</span>score <span class="op">&lt;&lt;</span> <span class="st">&quot; points for &quot;</span> <span class="op">&lt;&lt;</span> player<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>Player<span class="op">&gt;</span> players <span class="op">=</span> <span class="op">{{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">70</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="dv">95</span><span class="op">}};</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    print_score<span class="op">(</span>find_player<span class="op">(</span>players<span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">));</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    print_score<span class="op">(</span>find_player<span class="op">(</span>players<span class="op">,</span> <span class="st">&quot;Sari&quot;</span><span class="op">));</span></span></code></pre></div>
+<pre><code>Reading symbols from ./crash...
+(gdb) run
+Starting program: /home/budi/cpp-work/crash
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library &quot;/usr/lib/x86_64-linux-gnu/libthread_db.so.1&quot;.
+95 points for Arif
+
+Program received signal SIGSEGV, Segmentation fault.
+0x0000555555556402 in print_score (player=0x0) at exercises/24/08-crash.cpp:25
+25	    std::cout &lt;&lt; player-&gt;score &lt;&lt; &quot; points for &quot; &lt;&lt; player-&gt;name &lt;&lt; std::endl;
+(gdb) bt
+#0  0x0000555555556402 in print_score (player=0x0)
+    at exercises/24/08-crash.cpp:25
+#1  0x0000555555556679 in main () at exercises/24/08-crash.cpp:31
+(gdb) quit
+A debugging session is active.
+
+	Inferior 1 [process 108875] will be killed.
+
+Quit anyway? (y or n) y</code></pre>
+<p><code>run</code> starts the program. It prints the first line, then
+gdb stops it at the <code>SIGSEGV</code>, the signal that the system
+sends for a bad memory access. gdb shows the line and the function, with
+its parameters: <code>player=0x0</code> is <code>nullptr</code>.
+<code>bt</code> then lists the calls that led there, innermost first.
+<code>#1</code> says that <code>main</code> called
+<code>print_score</code> on line 31, the call for Sari. The bug is in
+<code>main</code>, which did not check the result of
+<code>find_player</code>.</p>
+<p>VS Code can do the same with its own buttons, through the C/C++
+extension. It runs gdb in the background and shows the variables in a
+panel.</p>
+<h2 id="printing-values">Printing values</h2>
+<p>The oldest method still works. Print the values you want to see, and
+compare them with what you expect. Write such lines to
+<code>std::cerr</code>, the error stream. It is not buffered, so a line
+appears even if the program crashes right after it, and you can separate
+it from the normal output:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> highest<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> best <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> <span class="st">&quot;value &quot;</span> <span class="op">&lt;&lt;</span> value <span class="op">&lt;&lt;</span> <span class="st">&quot;, best &quot;</span> <span class="op">&lt;&lt;</span> best <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>value <span class="op">&gt;</span> best<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>            best <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> best<span class="op">;</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o print-debug exercises/24/09-print-debug.cpp
+$ ./print-debug
+value -5, best 0
+value -2, best 0
+value -9, best 0
+0
+$ ./print-debug 2&gt;/dev/null
+0</code></pre>
+<p>The three debug lines show at once that <code>best</code> never
+changes. With <code>2&gt;/dev/null</code>, the shell throws the error
+stream away and only the normal output remains. Remove the debug lines
+when the bug is fixed.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>Good for</th>
+<th>Weak point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>warnings, <code>-Wall -Wextra</code></td>
+<td>simple patterns, before running</td>
+<td>sees one function at a time</td>
+</tr>
+<tr>
+<td>sanitizers</td>
+<td>memory errors, overflow, leaks</td>
+<td>only on the paths that run</td>
+</tr>
+<tr>
+<td><code>at</code>, <code>-D_GLIBCXX_ASSERTIONS</code></td>
+<td>positions outside a container</td>
+<td>only library containers</td>
+</tr>
+<tr>
+<td>gdb</td>
+<td>crashes, following the logic step by step</td>
+<td>needs <code>-g</code>, takes practice</td>
+</tr>
+<tr>
+<td>printing to <code>std::cerr</code></td>
+<td>a quick look at a few values</td>
+<td>must be removed afterwards</td>
+</tr>
+<tr>
+<td><code>assert</code></td>
+<td>stating what must be true</td>
+<td>removed in release builds</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="assert">assert</h2>
 <p>An <strong>assertion</strong> states what must be true at this
 point:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> average<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="ot">assert</span><span class="op">(!</span>values<span class="op">.</span>empty<span class="op">());</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        sum <span class="op">+=</span> value<span class="op">;</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> sum <span class="op">/</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span>values<span class="op">.</span>size<span class="op">());</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> average<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="ot">assert</span><span class="op">(!</span>values<span class="op">.</span>empty<span class="op">());</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>        sum <span class="op">+=</span> value<span class="op">;</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> sum <span class="op">/</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span>values<span class="op">.</span>size<span class="op">());</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>5
 assert: exercises/24/05-assert.cpp:11: double average(const std::vector&lt;int&gt;&amp;): Assertion `!values.empty()&#39; failed.
 Aborted (core dumped)</code></pre>
@@ -295,20 +553,45 @@ Aborted (core dumped)</code></pre>
 <code>assert</code>, from <code>&lt;cassert&gt;</code>, for mistakes of
 the programmer. For mistakes of the user, such as wrong input, give a
 message instead.</p>
+<p>An assertion is also documentation.
+<code>assert(!values.empty())</code> tells the next reader that
+<code>average</code> must never be called with an empty vector. That is
+the job of whoever calls it.</p>
+<p>Release builds usually define <code>NDEBUG</code>, and then every
+<code>assert</code> is removed from the program:</p>
+<pre><code>$ g++ -std=c++20 -DNDEBUG -o assert-off exercises/24/05-assert.cpp
+$ ./assert-off
+5
+-nan</code></pre>
+<p>Without the check, the empty average is 0.0 / 0.0, which is "not a
+number", printed as <code>-nan</code>. So never put work that must
+happen inside an <code>assert</code>. <code>assert(load(file))</code>
+loads nothing in a release build.</p>
 <h2 id="a-method">A method</h2>
 <ol type="1">
-<li><strong>Repeat it.</strong> Find an input that always shows the
-bug.</li>
+<li><strong>Repeat it.</strong> Find an input that always shows the bug.
+A bug you can produce on demand is half solved.</li>
 <li><strong>Make it small.</strong> Remove everything that is not
-needed.</li>
+needed. Each piece you remove that does not change the bug is one less
+place to look.</li>
 <li><strong>Look, do not guess.</strong> Use a sanitizer, the debugger,
-or print the values.</li>
-<li><strong>Explain it</strong> before you change anything.</li>
-<li><strong>Fix it, then test the same input again.</strong></li>
+or print the values. Changing code at random until it works usually
+hides the bug instead of fixing it.</li>
+<li><strong>Explain it</strong> before you change anything. If you
+cannot say why the program does what it does, you do not know yet
+whether your change fixes it.</li>
+<li><strong>Fix it, then test the same input again.</strong> Then test
+the inputs that worked before, to see that the fix broke nothing.</li>
 </ol>
 <div class="try-this">
 <p>Fix <a class="src-link" href="../exercises/24/04-debug-me.cpp" target="_blank" rel="noopener"><code>exercises/24/04-debug-me.cpp</code></a>, and run it in gdb
 again to see <code>best</code> change.</p>
+</div>
+<div class="try-this">
+<p>Compile <a class="src-link" href="../exercises/24/02-overflow.cpp" target="_blank" rel="noopener"><code>exercises/24/02-overflow.cpp</code></a> with
+<code>long long product</code> and the sanitizers. Then change the loop
+to go to 21 and run it again. How far does <code>long long</code>
+go?</p>
 </div>
 <h2 id="homework">Homework</h2>
 <div class="homework">

@@ -164,10 +164,40 @@ berikutnya</td>
 </tr>
 </tbody>
 </table></div>
+<p>Ketiga baris <code>set</code> itu satu kesatuan.
+<code>CMAKE_CXX_STANDARD 20</code> meminta C++20.
+<code>CMAKE_CXX_STANDARD_REQUIRED ON</code> membuat CMake berhenti
+dengan error kalau compiler-nya tidak mendukung C++20, alih-alih
+diam-diam memakai standar yang lebih lama.
+<code>CMAKE_CXX_EXTENSIONS OFF</code> meminta C++ standar tanpa tambahan
+khusus g++, jadi CMake memberikan <code>-std=c++20</code> dan bukan
+<code>-std=gnu++20</code>.</p>
+<p><code>target_compile_options(hello PRIVATE ...)</code> memberikan
+opsinya ke target <code>hello</code>. <strong>Target</strong> adalah
+sesuatu yang di-build oleh CMake: sebuah program, atau, nanti di bab
+ini, sebuah library. <code>PRIVATE</code> berarti: hanya untuk mem-build
+target ini.</p>
+<p><code>VERSION 3.22</code> adalah batas minimum, bukan versi yang
+harus kamu miliki. Ubuntu 24.04 memasang CMake 3.28, dan versi yang
+lebih baru juga bisa dipakai. Jalankan <code>cmake --version</code>
+untuk melihat versimu.</p>
 <p>Setelah itu ada dua perintah:</p>
 <pre><code>$ cd exercises/29/hello-cmake
 $ cmake -S . -B build
+-- The CXX compiler identification is GNU 15.2.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Configuring done (0.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/budi/cpp-work/exercises/29/hello-cmake/build
 $ cmake --build build
+[ 33%] Building CXX object CMakeFiles/hello.dir/main.cpp.o
+[ 66%] Building CXX object CMakeFiles/hello.dir/greeting.cpp.o
+[100%] Linking CXX executable hello
+[100%] Built target hello
 $ ./build/hello
 Hello, CMake</code></pre>
 <ol type="1">
@@ -181,6 +211,101 @@ me-link.</li>
 <p>Semua file yang dihasilkan masuk ke <code>build/</code>. Kamu boleh
 menghapus folder itu kapan saja. Kalau kamu memakai Git, jangan masukkan
 folder itu.</p>
+<p>Perintah pertama adalah yang lambat. CMake mencari compiler C++,
+menguji apa saja yang bisa dilakukannya, dan menulis instruksi build ke
+dalam <code>build/</code>. Baris-baris yang diawali <code>--</code>
+melaporkan langkah-langkah itu. Isi persisnya bergantung pada versi
+CMake dan versi compiler-nya.</p>
+<h3 id="hanya-yang-berubah">Hanya yang berubah</h3>
+<p>Bab 20 menunjukkan dua langkah di balik setiap build: setiap file
+<code>.cpp</code> di-compile menjadi object file, dan linker
+menggabungkan object file itu menjadi program. CMake menyimpan object
+file di <code>build/</code>, jadi ia bisa melewati file yang tidak
+berubah. <code>touch</code> menandai sebuah file sebagai berubah tanpa
+mengubah isinya:</p>
+<pre><code>$ touch greeting.cpp
+$ cmake --build build
+[ 33%] Building CXX object CMakeFiles/hello.dir/greeting.cpp.o
+[ 66%] Linking CXX executable hello
+[100%] Built target hello
+$ cmake --build build
+[100%] Built target hello
+$ touch greeting.h
+$ cmake --build build
+[ 33%] Building CXX object CMakeFiles/hello.dir/greeting.cpp.o
+[ 66%] Building CXX object CMakeFiles/hello.dir/main.cpp.o
+[100%] Linking CXX executable hello
+[100%] Built target hello</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Yang berubah</th>
+<th>Di-compile ulang</th>
+<th>Di-link ulang</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>greeting.cpp</code></td>
+<td><code>greeting.cpp</code></td>
+<td>ya</td>
+</tr>
+<tr>
+<td>tidak ada</td>
+<td>tidak ada</td>
+<td>tidak</td>
+</tr>
+<tr>
+<td><code>greeting.h</code></td>
+<td><code>main.cpp</code> dan <code>greeting.cpp</code>, yang sama-sama
+meng-include-nya</td>
+<td>ya</td>
+</tr>
+</tbody>
+</table></div>
+<p>CMake mengingat header mana saja yang di-include oleh setiap file
+<code>.cpp</code>. Perubahan di sebuah header membuat setiap file yang
+meng-include-nya di-compile ulang, dan itu satu alasan lagi untuk
+menjaga header tetap kecil. Makin banyak source file sebuah program,
+makin banyak waktu yang dihemat: perubahan di satu file
+<code>.cpp</code> selalu hanya memakan satu compile dan satu link,
+seberapa pun besar programnya.</p>
+<h3 id="apa-yang-dijalankan-cmake">Apa yang dijalankan CMake</h3>
+<p><code>cmake --build build</code> tidak meng-compile apa pun sendiri.
+Ia menjalankan <code>make</code>, yang menjalankan compiler.
+<code>--verbose</code> menampilkan perintah-perintahnya. Di sini hanya
+dua baris dengan compiler yang ditampilkan:</p>
+<pre><code>$ cmake --build build --verbose
+/usr/bin/c++   -std=c++20 -Wall -Wextra -pedantic -MD -MT CMakeFiles/hello.dir/greeting.cpp.o -MF CMakeFiles/hello.dir/greeting.cpp.o.d -o CMakeFiles/hello.dir/greeting.cpp.o -c /home/budi/cpp-work/exercises/29/hello-cmake/greeting.cpp
+/usr/bin/c++ -Wl,--dependency-file=CMakeFiles/hello.dir/link.d CMakeFiles/hello.dir/main.cpp.o CMakeFiles/hello.dir/greeting.cpp.o -o hello
+$ ls build
+CMakeCache.txt
+CMakeFiles
+Makefile
+cmake_install.cmake
+hello
+$ cd ../../..</code></pre>
+<p>Baris pertama meng-compile <code>greeting.cpp</code> menjadi
+<code>greeting.cpp.o</code>, dengan <code>-std=c++20</code> dan warning
+dari <code>CMakeLists.txt</code>. <code>-c</code> berarti "hanya
+compile, jangan link", seperti di Bab 20. Baris kedua me-link kedua
+object file menjadi <code>hello</code>. <code>/usr/bin/c++</code> adalah
+nama lain untuk <code>g++</code> di Ubuntu. Ini perintah-perintah yang
+dulu kamu ketik sendiri.</p>
+<p>Di dalam <code>build/</code>, <code>Makefile</code> adalah file yang
+ditulis CMake untuk <code>make</code>, dan <code>CMakeCache.txt</code>
+menyimpan jawaban dari langkah pertama. Program <code>hello</code> juga
+ada di sana, karena itulah ia dijalankan sebagai
+<code>./build/hello</code>.</p>
+<div class="note">
+<p>CMake juga bisa mem-build versi yang dioptimalkan.
+<code>cmake -S . -B release -DCMAKE_BUILD_TYPE=Release</code> menyiapkan
+folder kedua, <code>release</code>, yang build-nya menambahkan
+<code>-O3 -DNDEBUG</code>: kode yang lebih cepat, dan
+<code>assert</code> dari Bab 24 dimatikan. Folder <code>build</code>
+tetap memakai pengaturannya sendiri, jadi keduanya bisa ada
+berdampingan.</p>
+</div>
 <h2 id="testing">Testing</h2>
 <p>Kamu menguji program dengan menjalankannya dan melihat output-nya.
 Setiap kali ada perubahan, semuanya harus diuji lagi. Tidak ada yang
@@ -188,62 +313,120 @@ melakukannya. <strong>Test</strong> adalah program yang melihatnya
 untukmu.</p>
 <p>Contoh di <a class="src-link" href="../exercises/29/tested/" target="_blank" rel="noopener"><code>exercises/29/tested/</code></a> punya fungsi
 <code>split</code>:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma once</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string_view&gt;</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;vector&gt;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">// Splits a text at each separator. &quot;a,,b&quot; has an empty part.</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> split<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">,</span> <span class="dt">char</span> separator<span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma once</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string_view&gt;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;vector&gt;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">// Splits a text at each separator. &quot;a,,b&quot; has an empty part.</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> split<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">,</span> <span class="dt">char</span> separator<span class="op">);</span></span></code></pre></div>
 <p>Test-nya memanggil fungsi itu dengan input yang sudah diketahui dan
 membandingkan hasilnya dengan jawaban yang kamu cari sendiri:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;vector&gt;</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">using</span> Parts <span class="op">=</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;;</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>split<span class="op">(</span><span class="st">&quot;a,b,c&quot;</span><span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">)</span> <span class="op">==</span> Parts<span class="op">{</span><span class="st">&quot;a&quot;</span><span class="op">,</span> <span class="st">&quot;b&quot;</span><span class="op">,</span> <span class="st">&quot;c&quot;</span><span class="op">});</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>split<span class="op">(</span><span class="st">&quot;one&quot;</span><span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">)</span> <span class="op">==</span> Parts<span class="op">{</span><span class="st">&quot;one&quot;</span><span class="op">});</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>split<span class="op">(</span><span class="st">&quot;a,,b&quot;</span><span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">)</span> <span class="op">==</span> Parts<span class="op">{</span><span class="st">&quot;a&quot;</span><span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">,</span> <span class="st">&quot;b&quot;</span><span class="op">});</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>split<span class="op">(</span><span class="st">&quot;&quot;</span><span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">)</span> <span class="op">==</span> Parts<span class="op">{</span><span class="st">&quot;&quot;</span><span class="op">});</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>split<span class="op">(</span><span class="st">&quot;a,&quot;</span><span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">)</span> <span class="op">==</span> Parts<span class="op">{</span><span class="st">&quot;a&quot;</span><span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">});</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> failures <span class="op">==</span> <span class="dv">0</span> <span class="op">?</span> <span class="dv">0</span> <span class="op">:</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;vector&gt;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="kw">using</span> Parts <span class="op">=</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>split<span class="op">(</span><span class="st">&quot;a,b,c&quot;</span><span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">)</span> <span class="op">==</span> Parts<span class="op">{</span><span class="st">&quot;a&quot;</span><span class="op">,</span> <span class="st">&quot;b&quot;</span><span class="op">,</span> <span class="st">&quot;c&quot;</span><span class="op">});</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>split<span class="op">(</span><span class="st">&quot;one&quot;</span><span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">)</span> <span class="op">==</span> Parts<span class="op">{</span><span class="st">&quot;one&quot;</span><span class="op">});</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>split<span class="op">(</span><span class="st">&quot;a,,b&quot;</span><span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">)</span> <span class="op">==</span> Parts<span class="op">{</span><span class="st">&quot;a&quot;</span><span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">,</span> <span class="st">&quot;b&quot;</span><span class="op">});</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>split<span class="op">(</span><span class="st">&quot;&quot;</span><span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">)</span> <span class="op">==</span> Parts<span class="op">{</span><span class="st">&quot;&quot;</span><span class="op">});</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>split<span class="op">(</span><span class="st">&quot;a,&quot;</span><span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">)</span> <span class="op">==</span> Parts<span class="op">{</span><span class="st">&quot;a&quot;</span><span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">});</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> failures <span class="op">==</span> <span class="dv">0</span> <span class="op">?</span> <span class="dv">0</span> <span class="op">:</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Setiap baris <code>check</code> punya bentuk yang sama: panggil
+fungsinya dengan input yang kamu pilih, lalu bandingkan dengan
+<code>==</code> terhadap hasil yang kamu tahu benar.
+<code>Parts{"a", "b", "c"}</code> membuat vector yang diharapkan di
+tempat itu juga. Dua vector sama kalau panjangnya sama dan elemennya
+sama dengan urutan yang sama.</p>
 <p><code>check</code> berasal dari header kecil:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;source_location&gt;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="dt">int</span> failures <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="dt">void</span> check<span class="op">(</span><span class="dt">bool</span> condition<span class="op">,</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>                  <span class="bu">std::</span>source_location where <span class="op">=</span> <span class="bu">std::</span>source_location::current<span class="op">())</span> <span class="op">{</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>condition<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>failures<span class="op">;</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> where<span class="op">.</span>file_name<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;:&quot;</span> <span class="op">&lt;&lt;</span> where<span class="op">.</span>line<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;: check failed</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;source_location&gt;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="dt">int</span> failures <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="dt">void</span> check<span class="op">(</span><span class="dt">bool</span> condition<span class="op">,</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>                  <span class="bu">std::</span>source_location where <span class="op">=</span> <span class="bu">std::</span>source_location::current<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>condition<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>failures<span class="op">;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> where<span class="op">.</span>file_name<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;:&quot;</span> <span class="op">&lt;&lt;</span> where<span class="op">.</span>line<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;: check failed</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Kalau kondisinya salah, <code>check</code> menghitung satu kegagalan
 dan mencetak lokasinya. <code>std::source_location</code> dari C++20
 memberikan file dan baris tempat pemanggilan. <code>inline</code>
 membuat kode ini boleh berada di header, meskipun ada aturan di Bab
 20.</p>
+<p>Bagaimana <code>check</code> tahu baris pemanggilannya, dan bukan
+barisnya sendiri? Triknya ada di argumen default. Argumen default diisi
+di tempat panggilan, jadi <code>std::source_location::current()</code>
+dievaluasi di <code>text_test.cpp</code>, di baris setiap
+<code>check</code>. Di dalam <code>check</code>,
+<code>where.line()</code> lalu memberikan baris itu. Karena itulah
+kegagalan menunjuk ke pemeriksaan yang gagal, yaitu baris yang ingin
+kamu lihat.</p>
+<p><code>failures</code> adalah variabel global, juga
+<code>inline</code>, supaya ia hanya ada sekali meskipun beberapa file
+test meng-include <code>check.h</code>. Ia menghitung, dan tidak
+berhenti di kegagalan pertama. Dengan begitu satu kali jalan mendaftar
+semua yang rusak.</p>
 <p>Exit status program test memberi tahu apakah semuanya berjalan baik.
 CMake membawa tool bernama <strong>CTest</strong> yang memeriksanya:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>add_library<span class="op">(</span>text text<span class="op">.</span>cpp<span class="op">)</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>enable_testing<span class="op">()</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>add_executable<span class="op">(</span>text_test text_test<span class="op">.</span>cpp<span class="op">)</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>target_link_libraries<span class="op">(</span>text_test PRIVATE text<span class="op">)</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>add_test<span class="op">(</span>NAME text COMMAND text_test<span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>add_library<span class="op">(</span>text text<span class="op">.</span>cpp<span class="op">)</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>enable_testing<span class="op">()</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>add_executable<span class="op">(</span>text_test text_test<span class="op">.</span>cpp<span class="op">)</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>target_link_libraries<span class="op">(</span>text_test PRIVATE text<span class="op">)</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>add_test<span class="op">(</span>NAME text COMMAND text_test<span class="op">)</span></span></code></pre></div>
 <p><code>add_library</code> mengumpulkan kode yang dipakai bersama oleh
 program dan test. <code>target_link_libraries</code> menambahkannya ke
 test.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Perintah</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add_library(text text.cpp)</code></td>
+<td>compile <code>text.cpp</code> sekali, menjadi library bernama
+<code>text</code></td>
+</tr>
+<tr>
+<td><code>enable_testing()</code></td>
+<td>proyek ini punya test</td>
+</tr>
+<tr>
+<td><code>add_executable(text_test text_test.cpp)</code></td>
+<td>test-nya adalah program tersendiri, dengan <code>main</code>-nya
+sendiri</td>
+</tr>
+<tr>
+<td><code>target_link_libraries(text_test PRIVATE text)</code></td>
+<td>link library itu ke test</td>
+</tr>
+<tr>
+<td><code>add_test(NAME text COMMAND text_test)</code></td>
+<td>CTest menjalankan <code>text_test</code> dan menamai test-nya
+<code>text</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Program dan test-nya sama-sama membutuhkan <code>split</code>, tetapi
+masing-masing butuh <code>main</code>-nya sendiri. Library-nya menyimpan
+semuanya kecuali <code>main</code>, dan hanya di-compile sekali. Program
+sungguhan akan mendapat <code>add_executable</code> kedua dengan
+<code>main.cpp</code>-nya sendiri, yang di-link ke library yang sama.
+Proyek akhir di-build persis seperti itu.</p>
 <pre><code>$ cmake -S . -B build
 $ cmake --build build
 $ ctest --test-dir build --output-on-failure
@@ -256,6 +439,11 @@ Test project /home/budi/cpp-work/exercises/29/tested/build
 Total Test time (real) =   0.00 sec</code></pre>
 <p>(Output kedua perintah <code>cmake</code> tidak ditampilkan di
 sini.)</p>
+<p><code>--test-dir build</code> memberi tahu CTest di mana build-nya.
+<code>--output-on-failure</code> menampilkan apa yang dicetak test yang
+gagal, dan di situlah pesan dari <code>check</code> muncul. Test yang
+lulus tidak mencetak apa-apa, dan CTest hanya melaporkan
+<code>Passed</code>.</p>
 <h2 id="apa-yang-diuji">Apa yang diuji</h2>
 <ul>
 <li>Kasus <strong>normal</strong>.</li>
@@ -269,9 +457,75 @@ ketahuan.</li>
 </ul>
 <p>Lihat test untuk <code>split</code>. Empat dari lima test-nya menguji
 batas.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pemeriksaan</th>
+<th>Jenis</th>
+<th>Apa yang bisa salah</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"a,b,c"</code></td>
+<td>normal</td>
+<td>loop dasarnya</td>
+</tr>
+<tr>
+<td><code>"one"</code></td>
+<td>batas: tanpa pemisah</td>
+<td>loop-nya tetap harus mengembalikan satu bagian</td>
+</tr>
+<tr>
+<td><code>"a,,b"</code></td>
+<td>batas: dua pemisah berturut-turut</td>
+<td>bagian kosong di tengah bisa hilang</td>
+</tr>
+<tr>
+<td><code>""</code></td>
+<td>batas: teks kosong</td>
+<td>hasilnya harus satu bagian kosong, bukan tidak ada</td>
+</tr>
+<tr>
+<td><code>"a,"</code></td>
+<td>batas: pemisah di akhir</td>
+<td>bagian terakhir yang kosong bisa hilang</td>
+</tr>
+</tbody>
+</table></div>
+<p>Header-nya menjanjikan bahwa <code>"a,,b"</code> punya bagian kosong.
+Test-nya mengubah janji itu menjadi sesuatu yang diperiksa komputer. Bug
+tinggal di batas-batas, karena kasus normal adalah yang kamu pikirkan
+saat menulis kodenya.</p>
 <p>Fungsi yang mengembalikan hasil mudah diuji. Fungsi yang membaca dan
 mencetak tidak. Itulah alasan praktis untuk memisahkan keduanya, seperti
 yang kamu lakukan sejak Bab 12.</p>
+<h3 id="membandingkan-double">Membandingkan double</h3>
+<p><code>==</code> tidak masalah untuk bilangan bulat dan string. Untuk
+<code>double</code>, itu jebakan, karena kebanyakan pecahan desimal
+tidak bisa disimpan dengan tepat.
+<a class="src-link" href="../exercises/29/01-float-compare.cpp" target="_blank" rel="noopener"><code>exercises/29/01-float-compare.cpp</code></a>:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> close_to<span class="op">(</span><span class="dt">double</span> a<span class="op">,</span> <span class="dt">double</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">std::</span>abs<span class="op">(</span>a <span class="op">-</span> b<span class="op">)</span> <span class="op">&lt;</span> <span class="fl">1e-9</span><span class="op">;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> sum <span class="op">=</span> <span class="fl">0.1</span> <span class="op">+</span> <span class="fl">0.2</span><span class="op">;</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha<span class="op">;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;0.1 + 0.2 == 0.3:         &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>sum <span class="op">==</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;close_to(0.1 + 0.2, 0.3): &quot;</span> <span class="op">&lt;&lt;</span> close_to<span class="op">(</span>sum<span class="op">,</span> <span class="fl">0.3</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout<span class="op">.</span>precision<span class="op">(</span><span class="dv">17</span><span class="op">);</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;0.1 + 0.2 is &quot;</span> <span class="op">&lt;&lt;</span> sum <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>0.1 + 0.2 == 0.3:         false
+close_to(0.1 + 0.2, 0.3): true
+0.1 + 0.2 is 0.30000000000000004</code></pre>
+<p><code>double</code> menyimpan angka dalam basis 2, dan 0.1 dalam
+basis 2 punya digit yang tidak ada habisnya, seperti 1/3 dalam basis 10.
+Jumlahnya meleset sedikit sekali. Uji hasil perhitungan dengan
+toleransi, seperti yang dilakukan <code>close_to</code>. Nilai seperti
+2.5, yang tepat dalam basis 2, boleh dibandingkan dengan
+<code>==</code>, seperti yang dilakukan di PR.</p>
 <div class="note">
 <p>Proyek yang lebih besar memakai library testing seperti GoogleTest
 atau Catch2. Fiturnya lebih banyak, tetapi idenya sama dengan yang
@@ -282,11 +536,113 @@ ditunjukkan di sini.</p>
 memutuskan apa yang harus dilakukan fungsi itu, misalnya untuk teks
 kosong, sebelum memikirkan caranya. Setelah itu, compiler dan test
 memberi tahu kapan kamu selesai.</p>
+<p><a class="src-link" href="../exercises/29/test-first/" target="_blank" rel="noopener"><code>exercises/29/test-first/</code></a> melakukan ini untuk fungsi yang
+membaca nilai dari 0 sampai 100. Header-nya ditulis lebih dulu. Header
+itulah keputusan tentang apa yang dilakukan fungsinya:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma once</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string_view&gt;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="co">// Reads a score from 0 to 100. Throws std::invalid_argument for anything</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="co">// else: no number, more than a number, or a number outside 0 to 100.</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> parse_score<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">);</span></span></code></pre></div>
+<p>Lalu test-nya, satu atau lebih untuk setiap janji di header:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> refuses<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>        parse_score<span class="op">(</span>text<span class="op">);</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>invalid_argument<span class="op">&amp;)</span> <span class="op">{</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>refuses</code> adalah pola untuk menguji exception: panggil
+fungsinya di dalam <code>try</code>, kembalikan <code>true</code> dari
+<code>catch</code>, dan <code>false</code> kalau tidak ada exception
+yang datang. Hasil <code>parse_score</code> sengaja dibuang: yang
+penting hanya apakah ia melempar exception.</p>
+<p>Versi pertama fungsinya cukup bisa di-compile, supaya test-nya bisa
+dijalankan:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> parse_score<span class="op">(</span><span class="bu">std::</span>string_view<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Dengan file ini sebagai pengganti <code>score.cpp</code>, test-nya
+berjalan dan gagal:</p>
+<pre><code>$ ctest --test-dir build --output-on-failure
+Test project /home/budi/cpp-work/exercises/29/test-first/build
+    Start 1: score
+1/1 Test #1: score ............................***Failed    0.00 sec
+/home/budi/cpp-work/exercises/29/test-first/score_test.cpp:19: check failed
+/home/budi/cpp-work/exercises/29/test-first/score_test.cpp:21: check failed
+/home/budi/cpp-work/exercises/29/test-first/score_test.cpp:22: check failed
+/home/budi/cpp-work/exercises/29/test-first/score_test.cpp:23: check failed
+/home/budi/cpp-work/exercises/29/test-first/score_test.cpp:24: check failed
+/home/budi/cpp-work/exercises/29/test-first/score_test.cpp:25: check failed
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.00 sec
+
+The following tests FAILED:
+	  1 - score (Failed)
+Errors while running CTest</code></pre>
+<p>Enam dari tujuh pemeriksaan gagal. Baris 19 adalah pemeriksaan
+pertama di <code>main</code>, yang untuk <code>"88"</code>. Baris 20
+tidak ada: pemeriksaan untuk <code>"0"</code> lulus secara kebetulan,
+karena stub-nya mengembalikan 0 untuk semua input. Itu wajar: test hanya
+bisa membuktikan bahwa ada yang salah, tidak pernah membuktikan bahwa
+semuanya benar. Nomor-nomor baris itu mengarah ke pemeriksaannya, dan
+masing-masing mengatakan apa yang masih harus ditulis. Versi yang
+sebenarnya:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;score.h&quot;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;charconv&gt;</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;stdexcept&gt;</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> parse_score<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> end <span class="op">=</span> text<span class="op">.</span>data<span class="op">()</span> <span class="op">+</span> text<span class="op">.</span>size<span class="op">();</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> <span class="op">[</span>stopped<span class="op">,</span> error<span class="op">]</span> <span class="op">=</span> <span class="bu">std::</span>from_chars<span class="op">(</span>text<span class="op">.</span>data<span class="op">(),</span> end<span class="op">,</span> value<span class="op">);</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>error <span class="op">!=</span> <span class="bu">std::</span>errc<span class="op">{}</span> <span class="op">||</span> stopped <span class="op">!=</span> end <span class="op">||</span> value <span class="op">&lt;</span> <span class="dv">0</span> <span class="op">||</span> value <span class="op">&gt;</span> <span class="dv">100</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">throw</span> <span class="bu">std::</span>invalid_argument<span class="op">(</span><span class="st">&quot;not a score: &quot;</span> <span class="op">+</span> <span class="bu">std::</span>string<span class="op">(</span>text<span class="op">));</span></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> value<span class="op">;</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ ctest --test-dir build --output-on-failure
+Test project /home/budi/cpp-work/exercises/29/test-first/build
+    Start 1: score
+1/1 Test #1: score ............................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.00 sec</code></pre>
+<p>Urutan kerjanya: putuskan, uji, tulis, sampai semua pemeriksaan
+lulus. Kalau nanti kamu mengubah <code>parse_score</code>, misalnya
+supaya menerima spasi di akhir, pemeriksaan yang lama menjaga semua yang
+sudah berfungsi.</p>
 <div class="try-this">
 <p>Rusak <code>split</code> dengan sengaja: ubah
 <code>end - start</code> menjadi <code>end</code>. Build dan jalankan
 test-nya, lalu lihat pemeriksaan mana yang menemukannya. Setelah itu
 kembalikan seperti semula.</p>
+</div>
+<div class="try-this">
+<p>Salin <code>score-stub.cpp</code> menimpa <code>score.cpp</code> di
+<a class="src-link" href="../exercises/29/test-first/" target="_blank" rel="noopener"><code>exercises/29/test-first/</code></a>. Lalu buat pemeriksaannya lulus
+satu per satu: pertama <code>"88"</code>, lalu batas-batasnya, lalu yang
+harus ditolak. Build dan jalankan <code>ctest</code> setelah setiap
+langkah.</p>
+</div>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/29/hello-cmake/" target="_blank" rel="noopener"><code>exercises/29/hello-cmake/</code></a>, tambahkan baris yang salah
+ke <code>greeting.cpp</code>, misalnya <code>;</code> yang hilang, lalu
+jalankan <code>cmake --build build</code>. Pesan compiler-nya sama
+seperti tanpa CMake. Setelah itu perbaiki.</p>
 </div>
 <h2 id="pr">PR</h2>
 <div class="homework">

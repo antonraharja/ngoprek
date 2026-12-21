@@ -7,7 +7,33 @@ Subsystem for Linux), and everything after step 1 is the same.
 - **You use Linux:** start at step 2.
 - **You use Windows 10 or 11:** start at step 1.
 
+The three tools have separate jobs:
+
+| Tool | Job | In this book |
+|---|---|---|
+| Compiler | turns your source code into a program | g++ |
+| Editor | where you write and change the source code | VS Code |
+| Terminal | where you type commands: compile, run, move between folders | bash, inside Ubuntu |
+
+Many tutorials use one large program, an IDE, that hides the compiler
+and the terminal behind buttons. This book keeps them visible. You see
+the exact command that compiles your program and every message the
+compiler prints, and that makes errors much easier to understand.
+
+Set aside about an hour. Most of it is waiting for downloads.
+
 ## 1. Windows only: install WSL2 and Ubuntu
+
+**What WSL2 is.** WSL2 runs a real Linux system inside Windows, in a
+small virtual machine that Windows manages for you. You do not start or
+stop it yourself: it starts when you open the Ubuntu window. **Ubuntu**
+is the Linux system this book uses. Inside it, the compiler, the
+terminal and your files are Linux ones, exactly as on a computer that
+runs only Linux. That is why the rest of this chapter, and the whole
+book, is the same on both.
+
+WSL2 needs Windows 10 version 2004 or later, or Windows 11. Windows
+Update brings older Windows 10 versions up to date.
 
 1. Press the **Windows key**, type **`PowerShell`**, choose **Run as
    administrator**, and answer **Yes**.
@@ -22,7 +48,10 @@ Subsystem for Linux), and everything after step 1 is the same.
    create a Linux username and password. Use a short lowercase name
    without spaces, for example `budi`.
 
-The password does not appear while you type it. That is normal.
+The password does not appear while you type it. That is normal. Type it
+anyway and press **Enter**. This Linux username and password are
+separate from your Windows account. Choose a password you will
+remember: Ubuntu asks for it whenever a command installs software.
 
 ::: warn
 If the install stops with a message about virtualization, it is turned
@@ -32,8 +61,45 @@ run `wsl --install` again. Searching for your computer's model and
 "enable virtualization" usually finds the steps.
 :::
 
+To see which Linux systems are installed and which WSL version each
+uses, type this in PowerShell:
+
+    wsl -l -v
+
+The `VERSION` column must say `2` for Ubuntu. Two more commands are
+useful in PowerShell when something goes wrong:
+
+| Command | What it does |
+|---|---|
+| `wsl --update` | update WSL itself |
+| `wsl --shutdown` | stop every running Linux system; the next Ubuntu window starts it again |
+| `wsl --list --online` | list the Linux systems you can install |
+
 From here on, type every command in the Ubuntu window, not in
-PowerShell.
+PowerShell. The two look alike, but they are different programs. The
+Ubuntu prompt ends in `$` and shows your Linux name, like
+`budi@laptop:~$`. The PowerShell prompt starts with `PS`.
+
+### Files in Windows and in Linux
+
+Ubuntu has its own files, separate from the Windows ones. The two can
+still reach each other:
+
+- **From Ubuntu to Windows:** the C: drive appears as the folder
+  `/mnt/c`. Your Windows Downloads folder is
+  `/mnt/c/Users/<name>/Downloads`, where `<name>` is your Windows user
+  name. If you do not know it, `ls /mnt/c/Users` lists the user
+  folders.
+- **From Windows to Ubuntu:** in File Explorer, type
+  `\\wsl$\Ubuntu` in the address bar. Your Linux home folder is
+  `\\wsl$\Ubuntu\home\budi`, with your own Linux name. File Explorer
+  may also show a **Linux** entry in its left pane that leads to the
+  same place.
+
+Your work belongs in the Linux files, as step 4 explains. Windows can
+reach them, but it is slower, and so is Linux reaching the Windows
+files. Keep each side's files on its own side, and copy across when you
+need to.
 
 ## 2. Install the tools
 
@@ -41,13 +107,33 @@ In this book a line starting with `$ ` is a command to type. The `$`
 stands for the prompt, so do not type it. Lines without it are what the
 terminal prints back.
 
+On Linux, open a terminal. On Ubuntu, **Ctrl + Alt + T** opens one. On
+Windows, use the Ubuntu window from step 1.
+
 On Ubuntu, including WSL2, and on Debian:
 
     $ sudo apt update
     $ sudo apt install build-essential gdb cmake unzip
 
 `sudo` runs a command as administrator and asks for your Linux
-password.
+password. `apt` is Ubuntu's package manager: it downloads software from
+Ubuntu's servers and installs it.
+
+- `apt update` downloads the current list of packages. It installs
+  nothing. Run it first, or `apt` may look for versions that no longer
+  exist on the server.
+- `apt install` installs the packages named after it, plus everything
+  they need. It shows what it is about to install and asks
+  `Do you want to continue? [Y/n]`. Press **Enter** to accept.
+
+The packages:
+
+| Package | What it contains | Used from |
+|---|---|---|
+| `build-essential` | g++, the C compiler gcc, `make`, and the files the compiler needs to build programs | Chapter 3 |
+| `gdb` | the debugger | Chapter 24 |
+| `cmake` | a build tool for larger programs | Chapter 29 |
+| `unzip` | unpacks `.zip` files | this chapter |
 
 On other Linux systems the package names differ:
 
@@ -56,14 +142,19 @@ On other Linux systems the package names differ:
 | Fedora | `sudo dnf install gcc-c++ libasan libubsan make gdb cmake unzip` |
 | Arch Linux | `sudo pacman -S base-devel gdb cmake unzip` |
 
-`g++` is the compiler. `gdb` (Chapter 24) and `cmake` (Chapter 29) are
-used later.
+### Check the versions
 
 Now check the version of the compiler:
 
     $ g++ --version
+    g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+    Copyright (C) 2025 Free Software Foundation, Inc.
+    This is free software; see the source for copying conditions.  There is NO
+    warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
 
 The first line ends with a version number such as `13.3.0` or `15.2.0`.
+Yours may differ from the one shown here. The book's outputs were made
+with g++ 15.2.
 
 ::: warn
 You need version **13 or later**. Older versions do not have
@@ -72,7 +163,49 @@ later have a new enough version. If WSL2 gave you an older Ubuntu, run
 `wsl --install -d Ubuntu-24.04` in PowerShell and use that one.
 :::
 
+To see which Ubuntu you have:
+
+    $ grep PRETTY_NAME /etc/os-release
+    PRETTY_NAME="Ubuntu 26.04.1 LTS"
+
+Any release from 24.04 on is fine.
+
+The other tools have the same `--version` option. Adding `| head -1`
+shows only the first line of what a command prints:
+
+    $ gdb --version | head -1
+    GNU gdb (Ubuntu 17.1-2ubuntu1) 17.1
+    $ cmake --version | head -1
+    cmake version 4.2.3
+
+### When a command is missing
+
+If you type a command that is not installed, bash answers with
+`command not found`. On Ubuntu it often adds which package contains it
+and the `sudo apt install` line that installs it. Check the spelling
+first, then install the package it names.
+
+To check whether a command is installed, and where, use `command -v`.
+It prints the command's location, or nothing if it is not installed:
+
+    $ command -v g++
+    /usr/bin/g++
+
+If `g++` is missing after the install above, the install did not
+finish. Run the two `apt` commands again and read the last lines they
+print: a failed install ends with a line starting with `E:`.
+
 ## 3. The terminal
+
+The terminal is a window where you type commands and a program called
+the **shell** carries them out. Ubuntu's shell is **bash**. Each command
+is a line: a name, then options and file names separated by spaces.
+Press **Enter** to run it.
+
+The shell always has a **current folder**, the folder you are in.
+Commands look for files there unless you name another folder. Your
+**home folder** is where your own files live. It is
+`/home/` followed by your Linux name, and `~` is short for it.
 
 A few commands are enough:
 
@@ -85,8 +218,33 @@ A few commands are enough:
 | `cd ~` | go to your home folder |
 | `mkdir name` | make a folder |
 
+A path that starts with `/` is **absolute**: it starts at the top of
+the file system and means the same thing from any folder. Any other
+path is **relative** to the current folder. `exercises/03/01-hello.cpp`
+means "in the current folder, go into `exercises`, then `03`, then
+take `01-hello.cpp`". It only works if the current folder contains
+`exercises`, which is why every session starts in the same folder.
+
+Two names are special in every folder: `.` is the folder itself, and
+`..` is the folder above it.
+
 Press **Tab** to complete a file name and **Up** to bring back the last
-command. Both save a lot of typing.
+command. Both save a lot of typing. Tab also catches mistakes: if it
+does not complete a name, that name does not exist where you are
+looking.
+
+| Key | What it does |
+|---|---|
+| **Tab** | complete a command or file name |
+| **Up**, **Down** | go through earlier commands |
+| **Ctrl + C** | stop the program that is running |
+| **Ctrl + L** | clear the screen |
+
+::: warn
+**Ctrl + C** in a terminal does not copy. It stops the running
+program. In most Linux terminals, copy is **Ctrl + Shift + C** and paste
+is **Ctrl + Shift + V**.
+:::
 
 ## 4. Your working folder
 
@@ -95,7 +253,14 @@ Keep all the work for this book in one folder:
     $ mkdir ~/cpp-work
     $ cd ~/cpp-work
 
-Start every session with `cd ~/cpp-work`.
+Start every session with `cd ~/cpp-work`. Check where you are with
+`pwd`:
+
+    $ pwd
+    /home/budi/cpp-work
+
+The book's machine has the Linux user `budi`. Your path shows your own
+name.
 
 ::: note
 On WSL2, keep this folder in your Linux home folder as shown, not under
@@ -114,17 +279,36 @@ The book assumes **Visual Studio Code**, but any text editor works.
   **WSL** by Microsoft. Then close VS Code and the Ubuntu window, and
   open a new Ubuntu window.
 
+On Windows, VS Code is a Windows program, but it can work inside
+Ubuntu. The **WSL** extension makes the window show and edit the Linux
+files, and its terminal runs in Ubuntu. The first time you open a
+Linux folder this way, VS Code installs a small server part inside
+Ubuntu, which takes a moment.
+
 On both systems, open your working folder from the terminal:
 
     $ cd ~/cpp-work
     $ code .
 
+The `.` is the current folder, so `code .` opens the folder you are in.
+
 On WSL2 the bottom left corner of VS Code now shows **WSL: Ubuntu**.
 Install the **C/C++** extension by Microsoft in this window. It adds
 colours, completion and error marks.
 
+If the corner does not show **WSL: Ubuntu**, VS Code opened the folder
+as a Windows folder. Close it and open it again with `code .` from the
+Ubuntu window.
+
 Open the terminal inside VS Code with **Ctrl + backtick** (the
-key under `Esc`). It starts in `cpp-work`.
+key under `Esc`). It starts in `cpp-work`. You can now edit a file in
+the top part of the window and compile it in the bottom part.
+
+::: warn
+Save before you compile. The compiler reads the file on disk, not what
+is on your screen. VS Code marks an unsaved file with a dot on its tab.
+**Ctrl + S** saves; **File > Auto Save** saves every change for you.
+:::
 
 ::: note
 The extension adds a play button that compiles the file. Do not use it
@@ -148,10 +332,28 @@ with your Windows user name:
 
 You now have two folders:
 
+    $ ls
+    exercises  projects
+
 - `exercises/NN/` holds the examples of chapter NN. Inside it,
   `homework/` has a starter file for each problem and
   `homework/solutions/` has the answers.
 - `projects/` holds the project at the end of each part.
+
+The folders start at `03`, because Chapters 1 and 2 have no code. Here
+is what one chapter's folder looks like:
+
+    $ ls exercises/03
+    01-hello.cpp          04-exit-code.cpp       07-raw-lines.cpp
+    02-several-lines.cpp  05-layout.cpp          08-endl.cpp
+    03-escapes.cpp        06-unknown-escape.cpp  homework
+    $ ls exercises/03/homework
+    01-introduce-yourself.cpp  03-receipt.cpp        solutions
+    02-quote.cpp               04-one-statement.cpp
+
+If `unzip` says it cannot find the file, the path is wrong. Type the
+path up to `Downloads/` and press **Tab** twice: the shell lists what
+is in that folder, and you can see the exact name of the zip file.
 
 ## 7. Check that it works
 
@@ -174,7 +376,27 @@ The command has these parts:
 | `-o hello` | name the program `hello` |
 | `exercises/03/01-hello.cpp` | the source file |
 
-`./hello` means "the program `hello` in this folder".
+`./hello` means "the program `hello` in this folder". The `./` is
+needed because the shell does not look in the current folder for
+commands. It looks in a fixed list of system folders, such as
+`/usr/bin`, which is where `g++` is. Writing `./` tells it exactly where
+the program is.
+
+The compiler created a new file, `hello`, next to the folders:
+
+    $ ls
+    exercises  projects
+
+If you compile from the wrong folder, the relative path does not lead
+to the file, and g++ says so:
+
+    $ g++ -std=c++20 -Wall -Wextra -pedantic -o hello exercise/03/01-hello.cpp
+    cc1plus: fatal error: exercise/03/01-hello.cpp: No such file or directory
+    compilation terminated.
+
+Here the folder name was typed wrong: `exercise` instead of
+`exercises`. The same message appears if you are not in `cpp-work`.
+Run `pwd`, then use Tab to complete the file name.
 
 Use the same options for every program. To save typing, you can give them
 a short name. Run these two commands once:
@@ -182,7 +404,21 @@ a short name. Run these two commands once:
     $ echo "alias g20='g++ -std=c++20 -Wall -Wextra -pedantic'" >> ~/.bashrc
     $ source ~/.bashrc
 
+`~/.bashrc` is a file that bash reads every time a terminal opens. The
+first command adds a line to its end. The second makes the current
+terminal read it again, so you do not have to open a new one.
+
 After that, `g20 -o hello exercises/03/01-hello.cpp` does the same as
 the long command. The book always shows the long form.
+
+## If something does not work
+
+| What you see | Usual cause | What to do |
+|---|---|---|
+| `g++: command not found` | the tools are not installed | run the two `apt` commands from step 2 |
+| `No such file or directory` from g++ | wrong folder, or a typing mistake in the file name | `pwd`, then complete the name with Tab |
+| `code: command not found` on WSL2 | VS Code was installed without **Add to PATH**, or the Ubuntu window is older than the install | open a new Ubuntu window; if that does not help, install VS Code again with **Add to PATH** ticked |
+| `unzip: command not found` | `unzip` is not installed | `sudo apt install unzip` |
+| The program prints old text | the file was not saved, or not compiled again | save, compile, run |
 
 The next chapter explains the program itself.

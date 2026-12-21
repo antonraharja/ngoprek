@@ -116,11 +116,16 @@ try {
       <h1 id="11-loop-patterns--homework-solutions">11. Loop patterns —
 Homework solutions</h1>
 <p>The solution files are in
-<a class="src-link" href="../exercises/11/homework/solutions/" target="_blank" rel="noopener"><code>exercises/11/homework/solutions/</code></a>.</p>
+<a class="src-link" href="../exercises/11/homework/solutions/" target="_blank" rel="noopener"><code>exercises/11/homework/solutions/</code></a>. The wrong attempts shown
+on this page are in <a class="src-link" href="../exercises/11/" target="_blank" rel="noopener"><code>exercises/11/</code></a>, numbered from 13.</p>
 <h2 id="problem-1--count-vowels">Problem 1 — Count vowels</h2>
 <p><strong>How to think about it.</strong> The count pattern with a
 condition. Comparing with ten letters is long. Instead, search for the
 letter in a string that holds all the vowels.</p>
+<p>Name the pattern first: "how many" is a count. So there is a counter
+before the loop, a range-based <code>for</code> over the text, and an
+<code>if</code> that decides whether this character counts. The only
+real question is how to write "is a vowel".</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="bu">std::</span>string vowels <span class="op">=</span> <span class="st">&quot;aeiouAEIOU&quot;</span><span class="op">;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
@@ -129,78 +134,247 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>count<span class="op">;</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>Text: Programming In C++
+4 vowels</code></pre>
+<p><code>vowels.find(letter)</code> turns the question around. Instead
+of asking "is the letter one of these ten", it asks "where is this
+letter in the list of vowels". If the answer is <code>npos</code>, it is
+not in the list. The input is read with <code>std::getline</code>, so
+spaces are part of the text and are checked too. They are not vowels, so
+they are not counted.</p>
+<p><strong>A wrong attempt: an or-chain.</strong></p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">char</span> letter <span class="op">:</span> text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>letter <span class="op">==</span> <span class="ch">&#39;a&#39;</span> <span class="op">||</span> <span class="ch">&#39;e&#39;</span> <span class="op">||</span> <span class="ch">&#39;i&#39;</span> <span class="op">||</span> <span class="ch">&#39;o&#39;</span> <span class="op">||</span> <span class="ch">&#39;u&#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>count<span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>6 vowels in rhythm</code></pre>
+<p>"rhythm" has no vowel from the list, yet the count is 6, one for
+every letter. Only <code>letter == 'a'</code> is a comparison.
+<code>'e'</code> on its own is a character, its code is 101, and any
+number except 0 counts as true. So the whole condition is always true.
+g++ gives no warning for this, because <code>'e'</code> as a condition
+is legal. The correct long form repeats the comparison every time:
+<code>letter == 'a' || letter == 'e' || ...</code>.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li><code>letter == 'a' || 'e' || 'i'</code>. Only the first part is a
 comparison. <code>'e'</code> alone counts as true, so every letter is a
 vowel.</li>
+<li>Forgetting the uppercase vowels. <code>"In"</code> then has 0
+vowels.</li>
+<li><code>std::cin &gt;&gt; text</code> instead of
+<code>std::getline</code>. Only the first word is read.</li>
 </ul>
 <h2 id="problem-2--chessboard">Problem 2 — Chessboard</h2>
 <p><strong>How to think about it.</strong> Number the rows and columns
 from 0 and look at the first corner. (0,0) is <code>#</code>, (0,1) is
 <code>.</code>, (1,0) is <code>.</code>, (1,1) is <code>#</code>. The
 square is <code>#</code> when row plus column is even.</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="dt">int</span> size <span class="op">=</span> <span class="dv">8</span><span class="op">;</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> row <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> row <span class="op">&lt;</span> size<span class="op">;</span> <span class="op">++</span>row<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> column <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> column <span class="op">&lt;</span> size<span class="op">;</span> <span class="op">++</span>column<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">((</span>row <span class="op">+</span> column<span class="op">)</span> <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>            <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;#&quot;</span><span class="op">;</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>            <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;.&quot;</span><span class="op">;</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Two nested loops give every (row, column) pair, as in the grid
+example. The only thing left is a rule that says which character goes on
+a square. Writing down a few squares and looking for what they share is
+how you find such a rule:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>row</th>
+<th>column</th>
+<th>row + column</th>
+<th>square</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td><code>#</code></td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td><code>.</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td><code>.</code></td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+<td><code>#</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>3</td>
+<td>5</td>
+<td><code>.</code></td>
+</tr>
+</tbody>
+</table></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="dt">int</span> size <span class="op">=</span> <span class="dv">8</span><span class="op">;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> row <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> row <span class="op">&lt;</span> size<span class="op">;</span> <span class="op">++</span>row<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> column <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> column <span class="op">&lt;</span> size<span class="op">;</span> <span class="op">++</span>column<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">((</span>row <span class="op">+</span> column<span class="op">)</span> <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>            <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;#&quot;</span><span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>            <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;.&quot;</span><span class="op">;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Moving one square right or one square down changes
+<code>row + column</code> by 1, so it switches between even and odd.
+That is exactly what a chessboard does: neighbours always have different
+colours.</p>
+<p><strong>A wrong attempt: only the column decides.</strong></p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>column <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>            <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;#&quot;</span><span class="op">;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>            <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;.&quot;</span><span class="op">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>#.#.#.#.
+#.#.#.#.
+#.#.#.#.
+#.#.#.#.
+#.#.#.#.
+#.#.#.#.
+#.#.#.#.
+#.#.#.#.</code></pre>
+<p>Every row is the same, because the row number is not used. That gives
+stripes. When the output of a nested loop has identical rows, the inner
+loop probably ignores the outer variable.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Using only <code>column % 2</code>. Every row is then the same.</li>
+<li>The newline inside the inner loop. Then every square is on a line of
+its own.</li>
+</ul>
 <h2 id="problem-3--primes">Problem 3 — Primes</h2>
 <p><strong>How to think about it.</strong> For one number, this is the
 search pattern: look for a divisor. Assume it is prime until you find
 one. Then put a loop around that for all numbers.</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> number <span class="op">=</span> <span class="dv">2</span><span class="op">;</span> number <span class="op">&lt;=</span> <span class="dv">50</span><span class="op">;</span> <span class="op">++</span>number<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> is_prime <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> divisor <span class="op">=</span> <span class="dv">2</span><span class="op">;</span> divisor <span class="op">*</span> divisor <span class="op">&lt;=</span> number<span class="op">;</span> <span class="op">++</span>divisor<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>number <span class="op">%</span> divisor <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>            is_prime <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>is_prime<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> number <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Solve the small problem first: is 49 a prime? Try 2, 3, 4, 5, 6, 7. 7
+divides 49, so it is not. Is 47 a prime? No number from 2 to 6 divides
+it, so it is. Writing that as code gives the inner loop. The outer loop
+only repeats the question for every number up to 50.</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> number <span class="op">=</span> <span class="dv">2</span><span class="op">;</span> number <span class="op">&lt;=</span> <span class="dv">50</span><span class="op">;</span> <span class="op">++</span>number<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> is_prime <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> divisor <span class="op">=</span> <span class="dv">2</span><span class="op">;</span> divisor <span class="op">*</span> divisor <span class="op">&lt;=</span> number<span class="op">;</span> <span class="op">++</span>divisor<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>number <span class="op">%</span> divisor <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>            is_prime <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>is_prime<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> number <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>2 3 5 7 11 13 17 19 23 29 31 37 41 43 47</code></pre>
 <p>It is enough to try divisors up to the square root. If 48 can be
 divided by 8, it can also be divided by 6, which was tried earlier.
 <code>divisor * divisor &lt;= number</code> says this without
 calculating a square root.</p>
+<p>Divisors come in pairs: 48 is 6 x 8, 4 x 12, 3 x 16, 2 x 24. In each
+pair, one number is at most the square root of 48, about 6.9. So if
+there is any divisor, there is one of at most 6, and the loop can stop
+there. For 47, that is 5 tries instead of 45.</p>
+<p>The <code>break</code> leaves only the inner loop, which is what is
+needed here: the outer loop goes on with the next number.
+<code>is_prime</code> is created inside the outer loop, so each number
+starts with a fresh <code>true</code>.</p>
+<p><strong>A wrong attempt: the flag outside.</strong></p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> is_prime <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> number <span class="op">=</span> <span class="dv">2</span><span class="op">;</span> number <span class="op">&lt;=</span> <span class="dv">50</span><span class="op">;</span> <span class="op">++</span>number<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> divisor <span class="op">=</span> <span class="dv">2</span><span class="op">;</span> divisor <span class="op">*</span> divisor <span class="op">&lt;=</span> number<span class="op">;</span> <span class="op">++</span>divisor<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>number <span class="op">%</span> divisor <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>            is_prime <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>is_prime<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> number <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>2 3</code></pre>
+<p>4 is the first number with a divisor, so <code>is_prime</code>
+becomes false at 4. Nothing sets it back to true, so every later number
+counts as not prime. A variable that belongs to one round of the outer
+loop must be created inside it.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li>Creating <code>is_prime</code> before the outer loop. After the
 first non-prime it stays <code>false</code> for all later numbers.</li>
+<li>Starting the divisors at 1. Every number can be divided by 1, so
+nothing is a prime.</li>
+<li>Starting the numbers at 1. 1 is not a prime, but the inner loop does
+not run for it, so <code>is_prime</code> stays true and 1 is
+printed.</li>
 </ul>
 <h2 id="challenge--dice-statistics">Challenge — Dice statistics</h2>
 <p><strong>How to think about it.</strong> Count with a condition, then
 turn the count into a percentage. Use <code>100.0</code> so the division
 keeps its decimals.</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> sevens <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> throws<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>die<span class="op">(</span>generator<span class="op">)</span> <span class="op">+</span> die<span class="op">(</span>generator<span class="op">)</span> <span class="op">==</span> <span class="dv">7</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>sevens<span class="op">;</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:.1f}</span><span class="st">%</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="fl">100.0</span> <span class="op">*</span> sevens <span class="op">/</span> throws<span class="op">);</span></span></code></pre></div>
+<p>Each throw is two calls to <code>die(generator)</code>, one per die.
+Their sum is compared with 7 straight away, so the throws do not need to
+be stored. After the loop, the count is turned into a percentage.</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> sevens <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> throws<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>die<span class="op">(</span>generator<span class="op">)</span> <span class="op">+</span> die<span class="op">(</span>generator<span class="op">)</span> <span class="op">==</span> <span class="dv">7</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>sevens<span class="op">;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:.1f}</span><span class="st">%</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="fl">100.0</span> <span class="op">*</span> sevens <span class="op">/</span> throws<span class="op">);</span></span></code></pre></div>
 <p>One run printed:</p>
-<pre><code>16.9%</code></pre>
+<pre><code>16.7%</code></pre>
 <p>On paper: two dice have 36 combinations, and six of them give 7 (1+6,
 2+5, 3+4, 4+3, 5+2, 6+1). 6 / 36 is about 16.7%. The simulation lands
 close to that.</p>
+<p>The more throws, the closer the result gets to 16.7%. With 100 throws
+it may well be 12% or 21%. With 100000 it is usually within a few tenths
+of a percent. Run it several times to see how much it varies.</p>
+<p><strong>Wrong attempts: one die from 2 to 12, and whole-number
+division.</strong></p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>uniform_int_distribution<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> two_to_twelve<span class="op">(</span><span class="dv">2</span><span class="op">,</span> <span class="dv">12</span><span class="op">);</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> sevens <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> throws<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>two_to_twelve<span class="op">(</span>generator<span class="op">)</span> <span class="op">==</span> <span class="dv">7</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>sevens<span class="op">;</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;one die from 2 to 12: &quot;</span> <span class="op">&lt;&lt;</span> <span class="dv">100</span> <span class="op">*</span> sevens <span class="op">/</span> throws <span class="op">&lt;&lt;</span> <span class="st">&quot;%</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p>One run printed:</p>
+<pre><code>one die from 2 to 12: 8%</code></pre>
+<p>Two mistakes at once. First, one number from 2 to 12 makes every sum
+equally likely, 1 in 11, about 9.1%. Two real dice give 7 in 6 ways but
+2 in only one way (1+1), so 7 is much more common. Second,
+<code>100 * sevens / throws</code> has only <code>int</code>s in it, so
+the division drops the decimals.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li><code>std::uniform_int_distribution&lt;int&gt; die(2, 12)</code>.
 With that, every sum is equally likely, which is not how two dice
 behave.</li>
+<li><code>100 * sevens / throws</code>. Only whole numbers, so the
+decimals are gone.</li>
+<li><code>2 * die(generator)</code> for two dice. That is one die thrown
+once and doubled, so the sum is always even and 7 never comes up.</li>
 </ul>
 
     </article>

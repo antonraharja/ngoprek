@@ -155,12 +155,46 @@ perintah itu.</li>
 dengan loop perintahnya, dan <code>finished.cpp</code>.</p>
 <pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o grade-book projects/03-grade-book/starter.cpp
 $ ./grade-book</code></pre>
+<p>Starter-nya bisa di-compile dan dijalankan. Program itu membaca
+perintah, tetapi <code>add</code> hanya mengatakan apa yang akan
+dilakukannya, dan <code>list</code> serta <code>top</code> belum
+ada:</p>
+<pre><code>Commands: add NAME SCORE, list, top, quit
+&gt; add Keiko 88
+TODO: add 88 for Keiko (0 students)
+&gt; list
+Unknown command: list
+&gt; quit</code></pre>
+<p>Coba <code>finished.cpp</code> hanya setelah versimu sendiri bekerja,
+atau kalau kamu macet di satu langkah. Bandingkan keduanya sesudahnya:
+ada lebih dari satu solusi yang baik.</p>
 <h2 id="rancangan">Rancangan</h2>
 <p>Keputusan utamanya adalah cara menyimpan data. Seorang siswa punya
 nama dan daftar nilai, dan kamu mencari siswa berdasarkan nama:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">using</span> GradeBook <span class="op">=</span> <span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;&gt;;</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">using</span> GradeBook <span class="op">=</span> <span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;&gt;;</span></span></code></pre></div>
 <p><code>using</code> memberi nama pendek untuk tipe yang panjang.</p>
+<p>Mengapa container ini, dan bukan yang lain?</p>
+<ul>
+<li><strong>Map dari nama.</strong> Setiap perintah kecuali
+<code>quit</code> berawal dari sebuah nama, atau dari semua nama secara
+berurutan. Map menemukan nama dengan cepat dan menjaga nama-namanya
+terurut, jadi <code>list</code> mencetaknya sesuai abjad tanpa kerja
+tambahan.</li>
+<li><strong>Vector berisi nilai sebagai value-nya.</strong> Seorang
+siswa bisa punya berapa pun nilai, dan urutan penambahannya mungkin
+penting nanti, untuk pengembangan seperti "tampilkan tiga nilai
+terakhir". Vector menyimpan semuanya, berurutan, termasuk yang sama. Set
+akan menghilangkan angka 88 yang kedua.</li>
+<li><strong><code>double</code> untuk nilainya.</strong> Contohnya punya
+79.5, dan rata-rata bagaimanapun punya angka di belakang koma.</li>
+</ul>
+<p>Apa yang <em>tidak</em> disimpan program sama pentingnya. Rata-rata
+dan nilai terbaik tidak disimpan di mana pun. Keduanya dihitung dari
+nilai-nilai itu setiap kali dibutuhkan. Kalau disimpan, setiap
+<code>add</code> harus memperbaruinya, dan lupa sekali saja akan
+membuatnya salah. Nilai yang bisa dihitung dari nilai lain biasanya
+sebaiknya dihitung.</p>
 <p>Lalu tulis satu fungsi untuk setiap perintah:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -188,6 +222,147 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#c
 </tr>
 </tbody>
 </table></div>
+<p>Tipe parameternya mengikuti aturan dari Bab 13. <code>const</code>
+pada kedua fungsi pembaca adalah janji yang diperiksa compiler. Kalau
+<code>list_students</code> tidak sengaja memakai
+<code>book[name]</code>, yang bisa menambahkan entri, kodenya tidak akan
+bisa di-compile, seperti yang ditunjukkan
+<a class="src-link" href="../exercises/15/06-const-map.cpp" target="_blank" rel="noopener"><code>exercises/15/06-const-map.cpp</code></a>.</p>
+<p><code>average</code> mendapat fungsinya sendiri, karena
+<code>list</code> dan <code>top</code> sama-sama membutuhkannya. Fungsi
+itu menerima <code>const std::vector&lt;double&gt;&amp;</code> dan
+mengembalikan <code>double</code>. Ia tidak mencetak. Dengan begitu ia
+bisa dipakai di kedua tempat, dan mudah diuji sendiri.</p>
+<h2 id="membangunnya-bertahap">Membangunnya bertahap</h2>
+<p>Jangan menulis seluruh program lalu baru meng-compile-nya. Bangun
+satu langkah setiap kali, compile setelah setiap langkah, dan uji
+langkah itu sebelum kamu memulai yang berikutnya. Kalau ada yang rusak,
+kamu tahu masalahnya ada di beberapa baris terakhir yang kamu tulis.</p>
+<h3 id="tahap-1-menyimpan-nilai">Tahap 1: menyimpan nilai</h3>
+<p>Isi <code>add_score</code>. Satu baris sudah cukup, dengan perilaku
+<code>[]</code> dari Bab 15. Untuk melihat bahwa ini bekerja sebelum
+<code>list</code> ada, cetak <code>book.size()</code> dan
+<code>book[name].size()</code> di akhir fungsi itu untuk sementara.
+Uji:</p>
+<ul>
+<li>siswa yang sama dua kali: jumlah siswa tetap, jumlah nilainya
+bertambah</li>
+<li>dua siswa yang berbeda: jumlah siswa bertambah</li>
+</ul>
+<p>Hapus output uji itu ketika kamu lanjut.</p>
+<h3 id="tahap-2-list">Tahap 2: list</h3>
+<p>Tulis <code>average</code> dulu, lalu <code>list_students</code>.
+Pakai range-based <code>for</code> atas map dengan structured binding,
+seperti di Bab 15, dan <code>std::format</code> dengan lebar kolom,
+seperti di Bab 8. Pilih lebarnya supaya header dan baris-barisnya
+sejajar: header memakai lebar yang sama dengan baris-barisnya.
+<code>std::ranges::max</code> dari Bab 16 memberikan nilai terbaik.</p>
+<p><code>std::ranges::max</code> tidak boleh dipanggil pada vector
+kosong. Di sini itu tidak mungkin terjadi: seorang siswa hanya masuk ke
+map lewat <code>add_score</code>, yang menambahkan sebuah nilai pada
+saat yang sama. Tulis alasan itu sebagai komentar di kodemu. Hal seperti
+itu bisa berhenti benar setelah perubahan di kemudian hari, misalnya
+perintah <code>remove-score</code>.</p>
+<p>Uji <code>list</code> juga tanpa siswa. Hasilnya seharusnya header
+saja dan tidak ada yang lain:</p>
+<pre><code>Commands: add NAME SCORE, list, top, quit
+&gt; list
+Name         Scores  Average   Best
+&gt; top
+&gt; quit</code></pre>
+<p><code>top</code> tanpa siswa sama sekali tidak mencetak apa-apa. Itu
+bisa diterima, tetapi pesan seperti "No students yet." akan lebih ramah.
+Putuskan untuk versimu sendiri.</p>
+<h3 id="tahap-3-top">Tahap 3: top</h3>
+<p><code>print_top</code> membutuhkan siswa-siswa yang diurutkan menurut
+rata-rata, dan map selalu terurut menurut nama. Jadi buat vector berisi
+pair, nama dan rata-rata, urutkan dengan lambda, dan cetak tiga yang
+pertama dengan <code>std::views::take</code>, seperti di tantangan Bab
+16.</p>
+<p>Berikan jumlah tempatnya ke fungsi itu sebagai parameter,
+<code>count</code>, alih-alih menulis 3 di dalamnya. <code>main</code>
+lalu memutuskan berapa yang ditampilkan, dan perintah <code>top 5</code>
+nanti menjadi perubahan kecil.</p>
+<p>Uji dengan kurang dari tiga siswa, dan dengan dua siswa yang
+rata-ratanya sama. Di contoh di bagian atas, Budi dan Keiko sama-sama
+punya 91.0. <code>sort</code> biasa boleh menaruh keduanya dalam urutan
+mana pun. Putuskan apa yang kamu inginkan: <code>stable_sort</code>
+menjaga urutan abjad yang dimiliki entri-entrinya saat keluar dari map,
+dan perbandingan kedua, menurut nama, membuat aturannya terlihat di
+kode. <code>finished.cpp</code> memakai <code>stable_sort</code>.</p>
+<h3 id="tahap-4-input-yang-salah">Tahap 4: input yang salah</h3>
+<p>Di tahap inilah sebagian besar pekerjaannya. Uji setiap jenis input
+yang salah secara terpisah:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Apa yang salah</th>
+<th>Apa yang seharusnya terjadi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add Budi 120</code></td>
+<td>angkanya di luar 0 sampai 100</td>
+<td>sebuah pesan, tidak ada yang disimpan</td>
+</tr>
+<tr>
+<td><code>add Arif ninety</code></td>
+<td>nilainya bukan angka</td>
+<td>sebuah pesan, <code>std::cin</code> dipulihkan</td>
+</tr>
+<tr>
+<td><code>add Keiko</code>, lalu Enter</td>
+<td>nilainya tidak ada</td>
+<td>lihat di bawah</td>
+</tr>
+<tr>
+<td><code>remove Keiko</code></td>
+<td>perintah tidak dikenal dengan satu kata sesudahnya</td>
+<td>satu pesan</td>
+</tr>
+</tbody>
+</table></div>
+<p>Setelah pembacaan yang gagal, <code>std::cin</code> menolak membaca
+apa pun sampai dipulihkan, dan teks yang salah itu masih menunggu.
+Pulihkan dan lewati sisa barisnya, seperti di Bab 10.
+<code>finished.cpp</code> menaruh kedua baris itu di sebuah fungsi
+kecil, <code>skip_line</code>, karena dua tempat membutuhkannya.</p>
+<p>Nilai yang tidak ada adalah kasus yang mengejutkan.
+<code>std::cin &gt;&gt; score</code> tidak berhenti di akhir baris. Ia
+menunggu kata berikutnya, di baris mana pun kata itu berada:</p>
+<pre><code>Commands: add NAME SCORE, list, top, quit
+&gt; add Keiko
+list
+Usage: add NAME SCORE
+&gt; list
+Name         Scores  Average   Best
+&gt; quit</code></pre>
+<p><code>list</code> yang pertama terbaca sebagai nilai, gagal, lalu
+dilewati bersama sisa barisnya. Hanya <code>list</code> yang kedua yang
+dijalankan sebagai perintah. Membaca kata demi kata tidak bisa tahu di
+mana sebuah baris berakhir. Membaca seluruh baris dengan
+<code>std::getline</code> lalu memecahnya akan memperbaiki ini, dan itu
+pengembangan yang bagus setelah bagian lainnya bekerja.</p>
+<p>Untuk perintah yang tidak dikenal, sisa barisnya juga harus dilewati.
+Tanpa itu, <code>remove Keiko</code> akan memberi dua pesan: satu untuk
+<code>remove</code>, dan satu untuk <code>Keiko</code>, yang akan dibaca
+loop sebagai perintah berikutnya. Dengan <code>skip_line</code>, hanya
+ada satu:</p>
+<pre><code>Commands: add NAME SCORE, list, top, quit
+&gt; remove Keiko
+Unknown command: remove
+&gt; quit</code></pre>
+<h3 id="tahap-5-merapikan">Tahap 5: merapikan</h3>
+<p>Lihat lagi <code>main</code>. Setiap perintah seharusnya berupa satu
+<code>else if</code> dengan satu panggilan fungsi. Kalau ada cabang yang
+berisi lebih dari satu atau dua baris, pindahkan kode itu ke dalam
+fungsinya. Lalu periksa sekali lagi tipe parameternya terhadap tabel di
+atas, dan compile dengan semua warning. Seharusnya tidak ada satu
+pun.</p>
+<p>Terakhir, jalankan sesi lengkap dari bagian atas halaman ini dan
+bandingkan output-mu dengannya baris demi baris.</p>
 <h2 id="petunjuk">Petunjuk</h2>
 <ul>
 <li><code>book[name].push_back(score)</code> membuat data siswanya kalau
@@ -199,6 +374,14 @@ urutkan seperti di tantangan Bab 16.</li>
 <li>Setelah pembacaan yang gagal, pulihkan <code>std::cin</code> dan
 lewati barisnya, seperti di Bab 10. <code>finished.cpp</code> punya
 fungsi kecil untuk itu, <code>skip_line</code>.</li>
+<li>Di starter, <code>main</code> membaca nama dan nilainya lalu
+memberikannya ke <code>add_score</code>. Di <code>finished.cpp</code>,
+<code>add_score</code> membacanya sendiri, supaya pemeriksaan input yang
+salah berada di sebelah pembacaannya. Keduanya masuk akal. Cara kedua
+membuat <code>main</code> tetap satu panggilan per perintah.</li>
+<li><code>std::accumulate</code> membutuhkan <code>0.0</code> sebagai
+nilai awal untuk <code>double</code>, kalau tidak jumlahnya kehilangan
+angka di belakang koma. Bab 16 menunjukkan alasannya.</li>
 </ul>
 <h2 id="ide-pengembangan">Ide pengembangan</h2>
 <ul>
@@ -207,6 +390,11 @@ fungsi kecil untuk itu, <code>skip_line</code>.</li>
 siswa.</li>
 <li>Batang dari karakter <code>#</code> di samping setiap
 rata-rata.</li>
+<li>Perintah <code>top N</code> yang membaca jumlah tempatnya.</li>
+<li>Perintah <code>stats</code> yang mencetak rata-rata semua nilai dari
+semua siswa. Pikirkan apakah itu sama dengan rata-rata dari
+rata-ratanya. Tidak sama, kalau siswa-siswanya punya jumlah nilai yang
+berbeda.</li>
 </ul>
 <p>Nama di sini hanya satu kata, dan semuanya hilang saat program
 berakhir. Menyimpan ke file dibahas di Bagian 7.</p>

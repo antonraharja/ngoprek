@@ -116,7 +116,9 @@ try {
       <h1 id="13-references-and-const--homework-solutions">13. References and
 const — Homework solutions</h1>
 <p>The solution files are in
-<a class="src-link" href="../exercises/13/homework/solutions/" target="_blank" rel="noopener"><code>exercises/13/homework/solutions/</code></a>.</p>
+<a class="src-link" href="../exercises/13/homework/solutions/" target="_blank" rel="noopener"><code>exercises/13/homework/solutions/</code></a>. Files with
+<code>both</code>, <code>plain-ref</code>, <code>copies</code> or
+<code>index</code> in the name are the mistakes this page discusses.</p>
 <h2 id="problem-1--add-a-bonus">Problem 1 — Add a bonus</h2>
 <p><strong>How to think about it.</strong> The function changes its own
 copy of <code>score</code>. It needs the caller's variable, so make the
@@ -125,8 +127,37 @@ parameter a reference:</p>
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> add_bonus<span class="op">(</span><span class="dt">int</span><span class="op">&amp;</span> score<span class="op">,</span> <span class="dt">int</span> bonus<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    score <span class="op">+=</span> bonus<span class="op">;</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>150</code></pre>
 <p>Only <code>score</code> needs the <code>&amp;</code>. The bonus is
 just read.</p>
+<p>Ask for each parameter separately: does the function write to it, and
+must the caller see that? <code>score</code> is written and the caller
+must see the new value, so it is a reference. <code>bonus</code> is only
+read. A copy of an <code>int</code> is the right choice.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Putting the <code>&amp;</code> on both parameters, to be safe. It is
+not safer:</li>
+</ul>
+<pre><code>exercises/13/homework/solutions/01-add-bonus-both.cpp: In function ‘int main()’:
+exercises/13/homework/solutions/01-add-bonus-both.cpp:15:22: error: cannot bind non-const lvalue reference of type ‘int&amp;’ to an rvalue of type ‘int’
+   15 |     add_bonus(score, 50);
+      |                      ^~
+exercises/13/homework/solutions/01-add-bonus-both.cpp:9:33: note: initializing argument 2 of ‘void add_bonus(int&amp;, int&amp;)’
+    9 | void add_bonus(int&amp; score, int&amp; bonus) {
+      |                            ~~~~~^~~~~</code></pre>
+<p>The <code>50</code> in the call is a plain number, an rvalue, and a
+plain reference needs a variable. The note says which parameter is the
+problem: argument 2, <code>bonus</code>.</p>
+<ul>
+<li>Putting the <code>&amp;</code> on <code>bonus</code> only. It
+compiles if you also pass a variable, but <code>score</code> is still a
+copy, and the program still prints 100.</li>
+<li>Writing <code>add_bonus(&amp;score, 50)</code> in the call. The
+<code>&amp;</code> belongs in the parameter type, not in the call. In a
+call, <code>&amp;score</code> means something else, the address of
+<code>score</code>, which Chapter 21 explains.</li>
+</ul>
 <h2 id="problem-2--the-right-parameter">Problem 2 — The right
 parameter</h2>
 <p><strong>How to think about it.</strong> Ask two questions. Does the
@@ -143,45 +174,98 @@ right.</li>
 <li><code>reset</code> must change the caller's variable.
 <code>int&amp;</code> is right.</li>
 </ul>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> shout<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> text<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> text <span class="op">&lt;&lt;</span> <span class="st">&quot;!</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> word_length<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> word<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>word<span class="op">.</span>size<span class="op">());</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> shout<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> text <span class="op">&lt;&lt;</span> <span class="st">&quot;!</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> word_length<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> word<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>word<span class="op">.</span>size<span class="op">());</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>goal!
+9 42
+0</code></pre>
 <p><code>std::string_view</code> is an equally good answer for the first
 two.</p>
+<p>The original <code>shout</code> is a case where a copy has a use: the
+function wanted a string it was allowed to change. If you keep
+<code>text += "!"</code>, the copy is correct. With
+<code>const std::string&amp;</code>, that line no longer compiles, as
+<a class="src-link" href="../exercises/13/07-const-promise.cpp" target="_blank" rel="noopener"><code>exercises/13/07-const-promise.cpp</code></a> in the chapter showed.
+That is why the solution prints the <code>!</code> separately.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Using <code>std::string&amp;</code> without <code>const</code> to
+avoid the copy. Then the call with quoted text fails:</li>
+</ul>
+<pre><code>exercises/13/homework/solutions/02-shout-plain-ref.cpp: In function ‘int main()’:
+exercises/13/homework/solutions/02-shout-plain-ref.cpp:16:11: error: cannot bind non-const lvalue reference of type ‘std::string&amp;’ {aka ‘std::__cxx11::basic_string&lt;char&gt;&amp;’} to an rvalue of type ‘std::string’ {aka ‘std::__cxx11::basic_string&lt;char&gt;’}
+   16 |     shout(&quot;goal&quot;);
+      |           ^~~~~~</code></pre>
+<p><code>"goal"</code> is not a <code>std::string</code> variable. The
+compiler would have to create a temporary string, and it does not
+connect a plain reference to a temporary. Add <code>const</code>, and
+the same call works.</p>
+<ul>
+<li>Changing <code>int doubled(int number)</code> to
+<code>const int&amp; number</code>. It works, but it is not better. An
+<code>int</code> is copied as fast as a reference is passed.</li>
+</ul>
 <h2 id="problem-3--put-in-order">Problem 3 — Put in order</h2>
 <p><strong>How to think about it.</strong> The function changes both
 variables, so both are references. The swap itself is in the standard
 library.</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> order<span class="op">(</span><span class="dt">int</span><span class="op">&amp;</span> a<span class="op">,</span> <span class="dt">int</span><span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>a <span class="op">&gt;</span> b<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>swap<span class="op">(</span>a<span class="op">,</span> b<span class="op">);</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> order<span class="op">(</span><span class="dt">int</span><span class="op">&amp;</span> a<span class="op">,</span> <span class="dt">int</span><span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>a <span class="op">&gt;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>swap<span class="op">(</span>a<span class="op">,</span> b<span class="op">);</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>4 9</code></pre>
+<p>When the values are already in order, <code>a &gt; b</code> is false,
+and nothing happens. When they are equal, nothing happens either, which
+is also correct.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
+<li>Leaving out the <code>&amp;</code>. Then the function sorts its own
+copies:</li>
+</ul>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> order<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>a <span class="op">&gt;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>swap<span class="op">(</span>a<span class="op">,</span> b<span class="op">);</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>9 4</code></pre>
+<p>It compiles without a warning and runs without an error. Inside the
+function, <code>a</code> and <code>b</code> are swapped correctly. The
+copies are then destroyed, and <code>main</code> never sees the result.
+This is the hardest kind of mistake to find, because nothing complains.
+Always run the program and check the output.</p>
+<ul>
 <li><code>order(9, 4)</code>. Plain numbers are not variables, so there
-is nothing to swap, and it does not compile.</li>
+is nothing to swap, and it does not compile. The message is the same
+<code>cannot bind non-const lvalue reference</code> as in Problem
+1.</li>
+<li><code>if (a &gt; b) { a = b; b = a; }</code>. After the first line,
+both hold the smaller value, and the larger one is lost. A swap needs a
+third variable, as <a class="src-link" href="../exercises/13/05-swap.cpp" target="_blank" rel="noopener"><code>exercises/13/05-swap.cpp</code></a> in the chapter
+shows, or <code>std::swap</code>.</li>
 </ul>
 <h2 id="challenge--trim">Challenge — Trim</h2>
 <p><strong>How to think about it.</strong> While the text starts with a
 space, make the view one shorter at the front. Then the same at the
 end.</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string_view trim<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>text<span class="op">.</span>starts_with<span class="op">(</span><span class="ch">&#39; &#39;</span><span class="op">))</span> <span class="op">{</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>        text<span class="op">.</span>remove_prefix<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>text<span class="op">.</span>ends_with<span class="op">(</span><span class="ch">&#39; &#39;</span><span class="op">))</span> <span class="op">{</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        text<span class="op">.</span>remove_suffix<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> text<span class="op">;</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string_view trim<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>text<span class="op">.</span>starts_with<span class="op">(</span><span class="ch">&#39; &#39;</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>        text<span class="op">.</span>remove_prefix<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>text<span class="op">.</span>ends_with<span class="op">(</span><span class="ch">&#39; &#39;</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        text<span class="op">.</span>remove_suffix<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> text<span class="op">;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>[hello there]
 [none]
 []</code></pre>
@@ -190,6 +274,94 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#c
 does nothing.</p>
 <p>The parameter is a copy of the <em>view</em>, not of the text. Making
 it smaller does not affect the caller.</p>
+<p>For <code>"  hello there "</code>, the view changes like this:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>View</th>
+<th>Size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>start</td>
+<td><code>"  hello there "</code></td>
+<td>14</td>
+</tr>
+<tr>
+<td><code>remove_prefix(1)</code></td>
+<td><code>" hello there "</code></td>
+<td>13</td>
+</tr>
+<tr>
+<td><code>remove_prefix(1)</code></td>
+<td><code>"hello there "</code></td>
+<td>12</td>
+</tr>
+<tr>
+<td><code>remove_suffix(1)</code></td>
+<td><code>"hello there"</code></td>
+<td>11</td>
+</tr>
+</tbody>
+</table></div>
+<p>The characters never move. Only the two numbers inside the view,
+where it starts and how long it is, change. The space in the middle
+stays, because the loops stop at the first character that is not a
+space.</p>
+<p>Returning a view is safe here, because the view points into the
+caller's text, which still exists after the call. If the caller passes a
+<code>std::string</code> that is destroyed soon after, the caller must
+not keep the view. When in doubt, return a <code>std::string</code>
+instead. This version counts positions and makes one copy at the
+end:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string trimmed<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>size_t start <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>start <span class="op">&lt;</span> text<span class="op">.</span>size<span class="op">()</span> <span class="op">&amp;&amp;</span> text<span class="op">[</span>start<span class="op">]</span> <span class="op">==</span> <span class="ch">&#39; &#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>start<span class="op">;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>size_t end <span class="op">=</span> text<span class="op">.</span>size<span class="op">();</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>end <span class="op">&gt;</span> start <span class="op">&amp;&amp;</span> text<span class="op">[</span>end <span class="op">-</span> <span class="dv">1</span><span class="op">]</span> <span class="op">==</span> <span class="ch">&#39; &#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">--</span>end<span class="op">;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">std::</span>string<span class="op">{</span>text<span class="op">.</span>substr<span class="op">(</span>start<span class="op">,</span> end <span class="op">-</span> start<span class="op">)};</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>[hello there]
+[none]
+[]</code></pre>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Testing with <code>text[0] == ' '</code> instead of
+<code>starts_with(' ')</code>. That reads a character without asking
+whether there is one. For a text of only spaces, the view becomes empty,
+and <code>text[0]</code> reads outside it:</li>
+</ul>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string_view trim<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>text<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">==</span> <span class="ch">&#39; &#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>        text<span class="op">.</span>remove_prefix<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>text<span class="op">[</span>text<span class="op">.</span>size<span class="op">()</span> <span class="op">-</span> <span class="dv">1</span><span class="op">]</span> <span class="op">==</span> <span class="ch">&#39; &#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>        text<span class="op">.</span>remove_suffix<span class="op">(</span><span class="dv">1</span><span class="op">);</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> text<span class="op">;</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ ./trim
+/usr/include/c++/15/string_view:260: ... Assertion &#39;__pos &lt; this-&gt;_M_len&#39; failed.
+Aborted (core dumped)</code></pre>
+<p>This is g++ 15, which checks <code>[]</code> in unoptimised builds
+and stops the program. g++ 13 and 14 do not check, and the program reads
+whatever is in memory next to the text. <code>starts_with</code> and
+<code>ends_with</code> return <code>false</code> for an empty view, so
+the solution needs no extra test.</p>
+<ul>
+<li>Using <code>std::string</code> and <code>erase(0, 1)</code> in a
+loop. It works, but every <code>erase</code> moves all remaining
+characters one place to the left. The view only changes two
+numbers.</li>
+</ul>
 
     </article>
     <nav class="pager">

@@ -121,6 +121,44 @@ for your types — Homework solutions</h1>
 <p><strong>How to think about it.</strong> Calculate in cents and split
 only when printing: <code>/ 100</code> and <code>% 100</code>, with two
 digits for the cents.</p>
+<p>Why cents, and not a <code>double</code> with 12.5? A
+<code>double</code> stores most decimal fractions only approximately, as
+Chapter 6 showed, and with money the small errors add up and show in the
+last digit. Whole cents are exact. The struct makes the unit part of the
+type: a <code>Money</code> is always cents, so nobody has to remember
+it.</p>
+<p>Then decide which operators make sense for money:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Expression</th>
+<th>Meaning</th>
+<th>Defined</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>price + delivery</code></td>
+<td>two amounts together</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>price * 3</code></td>
+<td>three of the same</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>price * delivery</code></td>
+<td>money times money</td>
+<td>no, it means nothing</td>
+</tr>
+<tr>
+<td><code>std::cout &lt;&lt; price</code></td>
+<td>print as 12.50</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>Money <span class="kw">operator</span><span class="op">+(</span>Money a<span class="op">,</span> Money b<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">{</span>a<span class="op">.</span>cents <span class="op">+</span> b<span class="op">.</span>cents<span class="op">};</span></span>
@@ -137,111 +175,287 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 40.55</code></pre>
 <p>There is no operator for money times money, because that has no
 meaning. Leaving it out makes the mistake a compile error.</p>
+<p>The parameters are <code>Money</code> by value, not
+<code>const Money&amp;</code>. A <code>Money</code> is one
+<code>long long</code>, as small as an <code>int</code>, so copying it
+costs nothing. Both forms are correct.</p>
+<p><code>price * 3 + delivery</code> uses the normal priority: first
+<code>price * 3</code>, which is 3750 cents, then
+<code>+ delivery</code>, which gives 4055, printed as 40.55.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li><code>{}.{}</code> without <code>:02</code>. Then 305 cents print as
-<code>3.5</code>.</li>
+<code>3.5</code>. The example after this list shows it.</li>
+<li>Storing the amount as <code>double</code>. It seems simpler, but 0.1
++ 0.2 is not exactly 0.3 in a <code>double</code>.</li>
+<li>Negative amounts. With −305 cents, <code>/ 100</code> gives −3 and
+<code>% 100</code> gives −5, and the format prints <code>-3.-5</code>.
+The homework does not need them, but a real program would print the sign
+once and then the digits of the positive amount.</li>
 </ul>
+<p><a class="src-link" href="../exercises/19/09-cents-format.cpp" target="_blank" rel="noopener"><code>exercises/19/09-cents-format.cpp</code></a> prints three amounts
+both ways:</p>
+<pre><code> 1250 cents: 12.50  or  12.50
+  305 cents: 3.5  or  3.05
+    7 cents: 0.7  or  0.07</code></pre>
+<p><code>305 % 100</code> is the number 5. The format <code>{}</code>
+prints it as <code>5</code>, and <code>{:02}</code> pads it to two
+digits with a leading zero. The mistake only shows for amounts whose
+cents are below 10, so test with such an amount.</p>
 <h2 id="problem-2--dates-in-order">Problem 2 — Dates in order</h2>
 <p><strong>How to think about it.</strong> A default
 <code>&lt;=&gt;</code> compares the members from top to bottom. For
 dates the order must be year, month, day.</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Date <span class="op">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> year <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> month <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> day <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> <span class="kw">operator</span><span class="op">&lt;=&gt;(</span><span class="at">const</span> Date<span class="op">&amp;)</span> <span class="at">const</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ostream<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">&lt;&lt;(</span><span class="bu">std::</span>ostream<span class="op">&amp;</span> out<span class="op">,</span> <span class="at">const</span> Date<span class="op">&amp;</span> date<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:04}</span><span class="st">-</span><span class="sc">{:02}</span><span class="st">-</span><span class="sc">{:02}</span><span class="st">&quot;</span><span class="op">,</span> date<span class="op">.</span>year<span class="op">,</span> date<span class="op">.</span>month<span class="op">,</span> date<span class="op">.</span>day<span class="op">);</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Think about how you compare two dates by hand. You look at the years
+first. Only when they are the same do the months matter, and the days
+only when the months are the same too. That is exactly what a default
+<code>&lt;=&gt;</code> does, if the members are written in that
+order.</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Date <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> year <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> month <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> day <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> <span class="kw">operator</span><span class="op">&lt;=&gt;(</span><span class="at">const</span> Date<span class="op">&amp;)</span> <span class="at">const</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ostream<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">&lt;&lt;(</span><span class="bu">std::</span>ostream<span class="op">&amp;</span> out<span class="op">,</span> <span class="at">const</span> Date<span class="op">&amp;</span> date<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:04}</span><span class="st">-</span><span class="sc">{:02}</span><span class="st">-</span><span class="sc">{:02}</span><span class="st">&quot;</span><span class="op">,</span> date<span class="op">.</span>year<span class="op">,</span> date<span class="op">.</span>month<span class="op">,</span> date<span class="op">.</span>day<span class="op">);</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>2025-12-31
 2026-03-09
 2026-11-02</code></pre>
+<p><code>{:04}-{:02}-{:02}</code> prints the year with four digits and
+the month and day with two, so March becomes <code>03</code>. This form,
+year first, has the useful property that sorting the text gives the same
+order as sorting the dates.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li>Day first, as dates are often written. The 2nd of November would
-then come before the 9th of March.</li>
+then come before the 9th of March. From
+<a class="src-link" href="../exercises/19/10-date-day-first.cpp" target="_blank" rel="noopener"><code>exercises/19/10-date-day-first.cpp</code></a>, with the same three
+dates:</li>
+</ul>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Date <span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> day <span class="op">=</span> <span class="dv">1</span><span class="op">;</span>  <span class="co">// wrong: the day decides first</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> month <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> year <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> <span class="kw">operator</span><span class="op">&lt;=&gt;(</span><span class="at">const</span> Date<span class="op">&amp;)</span> <span class="at">const</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<pre><code>2026-11-02
+2026-03-09
+2025-12-31</code></pre>
+<p>The 2nd sorts before the 9th, and the 9th before the 31st, whatever
+the months and years are. The code compiles and looks reasonable, which
+is what makes this mistake dangerous. Test with dates that differ in
+more than one member.</p>
+<ul>
+<li>Forgetting <code>#include &lt;compare&gt;</code>. With g++ 15 this
+file compiles anyway, because another header happens to include it, but
+a different compiler or version may refuse. Include what you use.</li>
 </ul>
 <h2 id="problem-3--visited-squares">Problem 3 — Visited squares</h2>
 <p><strong>How to think about it.</strong> "How many different" means a
 set. A set needs an order for its elements, and the default
 <code>&lt;=&gt;</code> gives one.</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>Point robot<span class="op">;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>set<span class="op">&lt;</span>Point<span class="op">&gt;</span> visited <span class="op">=</span> <span class="op">{</span>robot<span class="op">};</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">char</span> move <span class="op">:</span> moves<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>move<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="ch">&#39;R&#39;</span><span class="op">:</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>robot<span class="op">.</span>x<span class="op">;</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span><span class="op">;</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="ch">&#39;L&#39;</span><span class="op">:</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">--</span>robot<span class="op">.</span>x<span class="op">;</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span><span class="op">;</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="ch">&#39;U&#39;</span><span class="op">:</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>robot<span class="op">.</span>y<span class="op">;</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span><span class="op">;</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="ch">&#39;D&#39;</span><span class="op">:</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>        <span class="op">--</span>robot<span class="op">.</span>y<span class="op">;</span></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span><span class="op">;</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    visited<span class="op">.</span>insert<span class="op">(</span>robot<span class="op">);</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> visited<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; squares</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p>The robot's position is two numbers that belong together, so it is a
+<code>Point</code>. A set keeps each value once: inserting a square that
+is already there changes nothing. So insert every square the robot
+stands on, and the size of the set is the answer.</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>Point robot<span class="op">;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>set<span class="op">&lt;</span>Point<span class="op">&gt;</span> visited <span class="op">=</span> <span class="op">{</span>robot<span class="op">};</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">char</span> move <span class="op">:</span> moves<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>move<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="ch">&#39;R&#39;</span><span class="op">:</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>robot<span class="op">.</span>x<span class="op">;</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="ch">&#39;L&#39;</span><span class="op">:</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">--</span>robot<span class="op">.</span>x<span class="op">;</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="ch">&#39;U&#39;</span><span class="op">:</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>robot<span class="op">.</span>y<span class="op">;</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> <span class="ch">&#39;D&#39;</span><span class="op">:</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>        <span class="op">--</span>robot<span class="op">.</span>y<span class="op">;</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>        <span class="cf">break</span><span class="op">;</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    visited<span class="op">.</span>insert<span class="op">(</span>robot<span class="op">);</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> visited<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; squares</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>6 squares</code></pre>
+<p>The robot's path for <code>RRULLDR</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Move</th>
+<th>Position</th>
+<th>New square?</th>
+<th>Set size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>start</td>
+<td>(0, 0)</td>
+<td>yes</td>
+<td>1</td>
+</tr>
+<tr>
+<td>R</td>
+<td>(1, 0)</td>
+<td>yes</td>
+<td>2</td>
+</tr>
+<tr>
+<td>R</td>
+<td>(2, 0)</td>
+<td>yes</td>
+<td>3</td>
+</tr>
+<tr>
+<td>U</td>
+<td>(2, 1)</td>
+<td>yes</td>
+<td>4</td>
+</tr>
+<tr>
+<td>L</td>
+<td>(1, 1)</td>
+<td>yes</td>
+<td>5</td>
+</tr>
+<tr>
+<td>L</td>
+<td>(0, 1)</td>
+<td>yes</td>
+<td>6</td>
+</tr>
+<tr>
+<td>D</td>
+<td>(0, 0)</td>
+<td>no</td>
+<td>6</td>
+</tr>
+<tr>
+<td>R</td>
+<td>(1, 0)</td>
+<td>no</td>
+<td>6</td>
+</tr>
+</tbody>
+</table></div>
 <p>It visits 6 squares in 7 moves.</p>
+<p>The <code>switch</code> has no <code>default</code>. Any other
+character is ignored: the robot stays where it is, and inserting its
+square again changes nothing.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
-<li>Forgetting the start square.</li>
+<li>Forgetting the start square. The set then starts empty, and the
+answer is 5.</li>
+<li>Using a <code>std::vector&lt;Point&gt;</code> and counting its size.
+A vector keeps duplicates, so the answer is 8, one per position in the
+table.</li>
+<li>Writing <code>operator&lt;</code> by hand with only <code>x</code>.
+Then (2, 0) and (2, 1) count as the same square, because neither is less
+than the other. The default <code>&lt;=&gt;</code> compares all members,
+which is what you want.</li>
 </ul>
 <h2 id="challenge--fraction">Challenge — Fraction</h2>
 <p><strong>How to think about it.</strong> The invariant is "reduced,
 with a positive bottom". Establish it in the constructor. Every result
 is created by the constructor, so every fraction obeys it, and comparing
 becomes simple: equal fractions have equal members.</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Fraction <span class="op">{</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">// The bottom must not be 0.</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    Fraction<span class="op">(</span><span class="dt">int</span> top<span class="op">,</span> <span class="dt">int</span> bottom<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> divisor <span class="op">=</span> <span class="bu">std::</span>gcd<span class="op">(</span>top<span class="op">,</span> bottom<span class="op">);</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>bottom <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>            divisor <span class="op">=</span> <span class="op">-</span>divisor<span class="op">;</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">top_</span> <span class="op">=</span> top <span class="op">/</span> divisor<span class="op">;</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">bottom_</span> <span class="op">=</span> bottom <span class="op">/</span> divisor<span class="op">;</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> top<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">top_</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> bottom<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">bottom_</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> <span class="kw">operator</span><span class="op">==(</span><span class="at">const</span> Fraction<span class="op">&amp;)</span> <span class="at">const</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">top_</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">bottom_</span> <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>Fraction <span class="kw">operator</span><span class="op">+(</span><span class="at">const</span> Fraction<span class="op">&amp;</span> a<span class="op">,</span> <span class="at">const</span> Fraction<span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">{</span>a<span class="op">.</span>top<span class="op">()</span> <span class="op">*</span> b<span class="op">.</span>bottom<span class="op">()</span> <span class="op">+</span> b<span class="op">.</span>top<span class="op">()</span> <span class="op">*</span> a<span class="op">.</span>bottom<span class="op">(),</span> a<span class="op">.</span>bottom<span class="op">()</span> <span class="op">*</span> b<span class="op">.</span>bottom<span class="op">()};</span></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>Fraction <span class="kw">operator</span><span class="op">*(</span><span class="at">const</span> Fraction<span class="op">&amp;</span> a<span class="op">,</span> <span class="at">const</span> Fraction<span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">{</span>a<span class="op">.</span>top<span class="op">()</span> <span class="op">*</span> b<span class="op">.</span>top<span class="op">(),</span> a<span class="op">.</span>bottom<span class="op">()</span> <span class="op">*</span> b<span class="op">.</span>bottom<span class="op">()};</span></span>
-<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ostream<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">&lt;&lt;(</span><span class="bu">std::</span>ostream<span class="op">&amp;</span> out<span class="op">,</span> <span class="at">const</span> Fraction<span class="op">&amp;</span> value<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out <span class="op">&lt;&lt;</span> value<span class="op">.</span>top<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;/&quot;</span> <span class="op">&lt;&lt;</span> value<span class="op">.</span>bottom<span class="op">();</span></span>
-<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Fraction <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="co">// The bottom must not be 0.</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    Fraction<span class="op">(</span><span class="dt">int</span> top<span class="op">,</span> <span class="dt">int</span> bottom<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> divisor <span class="op">=</span> <span class="bu">std::</span>gcd<span class="op">(</span>top<span class="op">,</span> bottom<span class="op">);</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>bottom <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>            divisor <span class="op">=</span> <span class="op">-</span>divisor<span class="op">;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">top_</span> <span class="op">=</span> top <span class="op">/</span> divisor<span class="op">;</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">bottom_</span> <span class="op">=</span> bottom <span class="op">/</span> divisor<span class="op">;</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> top<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">top_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> bottom<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">bottom_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> <span class="kw">operator</span><span class="op">==(</span><span class="at">const</span> Fraction<span class="op">&amp;)</span> <span class="at">const</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">top_</span> <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">bottom_</span> <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>Fraction <span class="kw">operator</span><span class="op">+(</span><span class="at">const</span> Fraction<span class="op">&amp;</span> a<span class="op">,</span> <span class="at">const</span> Fraction<span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">{</span>a<span class="op">.</span>top<span class="op">()</span> <span class="op">*</span> b<span class="op">.</span>bottom<span class="op">()</span> <span class="op">+</span> b<span class="op">.</span>top<span class="op">()</span> <span class="op">*</span> a<span class="op">.</span>bottom<span class="op">(),</span> a<span class="op">.</span>bottom<span class="op">()</span> <span class="op">*</span> b<span class="op">.</span>bottom<span class="op">()};</span></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>Fraction <span class="kw">operator</span><span class="op">*(</span><span class="at">const</span> Fraction<span class="op">&amp;</span> a<span class="op">,</span> <span class="at">const</span> Fraction<span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">{</span>a<span class="op">.</span>top<span class="op">()</span> <span class="op">*</span> b<span class="op">.</span>top<span class="op">(),</span> a<span class="op">.</span>bottom<span class="op">()</span> <span class="op">*</span> b<span class="op">.</span>bottom<span class="op">()};</span></span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ostream<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">&lt;&lt;(</span><span class="bu">std::</span>ostream<span class="op">&amp;</span> out<span class="op">,</span> <span class="at">const</span> Fraction<span class="op">&amp;</span> value<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out <span class="op">&lt;&lt;</span> value<span class="op">.</span>top<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;/&quot;</span> <span class="op">&lt;&lt;</span> value<span class="op">.</span>bottom<span class="op">();</span></span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>5/6
 -1/3
 true</code></pre>
+<p>The constructor for the second line,
+<code>half * Fraction(2, -3)</code>, runs twice:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th><code>std::gcd</code></th>
+<th><code>bottom &lt; 0</code>?</th>
+<th><code>divisor</code></th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Fraction(2, -3)</code></td>
+<td>1</td>
+<td>yes</td>
+<td>−1</td>
+<td>−2/3</td>
+</tr>
+<tr>
+<td><code>Fraction(1 * -2, 2 * 3)</code></td>
+<td>2</td>
+<td>no</td>
+<td>2</td>
+<td>−1/3</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>std::gcd</code> always gives a positive number, even for
+negative arguments. Making the divisor negative when the bottom is
+negative moves the sign to the top. So −1/3 and 1/−3 both end up as
+−1/3, and <code>==</code> sees them as equal.</p>
+<p><code>operator+</code> uses the rule from school: a/b + c/d = (ad +
+cb) / bd. It does not reduce. It passes the unreduced numbers to the
+constructor, which does. For 1/2 + 1/3, that is (3 + 2) / 6 = 5/6,
+already reduced.</p>
+<p>The defaulted <code>==</code> works only because of the invariant.
+Without reducing, 2/4 and 1/2 would have different members, and the
+default <code>==</code> would say they differ.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li>Reducing in <code>operator+</code> and <code>operator*</code>. It
 works until someone adds <code>operator-</code> and forgets.</li>
+<li>Forgetting the sign rule. Then <code>Fraction(1, -2)</code> and
+<code>Fraction(-1, 2)</code> have different members and do not compare
+as equal, although they are the same number.</li>
+<li>Making <code>top_</code> and <code>bottom_</code> public. Then
+anyone can write <code>half.bottom_ = 4;</code>, and the fraction is no
+longer reduced. The invariant needs a class.</li>
 </ul>
 <p><code>Fraction(1, 0)</code> is not a valid fraction, and nothing
 stops it. Chapter 27 shows how a constructor can refuse such values.</p>

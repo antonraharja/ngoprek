@@ -117,28 +117,47 @@ try {
 <p>Files are missing, people type nonsense, and numbers are too large. A
 function that cannot do its work needs a way to say so. C++ has
 several.</p>
+<p>The oldest way is a special value. A function that reads a number
+returns -1 when the text is not a number. That works until -1 is also a
+valid answer. <a class="src-link" href="../exercises/27/03-magic-value.cpp" target="_blank" rel="noopener"><code>exercises/27/03-magic-value.cpp</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> parse_or_minus_one<span class="op">(</span><span class="st">&quot;25&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> parse_or_minus_one<span class="op">(</span><span class="st">&quot;abc&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> parse_or_minus_one<span class="op">(</span><span class="st">&quot;-1&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>25
+-1
+-1</code></pre>
+<p>The second and the third line are the same, but one is a mistake and
+the other a correct answer. The caller cannot tell them apart. And
+nothing in the type <code>int</code> reminds the caller to check at all.
+This chapter shows the two tools that fix both problems:
+<code>std::optional</code>, for "there may be no result", and
+exceptions, for "this cannot go on".</p>
 <h2 id="no-result-stdoptional">No result: std::optional</h2>
 <p>When "there is no answer" is a normal outcome, return a
 <code>std::optional&lt;T&gt;</code>. It holds either a value or
 nothing:</p>
-<div class="sourceCode" id="cb1"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>optional<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> parse_int<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> end <span class="op">=</span> text<span class="op">.</span>data<span class="op">()</span> <span class="op">+</span> text<span class="op">.</span>size<span class="op">();</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> <span class="op">[</span>stopped<span class="op">,</span> error<span class="op">]</span> <span class="op">=</span> <span class="bu">std::</span>from_chars<span class="op">(</span>text<span class="op">.</span>data<span class="op">(),</span> end<span class="op">,</span> value<span class="op">);</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>error <span class="op">!=</span> <span class="bu">std::</span>errc<span class="op">{}</span> <span class="op">||</span> stopped <span class="op">!=</span> end<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">std::</span>nullopt<span class="op">;</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> value<span class="op">;</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><span class="bu">std::</span>optional<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> number <span class="op">=</span> parse_int<span class="op">(</span>text<span class="op">))</span> <span class="op">{</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;[&quot;</span> <span class="op">&lt;&lt;</span> text <span class="op">&lt;&lt;</span> <span class="st">&quot;] is &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">*</span>number <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;[&quot;</span> <span class="op">&lt;&lt;</span> text <span class="op">&lt;&lt;</span> <span class="st">&quot;] is not an int</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> parse_int<span class="op">(</span><span class="st">&quot;oops&quot;</span><span class="op">).</span>value_or<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>optional<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> parse_int<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> value <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="dt">char</span><span class="op">*</span> end <span class="op">=</span> text<span class="op">.</span>data<span class="op">()</span> <span class="op">+</span> text<span class="op">.</span>size<span class="op">();</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> <span class="op">[</span>stopped<span class="op">,</span> error<span class="op">]</span> <span class="op">=</span> <span class="bu">std::</span>from_chars<span class="op">(</span>text<span class="op">.</span>data<span class="op">(),</span> end<span class="op">,</span> value<span class="op">);</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>error <span class="op">!=</span> <span class="bu">std::</span>errc<span class="op">{}</span> <span class="op">||</span> stopped <span class="op">!=</span> end<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="bu">std::</span>nullopt<span class="op">;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> value<span class="op">;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span><span class="bu">std::</span>optional<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> number <span class="op">=</span> parse_int<span class="op">(</span>text<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;[&quot;</span> <span class="op">&lt;&lt;</span> text <span class="op">&lt;&lt;</span> <span class="st">&quot;] is &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">*</span>number <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;[&quot;</span> <span class="op">&lt;&lt;</span> text <span class="op">&lt;&lt;</span> <span class="st">&quot;] is not an int</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> parse_int<span class="op">(</span><span class="st">&quot;oops&quot;</span><span class="op">).</span>value_or<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>[42] is 42
 [-7] is -7
 [12abc] is not an int
@@ -154,56 +173,185 @@ undefined behaviour, so check first.</li>
 none.</li>
 </ul>
 <p>The return type itself warns the caller. An <code>int</code> that is
-sometimes -1 does not.</p>
+sometimes -1 does not. A caller who writes
+<code>int n = parse_int(text);</code> gets a compiler error, because an
+optional does not turn into an <code>int</code> by itself. The caller
+has to decide what to do when there is no value.</p>
+<p><code>return value;</code> at the end of <code>parse_int</code>
+returns an <code>int</code> from a function that returns
+<code>std::optional&lt;int&gt;</code>. That is allowed: the
+<code>int</code> is wrapped in an optional that holds it.
+<code>return std::nullopt;</code> returns the empty one.</p>
+<h3 id="ways-to-look-inside">Ways to look inside</h3>
+<p>An optional can hold any type, also a struct.
+<a class="src-link" href="../exercises/27/04-find.cpp" target="_blank" rel="noopener"><code>exercises/27/04-find.cpp</code></a> searches for a student by
+name:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>optional<span class="op">&lt;</span>Student<span class="op">&gt;</span> find<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>Student<span class="op">&gt;&amp;</span> students<span class="op">,</span> <span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> name<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Student<span class="op">&amp;</span> student <span class="op">:</span> students<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>student<span class="op">.</span>name <span class="op">==</span> name<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> student<span class="op">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">std::</span>nullopt<span class="op">;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>Student<span class="op">&gt;</span> students <span class="op">=</span> <span class="op">{{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">88</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="dv">79</span><span class="op">}};</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>optional<span class="op">&lt;</span>Student<span class="op">&gt;</span> found <span class="op">=</span> find<span class="op">(</span>students<span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">);</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>found<span class="op">.</span>has_value<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> found<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot; has &quot;</span> <span class="op">&lt;&lt;</span> found<span class="op">-&gt;</span>score <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>optional<span class="op">&lt;</span>Student<span class="op">&gt;</span> missing <span class="op">=</span> find<span class="op">(</span>students<span class="op">,</span> <span class="st">&quot;Budi&quot;</span><span class="op">);</span></span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> missing<span class="op">.</span>has_value<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> find<span class="op">(</span>students<span class="op">,</span> <span class="st">&quot;Budi&quot;</span><span class="op">).</span>value_or<span class="op">(</span>Student<span class="op">{</span><span class="st">&quot;nobody&quot;</span><span class="op">,</span> <span class="dv">0</span><span class="op">}).</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>Arif has 79
+false
+nobody</code></pre>
+<p><code>found-&gt;name</code> works like <code>-&gt;</code> on a
+pointer: it reaches a member of the value inside.
+<code>has_value()</code> says the same as the optional in a condition,
+but in words. Use whichever reads better.</p>
+<p>There is one more way: <code>value()</code>. Unlike <code>*</code>,
+it checks. On an empty optional, it throws the exception
+<code>std::bad_optional_access</code>, which the next section explains.
+<a class="src-link" href="../exercises/27/11-optional-value.cpp" target="_blank" rel="noopener"><code>exercises/27/11-optional-value.cpp</code></a>:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>optional<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> nothing<span class="op">;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> nothing<span class="op">.</span>value<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span> <span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>bad_optional_access<span class="op">&amp;</span> error<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;error: &quot;</span> <span class="op">&lt;&lt;</span> error<span class="op">.</span>what<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> nothing<span class="op">.</span>value_or<span class="op">(-</span><span class="dv">1</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>error: bad optional access
+-1</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Written as</th>
+<th>On an optional with a value</th>
+<th>On an empty optional</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>if (number)</code>, <code>number.has_value()</code></td>
+<td><code>true</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>*number</code>, <code>number-&gt;member</code></td>
+<td>the value</td>
+<td>undefined behaviour</td>
+</tr>
+<tr>
+<td><code>number.value()</code></td>
+<td>the value</td>
+<td>throws <code>std::bad_optional_access</code></td>
+</tr>
+<tr>
+<td><code>number.value_or(x)</code></td>
+<td>the value</td>
+<td><code>x</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The usual pattern is the first row followed by the second: test, then
+use <code>*</code>. The test and the use are next to each other, so it
+is easy to see that the <code>*</code> is safe.</p>
+<h3 id="reading-a-number-safely">Reading a number safely</h3>
 <p><code>parse_int</code> is worth keeping. <code>std::from_chars</code>
 from <code>&lt;charconv&gt;</code> reads a number and reports where it
 stopped. If that is not the end of the text, something else was in
-there. <code>std::stoi("12abc")</code>, on the other hand, returns 12
-without a complaint.</p>
+there. <a class="src-link" href="../exercises/27/05-from-chars.cpp" target="_blank" rel="noopener"><code>exercises/27/05-from-chars.cpp</code></a> shows what it reports
+for different texts:</p>
+<pre><code>text          error      value  characters read
+[42]          ok         42     2
+[-7]          ok         -7     2
+[12abc]       ok         12     2
+[]            no number  0      0
+[ 5]          no number  0      0
+[99999999999] too large  0      11</code></pre>
+<ul>
+<li>For <code>12abc</code>, <code>from_chars</code> reports success. It
+found the number 12 and stopped after two characters. Only the check
+<code>stopped != end</code> in <code>parse_int</code> notices the
+rest.</li>
+<li>For the empty text and for <code> 5</code>, there is no number at
+the start, so the error is <code>std::errc::invalid_argument</code>.
+<code>from_chars</code> does not skip spaces.</li>
+<li>For <code>99999999999</code>, the error is
+<code>result_out_of_range</code>: the number does not fit in an
+<code>int</code>. All digits were read, and <code>value</code> is left
+as it was.</li>
+</ul>
+<p><code>auto [stopped, error] = ...</code> is a structured binding, as
+in Chapter 15: <code>from_chars</code> returns a small struct with two
+members, and the line gives both a name.</p>
+<p><code>std::stoi("12abc")</code>, on the other hand, returns 12
+without a complaint. <a class="src-link" href="../exercises/27/06-stoi.cpp" target="_blank" rel="noopener"><code>exercises/27/06-stoi.cpp</code></a> shows how
+much it accepts:</p>
+<pre><code>12
+7
+3</code></pre>
+<p><code>std::stoi</code> skips spaces in front, reads as many digits as
+it can and ignores the rest, including the <code>.9</code>. That is
+convenient for quick programs and wrong for checking what someone typed.
+It does throw an exception when there is no number at all, which is
+Problem 2 of the homework.</p>
 <h2 id="cannot-go-on-exceptions">Cannot go on: exceptions</h2>
 <p>Sometimes a function has no sensible way to continue. A constructor,
 for example, cannot return anything. Then it can <strong>throw</strong>
 an exception:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Fraction <span class="op">{</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    Fraction<span class="op">(</span><span class="dt">int</span> top<span class="op">,</span> <span class="dt">int</span> bottom<span class="op">)</span> <span class="op">:</span> <span class="va">top_</span><span class="op">(</span>top<span class="op">),</span> <span class="va">bottom_</span><span class="op">(</span>bottom<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>bottom <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>            <span class="cf">throw</span> <span class="bu">std::</span>invalid_argument<span class="op">(</span><span class="st">&quot;the bottom of a fraction cannot be 0&quot;</span><span class="op">);</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> value<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span><span class="va">top_</span><span class="op">)</span> <span class="op">/</span> <span class="va">bottom_</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">top_</span><span class="op">;</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">bottom_</span><span class="op">;</span></span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Fraction <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    Fraction<span class="op">(</span><span class="dt">int</span> top<span class="op">,</span> <span class="dt">int</span> bottom<span class="op">)</span> <span class="op">:</span> <span class="va">top_</span><span class="op">(</span>top<span class="op">),</span> <span class="va">bottom_</span><span class="op">(</span>bottom<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>bottom <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>            <span class="cf">throw</span> <span class="bu">std::</span>invalid_argument<span class="op">(</span><span class="st">&quot;the bottom of a fraction cannot be 0&quot;</span><span class="op">);</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> value<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span><span class="va">top_</span><span class="op">)</span> <span class="op">/</span> <span class="va">bottom_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">top_</span><span class="op">;</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">bottom_</span><span class="op">;</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 <p>Someone further up <strong>catches</strong> it:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> half_of<span class="op">(</span><span class="dt">int</span> top<span class="op">,</span> <span class="dt">int</span> bottom<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    Fraction fraction<span class="op">(</span>top<span class="op">,</span> bottom<span class="op">);</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;(created)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> fraction<span class="op">.</span>value<span class="op">()</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span> <span class="op">{</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> half_of<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> half_of<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">0</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;never printed</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>invalid_argument<span class="op">&amp;</span> error<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;error: &quot;</span> <span class="op">&lt;&lt;</span> error<span class="op">.</span>what<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;the program goes on</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> half_of<span class="op">(</span><span class="dt">int</span> top<span class="op">,</span> <span class="dt">int</span> bottom<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    Fraction fraction<span class="op">(</span>top<span class="op">,</span> bottom<span class="op">);</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;(created)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> fraction<span class="op">.</span>value<span class="op">()</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> half_of<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="dv">4</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> half_of<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">0</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;never printed</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>invalid_argument<span class="op">&amp;</span> error<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;error: &quot;</span> <span class="op">&lt;&lt;</span> error<span class="op">.</span>what<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;the program goes on</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>(created)
 0.375
 error: the bottom of a fraction cannot be 0
 the program goes on</code></pre>
 <p>A <code>throw</code> leaves the function at once, and then the
 function that called it, and so on, until it finds a matching
-<code>catch</code>. All objects on the way are destroyed properly, so
-RAII cleans up. That is why <code>(created)</code> appears only
-once.</p>
+<code>catch</code>. <code>(created)</code> appears only once: in the
+second call, the constructor of <code>Fraction</code> throws, so the
+rest of <code>half_of</code> never runs, and neither does the line
+<code>never printed</code> in the <code>try</code> block. After the
+<code>catch</code> block, the program goes on normally.</p>
+<p>An object whose constructor throws was never completely made. There
+is no <code>Fraction</code> with a bottom of 0, not even for a moment.
+That is the strength of a constructor that throws: every object that
+exists is valid.</p>
 <p>Without any <code>catch</code>, the program ends. You saw that in
 Chapter 14, with <code>at</code>.</p>
 <ul>
@@ -215,6 +363,181 @@ Chapter 14, with <code>at</code>.</p>
 <code>catch (const std::exception&amp; error)</code> catches every kind,
 and belongs at the top, in <code>main</code>.</li>
 </ul>
+<h3 id="what-happens-on-the-way">What happens on the way</h3>
+<p>All objects on the way are destroyed properly, so RAII cleans up.
+<a class="src-link" href="../exercises/27/07-unwinding.cpp" target="_blank" rel="noopener"><code>exercises/27/07-unwinding.cpp</code></a> has three levels, each with
+an object that prints when it is made and when it is destroyed:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> inner<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    Guard guard<span class="op">(</span><span class="st">&quot;inner&quot;</span><span class="op">);</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">throw</span> <span class="bu">std::</span>runtime_error<span class="op">(</span><span class="st">&quot;something failed in inner&quot;</span><span class="op">);</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;end of inner</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> middle<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    Guard guard<span class="op">(</span><span class="st">&quot;middle&quot;</span><span class="op">);</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    inner<span class="op">();</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;end of middle</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>        Guard guard<span class="op">(</span><span class="st">&quot;try block&quot;</span><span class="op">);</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>        middle<span class="op">();</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>runtime_error<span class="op">&amp;</span> error<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;caught: &quot;</span> <span class="op">&lt;&lt;</span> error<span class="op">.</span>what<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>enter try block
+enter middle
+enter inner
+leave inner
+leave middle
+leave try block
+caught: something failed in inner</code></pre>
+<p>Follow the output:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What happens</th>
+<th>Printed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>main</code> enters the <code>try</code> block,
+<code>middle</code> calls <code>inner</code></td>
+<td><code>enter</code> three times</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>inner</code> throws</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>inner</code> is left; its <code>guard</code> is destroyed</td>
+<td><code>leave inner</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>middle</code> is left before <code>end of middle</code>; its
+<code>guard</code> is destroyed</td>
+<td><code>leave middle</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>the <code>try</code> block is left; its <code>guard</code> is
+destroyed</td>
+<td><code>leave try block</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>the matching <code>catch</code> runs</td>
+<td><code>caught: ...</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>This is called <strong>stack unwinding</strong>. Neither
+<code>end of inner</code> nor <code>end of middle</code> is printed. A
+file opened in <code>middle</code> with <code>std::ifstream</code> would
+be closed in step 4, and a <code>std::unique_ptr</code> would free its
+object. If <code>middle</code> had used <code>new</code> and planned to
+<code>delete</code> at the end, that <code>delete</code> would be
+skipped. It is the main reason for RAII from Chapter 23: with
+exceptions, the end of a function is not always reached.</p>
+<h3 id="when-nobody-catches">When nobody catches</h3>
+<p><a class="src-link" href="../exercises/27/09-uncaught.cpp" target="_blank" rel="noopener"><code>exercises/27/09-uncaught.cpp</code></a> throws with no
+<code>try</code> anywhere:</p>
+<pre><code>starting
+terminate called after throwing an instance of &#39;std::runtime_error&#39;
+  what():  cannot open settings.txt
+Aborted (core dumped)</code></pre>
+<p><code>terminate called</code> means the exception left
+<code>main</code> and nobody caught it. The program is stopped at once.
+The last line comes from the shell: the program was aborted, which is
+not a normal end, and the exit status says so. "Core dumped" means the
+system may have saved the memory of the program for a debugger. The type
+and the text of the exception are shown, which helps, but a user sees a
+crash. Objects may not even be destroyed in this case. That is why
+<code>main</code> should have a <code>catch</code> for
+<code>std::exception</code>.</p>
+<h3 id="the-order-of-catch-blocks">The order of catch blocks</h3>
+<p>A <code>try</code> can have several <code>catch</code> blocks. They
+are tried from top to bottom, and the first one that matches wins. A
+<code>catch</code> for <code>std::exception</code> matches every
+standard exception, because they all inherit from it, as in Chapter 25.
+Put it first, and the ones below never run. g++ warns, in
+<a class="src-link" href="../exercises/27/08-catch-order.cpp" target="_blank" rel="noopener"><code>exercises/27/08-catch-order.cpp</code></a>:</p>
+<pre><code>exercises/27/08-catch-order.cpp: In function ‘int main()’:
+exercises/27/08-catch-order.cpp:15:7: warning: exception of type ‘std::invalid_argument’ will be caught by earlier handler [-Wexceptions]
+   15 |     } catch (const std::invalid_argument&amp; error) {
+      |       ^~~~~
+exercises/27/08-catch-order.cpp:13:7: note: for type ‘std::exception’
+   13 |     } catch (const std::exception&amp; error) {
+      |       ^~~~~
+
+general: bad input</code></pre>
+<p>The rule: the most specific type first, <code>std::exception</code>
+last.</p>
+<h3 id="your-own-exception-type">Your own exception type</h3>
+<p>An exception can carry more than a message. Derive a class from
+<code>std::runtime_error</code> and add members.
+<a class="src-link" href="../exercises/27/10-own-exception.cpp" target="_blank" rel="noopener"><code>exercises/27/10-own-exception.cpp</code></a> reports the number of the
+line that is wrong:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> LineError <span class="op">:</span> <span class="kw">public</span> <span class="bu">std::</span>runtime_error <span class="op">{</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    LineError<span class="op">(</span><span class="dt">int</span> line<span class="op">,</span> <span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> message<span class="op">)</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>        <span class="op">:</span> <span class="bu">std::</span>runtime_error<span class="op">(</span><span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;line </span><span class="sc">{}</span><span class="st">: </span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> line<span class="op">,</span> message<span class="op">)),</span> <span class="va">line_</span><span class="op">(</span>line<span class="op">)</span> <span class="op">{}</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> line<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">line_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">line_</span><span class="op">;</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> check_lines<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;&amp;</span> lines<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>lines<span class="op">.</span>size<span class="op">());</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>lines<span class="op">[</span>i<span class="op">].</span>empty<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">throw</span> LineError<span class="op">(</span>i <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> <span class="st">&quot;empty line&quot;</span><span class="op">);</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>        check_lines<span class="op">({</span><span class="st">&quot;Keiko 88&quot;</span><span class="op">,</span> <span class="st">&quot;Arif 79&quot;</span><span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">,</span> <span class="st">&quot;Sari 91&quot;</span><span class="op">});</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> LineError<span class="op">&amp;</span> error<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> error<span class="op">.</span>what<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;go to line &quot;</span> <span class="op">&lt;&lt;</span> error<span class="op">.</span>line<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; and fix it</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">try</span> <span class="op">{</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>        check_lines<span class="op">({</span><span class="st">&quot;&quot;</span><span class="op">});</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">catch</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>exception<span class="op">&amp;</span> error<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;as a std::exception: &quot;</span> <span class="op">&lt;&lt;</span> error<span class="op">.</span>what<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>line 3: empty line
+go to line 3 and fix it
+as a std::exception: line 1: empty line</code></pre>
+<p>The constructor passes the message to
+<code>std::runtime_error</code>, in its initialiser list, as
+<code>Slime</code> passes its name to <code>Monster</code> in Chapter
+25. <code>what()</code> then works without any extra code. A
+<code>catch</code> for <code>LineError</code> can use
+<code>line()</code>. A <code>catch</code> for
+<code>std::exception</code> also catches a <code>LineError</code>,
+because a <code>LineError</code> is a <code>std::exception</code>, but
+there only <code>what()</code> is available.</p>
+<div class="note">
+<p>You can <code>throw</code> any type, even an <code>int</code>. Do
+not. A <code>catch (const std::exception&amp;)</code> in
+<code>main</code> would not see it, and an <code>int</code> says nothing
+about what went wrong. Throw <code>std::runtime_error</code>, one of its
+relatives, or a class derived from them.</p>
+</div>
 <h2 id="which-one">Which one?</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -245,20 +568,86 @@ and belongs at the top, in <code>main</code>.</li>
 <p>Do not use exceptions for things that happen all the time. And never
 write a <code>catch</code> that does nothing. It hides the problem and
 makes it harder to find.</p>
+<p>Some examples, to practise the table:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Good choice</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>find a student by name</td>
+<td><code>std::optional&lt;Student&gt;</code></td>
+<td>a missing name is a normal answer</td>
+</tr>
+<tr>
+<td><code>is_leap(year)</code></td>
+<td><code>bool</code></td>
+<td>the answer is yes or no, there is no error</td>
+</tr>
+<tr>
+<td>a <code>Date</code> constructor with month 13</td>
+<td>an exception</td>
+<td>a constructor cannot return "no", and the object must not exist</td>
+</tr>
+<tr>
+<td>read a settings file that must exist</td>
+<td>an exception</td>
+<td>the program cannot go on without it</td>
+</tr>
+<tr>
+<td><code>average(values)</code>, which the program only calls with
+values</td>
+<td><code>assert</code></td>
+<td>an empty vector there is a bug in your own code</td>
+</tr>
+</tbody>
+</table></div>
+<p>The question to ask is: who made the mistake, and who can do
+something about it? If the user typed something wrong, the program must
+say so and go on: an optional or an exception that is caught nearby. If
+the programmer made a mistake, the program should stop as early as
+possible, and <code>assert</code> from Chapter 24 does that.</p>
 <div class="note">
 <p>C++23 adds <code>std::expected</code>, an optional that can also say
-<em>why</em> there is no value.</p>
+<em>why</em> there is no value. g++ 13 does not have it in C++20 mode,
+so this book does not use it.</p>
 </div>
 <h2 id="messages-that-help">Messages that help</h2>
 <p>A good error message says what failed, with what, and if possible
 what to do: <code>cannot open scores.txt</code> is better than
 <code>error 3</code>. Write errors to <code>std::cerr</code> in place of
 <code>std::cout</code>. Chapter 28 shows why.</p>
+<p>Compare two messages for the same problem:</p>
+<pre class="text"><code>error: invalid input
+error: line 3 of scores.txt: &quot;eighty&quot; is not a score, expected a whole number from 0 to 100</code></pre>
+<p>The second one tells the reader where to look, what was found, and
+what was expected. <code>std::format</code> makes such messages easy to
+build, and the text of an exception is the natural place for them:
+<code>throw std::runtime_error(std::format("line {}: ...", number))</code>.</p>
+<p>A message is written for the person who reads it. A user needs to
+know what to change. Internal details, such as the name of a function,
+belong in the code and not in the message.</p>
 <div class="try-this">
 <p>Replace <code>const std::invalid_argument&amp;</code> with
 <code>const std::out_of_range&amp;</code> in
 <a class="src-link" href="../exercises/27/02-exceptions.cpp" target="_blank" rel="noopener"><code>exercises/27/02-exceptions.cpp</code></a>. What happens now, and
 why?</p>
+</div>
+<div class="try-this">
+<p>In <a class="src-link" href="../exercises/27/07-unwinding.cpp" target="_blank" rel="noopener"><code>exercises/27/07-unwinding.cpp</code></a>, move the
+<code>try</code> and <code>catch</code> from <code>main</code> into
+<code>middle</code>, around the call to <code>inner</code>. Which
+<code>leave</code> lines come before <code>caught</code> now, and does
+<code>end of middle</code> appear?</p>
+</div>
+<div class="try-this">
+<p>Add <code>"0x1A"</code> and <code>"+5"</code> to the list in
+<a class="src-link" href="../exercises/27/05-from-chars.cpp" target="_blank" rel="noopener"><code>exercises/27/05-from-chars.cpp</code></a>. Predict what
+<code>from_chars</code> reports, then run it.</p>
 </div>
 <h2 id="homework">Homework</h2>
 <div class="homework">

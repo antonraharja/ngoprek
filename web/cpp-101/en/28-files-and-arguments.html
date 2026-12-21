@@ -117,6 +117,11 @@ try {
 <p>Everything a program remembers is gone when it ends, unless it writes
 it to a file. And real tools do not ask questions. They take their
 instructions from the command line.</p>
+<p>Both come down to text. A file is a sequence of characters on the
+disk, and the arguments of a program are a few words of text that the
+shell hands over when it starts the program. This chapter shows how to
+write and read files, how to get at the arguments, and the habits that
+make a small program behave like a proper tool.</p>
 <h2 id="writing-a-file">Writing a file</h2>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ofstream file<span class="op">(</span><span class="st">&quot;scores.txt&quot;</span><span class="op">);</span></span>
@@ -130,6 +135,16 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <p><code>std::ofstream</code> from <code>&lt;fstream&gt;</code> is an
 output like <code>std::cout</code>, so <code>&lt;&lt;</code> works, also
 the ones you wrote for your own types.</p>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o write exercises/28/01-write.cpp
+$ ./write
+saved
+$ cat scores.txt
+Keiko 88
+Arif 79</code></pre>
+<p><code>cat</code> prints a file in the terminal. The file holds
+exactly what the program sent with <code>&lt;&lt;</code>, including the
+<code>\n</code> at the end of each line. It is plain text, so you can
+also open it in VS Code.</p>
 <ul>
 <li>Opening an existing file this way <strong>empties it</strong>. To
 add at the end, open it with
@@ -140,22 +155,89 @@ there.</li>
 That is RAII.</li>
 </ul>
 <p>The file appears in the folder from which you run the program.</p>
+<h3 id="adding-to-a-file">Adding to a file</h3>
+<p><code>std::ios::app</code> stands for "append".
+<a class="src-link" href="../exercises/28/05-append.cpp" target="_blank" rel="noopener"><code>exercises/28/05-append.cpp</code></a> adds one line each time it
+runs:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ofstream file<span class="op">(</span><span class="st">&quot;log.txt&quot;</span><span class="op">,</span> <span class="bu">std::</span>ios::app<span class="op">);</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!</span>file<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> <span class="st">&quot;cannot write log.txt</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>file <span class="op">&lt;&lt;</span> <span class="st">&quot;the program ran</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;added a line to log.txt</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o append exercises/28/05-append.cpp
+$ ./append
+added a line to log.txt
+$ ./append
+added a line to log.txt
+$ cat log.txt
+the program ran
+the program ran</code></pre>
+<p>Without <code>std::ios::app</code>, <code>log.txt</code> would hold
+one line after any number of runs, because each run would first empty
+it.</p>
+<h3 id="when-opening-fails">When opening fails</h3>
+<p>A file cannot be created in a folder that does not exist, in a folder
+where you have no permission to write, or on a full disk.
+<a class="src-link" href="../exercises/28/06-open-fail.cpp" target="_blank" rel="noopener"><code>exercises/28/06-open-fail.cpp</code></a> tries the first:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ofstream file<span class="op">(</span><span class="st">&quot;no-such-folder/scores.txt&quot;</span><span class="op">);</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!</span>file<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> <span class="st">&quot;cannot write no-such-folder/scores.txt</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o open-fail exercises/28/06-open-fail.cpp
+$ ./open-fail
+cannot write no-such-folder/scores.txt</code></pre>
+<p>Without the test, the program would go on, every
+<code>&lt;&lt;</code> would do nothing, and the program would end as if
+all went well. A stream that has failed stays failed and ignores
+everything after. <code>if (!file)</code> asks the stream whether it is
+still in a good state.</p>
+<h3 id="when-the-data-reaches-the-disk">When the data reaches the
+disk</h3>
+<p><code>&lt;&lt;</code> does not write every character to the disk at
+once. That would be slow. The stream collects text in a
+<strong>buffer</strong>, a piece of memory, and writes it in large
+blocks: when the buffer is full, when the file is closed, and at a few
+other moments. This is why the file closes itself at the end of the
+scope: closing writes what is still in the buffer.</p>
+<p>You do not have to do anything about it, with one exception. A
+problem such as a full disk only shows up when the buffer is really
+written. A program that must know whether everything was saved calls
+<code>file.close()</code> and tests <code>file</code> after that. The
+Notes homework and the final project do so.</p>
 <h2 id="reading-a-file">Reading a file</h2>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ifstream file<span class="op">(</span><span class="st">&quot;scores.txt&quot;</span><span class="op">);</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!</span>file<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> <span class="st">&quot;cannot open scores.txt</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o write exercises/28/01-write.cpp
-$ g++ -std=c++20 -Wall -Wextra -pedantic -o read exercises/28/02-read.cpp
-$ ./write
-saved
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ifstream file<span class="op">(</span><span class="st">&quot;scores.txt&quot;</span><span class="op">);</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!</span>file<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> <span class="st">&quot;cannot open scores.txt</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string line<span class="op">;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> line_number <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="bu">std::</span>getline<span class="op">(</span>file<span class="op">,</span> line<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">++</span>line_number<span class="op">;</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>istringstream fields<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">;</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> score <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>fields <span class="op">&gt;&gt;</span> name <span class="op">&gt;&gt;</span> score<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot; has &quot;</span> <span class="op">&lt;&lt;</span> score <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> <span class="st">&quot;scores.txt:&quot;</span> <span class="op">&lt;&lt;</span> line_number <span class="op">&lt;&lt;</span> <span class="st">&quot;: expected NAME SCORE</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o read exercises/28/02-read.cpp
 $ echo &quot;Sari eighty&quot; &gt;&gt; scores.txt
+$ echo &quot;Budi 91&quot; &gt;&gt; scores.txt
 $ ./read
 Keiko has 88
 Arif has 79
-scores.txt:3: expected NAME SCORE</code></pre>
+scores.txt:3: expected NAME SCORE
+Budi has 91</code></pre>
 <p>(<code>echo ... &gt;&gt; scores.txt</code> adds a line from the
 terminal.)</p>
 <p>The pattern has two steps. <code>std::getline</code> reads one line,
@@ -163,30 +245,152 @@ and a <code>std::istringstream</code> takes that line apart. With one
 bad line, only that line is lost. If you read the whole file with
 <code>file &gt;&gt; name &gt;&gt; score</code>, everything after the
 first mistake would be gone.</p>
+<p><code>while (std::getline(file, line))</code> works because
+<code>std::getline</code> returns the stream, and a stream in a
+condition is true while it is in a good state. At the end of the file,
+the read fails, the stream is no longer good, and the loop stops. Follow
+it for the file above:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Round</th>
+<th><code>line</code></th>
+<th><code>fields &gt;&gt; name &gt;&gt; score</code></th>
+<th>Printed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Keiko 88</code></td>
+<td>succeeds</td>
+<td><code>Keiko has 88</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>Arif 79</code></td>
+<td>succeeds</td>
+<td><code>Arif has 79</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Sari eighty</code></td>
+<td>fails at <code>eighty</code></td>
+<td>the message, to <code>std::cerr</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>Budi 91</code></td>
+<td>succeeds</td>
+<td><code>Budi has 91</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>nothing left: <code>getline</code> fails</td>
+<td></td>
+<td>the loop ends</td>
+</tr>
+</tbody>
+</table></div>
+<p>The failure in round 3 happens in <code>fields</code>, the stream
+made from that one line. <code>file</code> itself is still fine, so the
+next round reads the next line. Each line gets a new
+<code>fields</code>, so the failure does not carry over.</p>
 <p>A message such as <code>scores.txt:3:</code> names the file and the
 line, exactly like the compiler does.</p>
+<h3 id="the-other-way-and-why-not">The other way, and why not</h3>
+<p><a class="src-link" href="../exercises/28/07-read-words.cpp" target="_blank" rel="noopener"><code>exercises/28/07-read-words.cpp</code></a> reads the same file
+without lines:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string name<span class="op">;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> score <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span>file <span class="op">&gt;&gt;</span> name <span class="op">&gt;&gt;</span> score<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot; has &quot;</span> <span class="op">&lt;&lt;</span> score <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;stopped</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o read-words exercises/28/07-read-words.cpp
+$ ./read-words
+Keiko has 88
+Arif has 79
+stopped</code></pre>
+<p><code>&gt;&gt;</code> does not care about lines. It reads
+<code>Sari</code>, then tries to read <code>eighty</code> into an
+<code>int</code>, and fails. Now the stream of the whole file is in a
+failed state, and every read after that fails too. <code>Budi</code> is
+never reached, and there is no message. For files that people edit by
+hand, read lines.</p>
+<h3 id="where-the-program-looks">Where the program looks</h3>
+<p><code>"scores.txt"</code> is a <strong>relative path</strong>. It is
+looked up in the current folder of the terminal, not in the folder where
+the program file is. Run the same program from another folder:</p>
+<pre><code>$ cd exercises
+$ ../read
+cannot open scores.txt
+$ cd ..</code></pre>
+<p><code>../read</code> runs the program from the folder above, while
+the current folder is <code>exercises</code>. There is no
+<code>scores.txt</code> in <code>exercises</code>, so the program
+reports it. A path that starts with <code>/</code>, such as
+<code>/home/budi/cpp-work/scores.txt</code>, is an <strong>absolute
+path</strong> and works from every folder. Hard-coding one in a program
+is a bad idea, because the program then only works on one computer. Take
+the path as an argument, as the next sections show.</p>
 <h2 id="stdcerr-and-the-exit-status">std::cerr and the exit status</h2>
 <p>A program has two outputs. <code>std::cout</code> is for results and
 <code>std::cerr</code> for messages. In the terminal they look the same,
 but the shell can separate them: <code>./read &gt; out.txt</code> writes
 the results to a file, and the messages still appear on the screen.</p>
+<pre><code>$ ./read &gt; out.txt
+scores.txt:3: expected NAME SCORE
+$ cat out.txt
+Keiko has 88
+Arif has 79
+Budi has 91
+$ ./read 2&gt; errors.txt
+Keiko has 88
+Arif has 79
+Budi has 91
+$ cat errors.txt
+scores.txt:3: expected NAME SCORE</code></pre>
+<p><code>&gt;</code> sends <code>std::cout</code> to a file, and
+<code>2&gt;</code> sends <code>std::cerr</code>. The numbers are how the
+system calls the two: 1 for the normal output, 2 for the errors. This is
+why errors belong in <code>std::cerr</code>. A user who saves the
+results of a program in a file still sees the messages, and a file full
+of results does not get error messages mixed into it.</p>
 <p><code>return 0;</code> in <code>main</code> means success. Any other
 number means failure. Other programs and scripts look at it. In the
 terminal, <code>echo $?</code> shows the one of the last program.</p>
+<pre><code>$ ./open-fail; echo $?
+cannot write no-such-folder/scores.txt
+1
+$ ./append; echo $?
+added a line to log.txt
+0
+$ ./open-fail &amp;&amp; echo &quot;this only runs after a success&quot;
+cannot write no-such-folder/scores.txt
+$ ./append &amp;&amp; echo &quot;this only runs after a success&quot;
+added a line to log.txt
+this only runs after a success</code></pre>
+<p><code>;</code> runs two commands one after the other.
+<code>&amp;&amp;</code> runs the second only if the first succeeded,
+which means: returned 0. Scripts and build tools are built on this. In
+the next chapter, <code>ctest</code> decides whether a test passed by
+looking at nothing but this number.</p>
 <h2 id="arguments">Arguments</h2>
 <p>When you type <code>g++ -o hello hello.cpp</code>, the words after
 <code>g++</code> are its <strong>arguments</strong>. Your program gets
 them too:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span><span class="op">*</span> argv<span class="op">[])</span> <span class="op">{</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> arguments<span class="op">(</span>argv <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> argv <span class="op">+</span> argc<span class="op">);</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;program: &quot;</span> <span class="op">&lt;&lt;</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> argument <span class="op">:</span> arguments<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;argument: &quot;</span> <span class="op">&lt;&lt;</span> argument <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span><span class="op">*</span> argv<span class="op">[])</span> <span class="op">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> arguments<span class="op">(</span>argv <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> argv <span class="op">+</span> argc<span class="op">);</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;program: &quot;</span> <span class="op">&lt;&lt;</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> argument <span class="op">:</span> arguments<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;argument: &quot;</span> <span class="op">&lt;&lt;</span> argument <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o arguments exercises/28/03-arguments.cpp
 $ ./arguments one &quot;two words&quot; 3
 program: ./arguments
@@ -198,44 +402,117 @@ program. <code>argv</code> holds them, in an old C form. The first line
 of the program puts all but the name in a vector of strings, and from
 there on you can forget about <code>argc</code> and
 <code>argv</code>.</p>
+<p>For <code>./arguments one "two words" 3</code>, the program
+receives:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>argv[0]</code></th>
+<th><code>argv[1]</code></th>
+<th><code>argv[2]</code></th>
+<th><code>argv[3]</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>text</td>
+<td><code>./arguments</code></td>
+<td><code>one</code></td>
+<td><code>two words</code></td>
+<td><code>3</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>argc</code> is 4. <code>argv + 1</code> points at
+<code>argv[1]</code> and <code>argv + argc</code> just past the last
+one, so the vector gets the three real arguments. <code>argv[0]</code>
+is the program as it was typed, which makes it useful in messages such
+as <code>usage: ./count FILE</code>.</p>
+<p>The shell prepares the words before the program starts. Quotes in the
+shell keep words together, and are gone by the time the program sees the
+text. A <code>*</code> is replaced by the names of the matching
+files:</p>
+<pre><code>$ ./arguments exercises/28/homework/*.cpp
+program: ./arguments
+argument: exercises/28/homework/01-number-lines.cpp
+argument: exercises/28/homework/02-search.cpp
+argument: exercises/28/homework/03-notes.cpp
+argument: exercises/28/homework/04-csv.cpp</code></pre>
+<p>The program never saw the <code>*</code>. It received four file
+names. This is how <code>g++ *.cpp</code> compiles every source file in
+a folder: <code>g++</code> gets a list of names.</p>
+<h3 id="arguments-that-are-numbers">Arguments that are numbers</h3>
 <p>Arguments are always text. <code>"3"</code> is a string, so use
-<code>parse_int</code> from Chapter 27 when you need the number. Quotes
-in the shell keep words together.</p>
+<code>parse_int</code> from Chapter 27 when you need the number.
+<a class="src-link" href="../exercises/28/08-repeat.cpp" target="_blank" rel="noopener"><code>exercises/28/08-repeat.cpp</code></a> prints a text a number of
+times:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span><span class="op">*</span> argv<span class="op">[])</span> <span class="op">{</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> arguments<span class="op">(</span>argv <span class="op">+</span> <span class="dv">1</span><span class="op">,</span> argv <span class="op">+</span> argc<span class="op">);</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>arguments<span class="op">.</span>size<span class="op">()</span> <span class="op">!=</span> <span class="dv">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> <span class="st">&quot;usage: repeat COUNT TEXT</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>optional<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> count <span class="op">=</span> parse_int<span class="op">(</span>arguments<span class="op">[</span><span class="dv">0</span><span class="op">]);</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>count <span class="op">||</span> <span class="op">*</span>count <span class="op">&lt;</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> <span class="st">&quot;repeat: COUNT must be a whole number above 0, not &quot;</span> <span class="op">&lt;&lt;</span> arguments<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="op">*</span>count<span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> arguments<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o repeat exercises/28/08-repeat.cpp
+$ ./repeat 3 hello
+hello
+hello
+hello
+$ ./repeat three hello
+repeat: COUNT must be a whole number above 0, not three
+$ ./repeat 0 hello
+repeat: COUNT must be a whole number above 0, not 0
+$ ./repeat
+usage: repeat COUNT TEXT</code></pre>
+<p>Every way the arguments can be wrong gets its own check, and every
+message says what was expected. <code>*count &lt; 1</code> refuses 0 and
+negative numbers, which <code>parse_int</code> accepts, because they
+make no sense as a count.</p>
 <h2 id="a-complete-tool">A complete tool</h2>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span><span class="op">*</span> argv<span class="op">[])</span> <span class="op">{</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>argc <span class="op">!=</span> <span class="dv">2</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> <span class="st">&quot;usage: &quot;</span> <span class="op">&lt;&lt;</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; FILE</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>string path <span class="op">=</span> argv<span class="op">[</span><span class="dv">1</span><span class="op">];</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>ifstream file<span class="op">(</span>path<span class="op">);</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>file<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;: cannot open &quot;</span> <span class="op">&lt;&lt;</span> path <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> lines <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> words <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string line<span class="op">;</span></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span><span class="bu">std::</span>getline<span class="op">(</span>file<span class="op">,</span> line<span class="op">))</span> <span class="op">{</span></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>lines<span class="op">;</span></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>istringstream in<span class="op">(</span>line<span class="op">);</span></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>string word<span class="op">;</span></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">while</span> <span class="op">(</span>in <span class="op">&gt;&gt;</span> word<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>            <span class="op">++</span>words<span class="op">;</span></span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> lines <span class="op">&lt;&lt;</span> <span class="st">&quot; lines, &quot;</span> <span class="op">&lt;&lt;</span> words <span class="op">&lt;&lt;</span> <span class="st">&quot; words</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span><span class="op">*</span> argv<span class="op">[])</span> <span class="op">{</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>argc <span class="op">!=</span> <span class="dv">2</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> <span class="st">&quot;usage: &quot;</span> <span class="op">&lt;&lt;</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; FILE</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>string path <span class="op">=</span> argv<span class="op">[</span><span class="dv">1</span><span class="op">];</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>ifstream file<span class="op">(</span>path<span class="op">);</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>file<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;: cannot open &quot;</span> <span class="op">&lt;&lt;</span> path <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> lines <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> words <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string line<span class="op">;</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span><span class="bu">std::</span>getline<span class="op">(</span>file<span class="op">,</span> line<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>lines<span class="op">;</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>istringstream in<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>string word<span class="op">;</span></span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>        <span class="cf">while</span> <span class="op">(</span>in <span class="op">&gt;&gt;</span> word<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>            <span class="op">++</span>words<span class="op">;</span></span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> lines <span class="op">&lt;&lt;</span> <span class="st">&quot; lines, &quot;</span> <span class="op">&lt;&lt;</span> words <span class="op">&lt;&lt;</span> <span class="st">&quot; words</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o count exercises/28/04-count.cpp
 $ ./count scores.txt
-3 lines, 6 words
-$ ./count nothing.txt
+4 lines, 8 words
+$ ./count nothing.txt; echo $?
 ./count: cannot open nothing.txt
-$ echo $?
 1
 $ ./count
 usage: ./count FILE</code></pre>
@@ -245,12 +522,109 @@ usage: ./count FILE</code></pre>
 <li>Errors go to <code>std::cerr</code> and name the file.</li>
 <li>The exit status says whether it worked.</li>
 </ul>
+<p><code>count</code> checks its input in the order in which things can
+go wrong: first the number of arguments, then whether the file can be
+opened, and only then does it start the real work. Each check that fails
+ends <code>main</code> with <code>return 1</code>, so the real work
+further down never has to wonder whether the file is open. This shape,
+checks first and work after, appears in most command-line tools.</p>
+<p><code>count</code> uses the two-step pattern again, with a different
+inner loop: <code>while (in &gt;&gt; word)</code> reads the words of one
+line until the line is used up. For a line, <code>&gt;&gt;</code>
+running out is the normal end, not a mistake.</p>
+<h3 id="files-and-folders">Files and folders</h3>
 <p>The header <code>&lt;filesystem&gt;</code> has functions for files
 and folders, such as <code>std::filesystem::exists(path)</code>,
-<code>remove</code> and <code>create_directory</code>.</p>
+<code>remove</code> and <code>create_directory</code>.
+<a class="src-link" href="../exercises/28/09-filesystem.cpp" target="_blank" rel="noopener"><code>exercises/28/09-filesystem.cpp</code></a> asks about each
+argument:</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> argument <span class="op">:</span> arguments<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>filesystem::path path <span class="op">=</span> argument<span class="op">;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span><span class="bu">std::</span>filesystem::exists<span class="op">(</span>path<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> argument <span class="op">&lt;&lt;</span> <span class="st">&quot;: does not exist</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="cf">if</span> <span class="op">(</span><span class="bu">std::</span>filesystem::is_directory<span class="op">(</span>path<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> argument <span class="op">&lt;&lt;</span> <span class="st">&quot;: a folder</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> argument <span class="op">&lt;&lt;</span> <span class="st">&quot;: a file of &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>filesystem::file_size<span class="op">(</span>path<span class="op">)</span></span>
+<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>                  <span class="op">&lt;&lt;</span> <span class="st">&quot; bytes</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o filesystem exercises/28/09-filesystem.cpp
+$ ./filesystem scores.txt exercises nothing.txt
+scores.txt: a file of 37 bytes
+exercises: a folder
+nothing.txt: does not exist</code></pre>
+<p><code>std::filesystem::path</code> holds a path and knows about
+<code>/</code> between folders. <code>file_size</code> gives the size in
+bytes. <code>scores.txt</code> has 4 lines with 37 characters, newlines
+included.</p>
+<div class="warn">
+<p><code>std::filesystem::remove</code> deletes a file for good. There
+is no wastebasket. Test such a program on a copy of your data, or in a
+folder made for the test.</p>
+</div>
+<h2 id="common-mistakes">Common mistakes</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mistake</th>
+<th>What you see</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>opening for writing without <code>std::ios::app</code></td>
+<td>earlier contents are gone</td>
+<td>open with <code>std::ios::app</code></td>
+</tr>
+<tr>
+<td>no test after opening</td>
+<td>nothing happens, no message</td>
+<td><code>if (!file)</code> with a message to
+<code>std::cerr</code></td>
+</tr>
+<tr>
+<td>running from another folder</td>
+<td><code>cannot open scores.txt</code></td>
+<td>run from the folder with the file, or take the path as an
+argument</td>
+</tr>
+<tr>
+<td><code>file &gt;&gt; a &gt;&gt; b</code> for a whole file</td>
+<td>everything after the first bad line is missing</td>
+<td>read lines with <code>std::getline</code>, then split</td>
+</tr>
+<tr>
+<td>errors on <code>std::cout</code></td>
+<td>messages end up in the file of results</td>
+<td>write them to <code>std::cerr</code></td>
+</tr>
+<tr>
+<td><code>return 0</code> after an error</td>
+<td>scripts believe it worked</td>
+<td>return 1</td>
+</tr>
+<tr>
+<td><code>argv[1]</code> without checking <code>argc</code></td>
+<td>undefined behaviour when the argument is missing</td>
+<td>check the number of arguments first</td>
+</tr>
+</tbody>
+</table></div>
 <div class="try-this">
 <p>Delete <code>scores.txt</code> with <code>rm scores.txt</code> and
 run <code>./read</code>. Then run <code>./read; echo $?</code>.</p>
+</div>
+<div class="try-this">
+<p>Run <code>./count <a class="src-link" href="../exercises/28/02-read.cpp" target="_blank" rel="noopener">exercises/28/02-read.cpp</a></code>, and then
+<code>wc -l -w <a class="src-link" href="../exercises/28/02-read.cpp" target="_blank" rel="noopener">exercises/28/02-read.cpp</a></code>. <code>wc</code> is the
+tool that <code>count</code> imitates. Do the numbers agree?</p>
+</div>
+<div class="try-this">
+<p>Run <code>./arguments "*"</code> and <code>./arguments *</code>.
+Explain the difference.</p>
 </div>
 <h2 id="homework">Homework</h2>
 <p>Compile from the <code>cpp-work</code> folder and run the programs

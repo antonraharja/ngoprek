@@ -147,6 +147,44 @@ next space. So it reads one <strong>word</strong>. Typing
 <code>Keiko Tanaka</code> as the name would put <code>Keiko</code> in
 <code>name</code> and leave <code>Tanaka</code> for the next
 question.</p>
+<h3 id="where-the-typed-text-waits">Where the typed text waits</h3>
+<p>What you type does not go to the program letter by letter. The
+terminal collects the line, so that you can still correct it with
+Backspace. Only when you press <strong>Enter</strong> is the whole line
+handed to the program, including the newline character that Enter
+produces. It goes into the <strong>input buffer</strong>, a waiting area
+inside <code>std::cin</code>.</p>
+<p><code>&gt;&gt;</code> takes what it needs from the front of the
+buffer and leaves the rest. If the buffer is empty, the program waits
+for the next line. This explains most of the surprises with input:</p>
+<ul>
+<li>One line can answer several questions, because the second
+<code>&gt;&gt;</code> finds its text already waiting.</li>
+<li>Text left over after a <code>&gt;&gt;</code> stays for the next
+read, including the newline from Enter.</li>
+</ul>
+<p>One <code>&gt;&gt;</code> after another reads several values. From
+<a class="src-link" href="../exercises/08/05-two-values.cpp" target="_blank" rel="noopener"><code>exercises/08/05-two-values.cpp</code></a>, first with both numbers on
+one line, then with Enter after each:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> width <span class="op">&gt;&gt;</span> height<span class="op">;</span></span></code></pre></div>
+<pre><code>Width and height: 3 4
+Area: 12
+
+Width and height: 3
+4
+Area: 12</code></pre>
+<p>Both runs give the same result. <code>&gt;&gt;</code> does not care
+whether the values were separated by a space or by Enter. In the second
+run, the program waited for more input, because after <code>3</code> the
+buffer was empty.</p>
+<div class="note">
+<p>The prompts end without <code>\n</code>, yet they appear before the
+program waits. Output is usually collected and printed in larger pieces,
+but <code>std::cin</code> makes sure that everything sent to
+<code>std::cout</code> is printed before it waits for input. So a prompt
+always shows up in time.</p>
+</div>
 <h2 id="reading-a-whole-line">Reading a whole line</h2>
 <p><code>std::getline(std::cin, text)</code> reads everything up to
 <strong>Enter</strong>, including spaces.</p>
@@ -155,36 +193,113 @@ question.</p>
 still waiting. A <code>getline</code> right after it finds that newline
 at once and returns an empty string. <code>std::ws</code> skips the
 waiting white space:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> year <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string title<span class="op">;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Year: &quot;</span><span class="op">;</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> year<span class="op">;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Title: &quot;</span><span class="op">;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>getline<span class="op">(</span><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> <span class="bu">std::</span>ws<span class="op">,</span> title<span class="op">);</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> title <span class="op">&lt;&lt;</span> <span class="st">&quot; (&quot;</span> <span class="op">&lt;&lt;</span> year <span class="op">&lt;&lt;</span> <span class="st">&quot;)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> year <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string title<span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Year: &quot;</span><span class="op">;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> year<span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Title: &quot;</span><span class="op">;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>getline<span class="op">(</span><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> <span class="bu">std::</span>ws<span class="op">,</span> title<span class="op">);</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> title <span class="op">&lt;&lt;</span> <span class="st">&quot; (&quot;</span> <span class="op">&lt;&lt;</span> year <span class="op">&lt;&lt;</span> <span class="st">&quot;)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>Year: 1999
 Title: The Iron Giant
 The Iron Giant (1999)</code></pre>
+<p>Follow the buffer step by step. <code>\n</code> stands for the
+newline from Enter:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Buffer before</th>
+<th>Takes</th>
+<th>Buffer after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>you type <code>1999</code> and Enter</td>
+<td>(empty)</td>
+<td></td>
+<td><code>1999\n</code></td>
+</tr>
+<tr>
+<td><code>std::cin &gt;&gt; year</code></td>
+<td><code>1999\n</code></td>
+<td><code>1999</code></td>
+<td><code>\n</code></td>
+</tr>
+<tr>
+<td><code>std::getline(std::cin, title)</code></td>
+<td><code>\n</code></td>
+<td>nothing, up to <code>\n</code></td>
+<td>(empty)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Without <code>std::ws</code>, <code>getline</code> sees the newline
+first and stops there, with an empty title. It does not wait, because
+from its point of view the line was already complete.
+<code>std::cin &gt;&gt; std::ws</code> removes spaces and newlines from
+the front of the buffer, and only then does <code>getline</code> start.
+Now the buffer is empty, so it waits for you to type the title.</p>
+<p>Why does <code>&gt;&gt;</code> leave the newline behind? It stops at
+the first character that cannot belong to the value, and leaves that
+character for whoever reads next. That is also what lets
+<code>3 4</code> answer two questions. <code>&gt;&gt;</code> on its own
+never notices the leftover newline, because it skips white space before
+reading. Only <code>getline</code> treats it as a line.</p>
 <p>A simple rule: after a <code>&gt;&gt;</code>, write
 <code>std::getline(std::cin &gt;&gt; std::ws, text)</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Read with</th>
+<th>Reads</th>
+<th>Stops at</th>
+<th>Skips white space first</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>std::cin &gt;&gt; word</code></td>
+<td>one word or number</td>
+<td>the first space or newline</td>
+<td>yes</td>
+</tr>
+<tr>
+<td><code>std::getline(std::cin, text)</code></td>
+<td>a whole line, spaces included</td>
+<td>the newline, which is removed</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>std::getline(std::cin &gt;&gt; std::ws, text)</code></td>
+<td>a whole line, spaces included</td>
+<td>the newline</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table></div>
+<p>One thing <code>std::ws</code> cannot do: read an empty line on
+purpose. It skips empty lines too. In this book that is never
+needed.</p>
 <h2 id="formatting-with-stdformat">Formatting with std::format</h2>
 <p>Joining many pieces with <code>&lt;&lt;</code> gets hard to read.
 <code>std::format</code> builds a string from a pattern. Each
 <code>{}</code> is filled with the next value:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string item <span class="op">=</span> <span class="st">&quot;Noodles&quot;</span><span class="op">;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> price <span class="op">=</span> <span class="fl">12.5</span><span class="op">;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st"> x </span><span class="sc">{}</span><span class="st"> = </span><span class="sc">{}\n</span><span class="st">&quot;</span><span class="op">,</span> count<span class="op">,</span> item<span class="op">,</span> count <span class="op">*</span> price<span class="op">);</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> count <span class="op">*</span> price<span class="op">);</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:&gt;10}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> item<span class="op">);</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:&lt;10}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> item<span class="op">);</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:^10}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> item<span class="op">);</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:05}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> count<span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string item <span class="op">=</span> <span class="st">&quot;Noodles&quot;</span><span class="op">;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> price <span class="op">=</span> <span class="fl">12.5</span><span class="op">;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st"> x </span><span class="sc">{}</span><span class="st"> = </span><span class="sc">{}\n</span><span class="st">&quot;</span><span class="op">,</span> count<span class="op">,</span> item<span class="op">,</span> count <span class="op">*</span> price<span class="op">);</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> count <span class="op">*</span> price<span class="op">);</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:&gt;10}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> item<span class="op">);</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:&lt;10}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> item<span class="op">);</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:^10}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> item<span class="op">);</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:05}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> count<span class="op">);</span></span></code></pre></div>
 <pre><code>3 x Noodles = 37.5
 37.50
 [   Noodles]
@@ -231,35 +346,163 @@ value:</p>
 </tr>
 </tbody>
 </table></div>
+<p>The parts after the colon always come in the same order: the fill
+character, the alignment, the width, then a dot and the precision, and
+last the type letter such as <code>f</code>. Each part is optional. Read
+<code>{:-&gt;10.2f}</code> as "fill with <code>-</code>, align right, 10
+wide, 2 decimals, fixed-point".</p>
+<p>The decimals are rounded, not cut off: <code>{:.2f}</code> shows
+37.456 as <code>37.46</code>, and 37.5 as <code>37.50</code>. The stored
+value does not change. Only the text is rounded. This is usually the
+right place to round: keep the full value for calculations, and round
+only what the reader sees.</p>
 <p><code>std::format</code> needs <code>#include &lt;format&gt;</code>.
 The compiler checks the pattern against the values. A wrong one is a
 compile error, although a long and confusing one. If you get pages of
 errors that mention <code>format</code>, check your braces first.</p>
+<p>For example, <a class="src-link" href="../exercises/08/08-format-error.cpp" target="_blank" rel="noopener"><code>exercises/08/08-format-error.cpp</code></a> has three
+<code>{}</code> but only two values:</p>
+<pre><code>exercises/08/08-format-error.cpp: In function ‘int main()’:
+exercises/08/08-format-error.cpp:11:30: error: call to consteval function ‘std::basic_format_string&lt;...
+   11 |     std::cout &lt;&lt; std::format(&quot;{} x {} = {}\n&quot;, 3, 12.5);
+      |                              ^~~~~~~~~~~~~~~~
+In file included from exercises/08/08-format-error.cpp:7:
+exercises/08/08-format-error.cpp:11:30:   in ‘constexpr’ expansion of ‘std::basic_format_string&lt;char...
+/usr/include/c++/15/format:4810:19:   in ‘constexpr’ expansion of ‘__scanner.std::__format::_Checkin...
+/usr/include/c++/15/format:4504:30:   in ‘constexpr’ expansion of ‘((std::__format::_Scanner&lt;char&gt;*)...
+/usr/include/c++/15/format:4537:28:   in ‘constexpr’ expansion of ‘((std::__format::_Scanner&lt;char&gt;*)...
+/usr/include/c++/15/format:313:56: error: call to non-‘constexpr’ function ‘void std::__format::__in...
+  313 |             __format::__invalid_arg_id_in_format_string();</code></pre>
+<p>The long lines are cut off here. Most of this is about the inside of
+the library, and two lines matter. The first error names your line, 11,
+and points at the pattern. In full it ends with "is not a constant
+expression", which is how g++ reports that the check of the pattern
+failed. Further down, the name of a function in the library says what
+was wrong: <code>invalid_arg_id_in_format_string</code>, a brace that
+refers to a value that does not exist. The exact text differs between
+g++ versions, but the first error always points at your pattern.</p>
 <div class="note">
 <p>C++23 adds <code>std::println("{}", x)</code>, which formats and
 prints in one step. In C++20 you write
 <code>std::cout &lt;&lt; std::format(...)</code>.</p>
 </div>
+<h3 id="more-from-stdformat">More from std::format</h3>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string line <span class="op">=</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st"> scored </span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="dv">42</span><span class="op">);</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> line <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;length: &quot;</span> <span class="op">&lt;&lt;</span> line<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{0}</span><span class="st"> and </span><span class="sc">{1}</span><span class="st">, </span><span class="sc">{1}</span><span class="st"> and </span><span class="sc">{0}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;tea&quot;</span><span class="op">,</span> <span class="st">&quot;coffee&quot;</span><span class="op">);</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:+}</span><span class="st"> </span><span class="sc">{:+}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="dv">5</span><span class="op">,</span> <span class="op">-</span><span class="dv">5</span><span class="op">);</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st"> </span><span class="sc">{}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="kw">true</span><span class="op">,</span> <span class="fl">2.50</span><span class="op">);</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{{}}</span><span class="st"> shows a pair of braces</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">);</span></span></code></pre></div>
+<pre><code>Arif scored 42
+length: 14
+tea and coffee, coffee and tea
++5 -5
+true 2.5
+{} shows a pair of braces</code></pre>
+<ul>
+<li><code>std::format</code> returns a <code>std::string</code>. You can
+print it, store it, or measure it, like any other string.</li>
+<li><code>{0}</code> and <code>{1}</code> choose a value by its
+position, starting at 0. A value can be used more than once. You cannot
+mix numbered and plain <code>{}</code> in one pattern. The compiler
+refuses it.</li>
+<li><code>{:+}</code> always shows the sign, also for positive
+numbers.</li>
+<li>A <code>bool</code> is shown as <code>true</code> or
+<code>false</code>, without <code>std::boolalpha</code>.</li>
+<li>A <code>double</code> without a pattern is shown as short as
+possible, so 2.50 becomes <code>2.5</code>.</li>
+<li><code>{{</code> and <code>}}</code> stand for a single
+<code>{</code> and <code>}</code>.</li>
+</ul>
+<p>Because the result is a string, formatting can be done in two steps:
+first build a piece of text, then put that whole piece into a column.
+The project at the end of this part needs exactly that.</p>
 <h2 id="tables">Tables</h2>
 <p>Use the same widths on each line and the columns line up:</p>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;10}{:&gt;5}{:&gt;10}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Item&quot;</span><span class="op">,</span> <span class="st">&quot;Qty&quot;</span><span class="op">,</span> <span class="st">&quot;Price&quot;</span><span class="op">);</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;10}{:&gt;5}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Noodles&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="fl">12.5</span><span class="op">);</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;10}{:&gt;5}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Iced tea&quot;</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="fl">8.0</span><span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;10}{:&gt;5}{:&gt;10}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Item&quot;</span><span class="op">,</span> <span class="st">&quot;Qty&quot;</span><span class="op">,</span> <span class="st">&quot;Price&quot;</span><span class="op">);</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;10}{:&gt;5}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Noodles&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="fl">12.5</span><span class="op">);</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;10}{:&gt;5}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Iced tea&quot;</span><span class="op">,</span> <span class="dv">10</span><span class="op">,</span> <span class="fl">8.0</span><span class="op">);</span></span></code></pre></div>
 <pre><code>Item        Qty     Price
 Noodles       3     12.50
 Iced tea     10      8.00</code></pre>
 <p>Text is usually aligned left and numbers right.</p>
+<p>Each line has the same three widths: 10, 5 and 10 characters, 25 in
+total. Aligning numbers right puts the decimal points under each other,
+so <code>12.50</code> and <code>8.00</code> are easy to compare. The
+header uses the same widths as the rows, with the same alignment, so
+each title sits over its column.</p>
+<p>To plan a table, write the widest value of each column and add a few
+characters of space. A ruler line made with <code>{:-&lt;25}</code> and
+an empty string draws a line of exactly the table's width, as the
+homework receipt does.</p>
+<h3 id="when-a-value-does-not-fit">When a value does not fit</h3>
+<p>A width is a minimum. A longer value is not cut off. It pushes the
+rest of the line to the right. From
+<a class="src-link" href="../exercises/08/09-too-narrow.cpp" target="_blank" rel="noopener"><code>exercises/08/09-too-narrow.cpp</code></a>:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:&lt;5}</span><span class="st">][</span><span class="sc">{:&gt;4}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Tea&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">);</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;[</span><span class="sc">{:&lt;5}</span><span class="st">][</span><span class="sc">{:&gt;4}</span><span class="st">]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Noodles&quot;</span><span class="op">,</span> <span class="dv">12345</span><span class="op">);</span></span></code></pre></div>
+<pre><code>[Tea  ][   3]
+[Noodles][12345]</code></pre>
+<p><code>Noodles</code> has 7 characters, in a column of 5, so the
+second column moves two places to the right. Nothing is lost, but the
+table no longer lines up. Choose widths for the longest value you
+expect.</p>
 <h2 id="what-if-the-input-is-wrong">What if the input is wrong?</h2>
 <p>If you type <code>abc</code> when an <code>int</code> is expected,
 the read fails. The variable becomes 0, and every later
 <code>&gt;&gt;</code> fails too, without waiting. The program seems to
 rush through its remaining questions. Chapter 10 shows how to detect
 this and ask again. Until then, type what the program expects.</p>
+<p>From <a class="src-link" href="../exercises/08/06-bad-input.cpp" target="_blank" rel="noopener"><code>exercises/08/06-bad-input.cpp</code></a>, which asks for two
+numbers:</p>
+<pre><code>First number: abc
+Second number: 0 + 0 = 0</code></pre>
+<p>The second question was not even waited for. After a failed read,
+<code>std::cin</code> is in a <strong>fail state</strong>, and every
+<code>&gt;&gt;</code> does nothing until the program clears it. The
+<code>abc</code> is also still in the buffer, because it was never
+read.</p>
+<p>Input that starts with a number is read partly:</p>
+<pre><code>First number: 12abc
+Second number: 12 + 0 = 12</code></pre>
+<p><code>&gt;&gt;</code> read <code>12</code> and stopped at the
+<code>a</code>, as it stops at any character that cannot be part of an
+<code>int</code>. <code>abc</code> was left in the buffer. The second
+<code>&gt;&gt;</code> found it there, failed, and set
+<code>second</code> to 0. One typing mistake affected two questions.</p>
 <div class="try-this">
 <p>Run <a class="src-link" href="../exercises/08/01-cin.cpp" target="_blank" rel="noopener"><code>exercises/08/01-cin.cpp</code></a> and type
 <code>sixteen</code> as the age. Then run it again and type
 <code>Keiko 16</code> as the name. Explain both results.</p>
+</div>
+<h2 id="typing-less-while-testing">Typing less while testing</h2>
+<p>Typing the same answers every time you test gets tedious. The shell
+can send the input for you. <code>printf</code> prints text,
+<code>\n</code> is a newline, and <code>|</code> sends the output of one
+program to the input of the next:</p>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o cin exercises/08/01-cin.cpp
+$ printf &#39;Keiko\n16\n&#39; | ./cin
+Name: Age: Keiko will be 17 next year.</code></pre>
+<p>The program cannot tell the difference: its input buffer receives the
+same characters as when you type. The answers do not appear on the
+screen, because nobody typed them, and the terminal only shows what you
+type. The output therefore runs together on one line, which is
+normal.</p>
+<p>This is the same buffer as before, so the same rules apply.
+<code>printf 'Keiko 16\n' | ./cin</code> sends both answers on one line,
+and the program gives the same result.</p>
+<div class="try-this">
+<p>Compile <a class="src-link" href="../exercises/08/02-getline.cpp" target="_blank" rel="noopener"><code>exercises/08/02-getline.cpp</code></a> and send it
+<code>printf '1999\nThe Iron Giant\n'</code>. Then remove
+<code>&gt;&gt; std::ws</code> from the program, compile it again and
+send the same input. What happens to the title? Use the buffer table
+above to explain it.</p>
 </div>
 <h2 id="homework">Homework</h2>
 <div class="homework">

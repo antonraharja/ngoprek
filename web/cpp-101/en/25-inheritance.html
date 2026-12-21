@@ -116,7 +116,16 @@ try {
       <h1 id="25-inheritance">25. Inheritance</h1>
 <p>A drawing program has circles, rectangles and more shapes to come.
 Each calculates its area differently, but the program wants to treat
-them all the same. <strong>Inheritance</strong> makes that possible.</p>
+them all the same: put them in one list, print them, add up their areas.
+<strong>Inheritance</strong> makes that possible.</p>
+<p>Without it, you would need a separate vector for each kind of shape,
+and every loop would exist once per kind. Or you would give one struct a
+field <code>kind</code> and write
+<code>if (kind == "circle") ... else if ...</code> in every function
+that touches a shape. Adding a triangle would then mean finding and
+changing all of those places. Miss one, and the triangle is silently
+treated as something else. With inheritance, a new shape is a new class,
+and the code that uses shapes does not change.</p>
 <h2 id="an-interface">An interface</h2>
 <p>A <strong>base class</strong> says what all shapes can do:</p>
 <div class="sourceCode" id="cb1"><pre
@@ -135,100 +144,444 @@ virtual</strong>, and a class with one is <strong>abstract</strong>. You
 cannot create a plain <code>Shape</code>, which makes sense, because a
 shape of no kind has no area.</li>
 <li>The virtual destructor is needed when objects are destroyed through
-a pointer to the base. Give every base class one.</li>
+a pointer to the base. Give every base class one. The section "Making
+and destroying" below shows what happens without it.</li>
 </ul>
+<p>A class like this, with only pure virtual functions and no data, is
+called an <strong>interface</strong>. It is a promise: every shape can
+tell its area and its name. It says nothing about how.</p>
+<p>The compiler enforces the "cannot create" rule.
+<a class="src-link" href="../exercises/25/04-abstract-error.cpp" target="_blank" rel="noopener"><code>exercises/25/04-abstract-error.cpp</code></a> tries to make a plain
+<code>Shape</code>:</p>
+<pre><code>exercises/25/04-abstract-error.cpp: In function ‘int main()’:
+exercises/25/04-abstract-error.cpp:16:11: error: cannot declare variable ‘shape’ to be of abstract type ‘Shape’
+   16 |     Shape shape;
+      |           ^~~~~
+exercises/25/04-abstract-error.cpp:9:7: note:   because the following virtual functions are pure within ‘Shape’:
+    9 | class Shape {
+      |       ^~~~~
+exercises/25/04-abstract-error.cpp:12:20: note:     ‘virtual double Shape::area() const’
+   12 |     virtual double area() const = 0;</code></pre>
+<p>The first line says what is wrong, and the notes say why:
+<code>area</code> is still pure in <code>Shape</code>. The same message
+appears for a derived class that forgets to write one of the pure
+virtual functions. A <code>Circle</code> without <code>area</code> would
+also be abstract, and the note would list the missing function. That
+makes the message a checklist of what you still have to write.</p>
 <p>A <strong>derived class</strong> fills in the rest:</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Circle <span class="op">:</span> <span class="kw">public</span> Shape <span class="op">{</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Circle<span class="op">(</span><span class="dt">double</span> radius<span class="op">)</span> <span class="op">:</span> <span class="va">radius_</span><span class="op">(</span>radius<span class="op">)</span> <span class="op">{}</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> area<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="bu">std::</span>numbers::pi <span class="op">*</span> <span class="va">radius_</span> <span class="op">*</span> <span class="va">radius_</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="st">&quot;circle&quot;</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> <span class="va">radius_</span><span class="op">;</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
-<p>Read <code>: public Shape</code> as "is a shape".
-<code>override</code> tells the compiler that you mean to replace a
-virtual function. If the name or the types do not match, you get an
-error. Always write it.</p>
-<h2 id="one-call-many-behaviours">One call, many behaviours</h2>
 <div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print<span class="op">(</span><span class="at">const</span> Shape<span class="op">&amp;</span> shape<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">: </span><span class="sc">{:.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> shape<span class="op">.</span>name<span class="op">(),</span> shape<span class="op">.</span>area<span class="op">());</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Circle <span class="op">:</span> <span class="kw">public</span> Shape <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Circle<span class="op">(</span><span class="dt">double</span> radius<span class="op">)</span> <span class="op">:</span> <span class="va">radius_</span><span class="op">(</span>radius<span class="op">)</span> <span class="op">{}</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> area<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="bu">std::</span>numbers::pi <span class="op">*</span> <span class="va">radius_</span> <span class="op">*</span> <span class="va">radius_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="st">&quot;circle&quot;</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> <span class="va">radius_</span><span class="op">;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>Read <code>: public Shape</code> as "is a shape". A
+<code>Circle</code> now has everything <code>Shape</code> has, plus its
+own member <code>radius_</code>. It writes both pure virtual functions,
+so it is not abstract, and you can create circles.</p>
+<p><code>override</code> tells the compiler that you mean to replace a
+virtual function. If the name or the types do not match, you get an
+error. Always write it. Here is a misspelled name, in
+<a class="src-link" href="../exercises/25/05-override-typo.cpp" target="_blank" rel="noopener"><code>exercises/25/05-override-typo.cpp</code></a>:</p>
 <div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Shape<span class="op">&gt;&gt;</span> shapes<span class="op">;</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>shapes<span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>make_unique<span class="op">&lt;</span>Circle<span class="op">&gt;(</span><span class="fl">1.5</span><span class="op">));</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>shapes<span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>make_unique<span class="op">&lt;</span>Rectangle<span class="op">&gt;(</span><span class="dv">4</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">));</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> shape <span class="op">:</span> shapes<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    print<span class="op">(*</span>shape<span class="op">);</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Square <span class="op">:</span> <span class="kw">public</span> Shape <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> aera<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">4</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<pre><code>exercises/25/05-override-typo.cpp:17:12: error: ‘double Square::aera() const’ marked ‘override’, but does not override
+   17 |     double aera() const override { return 4; }
+      |            ^~~~</code></pre>
+<p>Without <code>override</code>, this compiles. <code>Square</code>
+then simply has one more function, <code>aera</code>, nobody calls it,
+and every square reports the area of the base class: 0. Problem 2 of the
+homework shows a version of this mistake where only a <code>const</code>
+is missing.</p>
+<h2 id="one-call-many-behaviours">One call, many behaviours</h2>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print<span class="op">(</span><span class="at">const</span> Shape<span class="op">&amp;</span> shape<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">: </span><span class="sc">{:.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> shape<span class="op">.</span>name<span class="op">(),</span> shape<span class="op">.</span>area<span class="op">());</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Shape<span class="op">&gt;&gt;</span> shapes<span class="op">;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>shapes<span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>make_unique<span class="op">&lt;</span>Circle<span class="op">&gt;(</span><span class="fl">1.5</span><span class="op">));</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>shapes<span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>make_unique<span class="op">&lt;</span>Rectangle<span class="op">&gt;(</span><span class="dv">4</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">));</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> shape <span class="op">:</span> shapes<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    print<span class="op">(*</span>shape<span class="op">);</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>circle: 7.07
 rectangle: 10.00</code></pre>
 <p><code>print</code> only knows <code>Shape</code>. Which
 <code>area</code> runs is decided while the program runs, by the real
-type of the object. This is <strong>polymorphism</strong>. A new shape
-needs no change in <code>print</code> or in the loop.</p>
-<p>It only works through a reference or a pointer. A
-<code>std::vector&lt;Shape&gt;</code> would have to hold plain shapes.
-That is why the vector holds <code>unique_ptr</code>s.</p>
+type of the object. This is <strong>polymorphism</strong>, Greek for
+"many forms". A new shape needs no change in <code>print</code> or in
+the loop.</p>
+<h3 id="what-virtual-changes">What <code>virtual</code> changes</h3>
+<p>Two types matter for every call through a reference or a pointer:</p>
+<ul>
+<li>The <strong>static type</strong>: what the code says. In
+<code>print</code>, <code>shape</code> is a
+<code>const Shape&amp;</code>. The compiler knows this while
+compiling.</li>
+<li>The <strong>dynamic type</strong>: what the object really is, a
+<code>Circle</code> or a <code>Rectangle</code>. This is only known
+while the program runs.</li>
+</ul>
+<p>For a normal function, the compiler picks the version from the static
+type. For a virtual function, the program picks it from the dynamic
+type, at the moment of the call.
+<a class="src-link" href="../exercises/25/06-virtual-or-not.cpp" target="_blank" rel="noopener"><code>exercises/25/06-virtual-or-not.cpp</code></a> has one function of each
+kind with the same name in both classes:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Shape <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="op">~</span>Shape<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string kind<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="st">&quot;shape&quot;</span><span class="op">;</span> <span class="op">}</span>             <span class="co">// normal</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="bu">std::</span>string name<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="st">&quot;shape&quot;</span><span class="op">;</span> <span class="op">}</span>     <span class="co">// virtual</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Circle <span class="op">:</span> <span class="kw">public</span> Shape <span class="op">{</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string kind<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="st">&quot;circle&quot;</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="st">&quot;circle&quot;</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> describe<span class="op">(</span><span class="at">const</span> Shape<span class="op">&amp;</span> shape<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;kind: &quot;</span> <span class="op">&lt;&lt;</span> shape<span class="op">.</span>kind<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;, name: &quot;</span> <span class="op">&lt;&lt;</span> shape<span class="op">.</span>name<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    Circle circle<span class="op">;</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;kind: &quot;</span> <span class="op">&lt;&lt;</span> circle<span class="op">.</span>kind<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;, name: &quot;</span> <span class="op">&lt;&lt;</span> circle<span class="op">.</span>name<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>    describe<span class="op">(</span>circle<span class="op">);</span></span></code></pre></div>
+<pre><code>kind: circle, name: circle
+kind: shape, name: circle</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where the calls are</th>
+<th>Static type</th>
+<th>Dynamic type</th>
+<th><code>kind()</code> (normal)</th>
+<th><code>name()</code> (virtual)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main</code>, on <code>circle</code></td>
+<td><code>Circle</code></td>
+<td><code>Circle</code></td>
+<td><code>circle</code></td>
+<td><code>circle</code></td>
+</tr>
+<tr>
+<td><code>describe</code>, through <code>shape</code></td>
+<td><code>Shape</code></td>
+<td><code>Circle</code></td>
+<td><code>shape</code></td>
+<td><code>circle</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Called directly on the circle, both say <code>circle</code>. Called
+through the <code>Shape&amp;</code> in <code>describe</code>, only the
+virtual one does. The normal <code>kind</code> in <code>Circle</code>
+does not replace anything. It only <strong>hides</strong> the one in
+<code>Shape</code> when you call it on a <code>Circle</code>. This is a
+quiet source of bugs: there is no warning, because hiding a function is
+allowed.</p>
+<h3 id="how-the-program-finds-the-right-function">How the program finds
+the right function</h3>
+<p>You do not need this to use <code>virtual</code>, but it explains the
+rules. For every class with virtual functions, the compiler makes a
+small table with the addresses of that class's versions: one table for
+<code>Circle</code>, one for <code>Rectangle</code>. Every object of
+such a class gets a hidden pointer to the table of its own class. A
+virtual call follows that pointer and calls the function it finds
+there.</p>
+<p>The hidden pointer takes space. On 64-bit Linux, a pointer is 8
+bytes:</p>
+<pre><code>Plain:       8 bytes
+WithVirtual: 16 bytes</code></pre>
+<p>Both classes hold one <code>double</code>. The one with virtual
+functions is twice as large. For a few hundred shapes this does not
+matter. It is the reason C++ does not make every function virtual by
+default: you only pay for it where you ask for it.</p>
+<h3 id="only-through-a-reference-or-a-pointer">Only through a reference
+or a pointer</h3>
+<p>Polymorphism only works through a reference or a pointer. A
+<code>std::vector&lt;Shape&gt;</code> would have to hold plain shapes,
+and you cannot put anything into one, because an abstract
+<code>Shape</code> cannot be created. That is why the vector holds
+<code>unique_ptr</code>s: each one points to a circle or a rectangle
+that lives on the heap, and the vector only stores the pointers, which
+all have the same size.</p>
+<p>With a base class that is not abstract, copying into a base object
+compiles, and it is a trap. <a class="src-link" href="../exercises/25/07-slicing.cpp" target="_blank" rel="noopener"><code>exercises/25/07-slicing.cpp</code></a>
+passes a dragon in two ways:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> by_reference<span class="op">(</span><span class="at">const</span> Monster<span class="op">&amp;</span> monster<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;by reference: &quot;</span> <span class="op">&lt;&lt;</span> monster<span class="op">.</span>attack<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> by_value<span class="op">(</span>Monster monster<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;by value:     &quot;</span> <span class="op">&lt;&lt;</span> monster<span class="op">.</span>attack<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    Dragon dragon<span class="op">;</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    by_reference<span class="op">(</span>dragon<span class="op">);</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    by_value<span class="op">(</span>dragon<span class="op">);</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    Monster copy <span class="op">=</span> dragon<span class="op">;</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;copy:         &quot;</span> <span class="op">&lt;&lt;</span> copy<span class="op">.</span>attack<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>by reference: 20
+by value:     5
+copy:         5</code></pre>
+<p>A <code>Monster</code> variable has room for a <code>Monster</code>
+and nothing more. Copying a <code>Dragon</code> into it copies only the
+<code>Monster</code> part and cuts the rest off. This is called
+<strong>slicing</strong>. The copy is a real <code>Monster</code>, its
+hidden pointer points to the table of <code>Monster</code>, and it
+attacks with 5. Pass objects of a class family as
+<code>const Base&amp;</code>, or hold them in a
+<code>std::unique_ptr&lt;Base&gt;</code>.</p>
 <h2 id="a-base-class-with-data">A base class with data</h2>
 <p>A base class may also have data and normal functions, which the
 derived classes get for free:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Monster <span class="op">{</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    Monster<span class="op">(</span><span class="bu">std::</span>string name<span class="op">,</span> <span class="dt">int</span> health<span class="op">)</span> <span class="op">:</span> <span class="va">name_</span><span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>name<span class="op">)),</span> <span class="va">health_</span><span class="op">(</span>health<span class="op">)</span> <span class="op">{}</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="op">~</span>Monster<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="dt">int</span> attack<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">5</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> hurt<span class="op">(</span><span class="dt">int</span> damage<span class="op">)</span> <span class="op">{</span> <span class="va">health_</span> <span class="op">-=</span> damage<span class="op">;</span> <span class="op">}</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> alive<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">health_</span> <span class="op">&gt;</span> <span class="dv">0</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> name<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">name_</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">name_</span><span class="op">;</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">health_</span><span class="op">;</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Slime <span class="op">:</span> <span class="kw">public</span> Monster <span class="op">{</span></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    Slime<span class="op">()</span> <span class="op">:</span> Monster<span class="op">(</span><span class="st">&quot;Slime&quot;</span><span class="op">,</span> <span class="dv">20</span><span class="op">)</span> <span class="op">{}</span></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Dragon <span class="op">:</span> <span class="kw">public</span> Monster <span class="op">{</span></span>
-<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>    Dragon<span class="op">()</span> <span class="op">:</span> Monster<span class="op">(</span><span class="st">&quot;Dragon&quot;</span><span class="op">,</span> <span class="dv">120</span><span class="op">)</span> <span class="op">{}</span></span>
-<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> attack<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">4</span> <span class="op">*</span> Monster<span class="op">::</span>attack<span class="op">();</span> <span class="op">}</span></span>
-<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Monster <span class="op">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    Monster<span class="op">(</span><span class="bu">std::</span>string name<span class="op">,</span> <span class="dt">int</span> health<span class="op">)</span> <span class="op">:</span> <span class="va">name_</span><span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>name<span class="op">)),</span> <span class="va">health_</span><span class="op">(</span>health<span class="op">)</span> <span class="op">{}</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="op">~</span>Monster<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="dt">int</span> attack<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">5</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> hurt<span class="op">(</span><span class="dt">int</span> damage<span class="op">)</span> <span class="op">{</span> <span class="va">health_</span> <span class="op">-=</span> damage<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> alive<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">health_</span> <span class="op">&gt;</span> <span class="dv">0</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> name<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">name_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">name_</span><span class="op">;</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> <span class="va">health_</span><span class="op">;</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Slime <span class="op">:</span> <span class="kw">public</span> Monster <span class="op">{</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a>    Slime<span class="op">()</span> <span class="op">:</span> Monster<span class="op">(</span><span class="st">&quot;Slime&quot;</span><span class="op">,</span> <span class="dv">20</span><span class="op">)</span> <span class="op">{}</span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Dragon <span class="op">:</span> <span class="kw">public</span> Monster <span class="op">{</span></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a>    Dragon<span class="op">()</span> <span class="op">:</span> Monster<span class="op">(</span><span class="st">&quot;Dragon&quot;</span><span class="op">,</span> <span class="dv">120</span><span class="op">)</span> <span class="op">{}</span></span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> attack<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">4</span> <span class="op">*</span> Monster<span class="op">::</span>attack<span class="op">();</span> <span class="op">}</span></span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 <pre><code>Slime attacks with 5, but it is defeated
 Dragon attacks with 20</code></pre>
 <ul>
 <li>The constructor of <code>Slime</code> calls the one of
-<code>Monster</code> in its initialiser list.</li>
+<code>Monster</code> in its initialiser list. <code>name_</code> and
+<code>health_</code> are private to <code>Monster</code>, so
+<code>Slime</code> cannot set them itself. It hands the values to the
+constructor that may.</li>
 <li><code>attack</code> is virtual with a default. <code>Slime</code>
 keeps it, <code>Dragon</code> replaces it and calls the original with
-<code>Monster::attack()</code>.</li>
+<code>Monster::attack()</code>. Without <code>Monster::</code>, the call
+would be <code>attack()</code> of <code>Dragon</code> again, which would
+call itself forever.</li>
 <li><code>hurt</code> is not virtual. It works the same for all
-monsters.</li>
+monsters, so there is no reason to let a derived class change it.</li>
 </ul>
+<p>Trace the loop. Both monsters take 30 damage:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Monster</th>
+<th>Health before</th>
+<th>After <code>hurt(30)</code></th>
+<th><code>attack()</code> runs</th>
+<th>Printed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Slime</td>
+<td>20</td>
+<td>-10</td>
+<td><code>Monster::attack</code></td>
+<td>5, defeated</td>
+</tr>
+<tr>
+<td>Dragon</td>
+<td>120</td>
+<td>90</td>
+<td><code>Dragon::attack</code></td>
+<td>4 * 5 = 20</td>
+</tr>
+</tbody>
+</table></div>
+<div class="note">
+<p>Besides <code>public</code> and <code>private</code> there is
+<code>protected</code>: members that the class itself and its derived
+classes may use, but no one else. It is tempting for data, so that
+<code>Dragon</code> could change <code>health_</code> directly. Prefer
+<code>private</code> data with functions such as <code>hurt</code>. Then
+the rules for health stay in one place, in <code>Monster</code>.</p>
+</div>
+<h2 id="making-and-destroying">Making and destroying</h2>
+<p>An object of a derived class is built in layers. The base part is
+made first, then the derived part. Destruction runs the other way round.
+<a class="src-link" href="../exercises/25/08-lifetime.cpp" target="_blank" rel="noopener"><code>exercises/25/08-lifetime.cpp</code></a> prints a line in each
+constructor and destructor:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Monster <span class="op">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    Monster<span class="op">()</span> <span class="op">{</span> <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Monster part made</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="op">~</span>Monster<span class="op">()</span> <span class="op">{</span> <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Monster part destroyed</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Dragon <span class="op">:</span> <span class="kw">public</span> Monster <span class="op">{</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    Dragon<span class="op">()</span> <span class="op">{</span> <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Dragon part made</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Dragon<span class="op">()</span> <span class="op">{</span> <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Dragon part destroyed</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Monster<span class="op">&gt;</span> monster <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Dragon<span class="op">&gt;();</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;-- using the dragon --</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>Monster part made
+Dragon part made
+-- using the dragon --
+Dragon part destroyed
+Monster part destroyed</code></pre>
+<p>This order is what you would choose yourself. The <code>Dragon</code>
+constructor may use everything in <code>Monster</code>, so
+<code>Monster</code> must be ready. The <code>Dragon</code> destructor
+may still use <code>Monster</code>, so <code>Monster</code> must be
+destroyed last.</p>
+<p>The <code>unique_ptr</code> has the type
+<code>std::unique_ptr&lt;Monster&gt;</code>. When it destroys the
+object, it calls the destructor through a <code>Monster*</code>. That
+destructor call is a call like any other: because it is virtual, the
+program looks up the destructor of the real type, <code>Dragon</code>,
+which then continues with the one of <code>Monster</code>.</p>
+<p><a class="src-link" href="../exercises/25/09-forgotten-destructor.cpp" target="_blank" rel="noopener"><code>exercises/25/09-forgotten-destructor.cpp</code></a> is the same
+program without <code>virtual</code> before <code>~Monster</code>. It
+compiles without a warning:</p>
+<pre><code>Monster part made
+Dragon part made
+-- using the dragon --
+Monster part destroyed</code></pre>
+<p>The <code>Dragon</code> part was never destroyed. If it owned a
+string or a vector, that memory would leak. The C++ standard calls this
+undefined behaviour, so it is not even certain that the output stays
+this harmless. One word in the base class prevents it:
+<code>virtual ~Monster() = default;</code>.</p>
 <h2 id="inheritance-or-a-member">Inheritance or a member?</h2>
 <p>Use inheritance for "is a": a circle <em>is a</em> shape. Use a
 member for "has a": a car <em>has an</em> engine, so <code>Car</code>
 gets a member of type <code>Engine</code>. If you are in doubt, use a
-member. Deep family trees of classes are hard to change.</p>
+member. Deep family trees of classes are hard to change: a change in a
+base class reaches every class below it, and a class that inherits from
+a class that inherits from a third one is hard to understand without
+reading all three.</p>
+<p>A useful test: could every function of the base class be called on
+the derived object, with the result the base class promises? A
+<code>Square</code> that inherits from a <code>Rectangle</code> with
+<code>set_width</code> fails it, because changing only the width of a
+square makes it stop being a square.</p>
 <p>When all the types are known beforehand, there is another way.
 <code>std::variant&lt;Circle, Rectangle&gt;</code> holds exactly one of
 the listed types, with no base class and no pointers. See
 <a class="src-link" href="../exercises/25/03-variant.cpp" target="_blank" rel="noopener"><code>exercises/25/03-variant.cpp</code></a> for the same program in that
-style.</p>
+style:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Circle <span class="op">{</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> radius <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Rectangle <span class="op">{</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> width <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> height <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="kw">using</span> Shape <span class="op">=</span> <span class="bu">std::</span>variant<span class="op">&lt;</span>Circle<span class="op">,</span> Rectangle<span class="op">&gt;;</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> area<span class="op">(</span><span class="at">const</span> Circle<span class="op">&amp;</span> c<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> <span class="bu">std::</span>numbers::pi <span class="op">*</span> c<span class="op">.</span>radius <span class="op">*</span> c<span class="op">.</span>radius<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> area<span class="op">(</span><span class="at">const</span> Rectangle<span class="op">&amp;</span> r<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> r<span class="op">.</span>width <span class="op">*</span> r<span class="op">.</span>height<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>Shape<span class="op">&gt;</span> shapes <span class="op">=</span> <span class="op">{</span>Circle<span class="op">{</span><span class="fl">1.5</span><span class="op">},</span> Rectangle<span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">}};</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Shape<span class="op">&amp;</span> shape <span class="op">:</span> shapes<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>visit<span class="op">([](</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> s<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> area<span class="op">(</span>s<span class="op">);</span> <span class="op">},</span> shape<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
+<pre><code>7.06858
+10</code></pre>
+<p><code>std::visit</code> looks at which type the variant holds right
+now and calls the lambda with it. The lambda has an <code>auto</code>
+parameter, so it works for both, and the right <code>area</code> is
+chosen by overloading. Each element of the vector is as large as the
+largest type in the list, plus a small number that says which one it
+holds. No heap and no <code>unique_ptr</code> are needed.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Inheritance with <code>virtual</code></th>
+<th><code>std::variant</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The list of types</td>
+<td>open: anyone can add a class later</td>
+<td>fixed in one line</td>
+</tr>
+<tr>
+<td>Storage</td>
+<td>through a pointer or a reference</td>
+<td>the value itself</td>
+</tr>
+<tr>
+<td>A new type</td>
+<td>a new class, nothing else changes</td>
+<td>add it to the list, and every visit must handle it</td>
+</tr>
+<tr>
+<td>A new operation</td>
+<td>a new virtual function in every class</td>
+<td>a new function, the classes stay the same</td>
+</tr>
+<tr>
+<td>Typical use</td>
+<td>plugins, game objects, strategies</td>
+<td>messages, tokens, results of a fixed set of kinds</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both are good tools. For the rest of this book, inheritance is used
+where a program must work with types it does not know yet, such as the
+players in the homework.</p>
 <div class="try-this">
 <p>Add a class <code>Ghost</code> to
 <a class="src-link" href="../exercises/25/02-base-data.cpp" target="_blank" rel="noopener"><code>exercises/25/02-base-data.cpp</code></a> that attacks with 15. Which
 parts of the program did you not have to touch?</p>
+</div>
+<div class="try-this">
+<p>In <a class="src-link" href="../exercises/25/06-virtual-or-not.cpp" target="_blank" rel="noopener"><code>exercises/25/06-virtual-or-not.cpp</code></a>, write
+<code>virtual</code> before <code>kind</code> in <code>Shape</code>.
+Compile and run it. Which line of the output changes? Then add
+<code>override</code> to <code>kind</code> in <code>Circle</code>, which
+is now allowed.</p>
+</div>
+<div class="try-this">
+<p>In <a class="src-link" href="../exercises/25/10-hidden-pointer.cpp" target="_blank" rel="noopener"><code>exercises/25/10-hidden-pointer.cpp</code></a>, add a second
+virtual function to <code>WithVirtual</code>. Does the size change?
+Think about where the addresses of the functions are stored.</p>
 </div>
 <h2 id="homework">Homework</h2>
 <div class="homework">

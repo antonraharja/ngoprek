@@ -146,6 +146,9 @@ which reads the destination and leaves the rest to you, and
 <code>finished.cpp</code>.</p>
 <pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o trip-planner projects/01-trip-planner/starter.cpp
 $ ./trip-planner</code></pre>
+<p>Try to finish the program from the starter before you open
+<code>finished.cpp</code>. When you are stuck, open it for one step
+only, then close it again.</p>
 <h2 id="plan-it-first">Plan it first</h2>
 <p>Write down the formulas before the code:</p>
 <ul>
@@ -155,7 +158,187 @@ $ ./trip-planner</code></pre>
 <li>share = cost / people</li>
 </ul>
 <p>Then work out the example by hand, so you have numbers to compare
-with.</p>
+with. For the trip to Yogyakarta:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Calculation</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>time in hours</td>
+<td>430 / 70</td>
+<td>6.142857...</td>
+</tr>
+<tr>
+<td>time in minutes</td>
+<td>6.142857... * 60</td>
+<td>368.57..., rounded 369</td>
+</tr>
+<tr>
+<td>hours and minutes</td>
+<td>369 / 60 and 369 % 60</td>
+<td>6 h 9 min</td>
+</tr>
+<tr>
+<td>litres</td>
+<td>430 / 12</td>
+<td>35.833...</td>
+</tr>
+<tr>
+<td>cost</td>
+<td>35.833... * 10000</td>
+<td>358333.33...</td>
+</tr>
+<tr>
+<td>share</td>
+<td>358333.33... / 4</td>
+<td>89583.33...</td>
+</tr>
+</tbody>
+</table></div>
+<p>These are the numbers your program must print, rounded the way the
+output shows them. If your result differs, you know which line of the
+table to look at.</p>
+<p>Then decide the type of each value, as in Chapter 5:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Value</th>
+<th>Type</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>destination</td>
+<td><code>std::string</code></td>
+<td>text, may contain spaces</td>
+</tr>
+<tr>
+<td>distance, speed, fuel use, fuel price</td>
+<td><code>double</code></td>
+<td>measurements, may have decimals</td>
+</tr>
+<tr>
+<td>people</td>
+<td><code>int</code></td>
+<td>counted</td>
+</tr>
+<tr>
+<td>minutes per hour</td>
+<td><code>constexpr int</code></td>
+<td>fixed, never changes</td>
+</tr>
+<tr>
+<td>total minutes, hours, minutes</td>
+<td><code>int</code></td>
+<td>whole numbers for <code>/</code> and <code>%</code></td>
+</tr>
+<tr>
+<td>litres, cost, share</td>
+<td><code>double</code></td>
+<td>results of <code>double</code> calculations</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="build-it-in-stages">Build it in stages</h2>
+<p>Do not write the whole program and then compile it for the first
+time. Add one stage, compile, run, and compare with the table above.
+When something goes wrong, the mistake is then in the few lines you just
+added.</p>
+<h3 id="stage-1-read-everything">Stage 1: read everything</h3>
+<p>The starter reads the destination with <code>std::getline</code>.
+That is the first read in the program, so there is no newline waiting
+yet, and <code>std::ws</code> is not needed. All the later values are
+single numbers, which <code>&gt;&gt;</code> reads.</p>
+<p>Add the variables, one prompt and one <code>&gt;&gt;</code> per
+value. Give each variable a starting value of 0. Then print every value
+back, one per line, before doing any calculation.</p>
+<p><strong>Test:</strong> type the Yogyakarta example. All six values
+must come back exactly as you typed them. Also try a destination with a
+space, such as <code>Banda Aceh</code>. If only <code>Banda</code> comes
+back, the destination was read with <code>&gt;&gt;</code>.</p>
+<h3 id="stage-2-the-driving-time">Stage 2: the driving time</h3>
+<p>Calculate the time in minutes as a <code>double</code>, round it with
+<code>std::round</code>, and convert it to an <code>int</code> with
+<code>static_cast</code>. Then split it with <code>/</code> and
+<code>%</code>, as in the homework of Chapter 6. Print hours and minutes
+on one line, still without formatting.</p>
+<p><strong>Test:</strong> the example must give 6 and 9. Also try trips
+whose time you know without a calculator: 120 km at 60 km/h is exactly 2
+hours, so 2 and 0. 90 km at 60 km/h is 1 and 30.</p>
+<h3 id="stage-3-fuel-and-cost">Stage 3: fuel and cost</h3>
+<p>Add the litres, the cost and the share. They are three short lines,
+each using the line before it.</p>
+<p><strong>Test:</strong> compare all three with the table. 35.833...,
+358333.33... and 89583.33... may print as <code>35.8333</code>,
+<code>358333</code> and <code>89583.3</code>, because
+<code>std::cout</code> shows 6 significant digits. That is fine at this
+stage. Formatting comes next.</p>
+<h3 id="stage-4-the-output">Stage 4: the output</h3>
+<p>Replace the test output with the plan. Use one pattern for all four
+lines: a label 16 wide on the left, a value 14 wide on the right, 30 in
+total. The ruler line is an empty string filled with <code>-</code> to
+30 characters.</p>
+<ul>
+<li>Litres with one decimal: <code>{:&gt;14.1f}</code>.</li>
+<li>Money with no decimals: <code>{:&gt;14.0f}</code>. The rupiah has no
+smaller unit in daily use, so a decimal would only be noise.</li>
+<li>The time is two numbers and some text, not one value. Format it into
+a string first, with <code>{:02}</code> for the minutes, and then put
+that string in the same 14-wide column.</li>
+</ul>
+<p><strong>Test:</strong> the output must match the example at the top
+of this page, character for character. Spaces count.</p>
+<h2 id="design-choices">Design choices</h2>
+<p><strong>Round the total, then split.</strong> The program rounds the
+total minutes once, and then splits them. Rounding the parts separately
+goes wrong near a full hour. Take 419.9 km at 60 km/h, which is 419.9
+minutes. Cutting the hours gives 6, and rounding the remaining 59.9
+minutes gives 60, so the result would be <code>6 h 60 min</code>.
+Rounding 419.9 first gives 420, and 420 / 60 and 420 % 60 give 7 and
+0.</p>
+<p><strong>Keep the full value, round when printing.</strong> The litres
+are kept as 35.833... and only shown as 35.8. The cost is calculated
+from the full value. If the litres were rounded to 35.8 first, the cost
+would be 358000 instead of 358333. Rounding early makes every later
+result a little wrong.</p>
+<p><strong>Name the 60.</strong>
+<code>constexpr int minutes_per_hour = 60;</code> appears in three
+calculations. With a name, each line says what it does.</p>
+<h2 id="testing-without-typing">Testing without typing</h2>
+<p>Each test needs six answers. As Chapter 8 showed, <code>printf</code>
+can type them for you. Here the finished program is tested with the two
+trips from the design choices and stage 2, by sending the answers
+through a pipe:</p>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o trip-planner projects/01-trip-planner/finished.cpp
+$ printf &#39;Bandung\n120\n60\n12\n10000\n2\n&#39; | ./trip-planner
+Destination: Distance (km): Average speed (km/h): Fuel use (km per litre): Fuel price per litre: People:
+Trip to Bandung
+------------------------------
+Driving time        2 h 00 min
+Fuel (litres)             10.0
+Fuel cost               100000
+Per person               50000
+$ printf &#39;Somewhere\n419.9\n60\n12\n10000\n3\n&#39; | ./trip-planner
+Destination: Distance (km): Average speed (km/h): Fuel use (km per litre): Fuel price per litre: People:
+Trip to Somewhere
+------------------------------
+Driving time        7 h 00 min
+Fuel (litres)             35.0
+Fuel cost               349917
+Per person              116639</code></pre>
+<p>The prompts run together on one line, because the answers are not
+typed and so are not shown. The results are what matters. The first trip
+is exactly 2 hours, with the minutes shown as <code>00</code>. The
+second one shows <code>7 h 00 min</code>, not
+<code>6 h 60 min</code>.</p>
+<p>Use the same commands for your own version. Keep a few such lines in
+a text file, and you can test every stage again with one paste.</p>
 <h2 id="hints">Hints</h2>
 <ul>
 <li>Read one value and print it back before you add the next one.</li>
@@ -167,12 +350,32 @@ them with <code>std::round</code>, convert to <code>int</code> with
 <code>09</code>.</li>
 <li>To align the time like the numbers, first format it into a string,
 then put that string in a wide column.</li>
+<li>If the program does not wait for an answer, look at the line before
+it. A failed read, such as letters typed for the distance, makes every
+later read fail too.</li>
 </ul>
 <h2 id="try-breaking-it">Try breaking it</h2>
 <p>Enter 0 as the number of people. Dividing a <code>double</code> by
 zero does not stop the program. It gives <code>inf</code>, for infinity.
 Dividing an <code>int</code> by zero, on the other hand, normally
 crashes the program. Part 3 teaches how to check for such input.</p>
+<pre><code>$ printf &#39;Bandung\n150\n60\n12\n10000\n0\n&#39; | ./trip-planner
+Destination: Distance (km): Average speed (km/h): Fuel use (km per litre): Fuel price per litre: People:
+Trip to Bandung
+------------------------------
+Driving time        2 h 30 min
+Fuel (litres)             12.5
+Fuel cost               125000
+Per person                 inf</code></pre>
+<p><code>cost / people</code> is a <code>double</code> divided by an
+<code>int</code>, so it is a <code>double</code> division, and the
+result is <code>inf</code>. The program goes on and prints it.</p>
+<p>Other input is worse. An average speed of 0 makes the time infinite
+as well, and converting an infinite <code>double</code> to an
+<code>int</code> with <code>static_cast</code> is undefined behaviour:
+the printed time cannot be trusted. Letters instead of a number make
+every later read fail, as Chapter 8 showed. For now, the program trusts
+its user. Part 3 adds the checks.</p>
 <p>Next is <a href="09-decisions.html">Chapter 9, Decisions</a>.</p>
 
     </article>

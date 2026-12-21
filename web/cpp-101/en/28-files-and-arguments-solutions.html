@@ -118,6 +118,10 @@ arguments — Homework solutions</h1>
 <p>The solution files are in
 <a class="src-link" href="../exercises/28/homework/solutions/" target="_blank" rel="noopener"><code>exercises/28/homework/solutions/</code></a>.</p>
 <h2 id="problem-1--number-the-lines">Problem 1 — Number the lines</h2>
+<p><strong>How to think about it.</strong> The program has three parts,
+in the order of <code>count</code> in the chapter: check the arguments,
+open the file, then the real work. The real work is the line-by-line
+loop with a counter that grows by one per line.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">(</span><span class="dt">int</span> argc<span class="op">,</span> <span class="dt">char</span><span class="op">*</span> argv<span class="op">[])</span> <span class="op">{</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>argc <span class="op">!=</span> <span class="dv">2</span><span class="op">)</span> <span class="op">{</span></span>
@@ -142,13 +146,43 @@ $ ./number-lines exercises/28/homework/sales.csv
    3  tea,10,5000
    4  noodles,1,12000
    5  rice,two,14000
-   6  tea,4,5500</code></pre>
+   6  tea,4,5500
+$ ./number-lines nothing.csv
+./number-lines: cannot open nothing.csv
+$ ./number-lines
+usage: ./number-lines FILE</code></pre>
 <p>A <code>for</code> loop may have a read as its condition. It stops
 when there are no more lines.</p>
+<p>Read the <code>for</code> as three parts, as in Chapter 10:
+<code>int number = 1</code> runs once at the start,
+<code>std::getline(file, line)</code> is the condition checked before
+each round, and <code>++number</code> runs after each round. The counter
+and the loop belong together, so the <code>for</code> keeps them in one
+line.</p>
+<p><code>{:&gt;4}</code> prints the number right-aligned in 4
+characters. The numbers then stay in one column up to line 9999, the way
+an editor shows line numbers.</p>
+<p><code>std::ifstream file(argv[1]);</code> takes the C-style text
+directly. The program uses each argument only once, so the vector of
+strings from the chapter is not needed here.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li><code>int number = 0</code> with <code>++number</code> before
+printing in one place and after in another. Decide once: here the first
+line is 1, like the compiler counts.</li>
+<li>Printing the usage message with <code>std::cout</code>. Then a
+script that runs <code>./number-lines &gt; out.txt</code> without a file
+name gets a file containing the usage text, and sees nothing on the
+screen.</li>
+</ul>
 <h2 id="problem-2--search">Problem 2 — Search</h2>
 <p><strong>How to think about it.</strong> The same loop with an
 <code>if</code>. A <code>bool</code> remembers whether anything was
 found, for the exit status.</p>
+<p>There are three outcomes, and each gets its own number: found (0),
+not found (1), and could not search at all (2). Not finding anything is
+not an error. The search worked, the answer is "no". That is why it is
+not reported like a missing file.</p>
 <div class="sourceCode" id="cb3"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> found <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string line<span class="op">;</span></span>
@@ -160,23 +194,79 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#c
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> found <span class="op">?</span> <span class="dv">0</span> <span class="op">:</span> <span class="dv">1</span><span class="op">;</span></span></code></pre></div>
 <pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o search exercises/28/homework/solutions/02-search.cpp
-$ ./search tea exercises/28/homework/sales.csv
+$ ./search tea exercises/28/homework/sales.csv; echo $?
 3: tea,10,5000
-6: tea,4,5500</code></pre>
+6: tea,4,5500
+0
+$ ./search coffee exercises/28/homework/sales.csv; echo $?
+1
+$ ./search tea nothing.csv; echo $?
+./search: cannot open nothing.csv
+2</code></pre>
 <p>You have written a small <code>grep</code>, one of the most used
-Linux tools. It uses the same exit statuses.</p>
+Linux tools. It uses the same exit statuses. With <code>-n</code>,
+<code>grep</code> also prints line numbers:</p>
+<pre><code>$ grep -n tea exercises/28/homework/sales.csv; echo $?
+3:tea,10,5000
+6:tea,4,5500
+0
+$ grep -n coffee exercises/28/homework/sales.csv; echo $?
+1</code></pre>
+<p><code>return found ? 0 : 1;</code> turns the <code>bool</code> into
+the exit status. <code>found</code> must not be reset inside the loop,
+and the loop must not stop at the first match, because every matching
+line is printed.</p>
+<p><code>line.find(wanted)</code> looks for the text anywhere in the
+line. It is case sensitive: <code>Tea</code> would not match
+<code>tea</code>. <code>std::string::npos</code> is the special value
+that <code>find</code> returns when there is no match, as in Chapter
+7.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Returning 1 for "cannot open". Then a script cannot tell "the file
+does not have it" from "the file does not exist".</li>
+<li><code>if (line.find(wanted))</code>. <code>find</code> returns a
+position, and position 0, a match at the very start, would count as
+false. Compare with <code>std::string::npos</code>.</li>
+</ul>
 <h2 id="problem-3--notes">Problem 3 — Notes</h2>
 <p><strong>How to think about it.</strong> The number of arguments
 decides what to do. Adding needs <code>std::ios::app</code>, or each new
 note would erase the others.</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ofstream file<span class="op">(</span>path<span class="op">,</span> <span class="bu">std::</span>ios::app<span class="op">);</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>file <span class="op">&lt;&lt;</span> argv<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>file<span class="op">.</span>close<span class="op">();</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!</span>file<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;: cannot write &quot;</span> <span class="op">&lt;&lt;</span> path <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>argc</code></th>
+<th>Meaning</th>
+<th>What the program does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>only the program name</td>
+<td>print all notes</td>
+</tr>
+<tr>
+<td>2</td>
+<td>one note</td>
+<td>add it to the file</td>
+</tr>
+<tr>
+<td>more</td>
+<td>several words without quotes</td>
+<td>refuse, with a usage message</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ofstream file<span class="op">(</span>path<span class="op">,</span> <span class="bu">std::</span>ios::app<span class="op">);</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>file <span class="op">&lt;&lt;</span> argv<span class="op">[</span><span class="dv">1</span><span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>file<span class="op">.</span>close<span class="op">();</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="op">(!</span>file<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> argv<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;: cannot write &quot;</span> <span class="op">&lt;&lt;</span> path <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o notes exercises/28/homework/solutions/03-notes.cpp
 $ ./notes &quot;buy milk&quot;
 $ ./notes &quot;call Arif&quot;
@@ -190,41 +280,143 @@ them, rather than guess.</p>
 <p><code>file.close()</code> makes sure everything is written, and only
 then is the file tested. That catches both a failed open and a failed
 write.</p>
+<p>Reading the notes before any exist is not an error here.
+<code>std::ifstream</code> fails to open <code>notes.txt</code>, the
+loop reads nothing, and the program prints nothing. For a notes program,
+"no notes yet" is a normal state. A program for which the file must
+exist, such as <code>count</code>, should report it.</p>
+<p><a class="src-link" href="../exercises/28/homework/solutions/03-notes-wrong.cpp" target="_blank" rel="noopener"><code>exercises/28/homework/solutions/03-notes-wrong.cpp</code></a> opens
+the file without <code>std::ios::app</code>. It is run in a separate
+folder here, so that it does not touch the notes above:</p>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o notes-wrong exercises/28/homework/solutions/03-notes-wrong.cpp
+$ cd wrong-notes
+$ ../notes-wrong &quot;buy milk&quot;
+$ ../notes-wrong &quot;call Arif&quot;
+$ ../notes-wrong
+- call Arif
+$ cd ..</code></pre>
+<p>Each run empties the file before writing, so only the last note is
+left. The program reports no error, because nothing failed: it did
+exactly what it was told.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Testing <code>file</code> right after opening and never after
+writing. A full disk would then go unnoticed.</li>
+<li>Joining all arguments into one note. It looks friendly, but
+<code>./notes buy  milk</code> with two spaces would be saved with one,
+and a <code>*</code> would be replaced by file names before the program
+sees it. Quotes are the honest way.</li>
+</ul>
 <h2 id="challenge--csv-report">Challenge — CSV report</h2>
 <p><strong>How to think about it.</strong> For each line: split it,
 check it, add it to a map. Read all three fields as text and convert
 with <code>parse_int</code>. Then a broken number cannot disturb
 anything else.</p>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="dt">long</span> <span class="dt">long</span><span class="op">&gt;</span> totals<span class="op">;</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string line<span class="op">;</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>getline<span class="op">(</span>file<span class="op">,</span> line<span class="op">);</span>  <span class="co">// skip the header</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> number <span class="op">=</span> <span class="dv">2</span><span class="op">;</span> <span class="bu">std::</span>getline<span class="op">(</span>file<span class="op">,</span> line<span class="op">);</span> <span class="op">++</span>number<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>istringstream in<span class="op">(</span>line<span class="op">);</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string product<span class="op">;</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string quantity_text<span class="op">;</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string price_text<span class="op">;</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>getline<span class="op">(</span>in<span class="op">,</span> product<span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">);</span></span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>getline<span class="op">(</span>in<span class="op">,</span> quantity_text<span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">);</span></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>getline<span class="op">(</span>in<span class="op">,</span> price_text<span class="op">);</span></span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> quantity <span class="op">=</span> parse_int<span class="op">(</span>quantity_text<span class="op">);</span></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> price <span class="op">=</span> parse_int<span class="op">(</span>price_text<span class="op">);</span></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>product<span class="op">.</span>empty<span class="op">()</span> <span class="op">||</span> <span class="op">!</span>quantity <span class="op">||</span> <span class="op">!</span>price<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> path <span class="op">&lt;&lt;</span> <span class="st">&quot;:&quot;</span> <span class="op">&lt;&lt;</span> number <span class="op">&lt;&lt;</span> <span class="st">&quot;: skipped: &quot;</span> <span class="op">&lt;&lt;</span> line <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">continue</span><span class="op">;</span></span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    totals<span class="op">[</span>product<span class="op">]</span> <span class="op">+=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">long</span> <span class="dt">long</span><span class="op">&gt;(*</span>quantity<span class="op">)</span> <span class="op">*</span> <span class="op">*</span>price<span class="op">;</span></span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="dt">long</span> <span class="dt">long</span><span class="op">&gt;</span> totals<span class="op">;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string line<span class="op">;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>getline<span class="op">(</span>file<span class="op">,</span> line<span class="op">);</span>  <span class="co">// skip the header</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> number <span class="op">=</span> <span class="dv">2</span><span class="op">;</span> <span class="bu">std::</span>getline<span class="op">(</span>file<span class="op">,</span> line<span class="op">);</span> <span class="op">++</span>number<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>istringstream in<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string product<span class="op">;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string quantity_text<span class="op">;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string price_text<span class="op">;</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>getline<span class="op">(</span>in<span class="op">,</span> product<span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">);</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>getline<span class="op">(</span>in<span class="op">,</span> quantity_text<span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">);</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>getline<span class="op">(</span>in<span class="op">,</span> price_text<span class="op">);</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> quantity <span class="op">=</span> parse_int<span class="op">(</span>quantity_text<span class="op">);</span></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> price <span class="op">=</span> parse_int<span class="op">(</span>price_text<span class="op">);</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>product<span class="op">.</span>empty<span class="op">()</span> <span class="op">||</span> <span class="op">!</span>quantity <span class="op">||</span> <span class="op">!</span>price<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> path <span class="op">&lt;&lt;</span> <span class="st">&quot;:&quot;</span> <span class="op">&lt;&lt;</span> number <span class="op">&lt;&lt;</span> <span class="st">&quot;: skipped: &quot;</span> <span class="op">&lt;&lt;</span> line <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">continue</span><span class="op">;</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    totals<span class="op">[</span>product<span class="op">]</span> <span class="op">+=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">long</span> <span class="dt">long</span><span class="op">&gt;(*</span>quantity<span class="op">)</span> <span class="op">*</span> <span class="op">*</span>price<span class="op">;</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>exercises/28/homework/sales.csv:5: skipped: rice,two,14000
 noodles        48000
 tea            72000</code></pre>
+<p>Follow the file line by line:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Text</th>
+<th><code>quantity</code></th>
+<th><code>price</code></th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>product,quantity,price</code></td>
+<td></td>
+<td></td>
+<td>skipped before the loop</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>noodles,3,12000</code></td>
+<td>3</td>
+<td>12000</td>
+<td>noodles: 36000</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>tea,10,5000</code></td>
+<td>10</td>
+<td>5000</td>
+<td>tea: 50000</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>noodles,1,12000</code></td>
+<td>1</td>
+<td>12000</td>
+<td>noodles: 48000</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>rice,two,14000</code></td>
+<td>empty</td>
+<td>14000</td>
+<td>reported, skipped</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>tea,4,5500</code></td>
+<td>4</td>
+<td>5500</td>
+<td>tea: 72000</td>
+</tr>
+</tbody>
+</table></div>
+<p>The loop counter starts at 2, because the first line was read before
+the loop. Then the message for the broken line names line 5, which is
+what an editor shows. Rice does not appear in the totals at all: its
+only line was broken.</p>
+<p><code>totals[product] += ...</code> works for a product that is not
+in the map yet, because <code>[]</code> on a <code>std::map</code>
+creates the entry with the value 0, as in Chapter 15. The map is sorted
+by key, so the products come out in alphabetical order.</p>
+<p><code>static_cast&lt;long long&gt;(*quantity) * *price</code>
+converts before multiplying. Two <code>int</code>s multiplied give an
+<code>int</code>, and if the product were too large for an
+<code>int</code>, the overflow would happen before the result is stored
+in the <code>long long</code>.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li><code>int</code> for the total. Prices in rupiah reach 2 billion
 sooner than you think.</li>
 <li>Reading the last field with <code>','</code> as well. It works here,
 but the last field should run to the end of the line.</li>
+<li>Not skipping the first line. It is reported as broken, because
+<code>quantity</code> is not a number, which is a sign that the header
+was treated as data.</li>
+<li><code>std::stoi</code> in place of <code>parse_int</code>.
+<code>std::stoi("2x")</code> gives 2, so a typing mistake in the file
+would be counted, not reported.</li>
 </ul>
 
     </article>

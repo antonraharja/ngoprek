@@ -120,6 +120,10 @@ terformat — Solusi PR</h1>
 <h2 id="soal-1--persegi-panjang">Soal 1 — Persegi panjang</h2>
 <p><strong>Cara memikirkannya.</strong> Input, olah, output. Ukurannya
 bisa punya desimal, jadi keduanya <code>double</code>.</p>
+<p>Sebagian besar program di bagian ini punya bentuk seperti itu.
+Pertama baca semua nilai, lalu hitung, lalu cetak. Memisahkan ketiga
+langkah itu membuat masing-masing mudah diperiksa. Rumusnya: luas =
+lebar × tinggi, keliling = 2 × (lebar + tinggi).</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> width <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> height <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
@@ -131,22 +135,56 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Area: &quot;</span> <span class="op">&lt;&lt;</span> width <span class="op">*</span> height <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Perimeter: &quot;</span> <span class="op">&lt;&lt;</span> <span class="dv">2</span> <span class="op">*</span> <span class="op">(</span>width <span class="op">+</span> height<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p>Kedua variabel dimulai dari 0, seperti yang disarankan Bab 5,
+walaupun <code>&gt;&gt;</code> akan menimpanya. Kalau pembacaannya
+gagal, variabelnya punya nilai yang diketahui, bukan sampah.</p>
+<p><strong>Percobaan yang salah.</strong> Program yang sama dengan
+ukuran bertipe <code>int</code>, dari
+<a class="src-link" href="../exercises/08/10-rectangle-int.cpp" target="_blank" rel="noopener"><code>exercises/08/10-rectangle-int.cpp</code></a>, dengan <code>4.5</code>
+diketik sebagai lebarnya:</p>
+<pre><code>Width: 4.5
+Height: Area: 0
+Perimeter: 8</code></pre>
+<p>Programnya tidak menunggu tinggi. <code>&gt;&gt;</code> untuk
+<code>int</code> membaca <code>4</code> dan berhenti di titik, yang
+tidak bisa menjadi bagian dari <code>int</code>. <code>.5</code>
+tertinggal di buffer. <code>&gt;&gt;</code> berikutnya menemukan
+<code>.5</code>, yang tidak diawali digit, jadi pembacaannya gagal dan
+<code>height</code> menjadi 0. Luasnya 4 × 0 dan kelilingnya 2 × (4 +
+0). Penyebabnya ada di baris pertama, dan gejalanya di baris kedua.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li>Memakai <code>int</code>. Mengetik <code>4.5</code> akan menyimpan 4
 dan menyisakan <code>.5</code>, yang merusak pembacaan berikutnya.</li>
-<li><code>2 * width + height</code> tanpa tanda kurung.</li>
+<li><code>2 * width + height</code> tanpa tanda kurung. Untuk 4.5 dan 2
+hasilnya 11, bukan 13, karena <code>*</code> dikerjakan sebelum
+<code>+</code>.</li>
+<li>Menghitung sebelum membaca:
+<code>double area = width * height;</code> di atas baris-baris
+<code>&gt;&gt;</code> memakai nilai awalnya, 0 dan 0. Assignment
+menghitung sekali, pada saat itu, seperti yang ditunjukkan Bab 5.</li>
 </ul>
 <h2 id="soal-2--pertanyaan-yang-terlewat">Soal 2 — Pertanyaan yang
 terlewat</h2>
 <p><strong>Cara memikirkannya.</strong> Baris baru setelah umur masih
 menunggu, dan <code>getline</code> menganggapnya sebagai baris kosong.
-Lewati dengan <code>std::ws</code>:</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>getline<span class="op">(</span><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> <span class="bu">std::</span>ws<span class="op">,</span> city<span class="op">);</span></span></code></pre></div>
+Lewati dengan <code>std::ws</code>.</p>
+<p>Jalankan dulu program aslinya dan perhatikan apa yang terjadi. Dengan
+<code>16</code> diketik sebagai umur:</p>
+<pre><code>Age: 16
+City: 16, from</code></pre>
+<p>Program berakhir tepat setelah umur. <code>City: </code> dicetak,
+tetapi jawabannya sudah ditentukan: baris kosong. Tabel buffer di bab
+ini menunjukkan langkah yang sama dengan <code>1999</code>. Lalu
+perbaikannya:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>getline<span class="op">(</span><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> <span class="bu">std::</span>ws<span class="op">,</span> city<span class="op">);</span></span></code></pre></div>
 <pre><code>Age: 16
 City: Banda Aceh
 16, from Banda Aceh</code></pre>
+<p><code>std::cin &gt;&gt; std::ws</code> membuang baris baru yang
+tertinggal. Buffer-nya lalu kosong, jadi <code>getline</code> menunggu,
+dan membaca seluruh baris, termasuk spasinya.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li>Mengganti <code>getline</code> dengan
@@ -158,40 +196,92 @@ hanya membaca <code>Banda</code>.</li>
 dan lebar 10 rata kanan dengan dua desimal. Garis putus-putusnya adalah
 string kosong yang diisi <code>-</code> sampai 22, yaitu lebar
 totalnya.</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> noodles <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> <span class="fl">12.5</span><span class="op">;</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> tea <span class="op">=</span> <span class="fl">8.5</span><span class="op">;</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Noodles x2&quot;</span><span class="op">,</span> noodles<span class="op">);</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Iced tea x1&quot;</span><span class="op">,</span> tea<span class="op">);</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:-&lt;22}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">);</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Total&quot;</span><span class="op">,</span> noodles <span class="op">+</span> tea<span class="op">);</span></span></code></pre></div>
+<p>Rencanakan lebarnya dari nilai terpanjang di setiap kolom. Label
+terpanjang adalah <code>Iced tea x1</code>, 11 karakter, jadi 12
+menyisakan setidaknya satu spasi. Jumlah terbesar adalah totalnya,
+33.50, yaitu 5 karakter. Lebar 10 memberi ruang untuk total yang lebih
+besar. 12 + 10 = 22 adalah lebar garisnya.</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> noodles <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> <span class="fl">12.5</span><span class="op">;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> tea <span class="op">=</span> <span class="fl">8.5</span><span class="op">;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Noodles x2&quot;</span><span class="op">,</span> noodles<span class="op">);</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Iced tea x1&quot;</span><span class="op">,</span> tea<span class="op">);</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:-&lt;22}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">);</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Total&quot;</span><span class="op">,</span> noodles <span class="op">+</span> tea<span class="op">);</span></span></code></pre></div>
+<p>Jumlahnya dihitung dari harganya, jadi perubahan harga juga mengubah
+totalnya. Garisnya adalah <code>std::format("{:-&lt;22}", "")</code>:
+nilai kosong, rata kiri dalam 22 karakter, dengan <code>-</code> sebagai
+pengisi.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li><code>{:10.2}</code> tanpa <code>f</code>. Artinya dua digit
 <em>penting</em> (significant digits), jadi 25 tampil benar tetapi 33.5
-menjadi 34.</li>
+menjadi 34. Dari <a class="src-link" href="../exercises/08/11-receipt-no-f.cpp" target="_blank" rel="noopener"><code>exercises/08/11-receipt-no-f.cpp</code></a>:</li>
+</ul>
+<pre><code>[        25]
+[        34]
+[     33.50]</code></pre>
+<p>Dua yang pertama tampak seperti bilangan bulat. Tanpa huruf tipe,
+presisi menghitung semua digit, sebelum dan sesudah titik. Dengan
+<code>f</code>, presisi hanya menghitung digit setelah titik. Kesalahan
+ini mudah tersembunyi, karena sebagian nilai tampak benar.</p>
+<ul>
+<li>Mengetik <code>25.00</code> dan <code>33.50</code> sebagai teks.
+Struknya tampak benar, tetapi programnya tidak menghitung apa-apa, dan
+perubahan harga tidak akan terlihat.</li>
+<li>Lebar yang berbeda di baris yang berbeda, sehingga totalnya tidak
+sejajar dengan jumlah-jumlah di atasnya.</li>
 </ul>
 <h2 id="tantangan--suhu">Tantangan — Suhu</h2>
 <p><strong>Cara memikirkannya.</strong> Hitung dulu kedua hasilnya, lalu
 cetak tiga baris dengan pola yang sama.</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> celsius <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Celsius: &quot;</span><span class="op">;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> celsius<span class="op">;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> fahrenheit <span class="op">=</span> celsius <span class="op">*</span> <span class="dv">9</span> <span class="op">/</span> <span class="dv">5</span> <span class="op">+</span> <span class="dv">32</span><span class="op">;</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> kelvin <span class="op">=</span> celsius <span class="op">+</span> <span class="fl">273.15</span><span class="op">;</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;8.1f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Celsius&quot;</span><span class="op">,</span> celsius<span class="op">);</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;8.1f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Fahrenheit&quot;</span><span class="op">,</span> fahrenheit<span class="op">);</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;8.1f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Kelvin&quot;</span><span class="op">,</span> kelvin<span class="op">);</span></span></code></pre></div>
+<p>Sebelum menulis kodenya, periksa rumusnya dengan nilai yang kamu
+ketahui. Air mendidih pada 100 °C, yaitu 212 °F: 100 × 9 / 5 + 32 = 180
++ 32 = 212. Untuk contoh di soal, 31.5 × 9 / 5 + 32 = 88.7 dan 31.5 +
+273.15 = 304.65. Output yang diharapkan menampilkan 304.6, bukan 304.7.
+<code>double</code> yang tersimpan sedikit di bawah 304.65, seperti yang
+dijelaskan Bab 6, jadi pembulatan ke satu desimal turun. Karena itu
+hitunganmu dengan tangan dan hasil program bisa berbeda di digit
+terakhir.</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> celsius <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Celsius: &quot;</span><span class="op">;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> celsius<span class="op">;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> fahrenheit <span class="op">=</span> celsius <span class="op">*</span> <span class="dv">9</span> <span class="op">/</span> <span class="dv">5</span> <span class="op">+</span> <span class="dv">32</span><span class="op">;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> kelvin <span class="op">=</span> celsius <span class="op">+</span> <span class="fl">273.15</span><span class="op">;</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;8.1f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Celsius&quot;</span><span class="op">,</span> celsius<span class="op">);</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;8.1f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Fahrenheit&quot;</span><span class="op">,</span> fahrenheit<span class="op">);</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;8.1f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Kelvin&quot;</span><span class="op">,</span> kelvin<span class="op">);</span></span></code></pre></div>
+<p>Ketiga baris output memakai satu pola,
+<code>{:&lt;12}{:&gt;8.1f}</code>. Hanya label dan nilainya yang
+berubah, jadi baris-barisnya pasti sejajar.</p>
+<p><strong>Percobaan yang salah.</strong> Menyalin rumusnya sebagai
+"Celsius kali 9/5" dengan pecahannya di dalam tanda kurung. Dari
+<a class="src-link" href="../exercises/08/12-temperature-int-division.cpp" target="_blank" rel="noopener"><code>exercises/08/12-temperature-int-division.cpp</code></a>, yang mencetak
+kedua versinya:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> wrong <span class="op">=</span> celsius <span class="op">*</span> <span class="op">(</span><span class="dv">9</span> <span class="op">/</span> <span class="dv">5</span><span class="op">)</span> <span class="op">+</span> <span class="dv">32</span><span class="op">;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> right <span class="op">=</span> celsius <span class="op">*</span> <span class="dv">9</span> <span class="op">/</span> <span class="dv">5</span> <span class="op">+</span> <span class="dv">32</span><span class="op">;</span></span></code></pre></div>
+<pre><code>Celsius: 31.5
+wrong 63.5, right 88.7</code></pre>
+<p><code>(9 / 5)</code> dikerjakan lebih dulu, dengan dua
+<code>int</code>, yang menghasilkan 1. Jadi rumus yang salah itu adalah
+<code>celsius * 1 + 32</code>. Tanpa tanda kurung, operatornya
+dikerjakan dari kiri ke kanan: <code>celsius * 9</code> adalah
+<code>double</code>, dan <code>double</code> itu dibagi 5 tetap
+mempertahankan desimalnya.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li><code>celsius * (9 / 5) + 32</code>. Bagian di dalam tanda kurung
 adalah pembagian bilangan bulat dan hasilnya 1.
 <code>celsius * 9 / 5</code> aman, karena <code>celsius * 9</code> sudah
 berupa <code>double</code>.</li>
+<li>Membaca suhunya ke dalam <code>int</code>. Lalu <code>31.5</code>
+berhenti di titik, seperti di Soal 1, dan hasilnya untuk 31
+derajat.</li>
 </ul>
 
     </article>

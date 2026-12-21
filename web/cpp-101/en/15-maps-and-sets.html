@@ -117,6 +117,11 @@ try {
 <p>A vector finds things by position. Often you want to find them by
 name instead: the phone number of Keiko, the price of noodles. That is a
 <strong>map</strong>.</p>
+<p>With a vector of names and a second vector of numbers, you could
+search the first for "Keiko" and then read the same position in the
+second. That works, but you have to write the search every time, keep
+both vectors in step, and the search gets slower as the lists grow. A
+map does all of that for you.</p>
 <h2 id="stdmap">std::map</h2>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="bu">std::</span>string<span class="op">&gt;</span> phones <span class="op">=</span> <span class="op">{</span></span>
@@ -158,23 +163,109 @@ the key is missing.</li>
 <p>The loop visits the entries <strong>sorted by key</strong>.
 <code>[name, number]</code> takes each entry apart into two names. This
 is called a <strong>structured binding</strong>.</p>
+<p>Look at Arif in the output. The map was created with one number for
+him, and then <code>phones["Arif"] = "0812-555-099";</code> gave him
+another. A key cannot appear twice, so the second assignment replaced
+the first value. The map has three entries, not four. A real phone book
+where one person has several numbers needs a vector as the value. That
+comes later in this chapter.</p>
+<h3 id="what-a-map-does-inside">What a map does inside</h3>
+<p>A map keeps its entries sorted by key, all the time. Each new entry
+is put in its place at once. To find a key, the map does not compare it
+with every entry. It works like looking up a word in a paper dictionary:
+open in the middle, decide whether the word comes before or after, and
+repeat with that half. With a thousand entries, that takes about ten
+steps. With a million, about twenty.</p>
+<p>The keys must be comparable with <code>&lt;</code>, so that the map
+can sort them. Numbers and strings are. Numbers sort by value, and
+strings sort character by character:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>map<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="bu">std::</span>string<span class="op">&gt;</span> finish <span class="op">=</span> <span class="op">{{</span><span class="dv">3</span><span class="op">,</span> <span class="st">&quot;Budi&quot;</span><span class="op">},</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="st">&quot;Keiko&quot;</span><span class="op">},</span> <span class="op">{</span><span class="dv">10</span><span class="op">,</span> <span class="st">&quot;Sari&quot;</span><span class="op">},</span> <span class="op">{</span><span class="dv">2</span><span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">}};</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>place<span class="op">,</span> name<span class="op">]</span> <span class="op">:</span> finish<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> place <span class="op">&lt;&lt;</span> <span class="st">&quot;. &quot;</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> codes <span class="op">=</span> <span class="op">{{</span><span class="st">&quot;10&quot;</span><span class="op">,</span> <span class="dv">1</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;9&quot;</span><span class="op">,</span> <span class="dv">2</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;Zebra&quot;</span><span class="op">,</span> <span class="dv">4</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;banana&quot;</span><span class="op">,</span> <span class="dv">5</span><span class="op">}};</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>text<span class="op">,</span> value<span class="op">]</span> <span class="op">:</span> codes<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> text <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>1. Keiko
+2. Arif
+3. Budi
+10. Sari
+10 9 Zebra apple banana</code></pre>
+<p>The <code>int</code> keys come out as 1, 2, 3, 10, in the order of
+their values. The string keys come out in a different order:
+<code>"10"</code> before <code>"9"</code>, because the character
+<code>1</code> comes before <code>9</code>, and <code>Zebra</code>
+before <code>apple</code>, because all capital letters come before all
+small letters. Strings are compared by the codes of their characters,
+not as a dictionary would. If you want to sort numbers, store them as
+numbers.</p>
+<h3 id="reading-a-key-that-is-not-there">Reading a key that is not
+there</h3>
 <div class="warn">
 <p>Reading a missing key with <code>phones["Sari"]</code> does not fail.
 It <strong>adds</strong> Sari with an empty value. For reading, use
 <code>contains</code> and <code>at</code>.</p>
 </div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> stock <span class="op">=</span> <span class="op">{{</span><span class="st">&quot;rice&quot;</span><span class="op">,</span> <span class="dv">12</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;tea&quot;</span><span class="op">,</span> <span class="dv">4</span><span class="op">}};</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;size &quot;</span> <span class="op">&lt;&lt;</span> stock<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;coffee: &quot;</span> <span class="op">&lt;&lt;</span> stock<span class="op">[</span><span class="st">&quot;coffee&quot;</span><span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;size &quot;</span> <span class="op">&lt;&lt;</span> stock<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>item<span class="op">,</span> count<span class="op">]</span> <span class="op">:</span> stock<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> item <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> count <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>size 2
+coffee: 0
+size 3
+coffee 0
+rice 12
+tea 4</code></pre>
+<p>The program only wanted to <em>look at</em> the coffee stock.
+Afterwards, the map has a third entry with the value 0. <code>[]</code>
+must give back a value it can return, so when the key is missing, it
+creates one with the starting value of the type: 0 for numbers, an empty
+string for strings, an empty vector for vectors. If such reads happen in
+a loop over user input, the map slowly fills with entries nobody added
+on purpose.</p>
+<p><code>at</code> does not add anything. When the key is missing, it
+stops the program:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;tea: &quot;</span> <span class="op">&lt;&lt;</span> stock<span class="op">.</span>at<span class="op">(</span><span class="st">&quot;tea&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;coffee: &quot;</span> <span class="op">&lt;&lt;</span> stock<span class="op">.</span>at<span class="op">(</span><span class="st">&quot;coffee&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>terminate called after throwing an instance of &#39;std::out_of_range&#39;
+  what():  map::at</code></pre>
+<p>The message has the same form as for a vector in Chapter 14. Chapter
+27 shows how to catch it. Usually you avoid it with
+<code>contains</code> before <code>at</code>, as
+<a class="src-link" href="../exercises/15/01-map.cpp" target="_blank" rel="noopener"><code>exercises/15/01-map.cpp</code></a> does.</p>
+<p>On a <code>const</code> map, <code>[]</code> is not available at all,
+because it might change the map:</p>
+<pre><code>exercises/15/06-const-map.cpp: In function ‘int main()’:
+exercises/15/06-const-map.cpp:13:29: error: passing ‘const std::map&lt;std::__cxx11::basic_string&lt;char&gt;, int&gt;’ as ‘this’ argument discards qualifiers [-fpermissive]
+   13 |     std::cout &lt;&lt; stock[&quot;tea&quot;] &lt;&lt; &quot;\n&quot;;</code></pre>
+<p>"Discards qualifiers" means: the code wants to call something that
+may change the map on a map that is <code>const</code>. A map you pass
+to a function as <code>const std::map&lt;...&gt;&amp;</code> is
+protected in the same way. That is a good reason to pass maps by
+<code>const</code> reference when the function only reads.</p>
 <h2 id="counting-with-a-map">Counting with a map</h2>
 <p>Here that behaviour is useful. A missing <code>int</code> value
 starts at 0, so one line counts everything:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> counts<span class="op">;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string word<span class="op">;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> word<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">++</span>counts<span class="op">[</span>word<span class="op">];</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>text<span class="op">,</span> count<span class="op">]</span> <span class="op">:</span> counts<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> text <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> count <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> counts<span class="op">;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string word<span class="op">;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> word<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">++</span>counts<span class="op">[</span>word<span class="op">];</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>text<span class="op">,</span> count<span class="op">]</span> <span class="op">:</span> counts<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> text <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> count <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>the cat and the dog and the bird
 and 2
 bird 1
@@ -183,16 +274,113 @@ dog 1
 the 3</code></pre>
 <p><code>++counts[word]</code> creates the entry with 0 if needed, then
 adds 1.</p>
+<p>The map changes like this while the words come in:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Word</th>
+<th>New entry?</th>
+<th><code>counts</code> after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>the</code></td>
+<td>yes</td>
+<td>the 1</td>
+</tr>
+<tr>
+<td><code>cat</code></td>
+<td>yes</td>
+<td>cat 1, the 1</td>
+</tr>
+<tr>
+<td><code>and</code></td>
+<td>yes</td>
+<td>and 1, cat 1, the 1</td>
+</tr>
+<tr>
+<td><code>the</code></td>
+<td>no</td>
+<td>and 1, cat 1, the 2</td>
+</tr>
+<tr>
+<td><code>dog</code></td>
+<td>yes</td>
+<td>and 1, cat 1, dog 1, the 2</td>
+</tr>
+</tbody>
+</table></div>
+<p>and so on. The entries are always sorted, so the output is in
+alphabetical order without any extra work.</p>
+<p>Without the map, you would need a vector of words and a vector of
+counts, and for each word a search through the first vector. The map
+replaces about fifteen lines with one.</p>
+<h2 id="pairs-and-structured-bindings">Pairs and structured
+bindings</h2>
+<p>Each entry of a map is a <code>std::pair</code>: two values of
+possibly different types, called <code>first</code> and
+<code>second</code>. For a map, <code>first</code> is the key and
+<code>second</code> the value. A pair is also useful on its own, for
+example to return two values from a function:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>pair<span class="op">&lt;</span><span class="dt">int</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> min_and_max<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">,</span> <span class="dt">int</span> c<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> low <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> high <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> n <span class="op">:</span> <span class="op">{</span>b<span class="op">,</span> c<span class="op">})</span> <span class="op">{</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>n <span class="op">&lt;</span> low<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>            low <span class="op">=</span> n<span class="op">;</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>n <span class="op">&gt;</span> high<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>            high <span class="op">=</span> n<span class="op">;</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">{</span>low<span class="op">,</span> high<span class="op">};</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>Keiko scored 88
+low 2, high 9</code></pre>
+<p><code>return {low, high};</code> builds the pair from the two values.
+<code>auto [low, high] = ...</code> is a structured binding again: it
+creates two variables from the two parts of the pair. It is the same
+syntax as in the loop over a map, where
+<code>const auto&amp; [name, number]</code> takes each entry apart.</p>
+<p>In the loop, <code>const auto&amp;</code> matters for the same reason
+as in Chapter 14: without the <code>&amp;</code>, each entry would be
+copied. The <code>auto</code> is needed here; structured bindings always
+use <code>auto</code>.</p>
+<h2 id="maps-with-vectors-as-values">Maps with vectors as values</h2>
+<p>The value of a map can be any type, also a vector. Then each key
+belongs to a whole list:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;&gt;</span> by_class<span class="op">;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>by_class<span class="op">[</span><span class="st">&quot;10A&quot;</span><span class="op">].</span>push_back<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">);</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>by_class<span class="op">[</span><span class="st">&quot;10B&quot;</span><span class="op">].</span>push_back<span class="op">(</span><span class="st">&quot;Arif&quot;</span><span class="op">);</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>by_class<span class="op">[</span><span class="st">&quot;10A&quot;</span><span class="op">].</span>push_back<span class="op">(</span><span class="st">&quot;Budi&quot;</span><span class="op">);</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>name<span class="op">,</span> students<span class="op">]</span> <span class="op">:</span> by_class<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot;:&quot;</span><span class="op">;</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> student <span class="op">:</span> students<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> student<span class="op">;</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>10A: Keiko Budi
+10B: Arif</code></pre>
+<p><code>by_class["10A"]</code> creates an empty vector for
+<code>10A</code> the first time, and <code>push_back</code> adds to it.
+The second time, the vector exists already, and Budi is added after
+Keiko. This is the same rule as for counting, with an empty vector as
+the starting value instead of 0.</p>
 <h2 id="stdset">std::set</h2>
 <p>A set is a map with only keys. It answers one question: is this value
 in there?</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>set<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> seen<span class="op">;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string name <span class="op">:</span> <span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Budi&quot;</span><span class="op">})</span> <span class="op">{</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> is_new <span class="op">=</span> seen<span class="op">.</span>insert<span class="op">(</span>name<span class="op">).</span>second<span class="op">;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="op">(</span>is_new <span class="op">?</span> <span class="st">&quot; joined&quot;</span> <span class="op">:</span> <span class="st">&quot; is already here&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> seen<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; people</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>set<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> seen<span class="op">;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string name <span class="op">:</span> <span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Budi&quot;</span><span class="op">})</span> <span class="op">{</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> is_new <span class="op">=</span> seen<span class="op">.</span>insert<span class="op">(</span>name<span class="op">).</span>second<span class="op">;</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="op">(</span>is_new <span class="op">?</span> <span class="st">&quot; joined&quot;</span> <span class="op">:</span> <span class="st">&quot; is already here&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> seen<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; people</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>Keiko joined
 Arif joined
 Keiko is already here
@@ -201,6 +389,34 @@ Budi joined
 <p><code>insert</code> returns two values in a <code>std::pair</code>,
 with members <code>first</code> and <code>second</code>.
 <code>second</code> is <code>true</code> if the value was new.</p>
+<p>A set is also sorted, and it never holds a value twice. Building a
+set from a vector removes the duplicates and sorts in one step:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> rolls <span class="op">=</span> <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">6</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">1</span><span class="op">};</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>set<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> faces<span class="op">(</span>rolls<span class="op">.</span>begin<span class="op">(),</span> rolls<span class="op">.</span>end<span class="op">());</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> face <span class="op">:</span> faces<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> face <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha<span class="op">;</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;rolled a 6: &quot;</span> <span class="op">&lt;&lt;</span> faces<span class="op">.</span>contains<span class="op">(</span><span class="dv">6</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;rolled a 3: &quot;</span> <span class="op">&lt;&lt;</span> faces<span class="op">.</span>contains<span class="op">(</span><span class="dv">3</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>faces<span class="op">.</span>erase<span class="op">(</span><span class="dv">6</span><span class="op">);</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> faces<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; different faces left</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>1 2 4 6
+rolled a 6: true
+rolled a 3: false
+3 different faces left</code></pre>
+<p><code>std::set&lt;int&gt; faces(rolls.begin(), rolls.end());</code>
+creates the set from all elements of the vector. Seven rolls give four
+different faces. <code>contains</code>, <code>erase</code> and
+<code>size</code> work as for a map, with a value in place of a key.</p>
+<p>The order of the original vector is lost. If you need to keep the
+values in the order of their first appearance, as in the "No duplicates"
+problem of Chapter 14, use a set only to remember what was seen, and a
+vector for the result.</p>
 <h2 id="which-container">Which container?</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -228,11 +444,75 @@ with members <code>first</code> and <code>second</code>.
 <code>std::unordered_set</code>. They are used in the same way and are
 usually faster with many entries, but the order of the loop is
 unpredictable. Start with <code>std::map</code>.</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> sorted<span class="op">;</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>unordered_map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> unsorted<span class="op">;</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string fruit <span class="op">:</span> <span class="op">{</span><span class="st">&quot;pear&quot;</span><span class="op">,</span> <span class="st">&quot;apple&quot;</span><span class="op">,</span> <span class="st">&quot;mango&quot;</span><span class="op">,</span> <span class="st">&quot;kiwi&quot;</span><span class="op">,</span> <span class="st">&quot;banana&quot;</span><span class="op">})</span> <span class="op">{</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    sorted<span class="op">[</span>fruit<span class="op">]</span> <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>fruit<span class="op">.</span>size<span class="op">());</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    unsorted<span class="op">[</span>fruit<span class="op">]</span> <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>fruit<span class="op">.</span>size<span class="op">());</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>fruit<span class="op">,</span> length<span class="op">]</span> <span class="op">:</span> sorted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> fruit <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>fruit<span class="op">,</span> length<span class="op">]</span> <span class="op">:</span> unsorted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> fruit <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>apple banana kiwi mango pear
+banana kiwi mango apple pear</code></pre>
+<p>The first line is sorted. The second line has an order that depends
+on how the library stores the entries inside. It may differ between
+compilers, and it may change when you add one more fruit. A program must
+not rely on it.</p>
 <p>When you are not sure, start with a vector.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>std::vector</code></th>
+<th><code>std::map</code></th>
+<th><code>std::set</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Find by</td>
+<td>position</td>
+<td>key</td>
+<td>value</td>
+</tr>
+<tr>
+<td>Order</td>
+<td>as added</td>
+<td>sorted by key</td>
+<td>sorted</td>
+</tr>
+<tr>
+<td>Duplicates</td>
+<td>allowed</td>
+<td>one per key</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>[]</code> with a missing entry</td>
+<td>undefined behaviour</td>
+<td>adds it</td>
+<td>not available</td>
+</tr>
+</tbody>
+</table></div>
 <div class="try-this">
 <p>In <a class="src-link" href="../exercises/15/01-map.cpp" target="_blank" rel="noopener"><code>exercises/15/01-map.cpp</code></a>, print
 <code>phones["Sari"]</code> and then the size. How many entries are
 there now?</p>
+</div>
+<div class="try-this">
+<p>In <a class="src-link" href="../exercises/15/02-count-words.cpp" target="_blank" rel="noopener"><code>exercises/15/02-count-words.cpp</code></a>, type
+<code>The the THE</code> as input. How many entries does the map get,
+and why? Then change the program so that it prints only the words that
+appear more than once.</p>
 </div>
 <h2 id="homework">Homework</h2>
 <div class="homework">

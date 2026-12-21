@@ -120,6 +120,10 @@ Homework solutions</h1>
 <h2 id="problem-1--minutes">Problem 1 — Minutes</h2>
 <p><strong>How to think about it.</strong> How many whole hours fit?
 That is <code>/</code>. What is left over? That is <code>%</code>.</p>
+<p>135 minutes are 2 groups of 60 (120 minutes), with 15 left over.
+Those two numbers are exactly <code>135 / 60</code> and
+<code>135 % 60</code>. Whenever you split an amount into large units and
+a rest, this pair of operators does it.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">constexpr</span> <span class="dt">int</span> minutes_per_hour <span class="op">=</span> <span class="dv">60</span><span class="op">;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> total_minutes <span class="op">=</span> <span class="dv">135</span><span class="op">;</span></span>
@@ -128,20 +132,127 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> minutes <span class="op">=</span> total_minutes <span class="op">%</span> minutes_per_hour<span class="op">;</span></span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> hours <span class="op">&lt;&lt;</span> <span class="st">&quot; h &quot;</span> <span class="op">&lt;&lt;</span> minutes <span class="op">&lt;&lt;</span> <span class="st">&quot; min</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p>The 60 has a name, <code>minutes_per_hour</code>, so the two
+calculations explain themselves.</p>
 <p>Test it with 59, 60 and 0 as well. Values at the edges are where
-mistakes show up.</p>
+mistakes show up. Work out what the program should print before you run
+it:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>total_minutes</code></th>
+<th><code>/ 60</code></th>
+<th><code>% 60</code></th>
+<th>Printed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>135</td>
+<td>2</td>
+<td>15</td>
+<td><code>2 h 15 min</code></td>
+</tr>
+<tr>
+<td>59</td>
+<td>0</td>
+<td>59</td>
+<td><code>0 h 59 min</code></td>
+</tr>
+<tr>
+<td>60</td>
+<td>1</td>
+<td>0</td>
+<td><code>1 h 0 min</code></td>
+</tr>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td><code>0 h 0 min</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>60 is the interesting one. It is exactly one hour, and the remainder
+is 0, not 60. If you get <code>0 h 60 min</code>, the calculation is
+wrong.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li><code>total_minutes / 60.0</code>. That is a <code>double</code>
+division and gives 2.25, which is not "2 hours and 15 minutes" but "2
+and a quarter hours".</li>
+<li>Subtracting by hand: <code>minutes = total_minutes - 120</code>. It
+works only for 135.</li>
+</ul>
 <h2 id="problem-2--percent">Problem 2 — Percent</h2>
 <p><strong>How to think about it.</strong> Trace the original.
 <code>correct / questions</code> is 17 / 20, which is 0 in whole
 numbers. Then 0 * 100 is 0.</p>
-<p>Multiply first, so the division happens on a large number:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>correct / questions</code></td>
+<td>17 / 20 = 0, remainder thrown away</td>
+</tr>
+<tr>
+<td><code>0 * 100</code></td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The operators are worked out from left to right, so the division
+happens first, while the number is still smaller than the one it is
+divided by. Multiply first, so the division happens on a large
+number:</p>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> percent <span class="op">=</span> correct <span class="op">*</span> <span class="dv">100</span> <span class="op">/</span> questions<span class="op">;</span></span></code></pre></div>
 <p>1700 / 20 is 85.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>correct * 100</code></td>
+<td>1700</td>
+</tr>
+<tr>
+<td><code>1700 / questions</code></td>
+<td>85</td>
+</tr>
+</tbody>
+</table></div>
+<p>This works because 1700 divides by 20 without a remainder. With 17
+out of 30, the exact answer is 56.67, and the <code>int</code> version
+prints 56: the decimals are still cut off, but at the end, where they
+matter least.</p>
+<p><strong>A wrong attempt.</strong> The obvious fix is to make the
+result a <code>double</code>. From
+<a class="src-link" href="../exercises/06/13-percent-double.cpp" target="_blank" rel="noopener"><code>exercises/06/13-percent-double.cpp</code></a>:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> percent <span class="op">=</span> correct <span class="op">/</span> questions <span class="op">*</span> <span class="dv">100</span><span class="op">;</span></span></code></pre></div>
+<pre><code>0%</code></pre>
+<p>Still 0. The right side is worked out with two <code>int</code>s, as
+before, and only the finished 0 is converted to a <code>double</code>.
+This is the same trap as <code>wrong</code> in the chapter's average
+example.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li>Changing <code>percent</code> to <code>double</code>. The
 whole-number division still happens first.</li>
+<li><code>correct * (100 / questions)</code>. The parentheses force
+<code>100 / 20</code> first, which is 5, and 17 * 5 is 85. That looks
+right, but only because 100 divides by 20. With 30 questions,
+<code>100 / 30</code> is 3, and the result is 51 instead of 56.</li>
 </ul>
 <p>Using
 <code>static_cast&lt;double&gt;(correct) / questions * 100</code> is
@@ -149,29 +260,77 @@ also correct, if you want decimals in the result.</p>
 <h2 id="problem-3--last-digits">Problem 3 — Last digits</h2>
 <p><strong>How to think about it.</strong> <code>code % 10</code> gives
 the last digit. <code>code /= 10</code> removes it. Then repeat.</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> code <span class="op">=</span> <span class="dv">4827</span><span class="op">;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> code <span class="op">%</span> <span class="dv">10</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>code <span class="op">/=</span> <span class="dv">10</span><span class="op">;</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> code <span class="op">%</span> <span class="dv">10</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>code <span class="op">/=</span> <span class="dv">10</span><span class="op">;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> code <span class="op">%</span> <span class="dv">10</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>code <span class="op">/=</span> <span class="dv">10</span><span class="op">;</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> code <span class="op">%</span> <span class="dv">10</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span></code></pre></div>
+<p>Dividing by 10 moves every digit one place to the right, and the last
+digit falls off. The remainder of that division is exactly the digit
+that fell off. Trace it:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th><code>code</code></th>
+<th><code>code % 10</code> printed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>start</td>
+<td>4827</td>
+<td>7</td>
+</tr>
+<tr>
+<td><code>code /= 10</code></td>
+<td>482</td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>code /= 10</code></td>
+<td>48</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>code /= 10</code></td>
+<td>4</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> code <span class="op">=</span> <span class="dv">4827</span><span class="op">;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> code <span class="op">%</span> <span class="dv">10</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>code <span class="op">/=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> code <span class="op">%</span> <span class="dv">10</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>code <span class="op">/=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> code <span class="op">%</span> <span class="dv">10</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>code <span class="op">/=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> code <span class="op">%</span> <span class="dv">10</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span></code></pre></div>
 <p>The same two lines appear again and again. Chapter 10 replaces them
 with a loop, which also handles numbers of any length.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li><code>code / 10</code> without the <code>=</code>. It calculates the
+shorter number and throws it away, so <code>code</code> stays 4827 and
+every line prints 7.</li>
+<li><code>code % 100</code> for the second digit. That gives 27, the
+last two digits together. Dividing first, then taking <code>% 10</code>,
+gives one digit at a time.</li>
+</ul>
 <h2 id="challenge--change">Challenge — Change</h2>
 <p><strong>How to think about it.</strong> Start with the largest note.
 <code>/</code> tells how many fit, <code>%</code> tells what remains.
 Continue with the remainder.</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> change <span class="op">=</span> <span class="dv">87500</span><span class="op">;</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;50000: &quot;</span> <span class="op">&lt;&lt;</span> change <span class="op">/</span> <span class="dv">50000</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>change <span class="op">%=</span> <span class="dv">50000</span><span class="op">;</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;20000: &quot;</span> <span class="op">&lt;&lt;</span> change <span class="op">/</span> <span class="dv">20000</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p>This is what a cashier does: give as many of the largest note as
+possible, then continue with what is still owed. For the rupiah notes in
+this problem, that always gives the fewest pieces. (It does not work for
+every set of values. With coins of 1, 3 and 4, an amount of 6 would
+become 4 + 1 + 1, while 3 + 3 uses one coin fewer.)</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> change <span class="op">=</span> <span class="dv">87500</span><span class="op">;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;50000: &quot;</span> <span class="op">&lt;&lt;</span> change <span class="op">/</span> <span class="dv">50000</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>change <span class="op">%=</span> <span class="dv">50000</span><span class="op">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;20000: &quot;</span> <span class="op">&lt;&lt;</span> change <span class="op">/</span> <span class="dv">20000</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <p>The rest of the file repeats the same step for each value.
 Output:</p>
 <pre><code>50000: 1
@@ -181,7 +340,75 @@ Output:</p>
 2000: 1
 1000: 0
 500: 1</code></pre>
+<p>Trace the remainder after each note:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Note</th>
+<th><code>change / note</code></th>
+<th><code>change</code> after <code>%=</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>50000</td>
+<td>1</td>
+<td>37500</td>
+</tr>
+<tr>
+<td>20000</td>
+<td>1</td>
+<td>17500</td>
+</tr>
+<tr>
+<td>10000</td>
+<td>1</td>
+<td>7500</td>
+</tr>
+<tr>
+<td>5000</td>
+<td>1</td>
+<td>2500</td>
+</tr>
+<tr>
+<td>2000</td>
+<td>1</td>
+<td>500</td>
+</tr>
+<tr>
+<td>1000</td>
+<td>0</td>
+<td>500</td>
+</tr>
+<tr>
+<td>500</td>
+<td>1</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
 <p>Check it: 50000 + 20000 + 10000 + 5000 + 2000 + 500 = 87500.</p>
+<p><strong>A wrong attempt.</strong> Dividing the original amount by
+every note, without keeping the remainder. From
+<a class="src-link" href="../exercises/06/14-change-no-remainder.cpp" target="_blank" rel="noopener"><code>exercises/06/14-change-no-remainder.cpp</code></a>:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;50000: &quot;</span> <span class="op">&lt;&lt;</span> change <span class="op">/</span> <span class="dv">50000</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;20000: &quot;</span> <span class="op">&lt;&lt;</span> change <span class="op">/</span> <span class="dv">20000</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;10000: &quot;</span> <span class="op">&lt;&lt;</span> change <span class="op">/</span> <span class="dv">10000</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>50000: 1
+20000: 4
+10000: 8</code></pre>
+<p>Each line answers "how many of this note fit into 87500?", which is a
+different question. The customer would get 1 + 4 + 8 notes, far more
+than 87500. The <code>%=</code> after each line is what makes the next
+line work on what is still owed.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Forgetting the <code>%=</code> after one of the lines. The next line
+then counts notes for money that has already been paid.</li>
+<li>Going from the smallest note up. 87500 / 500 is 175 coins, and
+nothing is left for the larger notes.</li>
+</ul>
 
     </article>
     <nav class="pager">

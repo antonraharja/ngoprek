@@ -119,6 +119,31 @@ Cleaning up, copying and moving — Homework solutions</h1>
 <a class="src-link" href="../exercises/23/homework/solutions/" target="_blank" rel="noopener"><code>exercises/23/homework/solutions/</code></a>. Problem 1 needs no new
 code.</p>
 <h2 id="problem-1--copy-or-move">Problem 1 — Copy or move?</h2>
+<p><strong>How to think about it.</strong> For each step, ask two
+questions. Is a new <code>Tracker</code> being made? If not, nothing is
+printed. If yes, where does its value come from? From a named object: a
+copy. From <code>std::move</code> or a temporary: a move, or nothing at
+all if the compiler can build the object in place.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> by_value<span class="op">(</span>Tracker<span class="op">)</span> <span class="op">{}</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> by_reference<span class="op">(</span><span class="at">const</span> Tracker<span class="op">&amp;)</span> <span class="op">{}</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    Tracker a<span class="op">;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;1</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    Tracker b <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;2</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    Tracker c <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>a<span class="op">);</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;3</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    by_value<span class="op">(</span>b<span class="op">);</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;4</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>    by_value<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>b<span class="op">));</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;5</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>    by_reference<span class="op">(</span>c<span class="op">);</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;6</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    by_value<span class="op">(</span>Tracker<span class="op">{});</span></span></code></pre></div>
+<p>Each number is printed before its step, so the word after a number
+belongs to that step:</p>
 <pre><code>1
 copy
 2
@@ -140,98 +165,322 @@ nothing.</li>
 </ol>
 <p>Step 5 is the reason why large values are passed as
 <code>const</code> references.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>New object?</th>
+<th>Made from</th>
+<th>Prints</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Tracker b = a;</code></td>
+<td><code>b</code></td>
+<td>named <code>a</code></td>
+<td>copy</td>
+</tr>
+<tr>
+<td><code>Tracker c = std::move(a);</code></td>
+<td><code>c</code></td>
+<td><code>std::move(a)</code></td>
+<td>move</td>
+</tr>
+<tr>
+<td><code>by_value(b);</code></td>
+<td>the parameter</td>
+<td>named <code>b</code></td>
+<td>copy</td>
+</tr>
+<tr>
+<td><code>by_value(std::move(b));</code></td>
+<td>the parameter</td>
+<td><code>std::move(b)</code></td>
+<td>move</td>
+</tr>
+<tr>
+<td><code>by_reference(c);</code></td>
+<td>none</td>
+<td></td>
+<td>nothing</td>
+</tr>
+<tr>
+<td><code>by_value(Tracker{});</code></td>
+<td>the parameter</td>
+<td>a temporary</td>
+<td>nothing</td>
+</tr>
+</tbody>
+</table></div>
+<p>Step 6 needs a closer look. <code>Tracker{}</code> would be a
+temporary, and the parameter a second object made from it. Since C++17,
+the language requires the compiler to skip the temporary and build the
+parameter directly. So there is only one object, made by the default
+constructor, which prints nothing.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Expecting <code>move</code> at step 6. There is no second object to
+move into.</li>
+<li>Expecting <code>copy</code> at step 5. A reference is another name,
+not another object.</li>
+<li>Thinking that <code>a</code> is empty after step 1. A copy leaves
+the source as it was. Only step 2 takes <code>a</code> apart.</li>
+</ul>
 <h2 id="problem-2--indentation-guard">Problem 2 — Indentation guard</h2>
 <p><strong>How to think about it.</strong> Constructor and destructor
 are each other's opposite. The blocks in <code>main</code> then show the
 structure of the output.</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Indent <span class="op">{</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    Indent<span class="op">()</span> <span class="op">{</span> <span class="op">++</span>depth<span class="op">;</span> <span class="op">}</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Indent<span class="op">()</span> <span class="op">{</span> <span class="op">--</span>depth<span class="op">;</span> <span class="op">}</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    Indent<span class="op">(</span><span class="at">const</span> Indent<span class="op">&amp;)</span> <span class="op">=</span> <span class="kw">delete</span><span class="op">;</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    Indent<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">=(</span><span class="at">const</span> Indent<span class="op">&amp;)</span> <span class="op">=</span> <span class="kw">delete</span><span class="op">;</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    line<span class="op">(</span><span class="st">&quot;shopping&quot;</span><span class="op">);</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    Indent list<span class="op">;</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    line<span class="op">(</span><span class="st">&quot;fruit&quot;</span><span class="op">);</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>        Indent fruit<span class="op">;</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        line<span class="op">(</span><span class="st">&quot;apples&quot;</span><span class="op">);</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    line<span class="op">(</span><span class="st">&quot;bread&quot;</span><span class="op">);</span></span></code></pre></div>
+<p><code>depth</code> is a global variable, so every <code>Indent</code>
+changes the same one. Each <code>Indent</code> adds 1 when it starts and
+takes 1 away when it ends. So the depth at any line is the number of
+<code>Indent</code> objects alive at that moment.</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Indent <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    Indent<span class="op">()</span> <span class="op">{</span> <span class="op">++</span>depth<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Indent<span class="op">()</span> <span class="op">{</span> <span class="op">--</span>depth<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    Indent<span class="op">(</span><span class="at">const</span> Indent<span class="op">&amp;)</span> <span class="op">=</span> <span class="kw">delete</span><span class="op">;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    Indent<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">=(</span><span class="at">const</span> Indent<span class="op">&amp;)</span> <span class="op">=</span> <span class="kw">delete</span><span class="op">;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    line<span class="op">(</span><span class="st">&quot;shopping&quot;</span><span class="op">);</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    Indent list<span class="op">;</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    line<span class="op">(</span><span class="st">&quot;fruit&quot;</span><span class="op">);</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>        Indent fruit<span class="op">;</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>        line<span class="op">(</span><span class="st">&quot;apples&quot;</span><span class="op">);</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    line<span class="op">(</span><span class="st">&quot;bread&quot;</span><span class="op">);</span></span></code></pre></div>
+<pre><code>shopping
+  fruit
+    apples
+  bread</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Line printed</th>
+<th><code>Indent</code> objects alive</th>
+<th><code>depth</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shopping</code></td>
+<td>none</td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>fruit</code></td>
+<td><code>list</code></td>
+<td>1</td>
+</tr>
+<tr>
+<td><code>apples</code></td>
+<td><code>list</code>, <code>fruit</code></td>
+<td>2</td>
+</tr>
+<tr>
+<td><code>bread</code></td>
+<td><code>list</code></td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>fruit</code> ends at the inner closing brace, so
+<code>bread</code> is back at one step. <code>list</code> ends at the
+end of <code>main</code>. The copy functions are deleted because a copy
+would take 1 away a second time.</p>
+<h3 id="a-wrong-attempt">A wrong attempt</h3>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>line<span class="op">(</span><span class="st">&quot;shopping&quot;</span><span class="op">);</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>Indent<span class="op">();</span>  <span class="co">// no name: ends at the semicolon</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>line<span class="op">(</span><span class="st">&quot;fruit&quot;</span><span class="op">);</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    Indent<span class="op">();</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    line<span class="op">(</span><span class="st">&quot;apples&quot;</span><span class="op">);</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>line<span class="op">(</span><span class="st">&quot;bread&quot;</span><span class="op">);</span></span></code></pre></div>
+<pre><code>shopping
+fruit
+apples
+bread</code></pre>
+<p>Nothing is indented, and there is no warning. <code>Indent();</code>
+has no name. It creates a temporary object, which is destroyed at the
+end of the statement, so <code>depth</code> goes to 1 and back to 0
+before <code>line("fruit")</code> runs.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
-<li><code>Indent();</code> without a name. That creates a temporary
-object, which is destroyed at once, so the next line is not
-indented.</li>
+<li><code>Indent();</code> without a name, as above.</li>
+<li><code>Indent list();</code> with empty brackets. That declares a
+function named <code>list</code> that returns an <code>Indent</code>,
+and creates no object at all. Write <code>Indent list;</code> or
+<code>Indent list{};</code>.</li>
+<li>Changing <code>depth</code> in <code>line</code>. The guard has to
+do it, or the depth is not restored on an early
+<code>return</code>.</li>
 </ul>
 <h2 id="problem-3--rule-of-zero">Problem 3 — Rule of zero</h2>
 <p><strong>How to think about it.</strong> The vector already does what
 the destructor did. It knows its size and copies itself correctly. What
 remains is what the class is really about.</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Scores <span class="op">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Scores<span class="op">(</span><span class="bu">std::</span>size_t count<span class="op">)</span> <span class="op">:</span> <span class="va">data_</span><span class="op">(</span>count<span class="op">)</span> <span class="op">{}</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> set<span class="op">(</span><span class="bu">std::</span>size_t index<span class="op">,</span> <span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span> <span class="va">data_</span><span class="op">.</span>at<span class="op">(</span>index<span class="op">)</span> <span class="op">=</span> value<span class="op">;</span> <span class="op">}</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> best<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="bu">std::</span>ranges::max<span class="op">(</span><span class="va">data_</span><span class="op">);</span> <span class="op">}</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> <span class="va">data_</span><span class="op">;</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>Scores today<span class="op">(</span><span class="dv">3</span><span class="op">);</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>today<span class="op">.</span>set<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">42</span><span class="op">);</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>Scores copy <span class="op">=</span> today<span class="op">;</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>copy<span class="op">.</span>set<span class="op">(</span><span class="dv">2</span><span class="op">,</span> <span class="dv">99</span><span class="op">);</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> today<span class="op">.</span>best<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> copy<span class="op">.</span>best<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p>Go through the members of the old class one by one.
+<code>data_</code>, a pointer from <code>new[]</code>, becomes a
+<code>std::vector&lt;int&gt;</code>. <code>count_</code> is no longer
+needed, because the vector knows its size. The destructor's
+<code>delete[]</code> is done by the vector's destructor. The
+<code>= delete</code> lines go, because the vector can copy itself.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Scores <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Scores<span class="op">(</span><span class="bu">std::</span>size_t count<span class="op">)</span> <span class="op">:</span> <span class="va">data_</span><span class="op">(</span>count<span class="op">)</span> <span class="op">{}</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> set<span class="op">(</span><span class="bu">std::</span>size_t index<span class="op">,</span> <span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span> <span class="va">data_</span><span class="op">.</span>at<span class="op">(</span>index<span class="op">)</span> <span class="op">=</span> value<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> best<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="bu">std::</span>ranges::max<span class="op">(</span><span class="va">data_</span><span class="op">);</span> <span class="op">}</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> <span class="va">data_</span><span class="op">;</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>Scores today<span class="op">(</span><span class="dv">3</span><span class="op">);</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>today<span class="op">.</span>set<span class="op">(</span><span class="dv">1</span><span class="op">,</span> <span class="dv">42</span><span class="op">);</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>Scores copy <span class="op">=</span> today<span class="op">;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>copy<span class="op">.</span>set<span class="op">(</span><span class="dv">2</span><span class="op">,</span> <span class="dv">99</span><span class="op">);</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> today<span class="op">.</span>best<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> copy<span class="op">.</span>best<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>42 99</code></pre>
+<p><code>today</code> has 0, 42, 0, and the copy 0, 42, 99. Setting 99
+in the copy did not touch <code>today</code>, so the copies are
+independent.</p>
+<p><code>data_(count)</code> creates <code>count</code> elements with
+the value 0, like <code>new int[count]{}</code> did. <code>set</code>
+uses <code>at</code>, which stops with an error for a wrong position,
+where <code>data_[index]</code> with a pointer would write into memory
+that belongs to something else. <code>std::ranges::max</code> replaces
+the pointer pair of <code>std::max_element</code>.</p>
 <p>If the original class allowed copying, both objects would point at
-the same memory, and both destructors would release it.</p>
+the same memory, and both destructors would release it. The chapter's
+<a class="src-link" href="../exercises/23/07-shallow-copy.cpp" target="_blank" rel="noopener"><code>exercises/23/07-shallow-copy.cpp</code></a> shows exactly that.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Keeping the destructor. With a vector member,
+<code>~Scores() {}</code> does nothing useful, and a written destructor
+stops the compiler from writing the move functions.</li>
+<li>Keeping <code>count_</code> next to the vector. Two places that
+store the size can disagree.</li>
+<li><code>std::vector&lt;int&gt; data_(count);</code> in the class body.
+A member cannot be initialised with parentheses there. Use the
+constructor's initialiser list, as above.</li>
+</ul>
 <h2 id="challenge--undo">Challenge — Undo</h2>
 <p><strong>How to think about it.</strong> The simplest way to undo is
 to remember how it was. Before each change, save a copy of the text.
 Undo takes the last one back. Last in, first out: that is a
 <strong>stack</strong>, and a vector with <code>push_back</code> and
 <code>pop_back</code> is one.</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Editor <span class="op">{</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> type<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> text<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">history_</span><span class="op">.</span>push_back<span class="op">(</span><span class="va">text_</span><span class="op">);</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">text_</span> <span class="op">+=</span> text<span class="op">;</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> undo<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span><span class="va">history_</span><span class="op">.</span>empty<span class="op">())</span> <span class="op">{</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        <span class="va">text_</span> <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span><span class="va">history_</span><span class="op">.</span>back<span class="op">());</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        <span class="va">history_</span><span class="op">.</span>pop_back<span class="op">();</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> text<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">text_</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">text_</span><span class="op">;</span></span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> <span class="va">history_</span><span class="op">;</span></span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Editor <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> type<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">history_</span><span class="op">.</span>push_back<span class="op">(</span><span class="va">text_</span><span class="op">);</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>        <span class="va">text_</span> <span class="op">+=</span> text<span class="op">;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> undo<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span><span class="va">history_</span><span class="op">.</span>empty<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>        <span class="va">text_</span> <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span><span class="va">history_</span><span class="op">.</span>back<span class="op">());</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>        <span class="va">history_</span><span class="op">.</span>pop_back<span class="op">();</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> text<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">text_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">text_</span><span class="op">;</span></span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> <span class="va">history_</span><span class="op">;</span></span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 <pre><code>Hello, world!!!
 [Hello, world]
 [Hello]
 []</code></pre>
 <p>The old text in <code>history_</code> is about to be removed, so it
 can be moved instead of copied.</p>
+<p>The state after each call in <code>main</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th><code>text_</code></th>
+<th><code>history_</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>start</td>
+<td><code>""</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>type("Hello")</code></td>
+<td><code>"Hello"</code></td>
+<td><code>""</code></td>
+</tr>
+<tr>
+<td><code>type(", world")</code></td>
+<td><code>"Hello, world"</code></td>
+<td><code>""</code>, <code>"Hello"</code></td>
+</tr>
+<tr>
+<td><code>type("!!!")</code></td>
+<td><code>"Hello, world!!!"</code></td>
+<td><code>""</code>, <code>"Hello"</code>,
+<code>"Hello, world"</code></td>
+</tr>
+<tr>
+<td><code>undo()</code></td>
+<td><code>"Hello, world"</code></td>
+<td><code>""</code>, <code>"Hello"</code></td>
+</tr>
+<tr>
+<td><code>undo()</code></td>
+<td><code>"Hello"</code></td>
+<td><code>""</code></td>
+</tr>
+<tr>
+<td><code>undo()</code></td>
+<td><code>""</code></td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>undo()</code></td>
+<td>returns <code>false</code></td>
+<td>none</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>undo</code> returns <code>bool</code>, so that
+<code>main</code> can loop with <code>while (editor.undo())</code> until
+there is nothing left. The last <code>[]</code> in the output is the
+empty text from before the first <code>type</code>.</p>
+<p>Saving the whole text for every change is simple and always correct,
+but it uses memory: a long text with many changes keeps many copies.
+Because <code>type</code> only adds at the end, it would be enough to
+save the old length and cut the text back to it with
+<code>resize</code>. That is smaller, but it stops working as soon as
+you add an operation that deletes or replaces text. Start simple, and
+change it when the memory use becomes a real problem.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li>Saving the text after the change. The first undo then does
 nothing.</li>
+<li><code>history_.back()</code> without checking <code>empty()</code>
+first. On an empty vector that is undefined behaviour.</li>
+<li><code>text_ = history_.back();</code> followed by
+<code>pop_back()</code>. It works, but it copies a string that is about
+to be destroyed. <code>std::move</code> avoids the copy.</li>
 </ul>
 
     </article>

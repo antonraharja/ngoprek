@@ -117,6 +117,11 @@ try {
 <p>Everyone who writes C++ gets compiler errors every day. The skill to
 learn is not avoiding them but reading them. The files in
 <a class="src-link" href="../exercises/04/" target="_blank" rel="noopener"><code>exercises/04/</code></a> are broken on purpose.</p>
+<p>An error message is not a judgement of your work. It is the compiler
+reporting the first place where the text stopped making sense to it.
+Experienced programmers do not get fewer messages because they make no
+mistakes. They get through them faster because they know where to look,
+and that is what this chapter teaches.</p>
 <h2 id="the-shape-of-a-message">The shape of a message</h2>
 <p><a class="src-link" href="../exercises/04/02-misspelled.cpp" target="_blank" rel="noopener"><code>exercises/04/02-misspelled.cpp</code></a> contains a typing
 mistake:</p>
@@ -138,6 +143,67 @@ exercises/04/02-misspelled.cpp:10:10: error: ‘cuot’ is not a member of ‘st
 <p>So: line 10 of the file, column 10, and the name <code>cuot</code> is
 unknown. Below it, g++ shows the line and marks the spot with
 <code>^</code>. Often it also suggests a fix, as it does here.</p>
+<p>Each part of the message has a job:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Here</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>In function 'int main()'</code></td>
+<td>first line</td>
+<td>which function the following messages are in</td>
+</tr>
+<tr>
+<td>file name</td>
+<td><a class="src-link" href="../exercises/04/02-misspelled.cpp" target="_blank" rel="noopener"><code>exercises/04/02-misspelled.cpp</code></a></td>
+<td>which file; larger programs have many</td>
+</tr>
+<tr>
+<td>line number</td>
+<td><code>10</code></td>
+<td>the line to open in the editor</td>
+</tr>
+<tr>
+<td>column</td>
+<td><code>10</code></td>
+<td>the character on that line, counting from 1</td>
+</tr>
+<tr>
+<td>kind</td>
+<td><code>error</code></td>
+<td><code>error</code>, <code>warning</code> or <code>note</code></td>
+</tr>
+<tr>
+<td>text</td>
+<td><code>'cuot' is not a member of 'std'</code></td>
+<td>what the compiler could not accept</td>
+</tr>
+<tr>
+<td><code>^~~~</code></td>
+<td>under <code>cuot</code></td>
+<td>the exact spot, and how far the problem goes</td>
+</tr>
+<tr>
+<td>last line</td>
+<td><code>cout</code></td>
+<td>a suggested replacement</td>
+</tr>
+</tbody>
+</table></div>
+<p>The line numbers count every line of the file, including the comment
+at the top of each example. That is why the mistake, which is on the
+fourth line of the code shown above, is reported as line 10. In VS Code,
+the line number is shown on the left of each line, and <strong>Ctrl +
+G</strong> jumps to a line by number.</p>
+<p>A <strong>note</strong> is extra information that belongs to the
+message above it. It is never a mistake by itself. Notes often point
+into the standard library's own files, to show where something is
+defined. You do not need to open those files.</p>
 <p>Your version of g++ may word a message slightly differently or print
 more notes below it. The file, line and first sentence are what you
 need.</p>
@@ -153,6 +219,25 @@ one.</li>
 <li>A <strong>warning</strong> means a program was made, but something
 looks wrong.</li>
 </ul>
+<p>The first point causes real confusion, so here it is happening. A
+correct program is compiled as <code>ready</code> and run. Then a broken
+file is compiled with the same name:</p>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o ready exercises/03/01-hello.cpp
+$ ./ready
+Hello, world!
+$ g++ -std=c++20 -Wall -Wextra -pedantic -o ready exercises/04/02-misspelled.cpp
+exercises/04/02-misspelled.cpp: In function ‘int main()’:
+exercises/04/02-misspelled.cpp:10:10: error: ‘cuot’ is not a member of ‘std’; did you mean ‘cout’?
+   10 |     std::cuot &lt;&lt; &quot;Ready.\n&quot;;
+      |          ^~~~
+      |          cout
+$ ./ready
+Hello, world!</code></pre>
+<p>The second <code>./ready</code> prints <code>Hello, world!</code>.
+The broken file made no program, so the old one was still there. If you
+miss the error messages, for example because they scrolled away, you
+test a program that does not contain your change. Read what the compiler
+printed before you run anything.</p>
 <p><a class="src-link" href="../exercises/04/04-warning.cpp" target="_blank" rel="noopener"><code>exercises/04/04-warning.cpp</code></a> creates a value called
 <code>lives</code> and never uses it:</p>
 <pre><code>exercises/04/04-warning.cpp: In function ‘int main()’:
@@ -162,17 +247,51 @@ exercises/04/04-warning.cpp:9:9: warning: unused variable ‘lives’ [-Wunused-
 <p>The name in square brackets is the warning's option, useful as a
 search term. Treat warnings as errors to fix. They are usually
 right.</p>
+<p>This time a program was made, and it runs:</p>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o warning exercises/04/04-warning.cpp
+exercises/04/04-warning.cpp: In function ‘int main()’:
+exercises/04/04-warning.cpp:9:9: warning: unused variable ‘lives’ [-Wunused-variable]
+    9 |     int lives = 3;
+      |         ^~~~~
+$ ./warning
+Lives: 3</code></pre>
+<p>The output looks fine. A warning points at code that is legal C++ but
+probably not what you meant. Here the program prints the number 3 as
+text and ignores <code>lives</code>. If the number of lives ever
+changes, the output will not. The code works today and is wrong
+tomorrow, and the warning shows you where.</p>
+<h3 id="why-the-book-turns-warnings-on">Why the book turns warnings
+on</h3>
+<p>Without the options <code>-Wall -Wextra -pedantic</code>, g++ prints
+only a few warnings. The same file, compiled without them, gives no
+message at all:</p>
+<pre><code>$ g++ -std=c++20 -o warning exercises/04/04-warning.cpp</code></pre>
+<p>Silence does not mean the code is fine. It means nobody checked. This
+is why every compile command in this book has the three options, and why
+the VS Code play button, with its own settings, is not used.</p>
+<p>The option <code>-Werror</code> goes one step further: it turns every
+warning into an error, so no program is made until the warnings are
+fixed.</p>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -Werror -o warning exercises/04/04-warning.cpp
+exercises/04/04-warning.cpp: In function ‘int main()’:
+exercises/04/04-warning.cpp:9:9: error: unused variable ‘lives’ [-Werror=unused-variable]
+    9 |     int lives = 3;
+      |         ^~~~~
+cc1plus: all warnings being treated as errors</code></pre>
+<p>The book does not use <code>-Werror</code>, because some examples
+show a warning on purpose. You can add it to your own commands to make
+sure no warning slips past.</p>
 <h2 id="the-mistake-can-be-above-the-line">The mistake can be above the
 line</h2>
 <p><a class="src-link" href="../exercises/04/01-missing-semicolon.cpp" target="_blank" rel="noopener"><code>exercises/04/01-missing-semicolon.cpp</code></a>:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Loading...</span><span class="sc">\n</span><span class="st">&quot;</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Ready.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Loading...</span><span class="sc">\n</span><span class="st">&quot;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Ready.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>exercises/04/01-missing-semicolon.cpp: In function ‘int main()’:
 exercises/04/01-missing-semicolon.cpp:10:32: error: expected ‘;’ before ‘std’
    10 |     std::cout &lt;&lt; &quot;Loading...\n&quot;
@@ -184,6 +303,43 @@ exercises/04/01-missing-semicolon.cpp:10:32: error: expected ‘;’ before ‘s
 Other mistakes, such as a missing <code>}</code>, are only noticed much
 later, sometimes at the last line of the file. If the named line looks
 correct, check the lines above it.</p>
+<p>To see why, remember that the end of a line means nothing to the
+compiler. Without the semicolon, it reads the two lines as one long
+statement:</p>
+<pre><code>std::cout &lt;&lt; &quot;Loading...\n&quot; std::cout &lt;&lt; &quot;Ready.\n&quot;;</code></pre>
+<p>It only knows something is wrong when it reaches the second
+<code>std</code>, because a name cannot follow a string there. The place
+where the compiler notices the problem is often after the place where
+you made it. g++ is good at guessing that a <code>;</code> is missing,
+so it points back at the end of the previous line, but not every mistake
+can be traced back like that.</p>
+<h3 id="a-missing-brace">A missing brace</h3>
+<p><a class="src-link" href="../exercises/04/06-missing-brace.cpp" target="_blank" rel="noopener"><code>exercises/04/06-missing-brace.cpp</code></a> is missing the
+<code>}</code> that closes <code>main</code>:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Loading...</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Ready.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span></code></pre></div>
+<pre><code>exercises/04/06-missing-brace.cpp: In function ‘int main()’:
+exercises/04/06-missing-brace.cpp:12:14: error: expected ‘}’ at end of input
+   12 |     return 0;
+      |              ^
+exercises/04/06-missing-brace.cpp:9:12: note: to match this ‘{’
+    9 | int main() {
+      |            ^</code></pre>
+<p>"At end of input" means the compiler reached the end of the file
+while it was still waiting for the <code>}</code>. It cannot know where
+you meant to put it, so it reports the last line it read. The note under
+the error helps more: it shows the <code>{</code> that was never closed.
+Follow that brace down the file and find where its block should end.</p>
+<p>In a long file the missing <code>}</code> can be far above the end.
+Keeping the code indented by four spaces inside each pair of braces
+makes this easy to find: the line where the indentation goes back to the
+left is where a <code>}</code> should be. VS Code also highlights the
+matching brace when the cursor is next to one.</p>
 <h2 id="a-missing-include">A missing include</h2>
 <p><a class="src-link" href="../exercises/04/03-missing-include.cpp" target="_blank" rel="noopener"><code>exercises/04/03-missing-include.cpp</code></a> has no
 <code>#include &lt;iostream&gt;</code>:</p>
@@ -196,6 +352,68 @@ exercises/04/03-missing-include.cpp:1:1: note: ‘std::cout’ is defined in hea
     1 | // Chapter 04 example: a missing #include. This file does not compile,</code></pre>
 <p>The note tells you which line to add. Remember this message. You will
 see it whenever you use a library tool and forget its header.</p>
+<p>The <code>+++ |+#include &lt;iostream&gt;</code> line is a suggested
+change. The <code>+</code> means "add this line", and the numbered line
+below it, line 1, shows where: before the first line of the file. Add
+the <code>#include</code> at the top of the file, above
+<code>int main()</code>.</p>
+<h2 id="one-mistake-many-messages">One mistake, many messages</h2>
+<p><a class="src-link" href="../exercises/04/05-missing-open-quote.cpp" target="_blank" rel="noopener"><code>exercises/04/05-missing-open-quote.cpp</code></a> forgets the
+opening quote of a string:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> Ready<span class="op">.</span>\n<span class="st">&quot;;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>exercises/04/05-missing-open-quote.cpp:10:24: error: stray ‘\’ in program
+   10 |     std::cout &lt;&lt; Ready.\n&quot;;
+      |                        ^
+exercises/04/05-missing-open-quote.cpp:10:26: warning: missing terminating &quot; character
+   10 |     std::cout &lt;&lt; Ready.\n&quot;;
+      |                          ^
+exercises/04/05-missing-open-quote.cpp:10:26: error: missing terminating &quot; character
+   10 |     std::cout &lt;&lt; Ready.\n&quot;;
+      |                          ^~
+exercises/04/05-missing-open-quote.cpp: In function ‘int main()’:
+exercises/04/05-missing-open-quote.cpp:10:18: error: ‘Ready’ was not declared in this scope
+   10 |     std::cout &lt;&lt; Ready.\n&quot;;
+      |                  ^~~~~</code></pre>
+<p>There is one mistake and four messages, and none of them says "a
+quote is missing at the start of the string". Each message describes one
+consequence:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Message</th>
+<th>What the compiler saw</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stray '\' in program</code></td>
+<td>a backslash outside a string, where it means nothing</td>
+</tr>
+<tr>
+<td><code>missing terminating " character</code></td>
+<td>a <code>"</code> that starts a string and no closing <code>"</code>
+on the line</td>
+</tr>
+<tr>
+<td><code>'Ready' was not declared in this scope</code></td>
+<td><code>Ready</code> outside quotes, so a name, and no such name
+exists</td>
+</tr>
+</tbody>
+</table></div>
+<p>All the messages point at line 10. When several messages name the
+same line, they usually have one cause. Look at the whole line, find the
+mistake, and compile again. Often all of them disappear together.</p>
+<p>The messages are not always in the order of the columns either. g++
+reads the text of the line before it checks what the names mean, so the
+problems with characters (the backslash, the quote) come first, and the
+unknown name last.</p>
 <h2 id="a-method-that-works">A method that works</h2>
 <ol type="1">
 <li><strong>Scroll up to the first error.</strong> One mistake can cause
@@ -207,6 +425,11 @@ line.</li>
 </ol>
 <p>If you cannot see the mistake, search the web for the message without
 your file name and your own variable names.</p>
+<p>For example, for the message about <code>cuot</code> at the start of
+this chapter, search for <code>is not a member of std</code>. The file
+name, the line number and the name <code>cuot</code> are yours alone,
+and nobody else's message contains them. The rest of the message is the
+same for everyone.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -235,8 +458,29 @@ your file name and your own variable names.</p>
 <td><code>expected '}' at end of input</code></td>
 <td>a missing closing brace</td>
 </tr>
+<tr>
+<td><code>stray '\' in program</code></td>
+<td>a backslash outside a string, often a missing opening quote</td>
+</tr>
+<tr>
+<td><code>expected primary-expression before</code></td>
+<td>something is missing before the symbol it names, often a value
+before <code>&lt;&lt;</code></td>
+</tr>
+<tr>
+<td><code>undefined reference to</code></td>
+<td>no line number: the program is missing a part; see the Challenge in
+the homework</td>
+</tr>
 </tbody>
 </table></div>
+<p>Most early mistakes are one of these. After a few weeks you recognise
+the message before you finish reading it.</p>
+<div class="try-this">
+<p>Take <a class="src-link" href="../exercises/03/01-hello.cpp" target="_blank" rel="noopener"><code>exercises/03/01-hello.cpp</code></a>, make one of the mistakes
+from the table on purpose, compile, and check that you get the message
+the table predicts. Then undo it.</p>
+</div>
 <h2 id="when-it-compiles-and-is-still-wrong">When it compiles and is
 still wrong</h2>
 <p>The compiler checks that the code follows the rules of C++. It cannot
@@ -244,6 +488,62 @@ know what you wanted. A program that compiles and gives a wrong answer
 has a <strong>logic error</strong>, or <strong>bug</strong>. For those,
 use tracing from Chapter 1, or print values along the way to see where
 they go wrong.</p>
+<p><a class="src-link" href="../exercises/04/07-logic-error.cpp" target="_blank" rel="noopener"><code>exercises/04/07-logic-error.cpp</code></a> compiles without a
+warning:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">// A minute has 60 seconds.</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Seconds in 3 minutes: &quot;</span> <span class="op">&lt;&lt;</span> <span class="dv">3</span> <span class="op">+</span> <span class="dv">60</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>Seconds in 3 minutes: 63</code></pre>
+<p>Three minutes have 180 seconds, not 63. The comment even says what a
+minute has, but the code adds instead of multiplying. C++ writes
+multiplication as <code>*</code>, so the line should use
+<code>3 * 60</code>. Both <code>+</code> and <code>*</code> are correct
+C++, so the compiler has nothing to report.</p>
+<p>You only find a logic error if you know what the right answer is.
+That is why you should work out a small example by hand before you run a
+program, and compare. "It printed a number" is not a test. "It printed
+180, and I expected 180" is.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Compiler error</th>
+<th>Warning</th>
+<th>Logic error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Found by</td>
+<td>the compiler</td>
+<td>the compiler, with <code>-Wall -Wextra -pedantic</code></td>
+<td>you, by checking the output</td>
+</tr>
+<tr>
+<td>Program made?</td>
+<td>no</td>
+<td>yes</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Message</td>
+<td>file, line, explanation</td>
+<td>file, line, explanation</td>
+<td>none</td>
+</tr>
+<tr>
+<td>How to fix</td>
+<td>read the first message</td>
+<td>read the message, change the code</td>
+<td>trace the program, print values</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="homework">Homework</h2>
 <div class="homework">
 <h3 id="problem-1--fix-one">Problem 1 — Fix one</h3>

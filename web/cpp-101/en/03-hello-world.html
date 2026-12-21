@@ -129,14 +129,75 @@ $ ./hello
 Hello, world!</code></pre>
 <p>Every example file has its own compile command in the comment at the
 top, so you can copy it.</p>
+<p>Printing one line is a small result, but this program already has the
+parts that every C++ program in this book has: an <code>#include</code>
+line, a <code>main</code> function, statements that end in semicolons,
+and a <code>return</code>. This chapter goes through each of them, and
+then shows how to print more than one line and characters that are hard
+to type.</p>
+<h2 id="what-the-compiler-made">What the compiler made</h2>
+<p>The compile command read one file and wrote another. Compare their
+sizes with <code>wc -c</code>, which counts the bytes in a file:</p>
+<pre><code>$ wc -c exercises/03/01-hello.cpp hello
+  248 exercises/03/01-hello.cpp
+16120 hello
+16368 total</code></pre>
+<p>The source file is a few hundred bytes of text you can read. The
+program is much larger, and it is not text. It is machine code, plus the
+information Linux needs to load it and to connect it to the standard
+library's code. Opening it in an editor shows mostly unreadable symbols.
+You never edit the program; you edit the source and compile again.</p>
+<h2 id="compile-after-every-change">Compile after every change</h2>
+<p>The program is a copy of what the source said at the moment you
+compiled it. Changing the source does not change the program. This
+session copies the example, compiles and runs it, then changes the
+copy:</p>
+<pre><code>$ cp exercises/03/01-hello.cpp greet.cpp
+$ g++ -std=c++20 -Wall -Wextra -pedantic -o greet greet.cpp
+$ ./greet
+Hello, world!
+$ sed -i &#39;s/world/Budi/&#39; greet.cpp
+$ ./greet
+Hello, world!
+$ g++ -std=c++20 -Wall -Wextra -pedantic -o greet greet.cpp
+$ ./greet
+Hello, Budi!</code></pre>
+<p>The <code>sed</code> command replaces <code>world</code> with
+<code>Budi</code> inside <code>greet.cpp</code>. It does the same as
+opening the file in the editor, changing the word and saving. The first
+<code>./greet</code> after the change still prints the old greeting,
+because the program was not compiled again. Only after the second
+<code>g++</code> does the new text appear.</p>
+<p>When a change seems to have no effect, this is the first thing to
+check: did you save the file, and did you compile it again? Pressing
+<strong>Up</strong> twice in the terminal brings back the compile
+command, so the habit costs a few key presses.</p>
 <h2 id="line-by-line">Line by line</h2>
 <p><code>#include &lt;iostream&gt;</code> brings in the part of the
 standard library that handles input and output. Without it the compiler
 does not know what <code>std::cout</code> is.</p>
+<p><code>#include</code> is handled before the rest of the compiling: it
+copies the contents of another file, a <strong>header</strong>, into
+your file at that spot. The header <code>&lt;iostream&gt;</code>
+contains the descriptions of <code>std::cout</code> and everything
+related to it. The angle brackets mean it is one of the standard
+library's own headers. Lines that start with <code>#</code> are
+instructions to this first step, not C++ statements, so they do not end
+with a semicolon.</p>
 <p><code>int main() {</code> starts the <strong>main function</strong>.
 Every C++ program has exactly one <code>main</code>, and the program
 starts there. The braces <code>{</code> and <code>}</code> mark where it
 begins and ends.</p>
+<ul>
+<li><code>main</code> is the name. It must be written exactly like this,
+in lowercase. C++ treats <code>Main</code> and <code>main</code> as two
+different names.</li>
+<li><code>int</code> says that <code>main</code> gives back a whole
+number when it finishes. The next part of this section shows where that
+number goes.</li>
+<li><code>()</code> is the list of inputs the function takes. Here it is
+empty. Chapter 12 shows how functions take inputs.</li>
+</ul>
 <p><code>std::cout &lt;&lt; "Hello, world!\n";</code> prints text:</p>
 <ul>
 <li><code>std::cout</code> is the standard output, normally your
@@ -150,32 +211,77 @@ its left.</li>
 output.</li>
 <li>The semicolon <code>;</code> ends the statement.</li>
 </ul>
+<p>A <strong>statement</strong> is one complete instruction. The
+semicolon is how the compiler knows where one statement ends and the
+next one begins. It is not the end of the line that matters: a statement
+can run over several lines, and the compiler only stops at the
+<code>;</code>.</p>
 <p><code>return 0;</code> ends the program and tells the system that it
 worked. In <code>main</code> you may leave it out, and the result is the
 same. This book writes it.</p>
 <p>The <code>std::</code> in front of a name means it belongs to the
 <strong>standard library</strong>, the large set of tools that comes
 with C++.</p>
+<p>More exactly, <code>std</code> is a <strong>namespace</strong>: a
+named group of names, so that names from different libraries cannot
+clash. <code>::</code> means "the name inside". <code>std::cout</code>
+is "the <code>cout</code> inside <code>std</code>". A library for
+drawing could have its own <code>cout</code> in its own namespace, and
+the two would not be confused.</p>
 <div class="note">
 <p>Many tutorials write <code>using namespace std;</code> so they can
 leave out <code>std::</code>. It pulls in every name from the library,
 and those names can clash with yours. This book writes
 <code>std::</code> each time, as most professional code does.</p>
 </div>
+<h3 id="the-exit-code">The exit code</h3>
+<p>The number <code>main</code> returns is the program's <strong>exit
+code</strong>. The shell keeps it after the program ends, and
+<code>echo $?</code> prints the exit code of the last command. 0 means
+success, and any other number means that something went wrong.
+<a class="src-link" href="../exercises/03/04-exit-code.cpp" target="_blank" rel="noopener"><code>exercises/03/04-exit-code.cpp</code></a> returns 1:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Something went wrong.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o exit-code exercises/03/04-exit-code.cpp
+$ ./hello; echo $?
+Hello, world!
+0
+$ ./exit-code; echo $?
+Something went wrong.
+1</code></pre>
+<p>The <code>;</code> between the two commands runs them one after the
+other on the same line. <code>echo $?</code> must come right after the
+program, because the next command replaces the exit code with its
+own.</p>
+<p>A person reading the output does not see the exit code. It is for
+other programs. A script that compiles and runs many programs, for
+example, checks it to know whether each step worked. <code>g++</code>
+itself returns a non-zero exit code when the file has errors.</p>
+<div class="try-this">
+<p>Compile <a class="src-link" href="../exercises/03/01-hello.cpp" target="_blank" rel="noopener"><code>exercises/03/01-hello.cpp</code></a> again, and add
+<code>; echo $?</code> to the end of the compile command. Then misspell
+the file name in the same command and run it again. Which exit codes
+does g++ give?</p>
+</div>
 <h2 id="more-than-one-thing">More than one thing</h2>
 <p>Statements run from top to bottom. One statement can also print
 several things, with <code>&lt;&lt;</code> between them. This is
 <a class="src-link" href="../exercises/03/02-several-lines.cpp" target="_blank" rel="noopener"><code>exercises/03/02-several-lines.cpp</code></a>:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;First line</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Same &quot;</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;line</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Score: &quot;</span> <span class="op">&lt;&lt;</span> <span class="dv">10</span> <span class="op">+</span> <span class="dv">5</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Two</span><span class="sc">\n</span><span class="st">lines from one string</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;First line</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Same &quot;</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;line</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Score: &quot;</span> <span class="op">&lt;&lt;</span> <span class="dv">10</span> <span class="op">+</span> <span class="dv">5</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Two</span><span class="sc">\n</span><span class="st">lines from one string</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Output:</p>
 <pre><code>First line
 Same line
@@ -185,13 +291,53 @@ lines from one string</code></pre>
 <p>Look at <code>10 + 5</code>. It has no quotes, so C++ works it out
 and prints 15. With quotes, <code>"10 + 5"</code> is just text and would
 be printed as it is.</p>
+<p>The difference is between <strong>text</strong> and <strong>a
+value</strong>. Anything between quotes is text: the compiler copies its
+characters to the output and does not look at what they mean.
+<code>10 + 5</code> without quotes is a calculation, done when the
+program runs. The <code>"Score: "</code> and the <code>15</code> are
+then printed one after the other.</p>
 <p>The program only moves to a new line where there is a
 <code>\n</code>. Spaces are not added for you either, which is why
 <code>"Score: "</code> ends with one.</p>
+<p>Each <code>&lt;&lt;</code> adds one more piece to the same output.
+The pieces are printed in order, from left to right, with nothing
+between them. The second statement prints <code>"Same "</code> and
+<code>"line\n"</code> as one line, because the first piece has no
+<code>\n</code>. The last statement shows the opposite: one string can
+hold several lines, because <code>\n</code> may appear anywhere in
+it.</p>
 <div class="try-this">
 <p>Remove the first <code>\n</code> in this file, then compile and run
 it again. What happens to the output? Remember that you must compile
 after every change.</p>
+</div>
+<h3 id="the-last-newline">The last newline</h3>
+<p>If the last thing a program prints does not end with <code>\n</code>,
+the terminal's prompt appears on the same line, right after the output,
+so the last line looks like <code>Hello, world!</code> with your
+<code>budi@laptop:~/cpp-work$</code> stuck to its end. Nothing is
+broken, but it is hard to read. End every line of output with
+<code>\n</code>, the last one too.</p>
+<div class="note">
+<p>Code found online often ends lines with <code>std::endl</code>
+instead of <code>\n</code>:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;With a newline character</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;With std::endl&quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>With a newline character
+With std::endl</code></pre>
+<p>The output is the same. <code>std::endl</code> writes a newline and
+then also <strong>flushes</strong> the output: it makes sure everything
+printed so far has been passed on to the terminal immediately, instead
+of a little later in a larger batch. For ordinary output that is not
+needed, and doing it on every line can make a program that prints a lot
+slower. This book uses <code>\n</code>.</p>
 </div>
 <h2 id="escape-sequences">Escape sequences</h2>
 <p>Some characters cannot be typed directly between quotes. A backslash
@@ -222,34 +368,157 @@ starts an <strong>escape sequence</strong> for them:</p>
 </tr>
 </tbody>
 </table></div>
+<p>The problem is that the quote has a job in the code. A <code>"</code>
+ends the string, so a <code>"</code> that should be printed needs a
+different spelling. The backslash says "the next character is not what
+it normally is". Once the backslash has that job, a backslash that
+should be printed needs a different spelling too, and that is
+<code>\\</code>.</p>
+<p>The escape sequence is two characters in the source and one in the
+output. <code>"\""</code> is a string with one character in it, a double
+quote.</p>
 <p>When text has many backslashes or quotes, use a <strong>raw
 string</strong>: <code>R"(...)"</code>. Everything between the
 parentheses is kept as typed.</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;She said </span><span class="sc">\&quot;</span><span class="st">run</span><span class="sc">\&quot;</span><span class="st">.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Name:</span><span class="sc">\t</span><span class="st">Keiko</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;C:</span><span class="sc">\\</span><span class="st">Games</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">R&quot;(</span><span class="vs">Raw strings keep \n and &quot;quotes&quot; as typed.</span><span class="st">)&quot;</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;She said </span><span class="sc">\&quot;</span><span class="st">run</span><span class="sc">\&quot;</span><span class="st">.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Name:</span><span class="sc">\t</span><span class="st">Keiko</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;C:</span><span class="sc">\\</span><span class="st">Games</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">R&quot;(</span><span class="vs">Raw strings keep \n and &quot;quotes&quot; as typed.</span><span class="st">)&quot;</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <p>Output:</p>
 <pre><code>She said &quot;run&quot;.
 Name:	Keiko
 C:\Games
 Raw strings keep \n and &quot;quotes&quot; as typed.</code></pre>
+<p>The tab in <code>Name:\tKeiko</code> does not print a fixed number of
+spaces. It moves to the next tab stop, which in most terminals is every
+eight columns. That is why a tab is useful for lining up a short column
+of words, and why it fails when a word is longer than one stop.</p>
+<h3 id="a-single-backslash">A single backslash</h3>
+<p>Windows writes folder paths with backslashes. Writing one directly in
+a string, as in <a class="src-link" href="../exercises/03/06-unknown-escape.cpp" target="_blank" rel="noopener"><code>exercises/03/06-unknown-escape.cpp</code></a>, does
+not do what it seems to:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;C:</span><span class="er">\G</span><span class="st">ames</span><span class="sc">\n</span><span class="st">ew</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>g++ warns:</p>
+<pre><code>exercises/03/06-unknown-escape.cpp: In function ‘int main()’:
+exercises/03/06-unknown-escape.cpp:10:18: warning: unknown escape sequence: ‘\G’
+   10 |     std::cout &lt;&lt; &quot;C:\Games\new\n&quot;;
+      |                  ^~~~~~~~~~~~~~~~</code></pre>
+<p>The program still compiles. It prints:</p>
+<pre><code>C:Games
+ew</code></pre>
+<p>Two things went wrong. <code>\G</code> is not an escape sequence that
+C++ knows, so g++ warns and keeps only the <code>G</code>.
+<code>\n</code> <em>is</em> one, so the <code>n</code> of
+<code>new</code> became a line break, and there is no warning for it.
+The second mistake is the worse one: nothing tells you about it. Every
+backslash you want printed must be written <code>\\</code>, or the whole
+string must be a raw string.</p>
+<h3 id="raw-strings-in-more-detail">Raw strings in more detail</h3>
+<p>A raw string may also contain real line breaks. The text continues on
+the next lines of the source until the closing <code>)"</code>, and the
+line breaks are printed as they are. That makes small pictures easy to
+write exactly as they look.
+<a class="src-link" href="../exercises/03/07-raw-lines.cpp" target="_blank" rel="noopener"><code>exercises/03/07-raw-lines.cpp</code></a>:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">R&quot;(</span><span class="vs">+------+</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="vs">| menu |</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="vs">+------+</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="st">)&quot;</span><span class="op">;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">R&quot;x(</span><span class="vs">The pattern &quot;)&quot; ends a raw string.</span><span class="st">)x&quot;</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>+------+
+| menu |
++------+
+The pattern &quot;)&quot; ends a raw string.</code></pre>
+<p>The picture's lines start at the left edge of the file. Any spaces
+you put in front of them to indent the code would also be printed.</p>
+<p>A raw string ends at the first <code>)"</code>. If the text itself
+contains <code>)"</code>, put a few characters of your own between the
+<code>"</code> and the <code>(</code>, and the same characters between
+the <code>)</code> and the closing <code>"</code>. In the second
+statement they are <code>x</code>, so the string only ends at
+<code>)x"</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>You want to print</th>
+<th>Easiest way</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ordinary text</td>
+<td>a normal string</td>
+</tr>
+<tr>
+<td>text with one or two quotes or backslashes</td>
+<td>a normal string with <code>\"</code> and <code>\\</code></td>
+</tr>
+<tr>
+<td>text with many backslashes, such as a path or a picture</td>
+<td>a raw string</td>
+</tr>
+<tr>
+<td>several lines that look like a picture</td>
+<td>a raw string with real line breaks</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="comments-and-layout">Comments and layout</h2>
 <p>A <strong>comment</strong> is a note for people. The compiler ignores
 it:</p>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co">// One line. Everything after the two slashes is ignored.</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Go</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span>  <span class="co">// It can also follow code.</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co">/* A block comment can</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">   cover several lines. */</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// One line. Everything after the two slashes is ignored.</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Go</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span>  <span class="co">// It can also follow code.</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co">/* A block comment can</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a><span class="co">   cover several lines. */</span></span></code></pre></div>
 <p>A good comment says <em>why</em>, not <em>what</em>.
 <code>// print Go</code> above that line adds nothing.
 <code>// the judge waits for this word</code> does.</p>
+<p>Comments are also useful while you test. Putting <code>//</code> in
+front of a line, called <strong>commenting it out</strong>, removes it
+from the program without deleting it. Remove the <code>//</code> and the
+line is back. In VS Code, <strong>Ctrl + /</strong> comments out the
+current line or the selected lines, and the same keys remove the
+<code>//</code> again.</p>
+<p>Each example file in this book starts with a comment that says what
+the file shows and how to compile and run it. Comments at the top of a
+file are a common way to tell the next reader what the file is for.</p>
 <p>The compiler also ignores extra spaces and blank lines. People do
 not. Indent the code inside braces by four spaces and put one statement
 on each line.</p>
+<p>To see how little the layout means to the compiler, here is the first
+program again, <a class="src-link" href="../exercises/03/05-layout.cpp" target="_blank" rel="noopener"><code>exercises/03/05-layout.cpp</code></a>:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>main<span class="op">(</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="op">){</span><span class="bu">std::</span>cout</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="op">&lt;&lt;</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;Hello, world!</span><span class="sc">\n</span><span class="st">&quot;</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="op">;</span><span class="cf">return</span> <span class="dv">0</span><span class="op">;}</span></span></code></pre></div>
+<p>It compiles without a warning and prints the same line:</p>
+<pre><code>Hello, world!</code></pre>
+<p>The compiler reads names, symbols, strings and numbers, and needs
+space only where two names would otherwise run together:
+<code>intmain</code> would be one unknown name, so <code>int main</code>
+needs its space. Everything else about the layout is for the people who
+read the code, including you a week later. A consistent layout makes it
+easy to see where each brace opens and closes, and that is where many
+early errors are.</p>
 <h2 id="homework">Homework</h2>
 <p>The starter files are in <a class="src-link" href="../exercises/03/homework/" target="_blank" rel="noopener"><code>exercises/03/homework/</code></a>. They
 compile as they are and print <code>TODO</code>.</p>

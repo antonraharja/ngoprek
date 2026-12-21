@@ -118,6 +118,12 @@ lifetime — Homework solutions</h1>
 <p>The solution files are in
 <a class="src-link" href="../exercises/21/homework/solutions/" target="_blank" rel="noopener"><code>exercises/21/homework/solutions/</code></a>.</p>
 <h2 id="problem-1--trace-it">Problem 1 — Trace it</h2>
+<p><strong>How to think about it.</strong> Keep two kinds of boxes
+apart: the <code>int</code> variables, which hold numbers, and the
+pointers, which hold arrows. For each line, ask whether it changes a
+number or an arrow. A line that starts with <code>*</code> changes a
+number at the end of an arrow. A line with a pointer name on the left
+and no <code>*</code> moves an arrow.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> a <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> b <span class="op">=</span> <span class="dv">2</span><span class="op">;</span></span>
@@ -128,17 +134,80 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> p<span class="op">;</span>         <span class="co">// q now points at a as well</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="op">*</span>q <span class="op">=</span> <span class="op">*</span>q <span class="op">+</span> <span class="dv">1</span><span class="op">;</span>   <span class="co">// a = 13</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> <span class="dv">5</span><span class="op">;</span>         <span class="co">// nobody points at b any more</span></span></code></pre></div>
+<p>The state after each line:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Line</th>
+<th><code>a</code></th>
+<th><code>b</code></th>
+<th><code>p</code> points at</th>
+<th><code>q</code> points at</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>start</td>
+<td>1</td>
+<td>2</td>
+<td><code>a</code></td>
+<td><code>b</code></td>
+</tr>
+<tr>
+<td><code>*p = *q + 10;</code></td>
+<td>12</td>
+<td>2</td>
+<td><code>a</code></td>
+<td><code>b</code></td>
+</tr>
+<tr>
+<td><code>q = p;</code></td>
+<td>12</td>
+<td>2</td>
+<td><code>a</code></td>
+<td><code>a</code></td>
+</tr>
+<tr>
+<td><code>*q = *q + 1;</code></td>
+<td>13</td>
+<td>2</td>
+<td><code>a</code></td>
+<td><code>a</code></td>
+</tr>
+<tr>
+<td><code>b = 5;</code></td>
+<td>13</td>
+<td>5</td>
+<td><code>a</code></td>
+<td><code>a</code></td>
+</tr>
+</tbody>
+</table></div>
 <pre><code>13 5 13 13</code></pre>
+<p>After <code>q = p</code>, both pointers lead to <code>a</code>.
+<code>*p</code> and <code>*q</code> are then two names for the same
+<code>int</code>, so they print the same number. <code>b</code> is
+changed last, and no pointer leads to it any more, so only the second
+number shows it.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li>Mixing up <code>q = p</code> and <code>*q = *p</code>. The first
 changes where <code>q</code> points. The second changes the value of the
-variable it points at.</li>
+variable it points at. If line 2 had been <code>*q = *p</code>, then
+<code>b</code> would become 12, and <code>q</code> would still point at
+<code>b</code>.</li>
+<li>Thinking that <code>b = 5</code> changes <code>*q</code>. It did
+before <code>q = p</code>, but not after.</li>
 </ul>
 <h2 id="problem-2--longest-word">Problem 2 — Longest word</h2>
 <p><strong>How to think about it.</strong> The "largest" pattern. Before
 the first word there is no best one yet, and <code>nullptr</code> says
 exactly that. It is also the right answer for an empty list.</p>
+<p>Each round asks one question: is there no best word yet, or is this
+word longer than the best so far? In both cases this word becomes the
+best. The order of the two tests matters. <code>best-&gt;size()</code>
+must only run when <code>best</code> is not <code>nullptr</code>, and
+<code>||</code> stops after the first test if it is already true.</p>
 <div class="sourceCode" id="cb3"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="bu">std::</span>string<span class="op">*</span> longest<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;&amp;</span> words<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>string<span class="op">*</span> best <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
@@ -149,52 +218,178 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#c
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> best<span class="op">;</span></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>pineapple
+no words</code></pre>
+<p>The function returns <code>const std::string*</code>, a pointer
+through which the caller can read the word but not change it. It has to
+be <code>const</code>: the vector came in as
+<code>const std::vector&lt;std::string&gt;&amp;</code>, so its elements
+are <code>const</code> too, and the compiler does not let you make a
+changeable pointer to them.</p>
+<p>The pointer points into the caller's vector. It is valid as long as
+that vector exists and does not change. In <code>main</code>, the call
+<code>longest({})</code> passes a temporary empty vector. That is fine
+here, because the function returns <code>nullptr</code>, which points at
+nothing. A pointer into a temporary vector would dangle at the end of
+the statement.</p>
+<h3 id="a-wrong-attempt">A wrong attempt</h3>
+<p>This version leaves out the <code>&amp;</code> in the loop:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="bu">std::</span>string<span class="op">*</span> longest<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;&amp;</span> words<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>string<span class="op">*</span> best <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="bu">std::</span>string word <span class="op">:</span> words<span class="op">)</span> <span class="op">{</span>  <span class="co">// a copy of each word</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>best <span class="op">==</span> <span class="kw">nullptr</span> <span class="op">||</span> word<span class="op">.</span>size<span class="op">()</span> <span class="op">&gt;</span> best<span class="op">-&gt;</span>size<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>            best <span class="op">=</span> <span class="op">&amp;</span>word<span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> best<span class="op">;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>rice</code></pre>
+<p>It compiles without a warning, and with g++ 15 it prints the wrong
+word. With g++ 13 it prints something else. <code>word</code> is a copy
+that lives for one round of the loop. All three copies are made in the
+same place, so <code>best</code> holds the same address in every round.
+From the second round on, <code>best-&gt;size()</code> is the size of
+the current copy, and a word is never longer than itself. At the end
+<code>best</code> points at the place where the last copy,
+<code>rice</code>, used to be. That copy has already been destroyed, so
+this is undefined behaviour. Which bytes are left in that place depends
+on the compiler and its library, which is why g++ 13 and 15 print
+different things. Either could also crash.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li><code>for (std::string word : words)</code>, without
-<code>&amp;</code>. Then <code>word</code> is a copy that disappears
-after each round, and <code>&amp;word</code> dangles.</li>
+<code>&amp;</code>, as above.</li>
+<li><code>word.size() &gt; best-&gt;size()</code> without the test for
+<code>nullptr</code> first. The first round dereferences
+<code>nullptr</code>.</li>
+<li><code>&gt;=</code> instead of <code>&gt;</code>. Then, of two words
+of the same length, the last one wins. That is not wrong, but it is a
+different answer from the one the starter file expects.</li>
 </ul>
 <h2 id="problem-3--dangling">Problem 3 — Dangling</h2>
 <p><strong>How to think about it.</strong> A vector keeps its elements
 side by side. When it is full, it gets a larger piece of memory, moves
 everything there, and releases the old one. <code>first</code> still
 holds the old address.</p>
+<p>The starter prints:</p>
+<pre><code>103 moved</code></pre>
+<p>Three elements at the start, 100 more, so 103. The chapter's
+<a class="src-link" href="../exercises/21/11-grow.cpp" target="_blank" rel="noopener"><code>exercises/21/11-grow.cpp</code></a> showed that the elements move
+several times on the way. <code>first</code> was taken before the first
+move, so it points at memory the vector has given back. The program only
+compares the address, it does not read through <code>first</code>.
+Reading <code>*first</code> there would be undefined behaviour.</p>
 <p>Take the address after the vector has stopped growing:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> numbers <span class="op">=</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">};</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">100</span><span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    numbers<span class="op">.</span>push_back<span class="op">(</span>i<span class="op">);</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">*</span> first <span class="op">=</span> <span class="op">&amp;</span>numbers<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> numbers<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>first <span class="op">==</span> <span class="op">&amp;</span>numbers<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">?</span> <span class="st">&quot; same&quot;</span> <span class="op">:</span> <span class="st">&quot; moved&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
-<p>Other good answers: remember the position, 0, in place of an address,
-or call <code>numbers.reserve(200)</code> first, which asks for enough
-room at once.</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> numbers <span class="op">=</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">};</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">100</span><span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    numbers<span class="op">.</span>push_back<span class="op">(</span>i<span class="op">);</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">*</span> first <span class="op">=</span> <span class="op">&amp;</span>numbers<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> numbers<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>first <span class="op">==</span> <span class="op">&amp;</span>numbers<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">?</span> <span class="st">&quot; same&quot;</span> <span class="op">:</span> <span class="st">&quot; moved&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>103 same</code></pre>
+<p>Other good answers:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Fix</th>
+<th>How it works</th>
+<th>Weak point</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>take the address after the loop</td>
+<td>no growing after that</td>
+<td>none here</td>
+</tr>
+<tr>
+<td>remember the position, 0</td>
+<td><code>numbers[0]</code> is always the first element</td>
+<td>none</td>
+</tr>
+<tr>
+<td><code>numbers.reserve(200)</code> first</td>
+<td>the vector gets room for 200 at once and does not move</td>
+<td>breaks if someone later adds more than 200</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Calling <code>numbers.reserve(103)</code> after taking the address.
+Reserving more room is itself a move.</li>
+<li>Using <code>numbers.capacity()</code> to predict when a move
+happens. The steps are chosen by the library and differ between
+compilers.</li>
+</ul>
 <h2 id="challenge--timer">Challenge — Timer</h2>
 <p><strong>How to think about it.</strong> The constructor runs at the
 definition and the destructor at the closing brace. That is precisely
 the period to measure.</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Timer <span class="op">{</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Timer<span class="op">(</span><span class="bu">std::</span>string label<span class="op">)</span> <span class="op">:</span> <span class="va">label_</span><span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>label<span class="op">))</span> <span class="op">{}</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Timer<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>chrono::duration<span class="op">&lt;</span><span class="dt">double</span><span class="op">,</span> <span class="bu">std::</span>milli<span class="op">&gt;</span> passed <span class="op">=</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>            <span class="bu">std::</span>chrono::steady_clock::now<span class="op">()</span> <span class="op">-</span> <span class="va">start_</span><span class="op">;</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="va">label_</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;: &quot;</span> <span class="op">&lt;&lt;</span> passed<span class="op">.</span>count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; ms</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">label_</span><span class="op">;</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>chrono::steady_clock::time_point <span class="va">start_</span> <span class="op">=</span> <span class="bu">std::</span>chrono::steady_clock::now<span class="op">();</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>The class needs two members: the label to print, and the moment of
+creation. <code>std::chrono::steady_clock::now()</code> returns that
+moment. The destructor asks for the time again and subtracts. The
+difference is a duration. Storing it in
+<code>std::chrono::duration&lt;double, std::milli&gt;</code> converts it
+to milliseconds with decimals, and <code>count()</code> returns the
+number.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Timer <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Timer<span class="op">(</span><span class="bu">std::</span>string label<span class="op">)</span> <span class="op">:</span> <span class="va">label_</span><span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>label<span class="op">))</span> <span class="op">{}</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Timer<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>chrono::duration<span class="op">&lt;</span><span class="dt">double</span><span class="op">,</span> <span class="bu">std::</span>milli<span class="op">&gt;</span> passed <span class="op">=</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>            <span class="bu">std::</span>chrono::steady_clock::now<span class="op">()</span> <span class="op">-</span> <span class="va">start_</span><span class="op">;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="va">label_</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;: &quot;</span> <span class="op">&lt;&lt;</span> passed<span class="op">.</span>count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; ms</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">label_</span><span class="op">;</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>chrono::steady_clock::time_point <span class="va">start_</span> <span class="op">=</span> <span class="bu">std::</span>chrono::steady_clock::now<span class="op">();</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<pre><code>299999995
+sum: 196.978 ms</code></pre>
 <p><code>start_</code> is set by its default value when the object is
 created. Put a <code>Timer</code> in any block to measure that block.
 Your numbers depend on your computer.</p>
+<p>The sum comes first in the output, because the destructor of
+<code>timer</code> runs at the closing brace of <code>main</code>, after
+the last <code>std::cout</code> line in the body. Use
+<code>steady_clock</code> and not <code>system_clock</code> for
+measuring: <code>system_clock</code> follows the wall clock, which the
+system may set forward or back while your program runs.</p>
+<h3 id="a-wrong-attempt-1">A wrong attempt</h3>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    Timer<span class="op">(</span><span class="st">&quot;sum&quot;</span><span class="op">);</span>  <span class="co">// no name: the timer ends at the semicolon</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">100&#39;000&#39;000</span><span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>        sum <span class="op">+=</span> i <span class="op">%</span> <span class="dv">7</span><span class="op">;</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> sum <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>sum: 7.1e-05 ms
+299999995</code></pre>
+<p><code>Timer("sum");</code> has no variable name. It creates a
+temporary object, which is destroyed at the end of the statement, before
+the loop starts. The time printed is the time between two lines that do
+nothing. Chapter 23's homework has the same trap.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>An unnamed timer, as above.</li>
+<li>Storing <code>start_</code> as an <code>int</code> or
+<code>double</code>. <code>now()</code> returns a
+<code>time_point</code>, and only the difference of two of them is a
+duration.</li>
+<li>Compiling with <code>-O2</code> and getting a time near 0. The
+compiler may compute the whole loop in advance. Measure with the options
+you will use, and print the result, so that the work cannot be left
+out.</li>
+</ul>
 
     </article>
     <nav class="pager">

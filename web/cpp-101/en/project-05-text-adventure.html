@@ -166,6 +166,16 @@ You win.</code></pre>
 <li>One door that only opens with an item, and a way to win.</li>
 <li>No message from the sanitizers.</li>
 </ul>
+<p>The map of the finished version:</p>
+<pre><code>   Kitchen ---east/west--- Garden
+      |                    (key)
+ north/south
+      |
+    Hall
+      |
+   down/up
+      |
+    Vault (locked, needs the key)</code></pre>
 <h2 id="files">Files</h2>
 <p><code>starter/</code> and <code>finished/</code> in
 <a class="src-link" href="../projects/05-text-adventure/" target="_blank" rel="noopener"><code>projects/05-text-adventure/</code></a> hold <code>world.h</code>,
@@ -174,14 +184,27 @@ You win.</code></pre>
 <pre><code>$ cd projects/05-text-adventure/starter
 $ g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o adventure main.cpp world.cpp
 $ ./adventure</code></pre>
+<p>The starter compiles and runs. It shows the first room and knows one
+command:</p>
+<pre><code>Hall
+Dust lies on the floor. A clock has stopped at four.
+&gt; look
+I do not understand &quot;look&quot;.
+&gt; quit</code></pre>
+<p>The project is split in two parts on purpose. <code>world.h</code>
+and <code>world.cpp</code> know about rooms and doors, and nothing about
+players or commands. <code>main.cpp</code> holds the game: the player,
+the commands and the rules. You can change the rules without touching
+the world, and the compile line names both <code>.cpp</code> files, as
+in Chapter 20.</p>
 <h2 id="who-owns-the-rooms">Who owns the rooms?</h2>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Room <span class="op">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string description<span class="op">;</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> Room<span class="op">*&gt;</span> exits<span class="op">;</span>  <span class="co">// direction to room, not owned</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> items<span class="op">;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Room <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string description<span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> Room<span class="op">*&gt;</span> exits<span class="op">;</span>  <span class="co">// direction to room, not owned</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> items<span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 <p>The kitchen has the hall as an exit, and the hall has the kitchen.
 They cannot own each other. So the <code>World</code> owns all rooms,
 and the exits are plain pointers that only look.</p>
@@ -192,7 +215,73 @@ its elements, and then all the exits would dangle. With
 where they are.</p>
 <p>The exits are valid as long as the world exists, and in
 <code>main</code> the world is created first and destroyed last.</p>
+<p>Each piece of the design answers a question:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Question</th>
+<th>Choice</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>who owns a room?</td>
+<td>the <code>World</code>, through <code>unique_ptr</code></td>
+<td>one owner, and the rooms never move</td>
+</tr>
+<tr>
+<td>how does a room name its neighbours?</td>
+<td><code>Room*</code> in the exits</td>
+<td>they only look, and an exit could be changed later</td>
+</tr>
+<tr>
+<td>how are exits found?</td>
+<td><code>std::map</code> from direction to room</td>
+<td>lookup by name, and <code>describe</code> lists them in a fixed
+order</td>
+</tr>
+<tr>
+<td>what does <code>add_room</code> return?</td>
+<td><code>Room&amp;</code></td>
+<td>the room always exists, so there is no <code>nullptr</code>
+case</td>
+</tr>
+<tr>
+<td>what does <code>connect</code> take?</td>
+<td>two <code>Room&amp;</code></td>
+<td>a door needs two real rooms</td>
+</tr>
+<tr>
+<td>where is the player?</td>
+<td><code>Room* here</code> in the player</td>
+<td>it changes with every <code>go</code></td>
+</tr>
+<tr>
+<td>what does the player carry?</td>
+<td><code>std::vector&lt;std::string&gt;</code></td>
+<td>items are only names, and the order of taking is kept</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>add_room</code> can return a reference only because of the
+<code>unique_ptr</code>. The reference points at the <code>Room</code>
+object on the heap, not at the element of the vector, and that object
+stays where it is while the vector grows.</p>
+<div class="try-this">
+<p>Prove the last point. In a copy of the finished version, change
+<code>rooms_</code> in <code>world.h</code> to
+<code>std::vector&lt;Room&gt;</code>, and in <code>add_room</code> push
+a <code>Room{}</code> and take <code>rooms_.back()</code> directly.
+Compile with the sanitizers and start the game. AddressSanitizer reports
+<code>heap-use-after-free</code> in <code>connect</code>, before the
+first room is shown: the references in <code>main</code> were taken
+before the vector moved its rooms.</p>
+</div>
 <h2 id="build-it-in-steps">Build it in steps</h2>
+<p>Compile and play after each step, with the sanitizers on. A step is
+done when the game behaves as described and no sanitizer message
+appears.</p>
 <ol type="1">
 <li><code>connect</code>, and <code>describe</code> with the exits.</li>
 <li><code>go</code>. The current room is a <code>Room*</code>, because
@@ -200,6 +289,48 @@ it changes.</li>
 <li><code>take</code> and <code>bag</code>.</li>
 <li>The locked door and the end of the game.</li>
 </ol>
+<h3 id="step-1-doors">Step 1: doors</h3>
+<p><code>connect</code> stores two pointers: <code>&amp;b</code> in the
+exits of <code>a</code> under <code>direction</code>, and
+<code>&amp;a</code> in the exits of <code>b</code> under
+<code>back</code>. Then extend <code>describe</code> with a line that
+lists the exits, and one line per item. Loop over the map with a
+structured binding, as Chapter 15 did.</p>
+<p>Test: start the game. The hall must show <code>Exits: north</code>.
+Add a second <code>connect</code> from the hall in <code>main</code> and
+check that both directions appear, in alphabetical order. Then add the
+other rooms you want.</p>
+<h3 id="step-2-walking">Step 2: walking</h3>
+<p>Make a <code>Player</code> struct with <code>Room* here</code> and
+set it to the hall. <code>go</code> looks up the direction in the exits
+of <code>here</code>. If it is there, <code>here</code> becomes the room
+behind the door, and the new room is described. If not, say so and
+stay.</p>
+<p>Commands with a word after them, such as <code>go north</code>, read
+the first word into <code>command</code> and the second with one more
+<code>std::cin &gt;&gt; word</code>.</p>
+<p>Test: walk to every room and back. Try a direction that does not
+exist, such as <code>go west</code> in the hall, and check that you stay
+where you are. Then <code>look</code> must describe the room you are in,
+not the hall.</p>
+<h3 id="step-3-items">Step 3: items</h3>
+<p>Put items in some rooms in <code>main</code>. <code>take</code>
+searches the items of <code>here</code> with
+<code>std::ranges::find</code>. If the item is there, push it into the
+bag and erase it from the room. <code>bag</code> lists what you
+carry.</p>
+<p>Test: take an item, <code>look</code>, and check that it is gone from
+the room. <code>take</code> it again: the game must say that it is not
+here. Take an item that never existed. Then <code>bag</code> must list
+exactly what you took.</p>
+<h3 id="step-4-a-goal">Step 4: a goal</h3>
+<p>Choose one room as the goal and one item as its key. In
+<code>go</code>, before moving, check whether the target is the locked
+room and the player lacks the key. The main loop ends when the player
+reaches the goal.</p>
+<p>Test: try the locked door without the key, then fetch the key and try
+again. Also test <code>quit</code> and Ctrl + D at the prompt. Both must
+end the game cleanly, without a sanitizer message.</p>
 <h2 id="hints">Hints</h2>
 <ul>
 <li><code>room.exits.find(direction)</code> returns an iterator to a
@@ -208,7 +339,44 @@ pair. <code>exit-&gt;first</code> is the direction and
 <code>room.exits.end()</code> first.</li>
 <li>Do not use <code>room.exits[direction]</code> to look something up.
 It adds an exit that leads to <code>nullptr</code>.</li>
+<li>Erase an item from the room only after copying it into the bag.
+<code>erase</code> destroys the element, and the iterator
+<code>find</code> returned is invalid afterwards.</li>
+<li><code>Room*</code> and <code>Room&amp;</code> can both refer to the
+current room. Use the pointer where it has to change, and pass
+<code>*here</code> to functions that only describe it, so they take a
+<code>const Room&amp;</code>.</li>
 </ul>
+<h2 id="common-mistakes">Common mistakes</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a <code>go</code> crashes with a segmentation fault, or the
+sanitizer reports a <code>SEGV</code></td>
+<td>an exit leads to <code>nullptr</code>: <code>connect</code> is
+incomplete, or <code>[]</code> was used for a lookup</td>
+</tr>
+<tr>
+<td><code>describe</code> lists an exit you never made</td>
+<td>a lookup with <code>exits[direction]</code> added it</td>
+</tr>
+<tr>
+<td>a door works one way only</td>
+<td><code>connect</code> stores only one of the two pointers</td>
+</tr>
+<tr>
+<td><code>heap-use-after-free</code> at the start</td>
+<td>rooms kept in a <code>std::vector&lt;Room&gt;</code>, or a room
+reference taken before more rooms were added</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="ideas-to-extend-it">Ideas to extend it</h2>
 <ul>
 <li><code>drop ITEM</code>.</li>

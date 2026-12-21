@@ -118,6 +118,12 @@ try {
 Yang perlu dipelajari bukan cara menghindarinya, melainkan cara
 membacanya. File-file di <a class="src-link" href="../exercises/04/" target="_blank" rel="noopener"><code>exercises/04/</code></a> sengaja dibuat
 rusak.</p>
+<p>Pesan error bukan penilaian atas pekerjaanmu. Pesan itu adalah
+laporan compiler tentang tempat pertama di mana teksnya tidak lagi masuk
+akal baginya. Programmer berpengalaman tidak mendapat lebih sedikit
+pesan karena mereka tidak pernah salah. Mereka menyelesaikannya lebih
+cepat karena tahu di mana harus mencari, dan itulah yang diajarkan bab
+ini.</p>
 <h2 id="bentuk-sebuah-pesan">Bentuk sebuah pesan</h2>
 <p><a class="src-link" href="../exercises/04/02-misspelled.cpp" target="_blank" rel="noopener"><code>exercises/04/02-misspelled.cpp</code></a> berisi salah ketik:</p>
 <div class="sourceCode" id="cb1"><pre
@@ -139,6 +145,69 @@ exercises/04/02-misspelled.cpp:10:10: error: ‘cuot’ is not a member of ‘st
 tidak dikenal. Di bawahnya, g++ menampilkan baris itu dan menandai
 tempatnya dengan <code>^</code>. Sering kali g++ juga menyarankan
 perbaikan, seperti di sini.</p>
+<p>Setiap bagian pesan punya tugasnya:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Bagian</th>
+<th>Di sini</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>In function 'int main()'</code></td>
+<td>baris pertama</td>
+<td>fungsi tempat pesan-pesan berikutnya berada</td>
+</tr>
+<tr>
+<td>nama file</td>
+<td><a class="src-link" href="../exercises/04/02-misspelled.cpp" target="_blank" rel="noopener"><code>exercises/04/02-misspelled.cpp</code></a></td>
+<td>file yang mana; program yang lebih besar punya banyak file</td>
+</tr>
+<tr>
+<td>nomor baris</td>
+<td><code>10</code></td>
+<td>baris yang harus dibuka di editor</td>
+</tr>
+<tr>
+<td>kolom</td>
+<td><code>10</code></td>
+<td>karakter di baris itu, dihitung mulai dari 1</td>
+</tr>
+<tr>
+<td>jenis</td>
+<td><code>error</code></td>
+<td><code>error</code>, <code>warning</code>, atau
+<code>note</code></td>
+</tr>
+<tr>
+<td>teks</td>
+<td><code>'cuot' is not a member of 'std'</code></td>
+<td>apa yang tidak bisa diterima compiler</td>
+</tr>
+<tr>
+<td><code>^~~~</code></td>
+<td>di bawah <code>cuot</code></td>
+<td>tempat persisnya, dan sejauh mana masalahnya</td>
+</tr>
+<tr>
+<td>baris terakhir</td>
+<td><code>cout</code></td>
+<td>saran penggantinya</td>
+</tr>
+</tbody>
+</table></div>
+<p>Nomor baris menghitung setiap baris di file, termasuk komentar di
+awal setiap contoh. Karena itulah kesalahan yang ada di baris keempat
+dari kode yang ditampilkan di atas dilaporkan sebagai baris 10. Di VS
+Code, nomor baris ditampilkan di kiri setiap baris, dan <strong>Ctrl +
+G</strong> melompat ke baris berdasarkan nomornya.</p>
+<p><strong>Note</strong> adalah informasi tambahan yang menjadi bagian
+dari pesan di atasnya. Note tidak pernah merupakan kesalahan dengan
+sendirinya. Note sering menunjuk ke file-file milik standard library,
+untuk menunjukkan di mana sesuatu didefinisikan. Kamu tidak perlu
+membuka file-file itu.</p>
 <p>Versi g++ milikmu mungkin memakai kata-kata yang sedikit berbeda atau
 mencetak lebih banyak catatan di bawahnya. Yang kamu butuhkan adalah
 file, baris, dan kalimat pertamanya.</p>
@@ -154,6 +223,26 @@ program lama itu.</li>
 <li><strong>Warning</strong> berarti program berhasil dibuat, tetapi ada
 yang tampak salah.</li>
 </ul>
+<p>Poin pertama sering membingungkan, jadi ini contoh kejadiannya.
+Program yang benar di-compile sebagai <code>ready</code> lalu
+dijalankan. Kemudian file yang rusak di-compile dengan nama yang
+sama:</p>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o ready exercises/03/01-hello.cpp
+$ ./ready
+Hello, world!
+$ g++ -std=c++20 -Wall -Wextra -pedantic -o ready exercises/04/02-misspelled.cpp
+exercises/04/02-misspelled.cpp: In function ‘int main()’:
+exercises/04/02-misspelled.cpp:10:10: error: ‘cuot’ is not a member of ‘std’; did you mean ‘cout’?
+   10 |     std::cuot &lt;&lt; &quot;Ready.\n&quot;;
+      |          ^~~~
+      |          cout
+$ ./ready
+Hello, world!</code></pre>
+<p><code>./ready</code> yang kedua mencetak <code>Hello, world!</code>.
+File yang rusak tidak menghasilkan program, jadi program lama masih ada.
+Kalau kamu melewatkan pesan error-nya, misalnya karena sudah tergulir ke
+atas, kamu menguji program yang tidak berisi perubahanmu. Baca apa yang
+dicetak compiler sebelum kamu menjalankan apa pun.</p>
 <p><a class="src-link" href="../exercises/04/04-warning.cpp" target="_blank" rel="noopener"><code>exercises/04/04-warning.cpp</code></a> membuat nilai bernama
 <code>lives</code> dan tidak pernah memakainya:</p>
 <pre><code>exercises/04/04-warning.cpp: In function ‘int main()’:
@@ -163,17 +252,52 @@ exercises/04/04-warning.cpp:9:9: warning: unused variable ‘lives’ [-Wunused-
 <p>Nama di dalam kurung siku adalah opsi warning itu, berguna sebagai
 kata kunci pencarian. Perlakukan warning seperti error yang harus
 diperbaiki. Warning biasanya benar.</p>
+<p>Kali ini program berhasil dibuat, dan bisa dijalankan:</p>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o warning exercises/04/04-warning.cpp
+exercises/04/04-warning.cpp: In function ‘int main()’:
+exercises/04/04-warning.cpp:9:9: warning: unused variable ‘lives’ [-Wunused-variable]
+    9 |     int lives = 3;
+      |         ^~~~~
+$ ./warning
+Lives: 3</code></pre>
+<p>Output-nya terlihat baik. Warning menunjuk kode yang sah menurut C++
+tetapi mungkin bukan yang kamu maksud. Di sini program mencetak angka 3
+sebagai teks dan mengabaikan <code>lives</code>. Kalau jumlah nyawa
+nanti berubah, output-nya tidak ikut berubah. Kodenya berfungsi hari ini
+dan salah besok, dan warning menunjukkan di mana letaknya.</p>
+<h3 id="kenapa-buku-ini-menyalakan-warning">Kenapa buku ini menyalakan
+warning</h3>
+<p>Tanpa opsi <code>-Wall -Wextra -pedantic</code>, g++ hanya mencetak
+sedikit warning. File yang sama, kalau di-compile tanpa opsi itu, tidak
+menghasilkan pesan apa pun:</p>
+<pre><code>$ g++ -std=c++20 -o warning exercises/04/04-warning.cpp</code></pre>
+<p>Diam bukan berarti kodenya baik. Artinya tidak ada yang memeriksa.
+Karena itulah setiap perintah compile di buku ini memuat ketiga opsi
+itu, dan karena itu juga tombol play VS Code, dengan pengaturannya
+sendiri, tidak dipakai.</p>
+<p>Opsi <code>-Werror</code> melangkah lebih jauh: opsi ini mengubah
+setiap warning menjadi error, jadi tidak ada program yang dibuat sampai
+warning-nya diperbaiki.</p>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -Werror -o warning exercises/04/04-warning.cpp
+exercises/04/04-warning.cpp: In function ‘int main()’:
+exercises/04/04-warning.cpp:9:9: error: unused variable ‘lives’ [-Werror=unused-variable]
+    9 |     int lives = 3;
+      |         ^~~~~
+cc1plus: all warnings being treated as errors</code></pre>
+<p>Buku ini tidak memakai <code>-Werror</code>, karena beberapa contoh
+sengaja menampilkan warning. Kamu bisa menambahkannya ke perintahmu
+sendiri untuk memastikan tidak ada warning yang terlewat.</p>
 <h2 id="kesalahannya-bisa-ada-di-atas-baris-itu">Kesalahannya bisa ada
 di atas baris itu</h2>
 <p><a class="src-link" href="../exercises/04/01-missing-semicolon.cpp" target="_blank" rel="noopener"><code>exercises/04/01-missing-semicolon.cpp</code></a>:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Loading...</span><span class="sc">\n</span><span class="st">&quot;</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Ready.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Loading...</span><span class="sc">\n</span><span class="st">&quot;</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Ready.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>exercises/04/01-missing-semicolon.cpp: In function ‘int main()’:
 exercises/04/01-missing-semicolon.cpp:10:32: error: expected ‘;’ before ‘std’
    10 |     std::cout &lt;&lt; &quot;Loading...\n&quot;
@@ -185,6 +309,45 @@ exercises/04/01-missing-semicolon.cpp:10:32: error: expected ‘;’ before ‘s
 Kesalahan lain, seperti <code>}</code> yang kurang, baru ketahuan jauh
 setelahnya, kadang di baris terakhir file. Kalau baris yang disebut
 tampak benar, periksa baris-baris di atasnya.</p>
+<p>Untuk melihat sebabnya, ingat bahwa akhir baris tidak berarti apa-apa
+bagi compiler. Tanpa titik koma, compiler membaca kedua baris itu
+sebagai satu pernyataan panjang:</p>
+<pre><code>std::cout &lt;&lt; &quot;Loading...\n&quot; std::cout &lt;&lt; &quot;Ready.\n&quot;;</code></pre>
+<p>Compiler baru tahu ada yang salah saat sampai di <code>std</code>
+yang kedua, karena di situ nama tidak boleh mengikuti string. Tempat
+compiler menyadari masalahnya sering ada setelah tempat kamu membuat
+kesalahannya. g++ pintar menebak bahwa ada <code>;</code> yang kurang,
+jadi g++ menunjuk balik ke akhir baris sebelumnya, tetapi tidak semua
+kesalahan bisa dilacak balik seperti itu.</p>
+<h3 id="kurung-kurawal-yang-kurang">Kurung kurawal yang kurang</h3>
+<p><a class="src-link" href="../exercises/04/06-missing-brace.cpp" target="_blank" rel="noopener"><code>exercises/04/06-missing-brace.cpp</code></a> tidak punya
+<code>}</code> yang menutup <code>main</code>:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Loading...</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Ready.</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span></code></pre></div>
+<pre><code>exercises/04/06-missing-brace.cpp: In function ‘int main()’:
+exercises/04/06-missing-brace.cpp:12:14: error: expected ‘}’ at end of input
+   12 |     return 0;
+      |              ^
+exercises/04/06-missing-brace.cpp:9:12: note: to match this ‘{’
+    9 | int main() {
+      |            ^</code></pre>
+<p>"At end of input" berarti compiler sampai di akhir file selagi masih
+menunggu <code>}</code>. Compiler tidak bisa tahu di mana kamu bermaksud
+menaruhnya, jadi compiler melaporkan baris terakhir yang dibacanya. Note
+di bawah error itu lebih membantu: note itu menunjukkan <code>{</code>
+yang tidak pernah ditutup. Ikuti kurung kurawal itu ke bawah dan cari di
+mana blok-nya seharusnya berakhir.</p>
+<p>Di file yang panjang, <code>}</code> yang hilang bisa jauh di atas
+akhir file. Menjaga indentasi empat spasi untuk kode di dalam setiap
+pasang kurung kurawal membuatnya mudah ditemukan: baris tempat
+indentasinya kembali ke kiri adalah tempat seharusnya ada
+<code>}</code>. VS Code juga menyorot pasangan kurung kurawal saat
+kursor berada di sebelahnya.</p>
 <h2 id="include-yang-kurang">Include yang kurang</h2>
 <p><a class="src-link" href="../exercises/04/03-missing-include.cpp" target="_blank" rel="noopener"><code>exercises/04/03-missing-include.cpp</code></a> tidak punya
 <code>#include &lt;iostream&gt;</code>:</p>
@@ -198,6 +361,70 @@ exercises/04/03-missing-include.cpp:1:1: note: ‘std::cout’ is defined in hea
 <p>Catatannya memberi tahu baris mana yang harus ditambahkan. Ingat
 pesan ini. Kamu akan melihatnya setiap kali memakai alat dari library
 dan lupa header-nya.</p>
+<p>Baris <code>+++ |+#include &lt;iostream&gt;</code> adalah saran
+perubahan. <code>+</code> berarti "tambahkan baris ini", dan baris
+bernomor di bawahnya, baris 1, menunjukkan tempatnya: sebelum baris
+pertama file. Tambahkan <code>#include</code> itu di bagian atas file,
+di atas <code>int main()</code>.</p>
+<h2 id="satu-kesalahan-banyak-pesan">Satu kesalahan, banyak pesan</h2>
+<p><a class="src-link" href="../exercises/04/05-missing-open-quote.cpp" target="_blank" rel="noopener"><code>exercises/04/05-missing-open-quote.cpp</code></a> lupa tanda kutip
+pembuka sebuah string:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> Ready<span class="op">.</span>\n<span class="st">&quot;;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>exercises/04/05-missing-open-quote.cpp:10:24: error: stray ‘\’ in program
+   10 |     std::cout &lt;&lt; Ready.\n&quot;;
+      |                        ^
+exercises/04/05-missing-open-quote.cpp:10:26: warning: missing terminating &quot; character
+   10 |     std::cout &lt;&lt; Ready.\n&quot;;
+      |                          ^
+exercises/04/05-missing-open-quote.cpp:10:26: error: missing terminating &quot; character
+   10 |     std::cout &lt;&lt; Ready.\n&quot;;
+      |                          ^~
+exercises/04/05-missing-open-quote.cpp: In function ‘int main()’:
+exercises/04/05-missing-open-quote.cpp:10:18: error: ‘Ready’ was not declared in this scope
+   10 |     std::cout &lt;&lt; Ready.\n&quot;;
+      |                  ^~~~~</code></pre>
+<p>Ada satu kesalahan dan empat pesan, dan tidak satu pun yang berkata
+"tanda kutip di awal string kurang". Setiap pesan menjelaskan satu
+akibat:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pesan</th>
+<th>Yang dilihat compiler</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>stray '\' in program</code></td>
+<td>backslash di luar string, tempat backslash tidak berarti
+apa-apa</td>
+</tr>
+<tr>
+<td><code>missing terminating " character</code></td>
+<td><code>"</code> yang memulai string tanpa <code>"</code> penutup di
+baris itu</td>
+</tr>
+<tr>
+<td><code>'Ready' was not declared in this scope</code></td>
+<td><code>Ready</code> di luar tanda kutip, jadi dianggap nama, dan nama
+itu tidak ada</td>
+</tr>
+</tbody>
+</table></div>
+<p>Semua pesan menunjuk baris 10. Kalau beberapa pesan menyebut baris
+yang sama, biasanya penyebabnya satu. Lihat seluruh baris itu, temukan
+kesalahannya, lalu compile lagi. Sering kali semua pesan itu hilang
+bersamaan.</p>
+<p>Pesan-pesannya juga tidak selalu urut sesuai kolom. g++ membaca teks
+baris itu sebelum memeriksa arti nama-namanya, jadi masalah dengan
+karakter (backslash, tanda kutip) muncul lebih dulu, dan nama yang tidak
+dikenal muncul terakhir.</p>
 <h2 id="cara-kerja-yang-berhasil">Cara kerja yang berhasil</h2>
 <ol type="1">
 <li><strong>Gulir ke atas sampai error pertama.</strong> Satu kesalahan
@@ -210,6 +437,10 @@ itu.</li>
 </ol>
 <p>Kalau kamu tidak bisa melihat kesalahannya, cari pesan itu di
 internet tanpa nama file dan nama variabelmu sendiri.</p>
+<p>Misalnya, untuk pesan tentang <code>cuot</code> di awal bab ini, cari
+<code>is not a member of std</code>. Nama file, nomor baris, dan nama
+<code>cuot</code> hanya milikmu, dan tidak ada pesan orang lain yang
+memuatnya. Sisa pesannya sama untuk semua orang.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -238,8 +469,31 @@ internet tanpa nama file dan nama variabelmu sendiri.</p>
 <td><code>expected '}' at end of input</code></td>
 <td>kurung kurawal penutup kurang</td>
 </tr>
+<tr>
+<td><code>stray '\' in program</code></td>
+<td>backslash di luar string, sering karena tanda kutip pembuka
+kurang</td>
+</tr>
+<tr>
+<td><code>expected primary-expression before</code></td>
+<td>ada yang kurang sebelum simbol yang disebutkan, sering nilai sebelum
+<code>&lt;&lt;</code></td>
+</tr>
+<tr>
+<td><code>undefined reference to</code></td>
+<td>tanpa nomor baris: programnya kurang satu bagian; lihat Tantangan di
+PR</td>
+</tr>
 </tbody>
 </table></div>
+<p>Sebagian besar kesalahan awal adalah salah satu dari ini. Setelah
+beberapa minggu kamu mengenali pesannya sebelum selesai membacanya.</p>
+<div class="try-this">
+<p>Ambil <a class="src-link" href="../exercises/03/01-hello.cpp" target="_blank" rel="noopener"><code>exercises/03/01-hello.cpp</code></a>, buat salah satu
+kesalahan di tabel dengan sengaja, compile, lalu periksa apakah kamu
+mendapat pesan yang diperkirakan tabel itu. Lalu batalkan
+perubahannya.</p>
+</div>
 <h2 id="saat-bisa-di-compile-tetapi-tetap-salah">Saat bisa di-compile
 tetapi tetap salah</h2>
 <p>Compiler memeriksa apakah kodenya mengikuti aturan C++. Compiler
@@ -248,6 +502,64 @@ tetapi memberi jawaban salah punya <strong>kesalahan logika</strong>,
 atau <strong>bug</strong>. Untuk yang seperti itu, pakai penelusuran
 dari Bab 1, atau cetak nilai-nilainya di sepanjang jalan untuk melihat
 di mana mulai salah.</p>
+<p><a class="src-link" href="../exercises/04/07-logic-error.cpp" target="_blank" rel="noopener"><code>exercises/04/07-logic-error.cpp</code></a> ter-compile tanpa
+warning:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">// A minute has 60 seconds.</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Seconds in 3 minutes: &quot;</span> <span class="op">&lt;&lt;</span> <span class="dv">3</span> <span class="op">+</span> <span class="dv">60</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>Seconds in 3 minutes: 63</code></pre>
+<p>Tiga menit itu 180 detik, bukan 63. Komentarnya bahkan menyebutkan
+berapa detik dalam satu menit, tetapi kodenya menjumlahkan, bukan
+mengalikan. C++ menulis perkalian sebagai <code>*</code>, jadi baris itu
+seharusnya memakai <code>3 * 60</code>. <code>+</code> dan
+<code>*</code> sama-sama C++ yang benar, jadi compiler tidak punya apa
+pun untuk dilaporkan.</p>
+<p>Kamu hanya bisa menemukan kesalahan logika kalau kamu tahu jawaban
+yang benar. Karena itulah kamu sebaiknya menghitung contoh kecil dengan
+tangan sebelum menjalankan program, lalu membandingkannya. "Programnya
+mencetak sebuah angka" bukan test. "Programnya mencetak 180, dan aku
+mengharapkan 180" adalah test.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Error compiler</th>
+<th>Warning</th>
+<th>Kesalahan logika</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ditemukan oleh</td>
+<td>compiler</td>
+<td>compiler, dengan <code>-Wall -Wextra -pedantic</code></td>
+<td>kamu, dengan memeriksa output</td>
+</tr>
+<tr>
+<td>Program dibuat?</td>
+<td>tidak</td>
+<td>ya</td>
+<td>ya</td>
+</tr>
+<tr>
+<td>Pesan</td>
+<td>file, baris, penjelasan</td>
+<td>file, baris, penjelasan</td>
+<td>tidak ada</td>
+</tr>
+<tr>
+<td>Cara memperbaiki</td>
+<td>baca pesan pertama</td>
+<td>baca pesannya, ubah kodenya</td>
+<td>telusuri programnya, cetak nilai-nilainya</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="pr">PR</h2>
 <div class="homework">
 <h3 id="soal-1--perbaiki-satu">Soal 1 — Perbaiki satu</h3>

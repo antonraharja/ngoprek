@@ -115,8 +115,12 @@ try {
     <article>
       <h1 id="16-algoritma-dan-lambda--solusi-pr">16. Algoritma dan lambda —
 Solusi PR</h1>
-<p>File solusinya ada di
-<a class="src-link" href="../exercises/16/homework/solutions/" target="_blank" rel="noopener"><code>exercises/16/homework/solutions/</code></a>.</p>
+<p>File solusinya ada di <a class="src-link" href="../exercises/16/homework/solutions/" target="_blank" rel="noopener"><code>exercises/16/homework/solutions/</code></a>.
+File yang namanya mengandung <code>wrong</code>,
+<code>digit-codes</code>, atau <code>min-element</code> adalah
+kesalahan-kesalahan yang dibahas di halaman ini.
+<code>04-top-words-stable.cpp</code> adalah jawaban benar kedua untuk
+tantangannya.</p>
 <h2 id="soal-1--urutan-menurun">Soal 1 — Urutan menurun</h2>
 <p><strong>Cara memikirkannya.</strong> Urutkan dengan perbandingan yang
 dibalik. Library sudah punya yang siap pakai, yaitu
@@ -126,68 +130,196 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> score <span class="op">:</span> scores <span class="op">|</span> <span class="bu">std::</span>views::take<span class="op">(</span><span class="dv">3</span><span class="op">))</span> <span class="op">{</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> score <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>95 88 72</code></pre>
 <p>Lambda <code>[](int a, int b) { return a &gt; b; }</code> melakukan
 hal yang sama. <code>take(3)</code> juga aman kalau skornya kurang dari
 tiga.</p>
+<p>Tugasnya punya dua langkah: taruh yang terbaik di depan, lalu
+berhenti setelah tiga. Setiap langkah cukup satu baris.
+<code>sort</code> dengan <code>std::greater()</code> menjawab "apakah
+<code>a</code> harus datang sebelum <code>b</code>?" dengan "ya, kalau
+<code>a</code> lebih besar", jadi skor terbesar berakhir di posisi 0.
+<code>take(3)</code> lalu hanya menampilkan tiga yang pertama, tanpa
+mengubah atau menyalin vector-nya.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Mengurutkan dengan cara biasa lalu mengambil tiga:</li>
+</ul>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::sort<span class="op">(</span>scores<span class="op">);</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> score <span class="op">:</span> scores <span class="op">|</span> <span class="bu">std::</span>views::take<span class="op">(</span><span class="dv">3</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> score <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>58 61 72</code></pre>
+<p>Ini tiga skor terendah. Pengurutan biasa menaruh yang terkecil di
+depan. Urutkan dengan <code>std::greater()</code>, atau pertahankan
+pengurutan biasa dan ambil tiga yang terakhir dengan
+<code>std::views::reverse | std::views::take(3)</code>.</p>
+<ul>
+<li><code>std::ranges::reverse</code> setelah pengurutan biasa. Itu
+bekerja, tetapi menelusuri vector-nya sekali lagi untuk mengerjakan apa
+yang sejak awal bisa dikerjakan perbandingannya.</li>
+<li>Mencetak <code>scores[0]</code>, <code>scores[1]</code>, dan
+<code>scores[2]</code>. Itu membaca di luar vector kalau skornya kurang
+dari tiga. <code>take</code> berhenti di akhir.</li>
+</ul>
 <h2 id="soal-2--pemeriksaan">Soal 2 — Pemeriksaan</h2>
 <p><strong>Cara memikirkannya.</strong> Tiga kondisi yang digabung
 dengan <code>&amp;&amp;</code>. Dua yang menyangkut karakter adalah
 pertanyaan tentang <em>ada</em> dan <em>tidak ada</em>. Lambda yang
 diberi nama membuat baris terakhirnya mudah dibaca.</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> is_strong<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> password<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> is_digit <span class="op">=</span> <span class="op">[](</span><span class="dt">char</span> c<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> c <span class="op">&gt;=</span> <span class="ch">&#39;0&#39;</span> <span class="op">&amp;&amp;</span> c <span class="op">&lt;=</span> <span class="ch">&#39;9&#39;</span><span class="op">;</span> <span class="op">};</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> is_space <span class="op">=</span> <span class="op">[](</span><span class="dt">char</span> c<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> c <span class="op">==</span> <span class="ch">&#39; &#39;</span><span class="op">;</span> <span class="op">};</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> password<span class="op">.</span>size<span class="op">()</span> <span class="op">&gt;=</span> <span class="dv">8</span> <span class="op">&amp;&amp;</span> <span class="bu">std::</span>ranges::any_of<span class="op">(</span>password<span class="op">,</span> is_digit<span class="op">)</span> <span class="op">&amp;&amp;</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>           <span class="bu">std::</span>ranges::none_of<span class="op">(</span>password<span class="op">,</span> is_space<span class="op">);</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> is_strong<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> password<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> is_digit <span class="op">=</span> <span class="op">[](</span><span class="dt">char</span> c<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> c <span class="op">&gt;=</span> <span class="ch">&#39;0&#39;</span> <span class="op">&amp;&amp;</span> c <span class="op">&lt;=</span> <span class="ch">&#39;9&#39;</span><span class="op">;</span> <span class="op">};</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> is_space <span class="op">=</span> <span class="op">[](</span><span class="dt">char</span> c<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> c <span class="op">==</span> <span class="ch">&#39; &#39;</span><span class="op">;</span> <span class="op">};</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> password<span class="op">.</span>size<span class="op">()</span> <span class="op">&gt;=</span> <span class="dv">8</span> <span class="op">&amp;&amp;</span> <span class="bu">std::</span>ranges::any_of<span class="op">(</span>password<span class="op">,</span> is_digit<span class="op">)</span> <span class="op">&amp;&amp;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>           <span class="bu">std::</span>ranges::none_of<span class="op">(</span>password<span class="op">,</span> is_space<span class="op">);</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>true
 false
 false
 false</code></pre>
+<p>Setiap tes menjawab satu persyaratan, sesuai urutan di soalnya.
+<code>&amp;&amp;</code> berhenti di <code>false</code> yang pertama:
+untuk <code>d7</code>, tes panjangnya gagal, dan kedua tes karakter
+bahkan tidak dijalankan.</p>
+<p><code>c &gt;= '0' &amp;&amp; c &lt;= '9'</code> bekerja karena
+karakter-karakter angka punya kode yang berurutan: <code>'0'</code>
+adalah 48, <code>'1'</code> adalah 49, sampai <code>'9'</code> di 57.
+Standard library juga punya <code>std::isdigit</code> di
+<code>&lt;cctype&gt;</code>, yang melakukan tes yang sama.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Membandingkan dengan angka 0 dan 9, bukan dengan karakternya:</li>
+</ul>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> has_digit<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> password<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">std::</span>ranges::any_of<span class="op">(</span>password<span class="op">,</span> <span class="op">[](</span><span class="dt">char</span> c<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> c <span class="op">&gt;=</span> <span class="dv">0</span> <span class="op">&amp;&amp;</span> c <span class="op">&lt;=</span> <span class="dv">9</span><span class="op">;</span> <span class="op">});</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha<span class="op">;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> has_digit<span class="op">(</span><span class="st">&quot;dragon77&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;&#39;7&#39; has the code &quot;</span> <span class="op">&lt;&lt;</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span><span class="ch">&#39;7&#39;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>false
+&#39;7&#39; has the code 55</code></pre>
+<p><code>'7'</code> adalah karakter dengan kode 55.
+<code>c &lt;= 9</code> menanyakan apakah kodenya paling besar 9, yang
+hanya benar untuk beberapa karakter kontrol yang tidak terlihat.
+Compiler tidak bisa tahu bahwa yang kamu maksud <code>'9'</code>, jadi
+tidak ada warning. Tulis karakter di antara tanda kutip tunggal.</p>
+<ul>
+<li><code>std::ranges::all_of(password, is_space) == false</code> untuk
+"tanpa spasi". Itu benar kalau paling sedikit satu karakter bukan spasi,
+dan itu pertanyaan yang lain. <code>none_of</code> mengatakan persis apa
+yang dimaksud.</li>
+</ul>
 <h2 id="soal-3--ganti-loop-nya">Soal 3 — Ganti loop-nya</h2>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> adults <span class="op">=</span> <span class="bu">std::</span>ranges::count_if<span class="op">(</span>ages<span class="op">,</span> <span class="op">[](</span><span class="dt">int</span> age<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> age <span class="op">&gt;=</span> <span class="dv">18</span><span class="op">;</span> <span class="op">});</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> youngest <span class="op">=</span> <span class="bu">std::</span>ranges::min<span class="op">(</span>ages<span class="op">);</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> sum <span class="op">=</span> <span class="bu">std::</span>accumulate<span class="op">(</span>ages<span class="op">.</span>begin<span class="op">(),</span> ages<span class="op">.</span>end<span class="op">(),</span> <span class="dv">0</span><span class="op">);</span></span></code></pre></div>
+<p><strong>Cara memikirkannya.</strong> Beri nama pada apa yang
+dikerjakan setiap loop. Yang pertama menghitung elemen yang cocok dengan
+sebuah kondisi: <code>count_if</code>. Yang kedua mencari yang terkecil:
+<code>min</code>. Yang ketiga menjumlahkannya: <code>accumulate</code>.
+Setiap nama itu adalah sebuah algoritma.</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> adults <span class="op">=</span> <span class="bu">std::</span>ranges::count_if<span class="op">(</span>ages<span class="op">,</span> <span class="op">[](</span><span class="dt">int</span> age<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> age <span class="op">&gt;=</span> <span class="dv">18</span><span class="op">;</span> <span class="op">});</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> youngest <span class="op">=</span> <span class="bu">std::</span>ranges::min<span class="op">(</span>ages<span class="op">);</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> sum <span class="op">=</span> <span class="bu">std::</span>accumulate<span class="op">(</span>ages<span class="op">.</span>begin<span class="op">(),</span> ages<span class="op">.</span>end<span class="op">(),</span> <span class="dv">0</span><span class="op">);</span></span></code></pre></div>
+<pre><code>2 9 75</code></pre>
 <p><code>adults</code> memakai <code>auto</code> karena
 <code>count_if</code> mengembalikan tipe angka yang lebih besar daripada
 <code>int</code>.</p>
+<p>Aslinya butuh enam belas baris untuk ketiga hasil itu. Solusinya
+butuh tiga, dan masing-masing mengatakan di kata pertamanya apa yang
+dihitungnya.</p>
+<p><code>accumulate</code> dengan <code>0</code> benar di sini, karena
+umurnya bertipe <code>int</code>. Untuk vector berisi
+<code>double</code>, dibutuhkan <code>0.0</code>, seperti yang
+ditunjukkan <a class="src-link" href="../exercises/16/05-accumulate-type.cpp" target="_blank" rel="noopener"><code>exercises/16/05-accumulate-type.cpp</code></a> di bab
+ini.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li>Memanggil <code>std::ranges::min</code> pada vector kosong. Itu
 undefined behaviour. Loop aslinya punya masalah yang sama, dengan
 <code>ages[0]</code>.</li>
+<li>Memakai <code>min_element</code> dan menyimpan hasilnya di
+<code>int</code>:</li>
 </ul>
+<pre><code>exercises/16/homework/solutions/03-replace-min-element.cpp: In function ‘int main()’:
+exercises/16/homework/solutions/03-replace-min-element.cpp:14:44: error: cannot convert ‘std::ranges::borrowed_iterator_t&lt;std::vector&lt;int&gt;&amp;&gt;’ to ‘int’ in initialization
+   14 |     int youngest = std::ranges::min_element(ages);
+      |                    ~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~
+      |                                            |
+      |                                            std::ranges::borrowed_iterator_t&lt;std::vector&lt;int&gt;&amp;&gt;</code></pre>
+<p><code>min_element</code> mengembalikan iterator, bukan nilai. Nama
+tipe yang panjang di pesannya, <code>borrowed_iterator_t</code>, adalah
+jenis iterator yang dikembalikan algoritma <code>ranges</code>. Pakai
+<code>std::ranges::min</code>, yang mengembalikan nilainya, atau tulis
+<code>*std::ranges::min_element(ages)</code> untuk membaca elemen yang
+ditunjuk iterator itu.</p>
 <h2 id="tantangan--kata-teratas">Tantangan — Kata teratas</h2>
 <p><strong>Cara memikirkannya.</strong> Tiga langkah yang sudah kamu
 kenal: hitung dengan map, salin ke vector, urutkan dengan lambda.
 Perbandingannya punya dua tingkat. Pertama menurut jumlah, yang
 tertinggi dulu. Hanya kalau jumlahnya sama, menurut kata.</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>pair<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="dt">int</span><span class="op">&gt;&gt;</span> entries<span class="op">(</span>counts<span class="op">.</span>begin<span class="op">(),</span> counts<span class="op">.</span>end<span class="op">());</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::sort<span class="op">(</span>entries<span class="op">,</span> <span class="op">[](</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> a<span class="op">,</span> <span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>a<span class="op">.</span>second <span class="op">!=</span> b<span class="op">.</span>second<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> a<span class="op">.</span>second <span class="op">&gt;</span> b<span class="op">.</span>second<span class="op">;</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">.</span>first <span class="op">&lt;</span> b<span class="op">.</span>first<span class="op">;</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="op">});</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>text<span class="op">,</span> count<span class="op">]</span> <span class="op">:</span> entries <span class="op">|</span> <span class="bu">std::</span>views::take<span class="op">(</span><span class="dv">3</span><span class="op">))</span> <span class="op">{</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> text <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> count <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>pair<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="dt">int</span><span class="op">&gt;&gt;</span> entries<span class="op">(</span>counts<span class="op">.</span>begin<span class="op">(),</span> counts<span class="op">.</span>end<span class="op">());</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::sort<span class="op">(</span>entries<span class="op">,</span> <span class="op">[](</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> a<span class="op">,</span> <span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>a<span class="op">.</span>second <span class="op">!=</span> b<span class="op">.</span>second<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> a<span class="op">.</span>second <span class="op">&gt;</span> b<span class="op">.</span>second<span class="op">;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">.</span>first <span class="op">&lt;</span> b<span class="op">.</span>first<span class="op">;</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="op">});</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>text<span class="op">,</span> count<span class="op">]</span> <span class="op">:</span> entries <span class="op">|</span> <span class="bu">std::</span>views::take<span class="op">(</span><span class="dv">3</span><span class="op">))</span> <span class="op">{</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> text <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> count <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>the cat and the dog and the bird
 the 3
 and 2
 bird 1</code></pre>
 <p><code>const auto&amp;</code> sebagai tipe parameter membiarkan
 compiler menentukan sendiri tipe pair-nya.</p>
+<p>Mengapa disalin ke vector? Map selalu terurut menurut key, dan urutan
+itu tidak bisa diubah. Vector bisa diurutkan dengan urutan apa pun yang
+kamu mau.
+<code>std::vector&lt;std::pair&lt;std::string, int&gt;&gt; entries(counts.begin(), counts.end());</code>
+membuat vector dari semua entri map itu, dengan cara yang sama seperti
+set dari vector di Bab 15.</p>
+<p>Perbandingan untuk dua entri, dengan kata-kata: kalau jumlahnya
+berbeda, jumlah yang lebih besar datang lebih dulu. Kalau sama, kata
+yang lebih dulu dalam abjad datang lebih dulu. <code>bird</code>,
+<code>cat</code>, dan <code>dog</code> semuanya berjumlah 1, jadi di
+antara ketiganya <code>bird</code> menang, dan itulah baris ketiga.</p>
+<p>Ada cara yang lebih pendek. Entri-entrinya keluar dari map sudah
+terurut menurut kata. <code>std::ranges::stable_sort</code> menjaga
+elemen-elemen yang sama dalam urutan semula, jadi mengurutkan hanya
+menurut jumlah membiarkan kata-kata dengan jumlah yang sama tetap dalam
+urutan abjad:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::stable_sort<span class="op">(</span>entries<span class="op">,</span> <span class="op">[](</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> a<span class="op">,</span> <span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">.</span>second <span class="op">&gt;</span> b<span class="op">.</span>second<span class="op">;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="op">});</span></span></code></pre></div>
+<pre><code>the cat and the dog and the bird
+the 3
+and 2
+bird 1</code></pre>
+<p>Keduanya benar. Yang pertama menyatakan aturan untuk jumlah yang sama
+di dalam kodenya. Yang kedua mengandalkan asal entri-entrinya, yang
+harus diketahui pembacanya. Karena itu, yang pertama lebih mudah
+diperiksa.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li><code>a.second &gt;= b.second</code>. Dua entri yang sama akan
 saling mendahului, yang melanggar aturan <code>sort</code> dan merupakan
 undefined behaviour.</li>
+<li>Mengurutkan hanya menurut jumlah dengan <code>sort</code>, bukan
+<code>stable_sort</code>. Akibatnya urutan <code>bird</code>,
+<code>cat</code>, dan <code>dog</code> tidak pasti. Bisa saja kebetulan
+sesuai abjad dengan satu input dan tidak dengan input lain.</li>
+<li>Memakai <code>take(3)</code> dan mengharapkan tiga baris. Kalau
+input-nya hanya berisi dua kata yang berbeda, hanya ada dua baris. Itu
+benar, dan <code>take</code> menanganinya.</li>
 </ul>
 
     </article>

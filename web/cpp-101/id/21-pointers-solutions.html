@@ -118,6 +118,12 @@ try {
 <p>File solusinya ada di
 <a class="src-link" href="../exercises/21/homework/solutions/" target="_blank" rel="noopener"><code>exercises/21/homework/solutions/</code></a>.</p>
 <h2 id="soal-1--telusuri">Soal 1 — Telusuri</h2>
+<p><strong>Cara memikirkannya.</strong> Pisahkan dua jenis kotak:
+variabel <code>int</code>, yang menyimpan angka, dan pointer, yang
+menyimpan panah. Untuk setiap baris, tanyakan apakah baris itu mengubah
+angka atau mengubah panah. Baris yang diawali <code>*</code> mengubah
+angka di ujung sebuah panah. Baris dengan nama pointer di sebelah kiri
+dan tanpa <code>*</code> memindahkan panah.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> a <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> b <span class="op">=</span> <span class="dv">2</span><span class="op">;</span></span>
@@ -128,18 +134,83 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>q <span class="op">=</span> p<span class="op">;</span>         <span class="co">// q now points at a as well</span></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="op">*</span>q <span class="op">=</span> <span class="op">*</span>q <span class="op">+</span> <span class="dv">1</span><span class="op">;</span>   <span class="co">// a = 13</span></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>b <span class="op">=</span> <span class="dv">5</span><span class="op">;</span>         <span class="co">// nobody points at b any more</span></span></code></pre></div>
+<p>Keadaan setelah setiap baris:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Baris</th>
+<th><code>a</code></th>
+<th><code>b</code></th>
+<th><code>p</code> menunjuk ke</th>
+<th><code>q</code> menunjuk ke</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>awal</td>
+<td>1</td>
+<td>2</td>
+<td><code>a</code></td>
+<td><code>b</code></td>
+</tr>
+<tr>
+<td><code>*p = *q + 10;</code></td>
+<td>12</td>
+<td>2</td>
+<td><code>a</code></td>
+<td><code>b</code></td>
+</tr>
+<tr>
+<td><code>q = p;</code></td>
+<td>12</td>
+<td>2</td>
+<td><code>a</code></td>
+<td><code>a</code></td>
+</tr>
+<tr>
+<td><code>*q = *q + 1;</code></td>
+<td>13</td>
+<td>2</td>
+<td><code>a</code></td>
+<td><code>a</code></td>
+</tr>
+<tr>
+<td><code>b = 5;</code></td>
+<td>13</td>
+<td>5</td>
+<td><code>a</code></td>
+<td><code>a</code></td>
+</tr>
+</tbody>
+</table></div>
 <pre><code>13 5 13 13</code></pre>
+<p>Setelah <code>q = p</code>, kedua pointer mengarah ke <code>a</code>.
+<code>*p</code> dan <code>*q</code> lalu menjadi dua nama untuk
+<code>int</code> yang sama, jadi keduanya mencetak angka yang sama.
+<code>b</code> diubah paling akhir, dan tidak ada lagi pointer yang
+mengarah ke sana, jadi hanya angka kedua yang memperlihatkannya.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li>Tertukar antara <code>q = p</code> dan <code>*q = *p</code>. Yang
 pertama mengubah ke mana <code>q</code> menunjuk. Yang kedua mengubah
-nilai variabel yang ditunjuknya.</li>
+nilai variabel yang ditunjuknya. Kalau baris 2 berbunyi
+<code>*q = *p</code>, maka <code>b</code> akan menjadi 12, dan
+<code>q</code> masih menunjuk ke <code>b</code>.</li>
+<li>Mengira bahwa <code>b = 5</code> mengubah <code>*q</code>. Itu benar
+sebelum <code>q = p</code>, tetapi tidak lagi sesudahnya.</li>
 </ul>
 <h2 id="soal-2--kata-terpanjang">Soal 2 — Kata terpanjang</h2>
 <p><strong>Cara memikirkannya.</strong> Ini pola "terbesar". Sebelum
 kata pertama, belum ada kata terbaik, dan <code>nullptr</code>
 menyatakan persis hal itu. <code>nullptr</code> juga jawaban yang benar
 untuk daftar kosong.</p>
+<p>Setiap putaran mengajukan satu pertanyaan: apakah belum ada kata
+terbaik, atau apakah kata ini lebih panjang daripada kata terbaik sejauh
+ini? Dalam kedua kasus, kata ini menjadi yang terbaik. Urutan kedua
+pemeriksaan itu penting. <code>best-&gt;size()</code> hanya boleh
+berjalan saat <code>best</code> bukan <code>nullptr</code>, dan
+<code>||</code> berhenti setelah pemeriksaan pertama kalau hasilnya
+sudah true.</p>
 <div class="sourceCode" id="cb3"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="bu">std::</span>string<span class="op">*</span> longest<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;&amp;</span> words<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>string<span class="op">*</span> best <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
@@ -150,53 +221,182 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#c
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> best<span class="op">;</span></span>
 <span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>pineapple
+no words</code></pre>
+<p>Fungsi ini mengembalikan <code>const std::string*</code>, pointer
+yang bisa dipakai pemanggil untuk membaca kata itu, tetapi tidak untuk
+mengubahnya. Ia harus <code>const</code>: vector-nya masuk sebagai
+<code>const std::vector&lt;std::string&gt;&amp;</code>, jadi
+elemen-elemennya juga <code>const</code>, dan compiler tidak mengizinkan
+kamu membuat pointer yang bisa mengubah elemen itu.</p>
+<p>Pointer itu menunjuk ke dalam vector milik pemanggil. Pointer-nya
+valid selama vector itu ada dan tidak berubah. Di <code>main</code>,
+pemanggilan <code>longest({})</code> mengirim vector kosong sementara.
+Di sini itu tidak masalah, karena fungsinya mengembalikan
+<code>nullptr</code>, yang tidak menunjuk ke apa pun. Pointer ke dalam
+vector sementara akan menjadi dangling di akhir statement.</p>
+<h3 id="percobaan-yang-salah">Percobaan yang salah</h3>
+<p>Versi ini menghilangkan <code>&amp;</code> di loop:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="bu">std::</span>string<span class="op">*</span> longest<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;&amp;</span> words<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>string<span class="op">*</span> best <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="bu">std::</span>string word <span class="op">:</span> words<span class="op">)</span> <span class="op">{</span>  <span class="co">// a copy of each word</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>best <span class="op">==</span> <span class="kw">nullptr</span> <span class="op">||</span> word<span class="op">.</span>size<span class="op">()</span> <span class="op">&gt;</span> best<span class="op">-&gt;</span>size<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>            best <span class="op">=</span> <span class="op">&amp;</span>word<span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> best<span class="op">;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>rice</code></pre>
+<p>Kode ini ter-compile tanpa warning, dan dengan g++ 15 ia mencetak
+kata yang salah. Dengan g++ 13 ia mencetak hal lain lagi.
+<code>word</code> adalah copy yang hidup selama satu putaran loop.
+Ketiga copy dibuat di tempat yang sama, jadi <code>best</code> menyimpan
+alamat yang sama di setiap putaran. Mulai putaran kedua,
+<code>best-&gt;size()</code> adalah ukuran copy yang sedang berjalan,
+dan sebuah kata tidak pernah lebih panjang daripada dirinya sendiri. Di
+akhir, <code>best</code> menunjuk ke tempat copy terakhir,
+<code>rice</code>, dulu berada. Copy itu sudah dihancurkan, jadi ini
+undefined behaviour. Byte apa yang tersisa di tempat itu bergantung pada
+compiler dan library-nya, itulah sebabnya g++ 13 dan 15 mencetak hal
+yang berbeda. Keduanya juga bisa saja crash.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li><code>for (std::string word : words)</code>, tanpa
-<code>&amp;</code>. Akibatnya <code>word</code> adalah salinan yang
-hilang setelah setiap putaran, dan <code>&amp;word</code> menjadi
-dangling.</li>
+<code>&amp;</code>, seperti di atas.</li>
+<li><code>word.size() &gt; best-&gt;size()</code> tanpa memeriksa
+<code>nullptr</code> lebih dulu. Putaran pertama akan men-dereference
+<code>nullptr</code>.</li>
+<li><code>&gt;=</code> sebagai ganti <code>&gt;</code>. Akibatnya, dari
+dua kata yang sama panjang, yang terakhir yang menang. Itu tidak salah,
+tetapi jawabannya berbeda dari yang diharapkan file awalnya.</li>
 </ul>
 <h2 id="soal-3--dangling">Soal 3 — Dangling</h2>
 <p><strong>Cara memikirkannya.</strong> Vector menyimpan elemennya
 berdampingan. Saat penuh, vector meminta bagian memori yang lebih besar,
 memindahkan semuanya ke sana, dan melepaskan yang lama.
 <code>first</code> masih menyimpan alamat lama.</p>
+<p>File awalnya mencetak:</p>
+<pre><code>103 moved</code></pre>
+<p>Tiga elemen di awal, ditambah 100 lagi, jadi 103. File
+<a class="src-link" href="../exercises/21/11-grow.cpp" target="_blank" rel="noopener"><code>exercises/21/11-grow.cpp</code></a> di bab ini sudah menunjukkan bahwa
+elemen-elemennya berpindah beberapa kali di sepanjang jalan.
+<code>first</code> diambil sebelum perpindahan pertama, jadi ia menunjuk
+ke memori yang sudah dikembalikan oleh vector. Program ini hanya
+membandingkan alamatnya, tidak membaca lewat <code>first</code>. Membaca
+<code>*first</code> di sana adalah undefined behaviour.</p>
 <p>Ambil alamatnya setelah vector berhenti bertambah:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> numbers <span class="op">=</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">};</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">100</span><span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    numbers<span class="op">.</span>push_back<span class="op">(</span>i<span class="op">);</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">*</span> first <span class="op">=</span> <span class="op">&amp;</span>numbers<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> numbers<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>first <span class="op">==</span> <span class="op">&amp;</span>numbers<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">?</span> <span class="st">&quot; same&quot;</span> <span class="op">:</span> <span class="st">&quot; moved&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
-<p>Jawaban lain yang juga baik: simpan posisinya, yaitu 0, sebagai ganti
-alamat, atau panggil <code>numbers.reserve(200)</code> lebih dulu, yang
-langsung meminta tempat yang cukup.</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> numbers <span class="op">=</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">};</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">100</span><span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    numbers<span class="op">.</span>push_back<span class="op">(</span>i<span class="op">);</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">*</span> first <span class="op">=</span> <span class="op">&amp;</span>numbers<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> numbers<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>first <span class="op">==</span> <span class="op">&amp;</span>numbers<span class="op">[</span><span class="dv">0</span><span class="op">]</span> <span class="op">?</span> <span class="st">&quot; same&quot;</span> <span class="op">:</span> <span class="st">&quot; moved&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>103 same</code></pre>
+<p>Jawaban lain yang juga baik:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Perbaikan</th>
+<th>Cara kerjanya</th>
+<th>Titik lemah</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ambil alamatnya setelah loop</td>
+<td>tidak ada pertambahan lagi setelah itu</td>
+<td>tidak ada di sini</td>
+</tr>
+<tr>
+<td>simpan posisinya, 0</td>
+<td><code>numbers[0]</code> selalu elemen pertama</td>
+<td>tidak ada</td>
+</tr>
+<tr>
+<td><code>numbers.reserve(200)</code> lebih dulu</td>
+<td>vector langsung mendapat tempat untuk 200 dan tidak berpindah</td>
+<td>gagal kalau nanti ada yang menambah lebih dari 200</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Memanggil <code>numbers.reserve(103)</code> setelah mengambil
+alamatnya. Meminta tempat lebih banyak itu sendiri sudah berupa
+perpindahan.</li>
+<li>Memakai <code>numbers.capacity()</code> untuk menebak kapan
+perpindahan terjadi. Langkah-langkahnya dipilih oleh library dan berbeda
+antar-compiler.</li>
+</ul>
 <h2 id="tantangan--timer">Tantangan — Timer</h2>
 <p><strong>Cara memikirkannya.</strong> Constructor berjalan di baris
 definisi dan destructor di kurung kurawal penutup. Persis rentang itulah
 yang ingin diukur.</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Timer <span class="op">{</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Timer<span class="op">(</span><span class="bu">std::</span>string label<span class="op">)</span> <span class="op">:</span> <span class="va">label_</span><span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>label<span class="op">))</span> <span class="op">{}</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Timer<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>chrono::duration<span class="op">&lt;</span><span class="dt">double</span><span class="op">,</span> <span class="bu">std::</span>milli<span class="op">&gt;</span> passed <span class="op">=</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>            <span class="bu">std::</span>chrono::steady_clock::now<span class="op">()</span> <span class="op">-</span> <span class="va">start_</span><span class="op">;</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="va">label_</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;: &quot;</span> <span class="op">&lt;&lt;</span> passed<span class="op">.</span>count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; ms</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">label_</span><span class="op">;</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>chrono::steady_clock::time_point <span class="va">start_</span> <span class="op">=</span> <span class="bu">std::</span>chrono::steady_clock::now<span class="op">();</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>Class ini butuh dua member: label yang akan dicetak, dan saat object
+dibuat. <code>std::chrono::steady_clock::now()</code> mengembalikan saat
+itu. Destructor menanyakan waktu sekali lagi lalu mengurangkannya.
+Selisihnya adalah sebuah durasi. Menyimpannya di
+<code>std::chrono::duration&lt;double, std::milli&gt;</code> mengubahnya
+menjadi milidetik dengan desimal, dan <code>count()</code> mengembalikan
+angkanya.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Timer <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Timer<span class="op">(</span><span class="bu">std::</span>string label<span class="op">)</span> <span class="op">:</span> <span class="va">label_</span><span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>label<span class="op">))</span> <span class="op">{}</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Timer<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>chrono::duration<span class="op">&lt;</span><span class="dt">double</span><span class="op">,</span> <span class="bu">std::</span>milli<span class="op">&gt;</span> passed <span class="op">=</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>            <span class="bu">std::</span>chrono::steady_clock::now<span class="op">()</span> <span class="op">-</span> <span class="va">start_</span><span class="op">;</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="va">label_</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;: &quot;</span> <span class="op">&lt;&lt;</span> passed<span class="op">.</span>count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; ms</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">label_</span><span class="op">;</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>chrono::steady_clock::time_point <span class="va">start_</span> <span class="op">=</span> <span class="bu">std::</span>chrono::steady_clock::now<span class="op">();</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<pre><code>299999995
+sum: 196.978 ms</code></pre>
 <p><code>start_</code> diisi oleh nilai default-nya saat object dibuat.
 Taruh sebuah <code>Timer</code> di blok mana pun untuk mengukur blok
 itu. Angka yang kamu dapat bergantung pada komputermu.</p>
+<p>Jumlahnya muncul lebih dulu di output, karena destructor
+<code>timer</code> berjalan di kurung kurawal penutup <code>main</code>,
+setelah baris <code>std::cout</code> terakhir di dalamnya. Untuk
+mengukur, pakai <code>steady_clock</code>, bukan
+<code>system_clock</code>: <code>system_clock</code> mengikuti jam
+dinding, yang bisa dimajukan atau dimundurkan oleh sistem selagi
+programmu berjalan.</p>
+<h3 id="percobaan-yang-salah-1">Percobaan yang salah</h3>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    Timer<span class="op">(</span><span class="st">&quot;sum&quot;</span><span class="op">);</span>  <span class="co">// no name: the timer ends at the semicolon</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> <span class="dv">100&#39;000&#39;000</span><span class="op">;</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>        sum <span class="op">+=</span> i <span class="op">%</span> <span class="dv">7</span><span class="op">;</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> sum <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>sum: 7.1e-05 ms
+299999995</code></pre>
+<p><code>Timer("sum");</code> tidak punya nama variabel. Ia membuat
+object sementara, yang dihancurkan di akhir statement, sebelum loop
+dimulai. Waktu yang dicetak adalah waktu di antara dua baris yang tidak
+melakukan apa-apa. PR Bab 23 punya jebakan yang sama.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Timer tanpa nama, seperti di atas.</li>
+<li>Menyimpan <code>start_</code> sebagai <code>int</code> atau
+<code>double</code>. <code>now()</code> mengembalikan sebuah
+<code>time_point</code>, dan hanya selisih dua <code>time_point</code>
+yang berupa durasi.</li>
+<li>Meng-compile dengan <code>-O2</code> dan mendapat waktu mendekati 0.
+Compiler bisa saja menghitung seluruh loop lebih awal. Ukur dengan opsi
+yang memang akan kamu pakai, dan cetak hasilnya, supaya pekerjaannya
+tidak bisa dibuang.</li>
+</ul>
 
     </article>
     <nav class="pager">

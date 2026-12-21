@@ -155,12 +155,44 @@ it.</li>
 with the command loop, and <code>finished.cpp</code>.</p>
 <pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o grade-book projects/03-grade-book/starter.cpp
 $ ./grade-book</code></pre>
+<p>The starter compiles and runs. It reads commands, but
+<code>add</code> only says what it would do, and <code>list</code> and
+<code>top</code> are not there yet:</p>
+<pre><code>Commands: add NAME SCORE, list, top, quit
+&gt; add Keiko 88
+TODO: add 88 for Keiko (0 students)
+&gt; list
+Unknown command: list
+&gt; quit</code></pre>
+<p>Try <code>finished.cpp</code> only after your own version works, or
+when you are stuck on one step. Compare the two afterwards: there is
+more than one good solution.</p>
 <h2 id="design">Design</h2>
 <p>The central decision is how to store the data. A student has a name
 and a list of scores, and you look students up by name:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">using</span> GradeBook <span class="op">=</span> <span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;&gt;;</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">using</span> GradeBook <span class="op">=</span> <span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;&gt;;</span></span></code></pre></div>
 <p><code>using</code> gives a long type a short name.</p>
+<p>Why these containers, and not others?</p>
+<ul>
+<li><strong>A map from the name.</strong> Every command except
+<code>quit</code> starts from a name, or from all names in order. A map
+finds a name quickly and keeps the names sorted, so <code>list</code>
+prints them alphabetically without extra work.</li>
+<li><strong>A vector of scores as the value.</strong> A student can have
+any number of scores, and the order they were added in may matter later,
+for an extension such as "show the last three scores". A vector keeps
+all of them, in order, duplicates included. A set would lose a second
+88.</li>
+<li><strong><code>double</code> for the scores.</strong> The example has
+79.5, and averages have decimals anyway.</li>
+</ul>
+<p>What the program does <em>not</em> store is just as important. The
+average and the best score are not kept anywhere. They are calculated
+from the scores each time they are needed. If they were stored, every
+<code>add</code> would have to update them, and forgetting that once
+would make them wrong. A value that can be calculated from others should
+usually be calculated.</p>
 <p>Then write one function for each command:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -188,6 +220,144 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#c
 </tr>
 </tbody>
 </table></div>
+<p>The parameter types are the rule from Chapter 13. The
+<code>const</code> on the two reading functions is a promise that the
+compiler checks. If <code>list_students</code> used
+<code>book[name]</code> by mistake, which can add an entry, it would not
+compile, as <a class="src-link" href="../exercises/15/06-const-map.cpp" target="_blank" rel="noopener"><code>exercises/15/06-const-map.cpp</code></a> showed.</p>
+<p><code>average</code> gets its own function, because both
+<code>list</code> and <code>top</code> need it. It takes a
+<code>const std::vector&lt;double&gt;&amp;</code> and returns a
+<code>double</code>. It does not print. That makes it usable in both
+places, and easy to test on its own.</p>
+<h2 id="building-it-in-stages">Building it in stages</h2>
+<p>Do not write the whole program and then compile it. Build one step at
+a time, compile after each, and test the step before you start the next.
+When something breaks, you then know it is in the last few lines you
+wrote.</p>
+<h3 id="stage-1-store-the-scores">Stage 1: store the scores</h3>
+<p>Fill in <code>add_score</code>. One line does it, with the behaviour
+of <code>[]</code> from Chapter 15. To see that it works before
+<code>list</code> exists, print <code>book.size()</code> and
+<code>book[name].size()</code> at the end of the function for now.
+Test:</p>
+<ul>
+<li>the same student twice: the number of students stays the same, the
+number of scores grows</li>
+<li>two different students: the number of students grows</li>
+</ul>
+<p>Remove the test output when you go on.</p>
+<h3 id="stage-2-list">Stage 2: list</h3>
+<p>Write <code>average</code> first, then <code>list_students</code>.
+Use a range-based <code>for</code> over the map with a structured
+binding, as in Chapter 15, and <code>std::format</code> with widths for
+the columns, as in Chapter 8. Choose the widths so that the header and
+the rows line up: the header uses the same widths as the rows.
+<code>std::ranges::max</code> from Chapter 16 gives the best score.</p>
+<p><code>std::ranges::max</code> must not be called on an empty vector.
+Here that cannot happen: a student only gets into the map through
+<code>add_score</code>, which adds a score at the same moment. Write
+that reasoning down as a comment in your code. It is the kind of thing
+that stops being true after a later change, such as a
+<code>remove-score</code> command.</p>
+<p>Test <code>list</code> with no students as well. It should print the
+header and nothing else:</p>
+<pre><code>Commands: add NAME SCORE, list, top, quit
+&gt; list
+Name         Scores  Average   Best
+&gt; top
+&gt; quit</code></pre>
+<p><code>top</code> with no students prints nothing at all. That is
+acceptable, but a message such as "No students yet." would be
+friendlier. Decide for your own version.</p>
+<h3 id="stage-3-top">Stage 3: top</h3>
+<p><code>print_top</code> needs the students ordered by average, and a
+map is always ordered by name. So build a vector of pairs, name and
+average, sort it with a lambda, and print the first three with
+<code>std::views::take</code>, as in the Chapter 16 challenge.</p>
+<p>Give the function the number of places as a parameter,
+<code>count</code>, instead of writing 3 inside it. <code>main</code>
+then decides how many to show, and a <code>top 5</code> command later is
+a small change.</p>
+<p>Test with fewer than three students, and with two students who have
+the same average. In the example at the top, Budi and Keiko both have
+91.0. A plain <code>sort</code> may put them in either order. Decide
+what you want: <code>stable_sort</code> keeps the alphabetical order the
+entries had when they came out of the map, and a second comparison, by
+name, makes the rule visible in the code. <code>finished.cpp</code> uses
+<code>stable_sort</code>.</p>
+<h3 id="stage-4-wrong-input">Stage 4: wrong input</h3>
+<p>This stage is where most of the work is. Test each kind of wrong
+input on its own:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>What goes wrong</th>
+<th>What should happen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add Budi 120</code></td>
+<td>the number is outside 0 to 100</td>
+<td>a message, nothing stored</td>
+</tr>
+<tr>
+<td><code>add Arif ninety</code></td>
+<td>the score is not a number</td>
+<td>a message, <code>std::cin</code> cleared</td>
+</tr>
+<tr>
+<td><code>add Keiko</code>, then Enter</td>
+<td>the score is missing</td>
+<td>see below</td>
+</tr>
+<tr>
+<td><code>remove Keiko</code></td>
+<td>unknown command with a word after it</td>
+<td>one message</td>
+</tr>
+</tbody>
+</table></div>
+<p>After a failed read, <code>std::cin</code> refuses to read anything
+until it is cleared, and the bad text is still waiting. Clear it and
+skip the rest of the line, as in Chapter 10. <code>finished.cpp</code>
+puts those two lines in a small function, <code>skip_line</code>,
+because two places need them.</p>
+<p>The missing score is the surprising case.
+<code>std::cin &gt;&gt; score</code> does not stop at the end of the
+line. It waits for the next word, whatever line it is on:</p>
+<pre><code>Commands: add NAME SCORE, list, top, quit
+&gt; add Keiko
+list
+Usage: add NAME SCORE
+&gt; list
+Name         Scores  Average   Best
+&gt; quit</code></pre>
+<p>The first <code>list</code> was read as the score, failed, and was
+skipped together with the rest of its line. Only the second
+<code>list</code> ran as a command. Reading word by word cannot tell
+where a line ends. Reading a whole line with <code>std::getline</code>
+and taking it apart would fix this, and is a good extension once the
+rest works.</p>
+<p>For an unknown command, the rest of the line must be skipped as well.
+Without that, <code>remove Keiko</code> would give two messages: one for
+<code>remove</code>, and one for <code>Keiko</code>, which the loop
+would read as the next command. With <code>skip_line</code>, there is
+one:</p>
+<pre><code>Commands: add NAME SCORE, list, top, quit
+&gt; remove Keiko
+Unknown command: remove
+&gt; quit</code></pre>
+<h3 id="stage-5-tidy-up">Stage 5: tidy up</h3>
+<p>Look at <code>main</code> again. Each command should be one
+<code>else if</code> with one function call. If any branch has more than
+a line or two, move that code into the function. Then check the
+parameter types once more against the table above, and compile with all
+warnings. There should be none.</p>
+<p>Finally, run the complete session from the top of this page and
+compare your output with it line by line.</p>
 <h2 id="hints">Hints</h2>
 <ul>
 <li><code>book[name].push_back(score)</code> creates the student if
@@ -199,6 +369,14 @@ it as in the challenge of Chapter 16.</li>
 <li>After a failed read, clear <code>std::cin</code> and skip the line,
 as in Chapter 10. <code>finished.cpp</code> has a small function for it,
 <code>skip_line</code>.</li>
+<li>In the starter, <code>main</code> reads the name and the score and
+passes them to <code>add_score</code>. In <code>finished.cpp</code>,
+<code>add_score</code> reads them itself, so that the checks for wrong
+input sit next to the reading. Both are reasonable. The second keeps
+<code>main</code> to one call per command.</li>
+<li><code>std::accumulate</code> needs <code>0.0</code> as the start
+value for <code>double</code>s, or the sum loses its decimals. Chapter
+16 shows why.</li>
 </ul>
 <h2 id="ideas-to-extend-it">Ideas to extend it</h2>
 <ul>
@@ -206,6 +384,11 @@ as in Chapter 10. <code>finished.cpp</code> has a small function for it,
 <li>A command <code>show NAME</code> that lists all scores of one
 student.</li>
 <li>A bar of <code>#</code> characters next to each average.</li>
+<li>A command <code>top N</code> that reads the number of places.</li>
+<li>A command <code>stats</code> that prints the average of all scores
+of all students. Think about whether that is the same as the average of
+the averages. It is not, when students have different numbers of
+scores.</li>
 </ul>
 <p>Names are single words here, and everything is lost when the program
 ends. Saving to a file comes in Part 7.</p>

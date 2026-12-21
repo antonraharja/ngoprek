@@ -118,37 +118,93 @@ try {
 halaman, dan sudah selesai kamu baca atau belum. Dengan vector terpisah
 untuk judul dan halaman, isinya mudah tertukar. Sebuah
 <strong>struct</strong> menyatukan semuanya dalam satu tipe baru.</p>
-<h2 id="mendefinisikan-struct">Mendefinisikan struct</h2>
+<h2 id="masalah-dengan-vector-terpisah">Masalah dengan vector
+terpisah</h2>
+<p>Berikut satu rak buku yang disimpan dalam dua vector. Elemen 0 dari
+<code>titles</code> milik elemen 0 dari <code>pages</code>, elemen 1
+milik elemen 1, dan seterusnya. Program ini mengurutkan judulnya:</p>
 <div class="sourceCode" id="cb1"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Book <span class="op">{</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string title<span class="op">;</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> pages <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> finished <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> titles <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Laskar Pelangi&quot;</span><span class="op">,</span> <span class="st">&quot;Dune&quot;</span><span class="op">,</span> <span class="st">&quot;Emma&quot;</span><span class="op">};</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> pages <span class="op">=</span> <span class="op">{</span><span class="dv">529</span><span class="op">,</span> <span class="dv">688</span><span class="op">,</span> <span class="dv">474</span><span class="op">};</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Sort the titles alphabetically. The pages stay where they were.</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::sort<span class="op">(</span>titles<span class="op">);</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="bu">std::</span>size_t i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;</span> titles<span class="op">.</span>size<span class="op">();</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> titles<span class="op">[</span>i<span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;: &quot;</span> <span class="op">&lt;&lt;</span> pages<span class="op">[</span>i<span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; pages</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>Dune: 529 pages
+Emma: 688 pages
+Laskar Pelangi: 474 pages</code></pre>
+<p>Setiap barisnya salah. "Dune" punya 688 halaman, bukan 529.
+<code>sort</code> memindahkan judulnya, tetapi tidak tahu apa-apa
+tentang vector kedua, jadi jumlah halamannya tetap di tempatnya.
+Hubungan antara judul dan jumlah halamannya hanya ada di kepalamu,
+sebagai "indeks yang sama". Compiler tidak bisa memeriksanya.</p>
+<p>Vector yang harus tetap sejajar seperti ini disebut <strong>parallel
+vectors</strong>. Cara ini berjalan sampai seseorang mengurutkan,
+menghapus, atau menyisipkan di salah satunya dan lupa yang lain. Obatnya
+adalah menaruh nilai-nilai yang saling terkait ke dalam satu nilai, lalu
+menyimpan satu vector saja yang berisi nilai-nilai itu.</p>
+<h2 id="mendefinisikan-struct">Mendefinisikan struct</h2>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Book <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string title<span class="op">;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> pages <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> finished <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 <p>Ini mendefinisikan tipe bernama <code>Book</code> dengan tiga
 <strong>member</strong>. Perhatikan titik koma setelah kurung kurawal
 penutup. Nilai default berlaku kalau tidak ada nilai yang diberikan.
 Belum ada buku apa pun; ini baru rancangannya.</p>
 <p>Nama tipe di buku ini diawali huruf besar, supaya mudah dibedakan
 dari variabel.</p>
+<p>Definisi struct adalah sebuah resep, seperti denah rumah. Definisi
+itu memberi tahu compiler dua hal: member apa saja yang dimiliki
+<code>Book</code>, dan berapa banyak memori yang dibutuhkan satu
+<code>Book</code>. Di memori, sebuah <code>Book</code> adalah tiga
+member-nya yang disimpan berdampingan. Menyalin sebuah <code>Book</code>
+berarti menyalin ketiganya. Menghancurkannya berarti menghancurkan
+ketiganya.</p>
+<p>Titik koma itu mudah terlupa, karena badan fungsi diakhiri
+<code>}</code> saja. Dari
+<a class="src-link" href="../exercises/17/05-missing-semicolon.cpp" target="_blank" rel="noopener"><code>exercises/17/05-missing-semicolon.cpp</code></a>:</p>
+<pre><code>exercises/17/05-missing-semicolon.cpp:9:2: error: expected ‘;’ after struct definition
+    9 | }
+      |  ^
+      |  ;</code></pre>
+<p>Compiler bahkan menunjukkan di mana <code>;</code> harus ditaruh.
+Aturan ini ada karena definisi struct boleh diikuti nama variabel,
+dengan gaya <code>struct { int x; } point;</code>, dan compiler harus
+tahu di mana seluruh pernyataan itu berakhir. Sekarang tidak ada yang
+menulis seperti itu, tetapi aturannya tetap berlaku.</p>
+<div class="warn">
+<p>Beri setiap member nilai default, misalnya
+<code>int pages = 0;</code>. Member tanpa nilai default, di dalam
+variabel yang dibuat tanpa nilai (<code>Book book;</code>), berisi apa
+pun yang sebelumnya ada di bagian memori itu. Membacanya adalah
+undefined behaviour, dan g++ tidak selalu memberi warning. Member
+<code>std::string</code> adalah pengecualian: ia mulai kosong dengan
+sendirinya.</p>
+</div>
 <h2 id="memakainya">Memakainya</h2>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print<span class="op">(</span><span class="at">const</span> Book<span class="op">&amp;</span> book<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st"> (</span><span class="sc">{}</span><span class="st"> pages)</span><span class="sc">{}\n</span><span class="st">&quot;</span><span class="op">,</span> book<span class="op">.</span>title<span class="op">,</span> book<span class="op">.</span>pages<span class="op">,</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>                             book<span class="op">.</span>finished <span class="op">?</span> <span class="st">&quot;, finished&quot;</span> <span class="op">:</span> <span class="st">&quot;&quot;</span><span class="op">);</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    Book first<span class="op">{</span><span class="st">&quot;Laskar Pelangi&quot;</span><span class="op">,</span> <span class="dv">529</span><span class="op">,</span> <span class="kw">true</span><span class="op">};</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    Book second<span class="op">{.</span>title <span class="op">=</span> <span class="st">&quot;Dune&quot;</span><span class="op">,</span> <span class="op">.</span>pages <span class="op">=</span> <span class="dv">612</span><span class="op">};</span></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    second<span class="op">.</span>pages <span class="op">=</span> <span class="dv">688</span><span class="op">;</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    second<span class="op">.</span>finished <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>Book<span class="op">&gt;</span> shelf <span class="op">=</span> <span class="op">{</span>first<span class="op">,</span> second<span class="op">,</span> <span class="op">{</span><span class="st">&quot;Emma&quot;</span><span class="op">,</span> <span class="dv">474</span><span class="op">}};</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Book<span class="op">&amp;</span> book <span class="op">:</span> shelf<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>        print<span class="op">(</span>book<span class="op">);</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print<span class="op">(</span><span class="at">const</span> Book<span class="op">&amp;</span> book<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st"> (</span><span class="sc">{}</span><span class="st"> pages)</span><span class="sc">{}\n</span><span class="st">&quot;</span><span class="op">,</span> book<span class="op">.</span>title<span class="op">,</span> book<span class="op">.</span>pages<span class="op">,</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>                             book<span class="op">.</span>finished <span class="op">?</span> <span class="st">&quot;, finished&quot;</span> <span class="op">:</span> <span class="st">&quot;&quot;</span><span class="op">);</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    Book first<span class="op">{</span><span class="st">&quot;Laskar Pelangi&quot;</span><span class="op">,</span> <span class="dv">529</span><span class="op">,</span> <span class="kw">true</span><span class="op">};</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    Book second<span class="op">{.</span>title <span class="op">=</span> <span class="st">&quot;Dune&quot;</span><span class="op">,</span> <span class="op">.</span>pages <span class="op">=</span> <span class="dv">612</span><span class="op">};</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    second<span class="op">.</span>pages <span class="op">=</span> <span class="dv">688</span><span class="op">;</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    second<span class="op">.</span>finished <span class="op">=</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>Book<span class="op">&gt;</span> shelf <span class="op">=</span> <span class="op">{</span>first<span class="op">,</span> second<span class="op">,</span> <span class="op">{</span><span class="st">&quot;Emma&quot;</span><span class="op">,</span> <span class="dv">474</span><span class="op">}};</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Book<span class="op">&amp;</span> book <span class="op">:</span> shelf<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>        print<span class="op">(</span>book<span class="op">);</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
 <pre><code>Laskar Pelangi (529 pages), finished
 Dune (688 pages), finished
 Emma (474 pages)</code></pre>
@@ -161,75 +217,491 @@ di C++20. Urutan namanya harus sama dengan di struct, dan yang tidak
 ditulis mendapat nilai default-nya.</li>
 <li>Titik dipakai untuk mengakses member:
 <code>second.pages</code>.</li>
+<li><code>{"Emma", 474}</code> di dalam vector juga membuat sebuah
+<code>Book</code>. Compiler tahu bahwa vector itu berisi buku, jadi nama
+tipenya tidak perlu ditulis.</li>
 </ul>
+<p>Mengisi secara berurutan memang singkat, tetapi kamu harus ingat
+urutan member-nya. <code>Book{"Dune", 612}</code> jelas.
+<code>Rectangle{1080, 1920}</code> tidak: itu lebar atau tinggi?
+Designated initialiser menjawabnya di dalam kode itu sendiri. Pakai
+designated initialiser kalau arti angkanya tidak langsung terlihat.</p>
+<p>Aturan urutan untuk designated initialiser ada karena member selalu
+dibuat dari atas ke bawah. Menulisnya dengan urutan lain akan memberi
+kesan urutan pembuatan yang lain. Dari
+<a class="src-link" href="../exercises/17/06-designated-order.cpp" target="_blank" rel="noopener"><code>exercises/17/06-designated-order.cpp</code></a>:</p>
+<pre><code>exercises/17/06-designated-order.cpp: In function ‘int main()’:
+exercises/17/06-designated-order.cpp:16:44: warning: missing initializer for member ‘Book::title’ [-Wmissing-field-initializers]
+   16 |     Book book{.pages = 612, .title = &quot;Dune&quot;};
+      |                                            ^
+exercises/17/06-designated-order.cpp:16:44: error: designator order for field ‘Book::title’ does not match declaration order in ‘Book’</code></pre>
+<p>Baca baris <code>error:</code>-nya. <code>warning:</code> sebelumnya
+hanyalah efek samping: setelah <code>.title</code> gagal, compiler
+menganggap <code>title</code> belum diisi.</p>
 <p>Struct adalah tipe seperti tipe lainnya. Kamu bisa menyalinnya,
 mengirimnya ke fungsi, mengembalikannya, dan menaruhnya di dalam vector.
 Kirim sebagai reference <code>const</code> kalau fungsinya hanya
 membaca.</p>
-<p>Mengembalikan struct juga merupakan cara yang rapi untuk
-mengembalikan beberapa nilai dari sebuah fungsi.</p>
+<h2 id="copy-dan-reference">Copy dan reference</h2>
+<p>Variabel struct menyimpan member-nya secara langsung. Meng-assign-nya
+ke variabel lain menyalin setiap member, persis seperti pada
+<code>int</code>:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> hit_copy<span class="op">(</span>Player player<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    player<span class="op">.</span>health <span class="op">-=</span> <span class="dv">30</span><span class="op">;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> hit<span class="op">(</span>Player<span class="op">&amp;</span> player<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    player<span class="op">.</span>health <span class="op">-=</span> <span class="dv">30</span><span class="op">;</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    Player keiko<span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">};</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>    Player backup <span class="op">=</span> keiko<span class="op">;</span>  <span class="co">// a complete, separate copy</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    hit_copy<span class="op">(</span>keiko<span class="op">);</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after hit_copy: &quot;</span> <span class="op">&lt;&lt;</span> keiko<span class="op">.</span>health <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    hit<span class="op">(</span>keiko<span class="op">);</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after hit:      &quot;</span> <span class="op">&lt;&lt;</span> keiko<span class="op">.</span>health <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;backup:         &quot;</span> <span class="op">&lt;&lt;</span> backup<span class="op">.</span>health <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>after hit_copy: 100
+after hit:      70
+backup:         100</code></pre>
+<p>Aturan dari Bab 13 berlaku tanpa perubahan:</p>
+<ul>
+<li><code>hit_copy</code> mendapat <code>Player</code> miliknya sendiri.
+Fungsi itu mengubah salinannya, yang lenyap di akhir fungsi.</li>
+<li><code>hit</code> mendapat reference, jadi fungsi itu mengubah
+<code>keiko</code> sendiri.</li>
+<li><code>backup</code> disalin sebelum serangan-serangan itu. Ia pemain
+yang terpisah, dan nilainya masih 100.</li>
+</ul>
+<p>Menyalin struct yang berisi <code>std::string</code> dan
+<code>std::vector</code> berarti menyalin seluruh teks dan seluruh
+elemennya. Itulah sebabnya fungsi yang hanya membaca struct menerima
+<code>const Player&amp;</code>. Aturannya sama seperti untuk string:
+nilai kecil dikirim sebagai nilai, yang lebih besar sebagai reference
+<code>const</code>.</p>
+<h2 id="mengembalikan-beberapa-nilai">Mengembalikan beberapa nilai</h2>
+<p>Sebuah fungsi mengembalikan satu nilai. Kalau fungsi itu harus
+memberikan beberapa nilai, kembalikan struct yang memuat semuanya:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Stats <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> lowest <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> highest <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> average <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="co">// The vector must not be empty.</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>Stats summarise<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    Stats result<span class="op">{</span>values<span class="op">[</span><span class="dv">0</span><span class="op">],</span> values<span class="op">[</span><span class="dv">0</span><span class="op">],</span> <span class="dv">0</span><span class="op">};</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>        result<span class="op">.</span>lowest <span class="op">=</span> <span class="bu">std::</span>min<span class="op">(</span>result<span class="op">.</span>lowest<span class="op">,</span> value<span class="op">);</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>        result<span class="op">.</span>highest <span class="op">=</span> <span class="bu">std::</span>max<span class="op">(</span>result<span class="op">.</span>highest<span class="op">,</span> value<span class="op">);</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>        sum <span class="op">+=</span> value<span class="op">;</span></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    result<span class="op">.</span>average <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span>sum<span class="op">)</span> <span class="op">/</span> values<span class="op">.</span>size<span class="op">();</span></span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> result<span class="op">;</span></span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>Stats stats <span class="op">=</span> summarise<span class="op">(</span>scores<span class="op">);</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;lowest </span><span class="sc">{}</span><span class="st">, highest </span><span class="sc">{}</span><span class="st">, average </span><span class="sc">{:.1f}\n</span><span class="st">&quot;</span><span class="op">,</span> stats<span class="op">.</span>lowest<span class="op">,</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>                         stats<span class="op">.</span>highest<span class="op">,</span> stats<span class="op">.</span>average<span class="op">);</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> <span class="op">[</span>low<span class="op">,</span> high<span class="op">,</span> average<span class="op">]</span> <span class="op">=</span> summarise<span class="op">({</span><span class="dv">5</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">9</span><span class="op">});</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;lowest </span><span class="sc">{}</span><span class="st">, highest </span><span class="sc">{}</span><span class="st">, average </span><span class="sc">{:.1f}\n</span><span class="st">&quot;</span><span class="op">,</span> low<span class="op">,</span> high<span class="op">,</span> average<span class="op">);</span></span></code></pre></div>
+<pre><code>lowest 64, highest 95, average 79.8
+lowest 3, highest 9, average 5.7</code></pre>
+<p>Pemanggilan pertama menyimpan hasilnya di sebuah variabel dan membaca
+member-nya dengan titik. Pemanggilan kedua memakai <strong>structured
+binding</strong>, yang sudah kamu temui bersama map di Bab 15:
+<code>auto [low, high, average]</code> membongkar struct itu menjadi
+tiga variabel baru, sesuai urutan member-nya. Nama di dalam kurung siku
+bebas kamu pilih. Yang penting hanya urutannya.</p>
+<p>Tanpa struct, kamu butuh tiga fungsi yang masing-masing menjalankan
+loop atas nilai-nilainya, atau parameter reference yang diisi oleh
+fungsi itu. Struct lebih singkat, dan pemanggilannya jelas menunjukkan
+apa yang keluar.</p>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/17/07-stats.cpp" target="_blank" rel="noopener"><code>exercises/17/07-stats.cpp</code></a>, tambahkan member
+<code>count</code> ke <code>Stats</code> lalu isi di
+<code>summarise</code>. Compile. Structured binding-nya sekarang gagal,
+karena ia butuh tepat satu nama untuk setiap member. Tambahkan nama
+keempat untuk memperbaikinya.</p>
+</div>
+<h2 id="struct-di-dalam-struct">Struct di dalam struct</h2>
+<p>Sebuah member boleh bertipe apa saja: string, vector, atau struct
+lain.</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Player <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> score <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Team <span class="op">{</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>Player<span class="op">&gt;</span> players<span class="op">;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> total_score<span class="op">(</span><span class="at">const</span> Team<span class="op">&amp;</span> team<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Player<span class="op">&amp;</span> player <span class="op">:</span> team<span class="op">.</span>players<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> player<span class="op">.</span>score<span class="op">;</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total<span class="op">;</span></span>
+<span id="cb13-17"><a href="#cb13-17" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>Team team<span class="op">{</span><span class="st">&quot;Garuda&quot;</span><span class="op">,</span> <span class="op">{{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">70</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="dv">95</span><span class="op">}}};</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>team<span class="op">.</span>players<span class="op">.</span>push_back<span class="op">({</span><span class="st">&quot;Sari&quot;</span><span class="op">,</span> <span class="dv">82</span><span class="op">});</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>team<span class="op">.</span>players<span class="op">[</span><span class="dv">0</span><span class="op">].</span>score <span class="op">+=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Player<span class="op">&amp;</span> player <span class="op">:</span> team<span class="op">.</span>players<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;6}{:&gt;4}\n</span><span class="st">&quot;</span><span class="op">,</span> player<span class="op">.</span>name<span class="op">,</span> player<span class="op">.</span>score<span class="op">);</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st"> scored </span><span class="sc">{}</span><span class="st"> in total</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">,</span> team<span class="op">.</span>name<span class="op">,</span> total_score<span class="op">(</span>team<span class="op">));</span></span></code></pre></div>
+<pre><code>Keiko   80
+Arif    95
+Sari    82
+Garuda scored 257 in total</code></pre>
+<p>Initialiser untuk <code>team</code> punya kurung kurawal di dalam
+kurung kurawal. Pasangan terluar adalah <code>Team</code>: sebuah nama
+dan sebuah vector. Kurung kurawal milik vector berisi dua pasangan, dan
+setiap pasangan adalah sebuah <code>Player</code>. Baca dari luar ke
+dalam.</p>
+<p><code>team.players[0].score</code> juga dibaca dari kiri ke kanan:
+timnya, vector pemainnya, elemen 0 dari vector itu, skor pemain
+tersebut. Setiap titik atau <code>[]</code> masuk satu tingkat lebih
+dalam.</p>
 <h2 id="mengurutkan-berdasarkan-member">Mengurutkan berdasarkan
 member</h2>
 <p>Algoritma dari <code>std::ranges</code> menerima
 <strong>projection</strong>: bagian mana dari elemen yang dilihat.</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span>Player<span class="op">&gt;</span> players <span class="op">=</span> <span class="op">{{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">70</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="dv">95</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;Sari&quot;</span><span class="op">,</span> <span class="dv">82</span><span class="op">}};</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::sort<span class="op">(</span>players<span class="op">,</span> <span class="op">{},</span> <span class="op">&amp;</span>Player<span class="op">::</span>name<span class="op">);</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>name<span class="op">,</span> score<span class="op">]</span> <span class="op">:</span> players<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::sort<span class="op">(</span>players<span class="op">,</span> <span class="bu">std::</span>ranges::greater<span class="op">(),</span> <span class="op">&amp;</span>Player<span class="op">::</span>score<span class="op">);</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>name<span class="op">,</span> score<span class="op">]</span> <span class="op">:</span> players<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> score <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span>Player<span class="op">&gt;</span> players <span class="op">=</span> <span class="op">{{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">70</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="dv">95</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;Sari&quot;</span><span class="op">,</span> <span class="dv">82</span><span class="op">}};</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::sort<span class="op">(</span>players<span class="op">,</span> <span class="op">{},</span> <span class="op">&amp;</span>Player<span class="op">::</span>name<span class="op">);</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>name<span class="op">,</span> score<span class="op">]</span> <span class="op">:</span> players<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span><span class="op">;</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::sort<span class="op">(</span>players<span class="op">,</span> <span class="bu">std::</span>ranges::greater<span class="op">(),</span> <span class="op">&amp;</span>Player<span class="op">::</span>score<span class="op">);</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>name<span class="op">,</span> score<span class="op">]</span> <span class="op">:</span> players<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> score <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>Arif Keiko Sari
 Arif 95
 Sari 82
 Keiko 70</code></pre>
 <p><code>&amp;Player::score</code> berarti "member <code>score</code>
 dari sebuah <code>Player</code>". Argumen kedua adalah perbandingannya.
-<code>{}</code> memakai perbandingan biasa, dari yang terkecil.</p>
+<code>{}</code> memakai perbandingan biasa, dari yang terkecil.
+<code>std::ranges::greater()</code> membaliknya, jadi skor tertinggi
+muncul lebih dulu.</p>
+<p>Tanpa projection, <code>sort</code> harus membandingkan dua nilai
+<code>Player</code> utuh, dan ia tidak tahu caranya. Bab 19 menunjukkan
+cara mengajari sebuah tipe untuk membandingkan dirinya sendiri. Dengan
+projection, <code>sort</code> hanya membandingkan skornya, tetapi tetap
+memindahkan pemainnya secara utuh. Nama ikut berpindah bersama skornya,
+dan itulah yang tidak bisa dilakukan parallel vectors.</p>
+<p>Kamu juga bisa mengirim lambda, seperti di Bab 16:</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::sort<span class="op">(</span>players<span class="op">,</span> <span class="op">[](</span><span class="at">const</span> Player<span class="op">&amp;</span> a<span class="op">,</span> <span class="at">const</span> Player<span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a<span class="op">.</span>score <span class="op">&gt;</span> b<span class="op">.</span>score<span class="op">;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="op">});</span></span></code></pre></div>
+<p>Projection menyatakan hal yang sama dalam satu baris pendek. Pakai
+lambda kalau urutannya bergantung pada lebih dari satu member.</p>
+<p>Projection yang sama juga bisa dipakai dengan algoritma lain:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Pemanggilan</th>
+<th>Hasil</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>std::ranges::sort(v, {}, &amp;Player::score)</code></td>
+<td>terurut berdasarkan skor, terendah lebih dulu</td>
+</tr>
+<tr>
+<td><code>std::ranges::max(v, {}, &amp;Player::score)</code></td>
+<td>pemain dengan skor tertinggi</td>
+</tr>
+<tr>
+<td><code>std::ranges::find(v, "Arif", &amp;Player::name)</code></td>
+<td>iterator ke pemain bernama Arif</td>
+</tr>
+<tr>
+<td><code>std::ranges::count(v, 0, &amp;Player::score)</code></td>
+<td>berapa pemain yang skornya 0</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>max</code> mengembalikan pemainnya secara utuh, bukan hanya
+skornya. Biasanya itulah yang kamu mau: nama pemenangnya, bukan hanya
+angkanya.</p>
 <h2 id="enum-class">enum class</h2>
 <p>Beberapa nilai berasal dari daftar yang pendek dan tetap: warna lampu
 lalu lintas, jenis kartu remi, status sebuah game. Kamu bisa memakai
 angka atau string, tetapi tidak ada yang mencegahmu menulis 7 atau
 <code>"gren"</code>. Sebuah <code>enum class</code> mendefinisikan tipe
 dengan tepat nilai-nilai yang kamu tulis:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> Light <span class="op">{</span> red<span class="op">,</span> yellow<span class="op">,</span> green <span class="op">};</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>Light next<span class="op">(</span>Light light<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>light<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> Light<span class="op">::</span>red<span class="op">:</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Light<span class="op">::</span>green<span class="op">;</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> Light<span class="op">::</span>green<span class="op">:</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Light<span class="op">::</span>yellow<span class="op">;</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> Light<span class="op">::</span>yellow<span class="op">:</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Light<span class="op">::</span>red<span class="op">;</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Light<span class="op">::</span>red<span class="op">;</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> Light <span class="op">{</span> red<span class="op">,</span> yellow<span class="op">,</span> green <span class="op">};</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>Light next<span class="op">(</span>Light light<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>light<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> Light<span class="op">::</span>red<span class="op">:</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Light<span class="op">::</span>green<span class="op">;</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> Light<span class="op">::</span>green<span class="op">:</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Light<span class="op">::</span>yellow<span class="op">;</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> Light<span class="op">::</span>yellow<span class="op">:</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> Light<span class="op">::</span>red<span class="op">;</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Light<span class="op">::</span>red<span class="op">;</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>red
 green
 yellow
 red</code></pre>
 <p>Kamu menulis tipenya di depan nilainya: <code>Light::red</code>.
 Nilai yang salah ketik adalah error compile.</p>
+<p>Bandingkan tiga cara menyimpan status lampu lalu lintas:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Disimpan sebagai</th>
+<th>Nilai salah seperti</th>
+<th>Ketahuan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>int</code> (0, 1, 2)</td>
+<td><code>7</code></td>
+<td>tidak pernah; program berjalan dengan nilai ngawur</td>
+</tr>
+<tr>
+<td><code>std::string</code></td>
+<td><code>"gren"</code></td>
+<td>tidak pernah; setiap perbandingan dengannya bernilai false</td>
+</tr>
+<tr>
+<td><code>enum class Light</code></td>
+<td><code>Light::gren</code></td>
+<td>oleh compiler</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>enum class</code> juga menjelaskan dirinya sendiri. Fungsi
+<code>Light next(Light)</code> menyatakan apa yang diterima dan
+dikembalikannya. <code>int next(int)</code> tidak menyatakan
+apa-apa.</p>
 <p><code>enum class</code> dan <code>switch</code> cocok dipakai
 bersama. Kalau kamu melupakan satu nilai dan tidak punya
 <code>default</code>, g++ memberi warning bahwa nilai itu tidak
 ditangani. Itulah sebabnya di sini tidak ada <code>default</code>.
 <code>return</code> terakhir ada untuk memenuhi tuntutan compiler, yang
 memperhitungkan bahwa sebuah enum bisa berisi nilai di luar daftar.</p>
+<p>Seperti inilah warning-nya. Enum di
+<a class="src-link" href="../exercises/17/10-missing-case.cpp" target="_blank" rel="noopener"><code>exercises/17/10-missing-case.cpp</code></a> punya nilai keempat,
+<code>flashing</code>, yang tidak ditangani oleh
+<code>switch</code>:</p>
+<pre><code>exercises/17/10-missing-case.cpp: In function ‘std::string to_string(Light)’:
+exercises/17/10-missing-case.cpp:13:12: warning: enumeration value ‘flashing’ not handled in switch [-Wswitch]
+   13 |     switch (light) {
+      |            ^
+
+unknown</code></pre>
+<p>Programnya tetap ter-compile dan berjalan, dan sampai ke
+<code>return</code> terakhir. Dengan <code>default:</code> di dalam
+<code>switch</code>, compiler akan menganggap kamu sudah memikirkan
+semua nilai lain, dan tidak akan ada warning. Warning itu lebih berharga
+daripada <code>default</code>.</p>
 <p>Enum tidak bisa mencetak dirinya sendiri, jadi contoh ini punya
 <code>to_string</code> sendiri.</p>
 <div class="try-this">
-<p>Tambahkan nilai <code>flashing</code> ke <code>Light</code> lalu
-compile. Baca warning-nya. Warning itu menyebutkan setiap
-<code>switch</code> yang harus diubah.</p>
+<p>Tambahkan nilai <code>flashing</code> ke <code>Light</code> di
+<a class="src-link" href="../exercises/17/02-enum-class.cpp" target="_blank" rel="noopener"><code>exercises/17/02-enum-class.cpp</code></a> lalu compile. Baca
+warning-nya. Warning itu menyebutkan setiap <code>switch</code> yang
+harus diubah.</p>
+</div>
+<h2 id="angka-di-balik-enum">Angka di balik enum</h2>
+<p>Di dalamnya, setiap nilai enum adalah bilangan bulat. Yang pertama 0,
+berikutnya 1, dan seterusnya. Kamu bisa memilih angkanya sendiri:</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> Level <span class="op">{</span> easy <span class="op">=</span> <span class="dv">1</span><span class="op">,</span> normal <span class="op">=</span> <span class="dv">2</span><span class="op">,</span> hard <span class="op">=</span> <span class="dv">5</span> <span class="op">};</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> bonus<span class="op">(</span>Level level<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">using</span> <span class="kw">enum</span> Level<span class="op">;</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">switch</span> <span class="op">(</span>level<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> easy<span class="op">:</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> normal<span class="op">:</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">case</span> hard<span class="op">:</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="dv">50</span><span class="op">;</span></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>    Level level <span class="op">=</span> Level<span class="op">::</span>hard<span class="op">;</span></span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;hard is &quot;</span> <span class="op">&lt;&lt;</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>level<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;bonus &quot;</span> <span class="op">&lt;&lt;</span> bonus<span class="op">(</span>level<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a>    Level from_number <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span>Level<span class="op">&gt;(</span><span class="dv">2</span><span class="op">);</span></span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha<span class="op">;</span></span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;2 is normal: &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>from_number <span class="op">==</span> Level<span class="op">::</span>normal<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;easy &lt; hard: &quot;</span> <span class="op">&lt;&lt;</span> <span class="op">(</span>Level<span class="op">::</span>easy <span class="op">&lt;</span> Level<span class="op">::</span>hard<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>hard is 5
+bonus 50
+2 is normal: true
+easy &lt; hard: true</code></pre>
+<ul>
+<li><code>static_cast&lt;int&gt;(level)</code> memberikan angkanya.
+<code>enum class</code> tidak pernah berubah menjadi angka dengan
+sendirinya, jadi <code>level + 1</code> tidak bisa di-compile. Error-nya
+ditunjukkan di bawah daftar ini.</li>
+<li><code>static_cast&lt;Level&gt;(2)</code> bekerja ke arah sebaliknya.
+Di sini compiler memercayaimu: <code>static_cast&lt;Level&gt;(3)</code>
+juga bisa di-compile, dan menghasilkan <code>Level</code> yang bukan
+salah satu nilai di daftar. Untuk kasus inilah <code>return</code>
+terakhir setelah <code>switch</code> itu ada.</li>
+<li>Nilai dari enum yang sama bisa dibandingkan dengan <code>&lt;</code>
+dan <code>&gt;</code>. Perbandingannya memakai angkanya, jadi susun
+nilainya dengan urutan yang masuk akal.</li>
+<li><code>using enum Level;</code> di dalam fungsi membuatmu bisa
+menulis <code>easy</code> sebagai ganti <code>Level::easy</code>. Ini
+baru ada di C++20. Taruh di dalam fungsi atau <code>switch</code>,
+supaya nama-nama pendek itu tidak menyebar ke seluruh file.</li>
+</ul>
+<p>Ini error untuk operasi aritmetika pada enum, dari
+<a class="src-link" href="../exercises/17/14-enum-arithmetic.cpp" target="_blank" rel="noopener"><code>exercises/17/14-enum-arithmetic.cpp</code></a>:</p>
+<pre><code>exercises/17/14-enum-arithmetic.cpp: In function ‘Day next_day(Day)’:
+exercises/17/14-enum-arithmetic.cpp:10:16: error: no match for ‘operator+’ (operand types are ‘Day’ and ‘int’)
+   10 |     return day + 1;
+      |            ~~~ ^ ~
+      |            |     |
+      |            Day   int</code></pre>
+<p>"No match for <code>operator+</code>" artinya tidak ada
+<code>+</code> untuk kedua tipe ini. Tanda di bawah baris itu
+menunjukkan tipe setiap sisi: sebuah <code>Day</code> dan sebuah
+<code>int</code>. Aturan ini disengaja. Menambahkan 1 ke sebuah hari
+mungkin berarti "hari berikutnya", tetapi menjumlahkan dua hari, atau
+sebuah hari dan sebuah harga, tidak ada artinya, dan compiler tidak bisa
+membedakan kasus-kasus itu. Jadi kamu mengonversinya secara eksplisit,
+dan konversi itu menunjukkan kepada pembaca apa maksudmu.</p>
+<p>Kamu jarang membutuhkan angkanya. Pakai kalau nilainya memang punya
+urutan, atau kalau kamu harus menyimpan enum sebagai angka di dalam
+file.</p>
+<h2 id="struct-dengan-enum">Struct dengan enum</h2>
+<p>Struct dan enum bisa bekerja sama. Sebuah tugas punya judul,
+prioritas dari daftar yang tetap, dan penanda selesai:</p>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> <span class="kw">class</span> Priority <span class="op">{</span> low<span class="op">,</span> medium<span class="op">,</span> high <span class="op">};</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Task <span class="op">{</span></span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string title<span class="op">;</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>    Priority priority <span class="op">=</span> Priority<span class="op">::</span>medium<span class="op">;</span></span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> done <span class="op">=</span> <span class="kw">false</span><span class="op">;</span></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span>Task<span class="op">&gt;</span> tasks <span class="op">=</span> <span class="op">{</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span><span class="st">&quot;Water the plants&quot;</span><span class="op">,</span> Priority<span class="op">::</span>low<span class="op">},</span></span>
+<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span><span class="st">&quot;Finish homework&quot;</span><span class="op">,</span> Priority<span class="op">::</span>high<span class="op">},</span></span>
+<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span><span class="st">&quot;Buy bread&quot;</span><span class="op">},</span></span>
+<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span><span class="st">&quot;Fix bike&quot;</span><span class="op">,</span> Priority<span class="op">::</span>high<span class="op">,</span> <span class="kw">true</span><span class="op">},</span></span>
+<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ranges::stable_sort<span class="op">(</span>tasks<span class="op">,</span> <span class="bu">std::</span>ranges::greater<span class="op">(),</span> <span class="op">&amp;</span>Task<span class="op">::</span>priority<span class="op">);</span></span>
+<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Task<span class="op">&amp;</span> task <span class="op">:</span> tasks<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="op">(</span>task<span class="op">.</span>done <span class="op">?</span> <span class="st">&quot;[x] &quot;</span> <span class="op">:</span> <span class="st">&quot;[ ] &quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> task<span class="op">.</span>title <span class="op">&lt;&lt;</span> <span class="st">&quot; (&quot;</span> <span class="op">&lt;&lt;</span> to_string<span class="op">(</span>task<span class="op">.</span>priority<span class="op">)</span></span>
+<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>              <span class="op">&lt;&lt;</span> <span class="st">&quot;)</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb26-13"><a href="#cb26-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb26-14"><a href="#cb26-14" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> open <span class="op">=</span> <span class="bu">std::</span>ranges::count<span class="op">(</span>tasks<span class="op">,</span> <span class="kw">false</span><span class="op">,</span> <span class="op">&amp;</span>Task<span class="op">::</span>done<span class="op">);</span></span>
+<span id="cb26-15"><a href="#cb26-15" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> open <span class="op">&lt;&lt;</span> <span class="st">&quot; tasks open</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>[ ] Finish homework (high)
+[x] Fix bike (high)
+[ ] Buy bread (medium)
+[ ] Water the plants (low)
+3 tasks open</code></pre>
+<ul>
+<li><code>{"Buy bread"}</code> hanya mengisi judulnya. Prioritas dan
+penanda selesainya mendapat nilai default, <code>medium</code> dan
+<code>false</code>.</li>
+<li>Karena nilai <code>Priority</code> dibandingkan berdasarkan
+angkanya, <code>high</code> adalah yang terbesar, dan
+<code>greater()</code> menaruh tugas berprioritas tinggi di depan.</li>
+<li><code>std::ranges::stable_sort</code> mempertahankan urutan lama
+elemen-elemen yang dianggap sama. Kedua tugas high tetap dalam urutan
+yang mereka punya di vector. <code>sort</code> biasa bisa saja
+menukarnya, jadi pakai <code>stable_sort</code> kalau hal itu
+penting.</li>
+<li><code>std::ranges::count</code> dengan projection menghitung tugas
+yang member <code>done</code>-nya bernilai <code>false</code>.</li>
+</ul>
+<h2 id="enum-versi-lama">Enum versi lama</h2>
+<p>C++ juga punya <code>enum</code> versi lama, tanpa
+<code>class</code>. Kamu akan melihatnya di kode lama dan di library
+C:</p>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="kw">enum</span> Color <span class="op">{</span> red<span class="op">,</span> green<span class="op">,</span> blue <span class="op">};</span></span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb28-4"><a href="#cb28-4" aria-hidden="true" tabindex="-1"></a>    Color color <span class="op">=</span> green<span class="op">;</span></span>
+<span id="cb28-5"><a href="#cb28-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> number <span class="op">=</span> color <span class="op">+</span> <span class="dv">10</span><span class="op">;</span>  <span class="co">// converts to int by itself</span></span>
+<span id="cb28-6"><a href="#cb28-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> number <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb28-7"><a href="#cb28-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb28-8"><a href="#cb28-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> red_apples <span class="op">=</span> red<span class="op">;</span>  <span class="co">// the name red is visible everywhere</span></span>
+<span id="cb28-9"><a href="#cb28-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> red_apples <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>11
+0</code></pre>
+<p>Enum ini punya dua masalah yang diperbaiki oleh
+<code>enum class</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><code>enum Color</code></th>
+<th><code>enum class Color</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nama sebuah nilai</td>
+<td><code>red</code></td>
+<td><code>Color::red</code></td>
+</tr>
+<tr>
+<td>Berubah menjadi <code>int</code> dengan sendirinya</td>
+<td>ya, <code>color + 10</code> bisa di-compile</td>
+<td>tidak, perlu <code>static_cast</code></td>
+</tr>
+<tr>
+<td>Dua enum yang sama-sama punya nilai <code>red</code></td>
+<td>bentrok</td>
+<td>tidak masalah</td>
+</tr>
+</tbody>
+</table></div>
+<p>Karena nama-namanya terlihat di mana-mana, enum kedua dengan nilai
+<code>red</code>, atau variabel bernama <code>red</code>, bentrok dengan
+enum ini. Dan karena sebuah <code>Color</code> berubah menjadi
+<code>int</code> tanpa bertanya, kesalahan seperti menjumlahkan warna
+dengan skor bisa di-compile tanpa sepatah kata pun. Pakai
+<code>enum class</code> di kodemu sendiri.</p>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/17/12-tasks.cpp" target="_blank" rel="noopener"><code>exercises/17/12-tasks.cpp</code></a>, tambahkan nilai
+<code>urgent</code> setelah <code>high</code> di <code>Priority</code>
+lalu compile. Baca warning-nya dan tangani nilai baru itu di
+<code>to_string</code>. Lalu beri satu tugas
+<code>Priority::urgent</code>. Di mana tugas itu muncul di daftar yang
+sudah terurut, dan mengapa?</p>
 </div>
 <h2 id="pr">PR</h2>
 <div class="homework">

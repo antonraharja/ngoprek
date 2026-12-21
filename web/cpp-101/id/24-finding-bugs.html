@@ -129,6 +129,83 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 jawaban yang benar, atau angka lain. Itu bergantung pada isi bagian
 memori yang lama pada saat itu. Program ini bisa berjalan baik selama
 berminggu-minggu, lalu gagal pada hari demonstrasi.</p>
+<h3 id="mengapa-c-tidak-memeriksa">Mengapa C++ tidak memeriksa</h3>
+<p>Bahasa lain memeriksa setiap akses ke sebuah list dan berhenti dengan
+pesan yang jelas. C++ tidak, dan itu disengaja. Pemeriksaan memakan satu
+perbandingan di setiap akses, dan C++ dipakai di tempat hal itu penting:
+game, browser, sistem operasi. Jadi bahasa ini berkata: kalau program
+membaca di luar vector, memakai dangling pointer, atau membiarkan
+<code>int</code> mengalami overflow, hasilnya <strong>tidak
+terdefinisi</strong> (<em>undefined</em>). Compiler boleh menganggap hal
+itu tidak pernah terjadi, dan ia menghasilkan kode yang cepat untuk
+program yang benar dan melakukan apa saja untuk program yang salah.</p>
+<p>"Apa saja" termasuk jawaban yang benar. Itulah kasus terburuk, karena
+bug-nya tetap tersembunyi. Bug itu mungkin baru muncul dengan input
+lain, di komputer lain, atau setelah ada perubahan di bagian lain
+program.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Jenis bug</th>
+<th>Compiler memberi warning?</th>
+<th>Terlihat saat dijalankan?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>error sintaks atau tipe</td>
+<td>selalu, compiler berhenti</td>
+<td></td>
+</tr>
+<tr>
+<td>sebagian dangling pointer, sebagian nilai yang tidak dipakai</td>
+<td>dengan <code>-Wall -Wextra</code></td>
+<td></td>
+</tr>
+<tr>
+<td>membaca melewati akhir, pemakaian setelah dilepaskan</td>
+<td>jarang</td>
+<td>kadang-kadang, karena untung</td>
+</tr>
+<tr>
+<td>overflow sebuah <code>int</code></td>
+<td>jarang</td>
+<td>angka yang salah, mungkin</td>
+</tr>
+<tr>
+<td>logika yang salah</td>
+<td>tidak</td>
+<td>output yang salah</td>
+</tr>
+</tbody>
+</table></div>
+<p>Alat-alat di bab ini mengisi tempat-tempat kosong di tabel itu.</p>
+<h2 id="biarkan-compiler-membantu-lebih-dulu">Biarkan compiler membantu
+lebih dulu</h2>
+<p>Alat yang paling murah adalah yang sudah kamu pakai:
+<code>-Wall -Wextra</code>. g++ mengenali beberapa pola undefined
+behaviour dan memberi warning tentangnya. Dangling pointer dari Bab 21,
+ditulis lengkap:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">*</span> pointer <span class="op">=</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> number <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    pointer <span class="op">=</span> <span class="op">&amp;</span>number<span class="op">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="op">*</span>pointer <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span>  <span class="co">// number is gone</span></span></code></pre></div>
+<pre><code>exercises/24/06-dangling-scope.cpp: In function ‘int main()’:
+exercises/24/06-dangling-scope.cpp:15:30: warning: using dangling pointer ‘pointer’ to ‘number’ [-Wdangling-pointer=]
+   15 |     std::cout &lt;&lt; *pointer &lt;&lt; &quot;\n&quot;;  // number is gone
+      |                              ^~~~
+exercises/24/06-dangling-scope.cpp:12:13: note: ‘number’ declared here
+   12 |         int number = 5;</code></pre>
+<p><code>-Wdangling-pointer</code> termasuk dalam <code>-Wall</code>. Ia
+hanya melihat kasus sederhana, ketika semuanya terjadi di dalam satu
+fungsi. Kalau pointer-nya lewat fungsi lain, atau object-nya hidup di
+dalam vector, seperti di
+<a class="src-link" href="../exercises/24/01-use-after-free.cpp" target="_blank" rel="noopener"><code>exercises/24/01-use-after-free.cpp</code></a>, compiler diam saja.
+Warning adalah hadiah. Perbaiki semuanya sebelum kamu mencari hal
+lain.</p>
 <h2 id="sanitizer">Sanitizer</h2>
 <p>g++ bisa memasang pemeriksaan ke dalam program. Tambahkan opsi
 ini:</p>
@@ -143,8 +220,8 @@ pelanggaran aturan lainnya.</li>
 <pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o moved exercises/24/01-use-after-free.cpp
 $ ./moved 2&gt;&amp;1 | head -5
 =================================================================
-==4711==ERROR: AddressSanitizer: heap-use-after-free on address 0x759041be0010 at pc 0x5
-READ of size 4 at 0x759041be0010 thread T0
+==4711==ERROR: AddressSanitizer: heap-use-after-free on address 0x75f2309e0010 at pc 0x5
+READ of size 4 at 0x75f2309e0010 thread T0
     #0 0x5581c0de in main exercises/24/01-use-after-free.cpp:13
     #1 0x5581c0de in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59</code></pre>
 <p>Laporannya panjang. Baca seperti membaca error compiler, dari
@@ -160,10 +237,44 @@ tempat kejadiannya. Cari baris pertama yang menyebut file
 <code>first</code>.</li>
 </ol>
 <p>Lebih ke bawah, laporannya juga menyebutkan di mana memorinya
-dilepaskan: di dalam <code>push_back</code>.</p>
-<p>Program dengan sanitizer berjalan lebih lambat. Pakai sanitizer
-selama kamu mengembangkan program, dan jangan sertakan di versi yang
-kamu berikan ke orang lain.</p>
+dilepaskan: di dalam <code>push_back</code>. Laporan itu punya tiga
+daftar fungsi, dan setiap daftar punya satu baris di file-mu. Kalau
+disaring ke baris-baris itu:</p>
+<pre><code>$ ./moved 2&gt;&amp;1 | grep -E &quot;^freed|^previously|in main &quot;
+    #0 0x5581c0de in main exercises/24/01-use-after-free.cpp:13
+freed by thread T0 here:
+    #9 0x5581c0de in main exercises/24/01-use-after-free.cpp:12
+previously allocated by thread T0 here:
+    #7 0x5581c0de in main exercises/24/01-use-after-free.cpp:10</code></pre>
+<p>Itulah seluruh cerita bug-nya dalam tiga baris. Baris 10 membuat
+vector dan memorinya. Baris 12, <code>push_back</code>, mengembalikan
+memori itu saat memindahkan elemen-elemennya. Baris 13 membaca dari
+memori itu sesudahnya. Angka seperti <code>#9</code> menghitung
+fungsi-fungsi library di antaranya, yang bisa kamu lewati.</p>
+<h3 id="cara-kerjanya">Cara kerjanya</h3>
+<p>AddressSanitizer menyimpan peta memori kedua yang lebih kecil, yaitu
+memori <strong>shadow</strong> (bayangan), dengan satu entri untuk
+setiap 8 byte. Setiap entri menyatakan apakah byte-byte itu boleh
+dipakai saat ini. <code>-fsanitize=address</code> membuat compiler
+menambahkan pemeriksaan ke shadow sebelum setiap baca dan tulis. Memori
+yang sudah dilepaskan ditandai terlarang dan tidak dipakai lagi untuk
+sementara waktu, jadi akses yang terlambat jatuh di tempat terlarang dan
+dilaporkan. Di sekitar setiap object, ia menyisakan celah kecil yang
+terlarang, jadi pembacaan satu langkah melewati akhir juga
+tertangkap.</p>
+<p>Pencatatan itu ada biayanya. Program dengan sanitizer berjalan lebih
+lambat, sering kali sekitar dua kali lebih lambat, dan memakai memori
+lebih banyak. Pakai sanitizer selama kamu mengembangkan program, dan
+jangan sertakan di versi yang kamu berikan ke orang lain.</p>
+<p>Sanitizer juga menangkap dangling pointer dari bagian sebelumnya,
+saat program berjalan, tanpa bergantung pada warning:</p>
+<pre><code>$ g++ -std=c++20 -g -fsanitize=address,undefined -o dangling exercises/24/06-dangling-scope.cpp
+$ ./dangling 2&gt;&amp;1 | grep -E &quot;ERROR|&#39;number&#39;&quot;
+==4711==ERROR: AddressSanitizer: stack-use-after-scope on address 0x6c6d236f0020 at pc 0
+    [32, 36) &#39;number&#39; (line 12) &lt;== Memory access at offset 32 is inside this variable</code></pre>
+<p><code>stack-use-after-scope</code> adalah versi stack dari masalah
+ini: variabel lokal yang bloknya sudah berakhir. Baris kedua menyebutkan
+variabelnya dan baris tempat variabel itu didefinisikan.</p>
 <h2 id="contoh-lain">Contoh lain</h2>
 <p><a class="src-link" href="../exercises/24/02-overflow.cpp" target="_blank" rel="noopener"><code>exercises/24/02-overflow.cpp</code></a> mengalikan 1 sampai 13:</p>
 <pre><code>$ g++ -std=c++20 -g -fsanitize=address,undefined -o overflow exercises/24/02-overflow.cpp
@@ -172,6 +283,13 @@ exercises/24/02-overflow.cpp:11:17: runtime error: signed integer overflow: 4790
 1932053504</code></pre>
 <p>Tanpa sanitizer, kamu hanya akan melihat baris terakhir, dan mungkin
 memercayainya.</p>
+<p>13! adalah 6.227.020.800. Sebuah <code>int</code> paling banyak
+menampung 2.147.483.647, jadi hasilnya tidak muat. Mesin hanya menyimpan
+32 bit terendah dari hasil kalinya, yang kebetulan menjadi 1932053504.
+Untuk tipe bertanda seperti <code>int</code>, overflow adalah undefined
+behaviour. Perbaikannya adalah tipe yang lebih besar:
+<code>long long</code> menampung sampai sekitar 9,2 × 10^18, cukup untuk
+20!.</p>
 <p><a class="src-link" href="../exercises/24/03-out-of-bounds.cpp" target="_blank" rel="noopener"><code>exercises/24/03-out-of-bounds.cpp</code></a> menjumlahkan tiga
 skor, tetapi loop-nya memakai <code>&lt;=</code> dan membaca skor
 keempat. Apa yang kamu lihat bergantung pada compiler-nya:</p>
@@ -186,7 +304,37 @@ mencetak sesuatu. Dengan sanitizer, program berhenti dengan
 <code>heap-buffer-overflow</code>.</li>
 </ul>
 <p>Jangan mengandalkan yang pertama. Program profesional di-compile
-dengan optimisasi, dan pemeriksaan itu tidak ada lagi.</p>
+dengan optimisasi, dan pemeriksaan itu tidak ada lagi. Dengan
+<code>-O2</code>, tingkat optimisasi yang dipakai untuk rilis, program
+mencetak sebuah jumlah:</p>
+<pre><code>$ g++ -std=c++20 -O2 -o fast exercises/24/03-out-of-bounds.cpp
+$ ./fast
+60</code></pre>
+<p>Output-nya terlihat benar, padahal programnya tetap salah. Program
+itu membaca memori setelah skor ketiga, yang bukan bagian dari vector,
+dan menjumlahkan apa pun yang ditemukannya di sana. Program lain,
+compiler lain, atau run lain bisa menemukan sesuatu yang berbeda.</p>
+<p>Kamu bisa menyalakan sendiri pemeriksaan library itu, di setiap versi
+g++ yang dipakai buku ini dan di setiap tingkat optimisasi, dengan
+<code>-D_GLIBCXX_ASSERTIONS</code>. Itulah pemeriksaan yang dinyalakan
+sendiri oleh g++ 15 untuk build tanpa optimisasi.</p>
+<p>Ada juga cara yang memeriksa di setiap build, di setiap compiler:
+<code>at</code> sebagai ganti <code>[]</code>.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="bu">std::</span>size_t i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span> i <span class="op">&lt;=</span> scores<span class="op">.</span>size<span class="op">();</span> <span class="op">++</span>i<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    sum <span class="op">+=</span> scores<span class="op">.</span>at<span class="op">(</span>i<span class="op">);</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o at exercises/24/07-at.cpp
+$ ./at
+terminate called after throwing an instance of &#39;std::out_of_range&#39;
+  what():  vector::_M_range_check: __n (which is 3) &gt;= this-&gt;size() (which is 3)
+Aborted (core dumped)</code></pre>
+<p><code>at</code> melempar exception, yang dijelaskan di Bab 27. Di
+sini tidak ada yang menangkapnya, jadi program berhenti. Pesannya lebih
+jelas daripada crash: posisi 3 yang diminta, dan ukurannya 3. Pakai
+<code>at</code> di tempat posisi yang salah mungkin terjadi dan biaya
+pemeriksaan tidak penting, dan <code>[]</code> di loop yang tidak
+mungkin salah, seperti range-based <code>for</code>.</p>
 <h2 id="melihat-ke-dalam-dengan-gdb">Melihat ke dalam dengan gdb</h2>
 <p>Sanitizer menemukan aturan yang dilanggar. Sanitizer tidak menemukan
 logika yang salah. <a class="src-link" href="../exercises/24/04-debug-me.cpp" target="_blank" rel="noopener"><code>exercises/24/04-debug-me.cpp</code></a> seharusnya
@@ -220,7 +368,7 @@ $3 = 0
 (gdb) quit
 A debugging session is active.
 
-	Inferior 1 [process 36195] will be killed.
+	Inferior 1 [process 108816] will be killed.
 
 Quit anyway? (y or n) y</code></pre>
 <p>gdb menampilkan baris yang akan dijalankan
@@ -282,22 +430,141 @@ sebuah baris</td>
 </tr>
 </tbody>
 </table></div>
+<p>Menekan Enter di baris kosong mengulang perintah terakhir, sehingga
+kamu tidak perlu mengetik <code>next</code> berulang-ulang.
+<code>-g</code>-lah yang membuat semua ini bekerja: opsi itu menyimpan
+nama-nama variabel dan nomor baris di dalam program. Program yang
+di-compile tanpa <code>-g</code> tetap bisa dijalankan di gdb, tetapi
+kamu hanya melihat alamat.</p>
+<h3 id="saat-program-crash">Saat program crash</h3>
 <p>Kalau sebuah program crash, jalankan di gdb dan ketik
 <code>bt</code>. Kamu langsung melihat baris tempat crash itu terjadi.
-VS Code bisa melakukan hal yang sama dengan tombol-tombolnya sendiri,
-lewat ekstensi C/C++.</p>
+<a class="src-link" href="../exercises/24/08-crash.cpp" target="_blank" rel="noopener"><code>exercises/24/08-crash.cpp</code></a> mencetak skor dua pemain, dan
+pemain kedua tidak ada di daftar:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_score<span class="op">(</span><span class="at">const</span> Player<span class="op">*</span> player<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> player<span class="op">-&gt;</span>score <span class="op">&lt;&lt;</span> <span class="st">&quot; points for &quot;</span> <span class="op">&lt;&lt;</span> player<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>Player<span class="op">&gt;</span> players <span class="op">=</span> <span class="op">{{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="dv">70</span><span class="op">},</span> <span class="op">{</span><span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="dv">95</span><span class="op">}};</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    print_score<span class="op">(</span>find_player<span class="op">(</span>players<span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">));</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    print_score<span class="op">(</span>find_player<span class="op">(</span>players<span class="op">,</span> <span class="st">&quot;Sari&quot;</span><span class="op">));</span></span></code></pre></div>
+<pre><code>Reading symbols from ./crash...
+(gdb) run
+Starting program: /home/budi/cpp-work/crash
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library &quot;/usr/lib/x86_64-linux-gnu/libthread_db.so.1&quot;.
+95 points for Arif
+
+Program received signal SIGSEGV, Segmentation fault.
+0x0000555555556402 in print_score (player=0x0) at exercises/24/08-crash.cpp:25
+25	    std::cout &lt;&lt; player-&gt;score &lt;&lt; &quot; points for &quot; &lt;&lt; player-&gt;name &lt;&lt; std::endl;
+(gdb) bt
+#0  0x0000555555556402 in print_score (player=0x0)
+    at exercises/24/08-crash.cpp:25
+#1  0x0000555555556679 in main () at exercises/24/08-crash.cpp:31
+(gdb) quit
+A debugging session is active.
+
+	Inferior 1 [process 108875] will be killed.
+
+Quit anyway? (y or n) y</code></pre>
+<p><code>run</code> memulai programnya. Program mencetak baris pertama,
+lalu gdb menghentikannya di <code>SIGSEGV</code>, sinyal yang dikirim
+sistem untuk akses memori yang salah. gdb menampilkan baris dan
+fungsinya, beserta parameternya: <code>player=0x0</code> adalah
+<code>nullptr</code>. <code>bt</code> lalu menampilkan daftar
+pemanggilan yang mengarah ke sana, mulai dari yang paling dalam.
+<code>#1</code> mengatakan bahwa <code>main</code> memanggil
+<code>print_score</code> di baris 31, yaitu pemanggilan untuk Sari.
+Bug-nya ada di <code>main</code>, yang tidak memeriksa hasil
+<code>find_player</code>.</p>
+<p>VS Code bisa melakukan hal yang sama dengan tombol-tombolnya sendiri,
+lewat ekstensi C/C++. Ekstensi itu menjalankan gdb di belakang layar dan
+menampilkan variabel-variabelnya di sebuah panel.</p>
+<h2 id="mencetak-nilai">Mencetak nilai</h2>
+<p>Metode yang paling tua masih bekerja. Cetak nilai-nilai yang ingin
+kamu lihat, dan bandingkan dengan yang kamu harapkan. Tulis baris-baris
+seperti itu ke <code>std::cerr</code>, aliran error. Aliran itu tidak
+di-buffer, jadi sebuah baris tetap muncul walaupun program crash tepat
+sesudahnya, dan kamu bisa memisahkannya dari output biasa:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> highest<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> best <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> <span class="st">&quot;value &quot;</span> <span class="op">&lt;&lt;</span> value <span class="op">&lt;&lt;</span> <span class="st">&quot;, best &quot;</span> <span class="op">&lt;&lt;</span> best <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>value <span class="op">&gt;</span> best<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>            best <span class="op">=</span> value<span class="op">;</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> best<span class="op">;</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o print-debug exercises/24/09-print-debug.cpp
+$ ./print-debug
+value -5, best 0
+value -2, best 0
+value -9, best 0
+0
+$ ./print-debug 2&gt;/dev/null
+0</code></pre>
+<p>Tiga baris debug itu langsung menunjukkan bahwa <code>best</code>
+tidak pernah berubah. Dengan <code>2&gt;/dev/null</code>, shell membuang
+aliran error dan hanya output biasa yang tersisa. Hapus baris-baris
+debug itu setelah bug-nya diperbaiki.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Metode</th>
+<th>Cocok untuk</th>
+<th>Titik lemah</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>warning, <code>-Wall -Wextra</code></td>
+<td>pola sederhana, sebelum dijalankan</td>
+<td>hanya melihat satu fungsi setiap kali</td>
+</tr>
+<tr>
+<td>sanitizer</td>
+<td>kesalahan memori, overflow, leak</td>
+<td>hanya di jalur yang dijalankan</td>
+</tr>
+<tr>
+<td><code>at</code>, <code>-D_GLIBCXX_ASSERTIONS</code></td>
+<td>posisi di luar container</td>
+<td>hanya container library</td>
+</tr>
+<tr>
+<td>gdb</td>
+<td>crash, mengikuti logika langkah demi langkah</td>
+<td>perlu <code>-g</code>, butuh latihan</td>
+</tr>
+<tr>
+<td>mencetak ke <code>std::cerr</code></td>
+<td>melihat sekilas beberapa nilai</td>
+<td>harus dihapus sesudahnya</td>
+</tr>
+<tr>
+<td><code>assert</code></td>
+<td>menyatakan apa yang harus benar</td>
+<td>dibuang di build rilis</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="assert">assert</h2>
 <p><strong>Assertion</strong> menyatakan apa yang harus benar di titik
 ini:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> average<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="ot">assert</span><span class="op">(!</span>values<span class="op">.</span>empty<span class="op">());</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        sum <span class="op">+=</span> value<span class="op">;</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> sum <span class="op">/</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span>values<span class="op">.</span>size<span class="op">());</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> average<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="ot">assert</span><span class="op">(!</span>values<span class="op">.</span>empty<span class="op">());</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>        sum <span class="op">+=</span> value<span class="op">;</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> sum <span class="op">/</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span>values<span class="op">.</span>size<span class="op">());</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>5
 assert: exercises/24/05-assert.cpp:11: double average(const std::vector&lt;int&gt;&amp;): Assertion `!values.empty()&#39; failed.
 Aborted (core dumped)</code></pre>
@@ -305,20 +572,48 @@ Aborted (core dumped)</code></pre>
 barisnya. Pakai <code>assert</code>, dari <code>&lt;cassert&gt;</code>,
 untuk kesalahan programmer. Untuk kesalahan pengguna, misalnya input
 yang salah, tampilkan pesan.</p>
+<p>Assertion juga merupakan dokumentasi.
+<code>assert(!values.empty())</code> memberi tahu pembaca berikutnya
+bahwa <code>average</code> tidak boleh dipanggil dengan vector kosong.
+Itu tugas siapa pun yang memanggilnya.</p>
+<p>Build rilis biasanya mendefinisikan <code>NDEBUG</code>, dan dengan
+begitu setiap <code>assert</code> dibuang dari program:</p>
+<pre><code>$ g++ -std=c++20 -DNDEBUG -o assert-off exercises/24/05-assert.cpp
+$ ./assert-off
+5
+-nan</code></pre>
+<p>Tanpa pemeriksaan itu, rata-rata dari vector kosong adalah 0.0 / 0.0,
+yaitu "bukan angka", yang dicetak sebagai <code>-nan</code>. Jadi jangan
+pernah menaruh pekerjaan yang harus terjadi di dalam
+<code>assert</code>. <code>assert(load(file))</code> tidak memuat apa
+pun di build rilis.</p>
 <h2 id="sebuah-metode">Sebuah metode</h2>
 <ol type="1">
 <li><strong>Ulangi.</strong> Temukan input yang selalu memunculkan
-bug-nya.</li>
-<li><strong>Perkecil.</strong> Buang semua yang tidak diperlukan.</li>
+bug-nya. Bug yang bisa kamu munculkan kapan saja sudah setengah
+terpecahkan.</li>
+<li><strong>Perkecil.</strong> Buang semua yang tidak diperlukan. Setiap
+bagian yang kamu buang tanpa mengubah bug-nya berarti satu tempat lebih
+sedikit untuk dicari.</li>
 <li><strong>Lihat, jangan menebak.</strong> Pakai sanitizer, debugger,
-atau cetak nilai-nilainya.</li>
-<li><strong>Jelaskan</strong> sebelum kamu mengubah apa pun.</li>
-<li><strong>Perbaiki, lalu uji input yang sama sekali
-lagi.</strong></li>
+atau cetak nilai-nilainya. Mengubah kode secara acak sampai berhasil
+biasanya menyembunyikan bug-nya, bukan memperbaikinya.</li>
+<li><strong>Jelaskan</strong> sebelum kamu mengubah apa pun. Kalau kamu
+tidak bisa mengatakan mengapa program melakukan apa yang dilakukannya,
+kamu belum tahu apakah perubahanmu memperbaikinya.</li>
+<li><strong>Perbaiki, lalu uji input yang sama sekali lagi.</strong>
+Lalu uji input-input yang sebelumnya berhasil, untuk melihat bahwa
+perbaikannya tidak merusak apa pun.</li>
 </ol>
 <div class="try-this">
 <p>Perbaiki <a class="src-link" href="../exercises/24/04-debug-me.cpp" target="_blank" rel="noopener"><code>exercises/24/04-debug-me.cpp</code></a>, lalu jalankan
 lagi di gdb untuk melihat <code>best</code> berubah.</p>
+</div>
+<div class="try-this">
+<p>Compile <a class="src-link" href="../exercises/24/02-overflow.cpp" target="_blank" rel="noopener"><code>exercises/24/02-overflow.cpp</code></a> dengan
+<code>long long product</code> dan sanitizer. Lalu ubah loop-nya supaya
+sampai 21 dan jalankan lagi. Sampai sejauh mana <code>long long</code>
+bisa menampung?</p>
 </div>
 <h2 id="pr">PR</h2>
 <div class="homework">

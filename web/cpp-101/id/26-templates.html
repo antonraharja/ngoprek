@@ -118,6 +118,13 @@ try {
 <code>std::vector&lt;std::string&gt;</code> adalah dua tipe yang
 berbeda, tetapi dibuat dari satu kode yang sama. Kode itu disebut
 <strong>template</strong>. Kamu bisa menulis template sendiri.</p>
+<p>Masalah yang diselesaikan template: kamu menulis fungsi yang mencari
+di vector berisi <code>int</code>, lalu minggu depannya kamu butuh
+fungsi yang sama untuk vector berisi string. Menyalinnya lalu mengganti
+<code>int</code> dengan <code>std::string</code> memang berhasil, tetapi
+bug yang diperbaiki di satu salinan tetap ada di salinan lainnya.
+Template adalah fungsi yang ditulis sekali, dengan tipenya dibiarkan
+terbuka.</p>
 <h2 id="template-fungsi">Template fungsi</h2>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o template exercises/26/01-template.cpp</span></span>
@@ -150,29 +157,152 @@ mewakili suatu tipe. Saat kamu memanggil
 <code>contains(numbers, 4)</code>, compiler melihat bahwa <code>T</code>
 pasti <code>int</code> dan menuliskan versi itu untukmu. Untuk string,
 compiler menulis versi lain.</p>
+<p>Kamu bisa membayangkannya seperti ini. Template adalah formulir
+dengan satu bagian kosong. Untuk setiap tipe yang muncul di sebuah
+panggilan, compiler mengisi bagian kosong itu dan meng-compile hasilnya
+seolah-olah kamu sendiri yang mengetiknya:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Panggilan</th>
+<th><code>T</code></th>
+<th>Fungsi yang ditulis compiler</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>contains(numbers, 4)</code></td>
+<td><code>int</code></td>
+<td><code>bool contains(const std::vector&lt;int&gt;&amp;, const int&amp;)</code></td>
+</tr>
+<tr>
+<td><code>contains(names, std::string("Budi"))</code></td>
+<td><code>std::string</code></td>
+<td><code>bool contains(const std::vector&lt;std::string&gt;&amp;, const std::string&amp;)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Menulis versi untuk sebuah tipe disebut
+<strong>instantiation</strong> (instansiasi) template. Template yang
+tidak pernah dipanggil tidak pernah diinstansiasi, dan compiler hanya
+memeriksa bentuk umumnya.</p>
+<h3 id="bagaimana-compiler-menemukan-t">Bagaimana compiler menemukan
+T</h3>
+<p>Compiler melihat argumen-argumennya lalu bertanya: <code>T</code>
+yang mana yang membuat tipe parameternya cocok? Ini disebut
+<strong>deduction</strong> (deduksi).
+<a class="src-link" href="../exercises/26/05-deduction.cpp" target="_blank" rel="noopener"><code>exercises/26/05-deduction.cpp</code></a> memakai template dengan dua
+parameter bertipe sama:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>T larger<span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> a<span class="op">,</span> <span class="at">const</span> T<span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> a <span class="op">&gt;</span> b <span class="op">?</span> a <span class="op">:</span> b<span class="op">;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> larger<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="dv">8</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span>                  <span class="co">// T is int</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> larger<span class="op">(</span><span class="fl">2.5</span><span class="op">,</span> <span class="fl">1.5</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span>              <span class="co">// T is double</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> larger<span class="op">(</span><span class="bu">std::</span>string<span class="op">(</span><span class="st">&quot;pear&quot;</span><span class="op">),</span> <span class="bu">std::</span>string<span class="op">(</span><span class="st">&quot;apple&quot;</span><span class="op">))</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> larger<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span><span class="dv">3</span><span class="op">,</span> <span class="fl">2.5</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span>        <span class="co">// T named: double</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>8
+2.5
+pear
+3</code></pre>
 <p>Kamu jarang perlu menyebutkan tipenya. Kalau mau, tulis tipenya di
-dalam kurung sudut: <code>contains&lt;int&gt;(numbers, 4)</code>.</p>
+dalam kurung sudut: <code>contains&lt;int&gt;(numbers, 4)</code>. Baris
+terakhir <code>main</code> melakukannya. Dengan
+<code>larger&lt;double&gt;</code>, <code>T</code> sudah ditetapkan
+sebelum argumennya dilihat, dan <code>int</code> 3 diubah menjadi
+<code>double</code> seperti di panggilan biasa.</p>
+<p>Tanpa <code>&lt;double&gt;</code>, panggilan
+<code>larger(3, 2.5)</code> tidak punya jawaban. Argumen pertama
+mengatakan <code>T</code> adalah <code>int</code>, argumen kedua
+mengatakan <code>double</code>, dan compiler tidak memilihkan salah
+satunya untukmu. <a class="src-link" href="../exercises/26/06-deduction-error.cpp" target="_blank" rel="noopener"><code>exercises/26/06-deduction-error.cpp</code></a>:</p>
+<pre><code>exercises/26/06-deduction-error.cpp: In function ‘int main()’:
+exercises/26/06-deduction-error.cpp:15:24: error: no matching function for call to ‘larger(int, double)’
+   15 |     std::cout &lt;&lt; larger(3, 2.5) &lt;&lt; &quot;\n&quot;;
+      |                  ~~~~~~^~~~~~~~
+exercises/26/06-deduction-error.cpp:15:24: note: there is 1 candidate
+exercises/26/06-deduction-error.cpp:10:3: note: candidate 1: ‘template&lt;class T&gt; T larger(const T&amp;, const T&amp;)’
+   10 | T larger(const T&amp; a, const T&amp; b) {
+      |   ^~~~~~
+exercises/26/06-deduction-error.cpp:10:3: note: template argument deduction/substitution failed:
+exercises/26/06-deduction-error.cpp:15:24: note:   deduced conflicting types for parameter ‘const T’ (‘int’ and ‘double’)
+   15 |     std::cout &lt;&lt; larger(3, 2.5) &lt;&lt; &quot;\n&quot;;</code></pre>
+<p>Baca dari atas. "No matching function" menyebutkan panggilannya.
+Kandidatnya adalah template-mu. Catatan terakhir memberi alasannya: tipe
+yang bertentangan, <code>int</code> dan <code>double</code>.
+Perbaikannya adalah membuat argumennya sepakat,
+<code>larger(3.0, 2.5)</code>, atau menyebutkan <code>T</code>. Versi
+g++ yang lebih lama, misalnya 13, menyusun catatannya sedikit berbeda,
+tetapi alasan di catatan terakhir tetap sama.</p>
 <p>Template diolah saat program di-compile. Tidak ada biaya tambahan
-saat program berjalan.</p>
+saat program berjalan: versi untuk <code>int</code> sama cepatnya dengan
+fungsi yang kamu tulis sendiri untuk <code>int</code>. Harganya dibayar
+saat meng-compile. Setiap tipe berarti satu fungsi lagi yang harus
+di-compile, dan file programnya sedikit membesar.</p>
 <h2 id="concept">Concept</h2>
 <p>Sebuah template bisa dipakai untuk setiap tipe yang mendukung isi
 template itu. <code>contains</code> membutuhkan <code>==</code>.
 Bagaimana kalau tipenya tidak cocok? Sebelum C++20, pesan error-nya
 muncul dari bagian dalam template dan sulit dibaca.</p>
+<p><a class="src-link" href="../exercises/26/07-no-equals-error.cpp" target="_blank" rel="noopener"><code>exercises/26/07-no-equals-error.cpp</code></a> memanggil
+<code>contains</code> dengan struct <code>Point</code>, yang tidak punya
+<code>==</code>:</p>
+<pre><code>exercises/26/07-no-equals-error.cpp: In instantiation of ‘bool contains(const std::vector&lt;T&gt;&amp;, const T&amp;) [with T = Point]’:
+exercises/26/07-no-equals-error.cpp:26:20:   required from here
+   26 |     return contains(points, Point{3, 4}) ? 0 : 1;
+      |            ~~~~~~~~^~~~~~~~~~~~~~~~~~~~~
+exercises/26/07-no-equals-error.cpp:17:19: error: no match for ‘operator==’ (operand types are ‘const Point’ and ‘const Point’)
+   17 |         if (value == wanted) {
+      |             ~~~~~~^~~~~~~~~</code></pre>
+<p>Pesannya diawali "In instantiation of": compiler sedang mengisi
+<code>T = Point</code>. "Required from here" adalah baris di
+<code>main</code> yang menjadi penyebabnya. Baru setelah itu muncul
+error-nya sendiri, di dalam template, di <code>==</code>. Di sini
+pesannya masih bisa dibaca karena template-nya pendek. Di dalam template
+library yang besar, baris error-nya bisa berjarak ratusan baris dari
+kodemu sendiri, dan pesannya bisa sepanjang satu layar.</p>
+<p>Lebih buruk lagi adalah tipe yang kebetulan cocok.
+<a class="src-link" href="../exercises/26/11-no-concept.cpp" target="_blank" rel="noopener"><code>exercises/26/11-no-concept.cpp</code></a> memanggil <code>sum</code>
+dengan string, tanpa pemeriksaan apa pun terhadap <code>T</code>:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>T sum<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    T total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span>T value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> value<span class="op">;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total<span class="op">;</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>terminate called after throwing an instance of &#39;std::logic_error&#39;
+  what():  basic_string: construction from null is not valid</code></pre>
+<p>Kode ini berhasil di-compile tanpa warning. <code>T total = 0;</code>
+menjadi <code>std::string total = 0;</code>, dan C++20 mengizinkan baris
+itu, karena <code>0</code> juga bisa berarti "pointer yang tidak
+menunjuk ke apa pun", dan string bisa dibuat dari pointer ke karakter.
+Saat berjalan, string itu menyadari bahwa tidak ada karakter sama sekali
+dan menghentikan program. Bab 27 menjelaskan pesannya.</p>
 <p><strong>Concept</strong> menyatakan apa yang harus bisa dilakukan
 sebuah tipe:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">concept</span> Number <span class="op">=</span> <span class="bu">std::</span>integral<span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="op">||</span> <span class="bu">std::</span>floating_point<span class="op">&lt;</span>T<span class="op">&gt;;</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span>Number T<span class="op">&gt;</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>T sum<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    T total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span>T value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> value<span class="op">;</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total<span class="op">;</span></span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">concept</span> Number <span class="op">=</span> <span class="bu">std::</span>integral<span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="op">||</span> <span class="bu">std::</span>floating_point<span class="op">&lt;</span>T<span class="op">&gt;;</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span>Number T<span class="op">&gt;</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>T sum<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    T total <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span>T value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>        total <span class="op">+=</span> value<span class="op">;</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> total<span class="op">;</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>6
 3.75</code></pre>
 <p><code>Number</code> bernilai benar untuk semua tipe bilangan bulat
@@ -184,61 +314,268 @@ exercises/26/03-concept-error.cpp:25:8: error: no matching function for call to 
    25 |     sum(names);
       |     ~~~^~~~~~~</code></pre>
 <p>Masih ada baris-baris lain setelahnya, dan salah satunya menyebutkan
-bahwa syarat <code>Number</code> tidak terpenuhi.</p>
-<p>Banyak concept sudah tersedia: <code>std::integral</code> dan
-<code>std::floating_point</code> dari <code>&lt;concepts&gt;</code>,
-serta <code>std::ranges::range</code> untuk apa pun yang bisa kamu
-telusuri dengan loop.</p>
-<p>Ada bentuk singkat dengan <code>auto</code>:</p>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_all<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>ranges::range <span class="kw">auto</span><span class="op">&amp;</span> values<span class="op">);</span></span></code></pre></div>
-<p>Ini juga template. Lambda dengan parameter <code>auto</code> yang
-kamu tulis di Bab 16 bekerja dengan cara yang sama.</p>
+bahwa syarat <code>Number</code> tidak terpenuhi. Error-nya sekarang ada
+di panggilan di <code>main</code>, tempat kesalahan itu berada, dan
+bukan di suatu tempat di dalam <code>sum</code>. Selain itu, string
+tidak lagi bisa lolos secara kebetulan.</p>
+<p>Concept adalah sebuah uji terhadap tipe, yang dijawab saat
+meng-compile. Kamu bisa membaca
+<code>concept Number = std::integral&lt;T&gt; || std::floating_point&lt;T&gt;;</code>
+sebagai: "sebuah tipe adalah <code>Number</code> kalau ia tipe bilangan
+bulat atau tipe desimal". <code>||</code> dan <code>&amp;&amp;</code>
+menggabungkan concept seperti kondisi.</p>
+<h3 id="concept-siap-pakai">Concept siap pakai</h3>
+<p>Banyak concept yang siap dipakai:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Concept</th>
+<th>Header</th>
+<th>Bernilai benar untuk tipe yang</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>std::integral</code></td>
+<td><code>&lt;concepts&gt;</code></td>
+<td>bilangan bulat: <code>int</code>, <code>long long</code>,
+<code>char</code>, <code>bool</code></td>
+</tr>
+<tr>
+<td><code>std::floating_point</code></td>
+<td><code>&lt;concepts&gt;</code></td>
+<td><code>float</code>, <code>double</code>, atau
+<code>long double</code></td>
+</tr>
+<tr>
+<td><code>std::equality_comparable</code></td>
+<td><code>&lt;concepts&gt;</code></td>
+<td>bisa dibandingkan dengan <code>==</code> dan <code>!=</code></td>
+</tr>
+<tr>
+<td><code>std::totally_ordered</code></td>
+<td><code>&lt;concepts&gt;</code></td>
+<td>juga bisa dibandingkan dengan <code>&lt;</code>, <code>&gt;</code>,
+<code>&lt;=</code>, dan <code>&gt;=</code></td>
+</tr>
+<tr>
+<td><code>std::ranges::range</code></td>
+<td><code>&lt;ranges&gt;</code></td>
+<td>bisa kamu telusuri dengan loop: vector, string, set, map</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>contains</code> membutuhkan persis apa yang dijelaskan
+<code>std::equality_comparable</code>.
+<a class="src-link" href="../exercises/26/08-standard-concepts.cpp" target="_blank" rel="noopener"><code>exercises/26/08-standard-concepts.cpp</code></a> memakainya, dan
+memberi <code>Point</code> sebuah <code>==</code>:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Point <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> x <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> y <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> <span class="kw">operator</span><span class="op">==(</span><span class="at">const</span> Point<span class="op">&amp;)</span> <span class="at">const</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="bu">std::</span>equality_comparable T<span class="op">&gt;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> contains<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>T<span class="op">&gt;&amp;</span> values<span class="op">,</span> <span class="at">const</span> T<span class="op">&amp;</span> wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>value <span class="op">==</span> wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
+<pre><code>true
+false</code></pre>
+<p><code>bool operator==(const Point&amp;) const = default;</code>
+meminta compiler menuliskan <code>==</code> untukmu, yang membandingkan
+member satu per satu, seperti di Bab 19. Hapus baris itu, dan error-nya
+kembali berada di panggilan, dengan catatan bahwa <code>Point</code>
+tidak memenuhi <code>equality_comparable</code>.</p>
+<h3 id="concept-buatan-sendiri">Concept buatan sendiri</h3>
+<p>Concept juga bisa mendaftar apa saja yang ingin kamu tulis dengan
+sebuah tipe. Itu disebut <strong>requires expression</strong>.
+<a class="src-link" href="../exercises/26/09-requires.cpp" target="_blank" rel="noopener"><code>exercises/26/09-requires.cpp</code></a> menerima apa pun yang punya
+<code>area()</code> yang menghasilkan angka:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">concept</span> HasArea <span class="op">=</span> <span class="kw">requires</span><span class="op">(</span><span class="at">const</span> T<span class="op">&amp;</span> shape<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span> shape<span class="op">.</span>area<span class="op">()</span> <span class="op">}</span> <span class="op">-&gt;</span> <span class="bu">std::</span>convertible_to<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Circle <span class="op">{</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> radius <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> area<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="bu">std::</span>numbers::pi <span class="op">*</span> radius <span class="op">*</span> radius<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Square <span class="op">{</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> side <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> area<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> side <span class="op">*</span> side<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_area<span class="op">(</span><span class="at">const</span> HasArea <span class="kw">auto</span><span class="op">&amp;</span> shape<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;area: &quot;</span> <span class="op">&lt;&lt;</span> shape<span class="op">.</span>area<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>area: 3.14159
+area: 9</code></pre>
+<p>Baca concept-nya sebagai: "ambil sebuah <code>const T</code> bernama
+<code>shape</code>. Harus mungkin untuk menulis
+<code>shape.area()</code>, dan hasilnya harus bisa diubah menjadi
+<code>double</code>." Isi requires expression tidak pernah dijalankan.
+Compiler hanya memeriksa apakah isinya akan berhasil di-compile.</p>
+<p>Ada bentuk singkat dengan <code>auto</code>, yang dipakai untuk
+<code>print_area</code> di atas:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_all<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>ranges::range <span class="kw">auto</span><span class="op">&amp;</span> values<span class="op">);</span></span></code></pre></div>
+<p>Ini juga template. Setiap <code>auto</code> di daftar parameter
+adalah parameter tipe baru, dan concept di depannya adalah syaratnya.
+Lambda dengan parameter <code>auto</code> yang kamu tulis di Bab 16
+bekerja dengan cara yang sama.</p>
+<h3 id="template-atau-fungsi-virtual">Template atau fungsi virtual?</h3>
+<p><code>print_area</code> mirip dengan <code>print</code> di Bab 25:
+satu fungsi untuk banyak bentuk. <code>Circle</code> dan
+<code>Square</code> di sini tidak punya base class. Kedua alat itu
+memberi "satu kode, banyak tipe", tetapi keduanya memutuskan pada waktu
+yang berbeda:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Template dengan concept</th>
+<th>Fungsi virtual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Versi yang dijalankan diputuskan</td>
+<td>saat meng-compile</td>
+<td>saat program berjalan</td>
+</tr>
+<tr>
+<td>Tipe-tipenya butuh</td>
+<td>fungsi yang tepat, tanpa base class bersama</td>
+<td>base class bersama</td>
+</tr>
+<tr>
+<td>Tipe campuran dalam satu vector</td>
+<td>tidak: vector menyimpan satu tipe</td>
+<td>ya, lewat <code>unique_ptr&lt;Base&gt;</code></td>
+</tr>
+<tr>
+<td>Biaya</td>
+<td>tidak ada saat berjalan, lebih banyak yang di-compile</td>
+<td>pointer tersembunyi dan satu pencarian per panggilan</td>
+</tr>
+<tr>
+<td>Error</td>
+<td>saat compile, di panggilan</td>
+<td>saat compile, di class</td>
+</tr>
+</tbody>
+</table></div>
+<p>Pakai template kalau tipenya sudah diketahui di tempat kamu memanggil
+fungsinya, seperti pada <code>contains</code> atau <code>sum</code>.
+Pakai fungsi virtual kalau satu daftar harus menyimpan tipe yang
+berbeda-beda sekaligus, seperti bentuk-bentuk di Bab 25.</p>
 <h2 id="template-class">Template class</h2>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 26 example: a class template.</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o stack exercises/26/04-stack.cpp</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./stack</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;utility&gt;</span></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;vector&gt;</span></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Stack <span class="op">{</span></span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> push<span class="op">(</span>T value<span class="op">)</span> <span class="op">{</span> <span class="va">values_</span><span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>value<span class="op">));</span> <span class="op">}</span></span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>    <span class="co">// The stack must not be empty.</span></span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    T pop<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>        T top <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span><span class="va">values_</span><span class="op">.</span>back<span class="op">());</span></span>
-<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>        <span class="va">values_</span><span class="op">.</span>pop_back<span class="op">();</span></span>
-<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> top<span class="op">;</span></span>
-<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> empty<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">values_</span><span class="op">.</span>empty<span class="op">();</span> <span class="op">}</span></span>
-<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="va">values_</span><span class="op">;</span></span>
-<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
-<div class="sourceCode" id="cb9"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>Stack<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> plates<span class="op">;</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>plates<span class="op">.</span>push<span class="op">(</span><span class="st">&quot;red&quot;</span><span class="op">);</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>plates<span class="op">.</span>push<span class="op">(</span><span class="st">&quot;blue&quot;</span><span class="op">);</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(!</span>plates<span class="op">.</span>empty<span class="op">())</span> <span class="op">{</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> plates<span class="op">.</span>pop<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>Stack<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> numbers<span class="op">;</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>numbers<span class="op">.</span>push<span class="op">(</span><span class="dv">5</span><span class="op">);</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> numbers<span class="op">.</span>pop<span class="op">()</span> <span class="op">+</span> <span class="dv">1</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Chapter 26 example: a class template.</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="co">//</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o stack exercises/26/04-stack.cpp</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="co">// Run:     ./stack</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;utility&gt;</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;vector&gt;</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="kw">template</span> <span class="op">&lt;</span><span class="kw">typename</span> T<span class="op">&gt;</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Stack <span class="op">{</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> push<span class="op">(</span>T value<span class="op">)</span> <span class="op">{</span> <span class="va">values_</span><span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>value<span class="op">));</span> <span class="op">}</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>    <span class="co">// The stack must not be empty.</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>    T pop<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a>        T top <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span><span class="va">values_</span><span class="op">.</span>back<span class="op">());</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a>        <span class="va">values_</span><span class="op">.</span>pop_back<span class="op">();</span></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> top<span class="op">;</span></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> empty<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">values_</span><span class="op">.</span>empty<span class="op">();</span> <span class="op">}</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>T<span class="op">&gt;</span> <span class="va">values_</span><span class="op">;</span></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>Stack<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> plates<span class="op">;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>plates<span class="op">.</span>push<span class="op">(</span><span class="st">&quot;red&quot;</span><span class="op">);</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>plates<span class="op">.</span>push<span class="op">(</span><span class="st">&quot;blue&quot;</span><span class="op">);</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(!</span>plates<span class="op">.</span>empty<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> plates<span class="op">.</span>pop<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>Stack<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> numbers<span class="op">;</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>numbers<span class="op">.</span>push<span class="op">(</span><span class="dv">5</span><span class="op">);</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> numbers<span class="op">.</span>pop<span class="op">()</span> <span class="op">+</span> <span class="dv">1</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>blue
 red
 6</code></pre>
 <p>Untuk class, tipenya biasanya kamu tulis:
-<code>Stack&lt;int&gt;</code>.</p>
+<code>Stack&lt;int&gt;</code>. <code>Stack</code> saja bukan tipe, hanya
+nama template-nya. <code>Stack&lt;int&gt;</code> dan
+<code>Stack&lt;std::string&gt;</code> adalah dua class yang tidak
+berhubungan. Kamu tidak bisa meng-assign yang satu ke yang lain, dan
+fungsi yang menerima <code>Stack&lt;int&gt;&amp;</code> tidak menerima
+<code>Stack&lt;std::string&gt;</code>.</p>
+<p>Di dalam class, <code>T</code> dipakai seperti tipe lainnya: untuk
+vector-nya, untuk parameter <code>push</code>, untuk hasil
+<code>pop</code>. Beberapa detail:</p>
+<ul>
+<li><code>push</code> menerima <code>T value</code> sebagai nilai dan
+memindahkannya (move) ke dalam vector. Untuk variabel string, itu
+berarti satu copy saat panggilan lalu satu move yang murah, pola yang
+dipakai Bab 23 untuk constructor.</li>
+<li><code>pop</code> mengeluarkan elemen terakhir dengan
+<code>std::move</code> sebelum menghapusnya. Pada stack yang kosong,
+<code>values_.back()</code> adalah undefined behaviour. Komentar di atas
+<code>pop</code> menjadikan hal itu tanggung jawab pemanggil. Bab 27
+menunjukkan cara-cara bagi sebuah fungsi untuk menolak pekerjaan yang
+tidak bisa ia lakukan.</li>
+<li>Member function-nya ditulis di dalam class. Dengan begitu
+template-nya tetap di satu tempat, dan itu penting, seperti yang
+ditunjukkan bagian berikutnya.</li>
+</ul>
+<p>Kalau constructor punya argumen bertipe <code>T</code>, compiler bisa
+menemukan <code>T</code> sendiri, sama seperti untuk fungsi. Ini disebut
+<strong>class template argument deduction</strong>.
+<a class="src-link" href="../exercises/26/10-class-deduction.cpp" target="_blank" rel="noopener"><code>exercises/26/10-class-deduction.cpp</code></a> punya sebuah
+<code>Box</code> kecil:</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector numbers<span class="op">{</span><span class="dv">3</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">4</span><span class="op">};</span>        <span class="co">// std::vector&lt;int&gt;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    Box number<span class="op">(</span><span class="dv">42</span><span class="op">);</span>                      <span class="co">// Box&lt;int&gt;</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    Box name<span class="op">(</span><span class="bu">std::</span>string<span class="op">(</span><span class="st">&quot;Keiko&quot;</span><span class="op">));</span>      <span class="co">// Box&lt;std::string&gt;</span></span>
+<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    Box text<span class="op">(</span><span class="st">&quot;Arif&quot;</span><span class="op">);</span>                    <span class="co">// Box&lt;const char*&gt;, not a string</span></span>
+<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> numbers<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> number<span class="op">.</span>get<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> name<span class="op">.</span>get<span class="op">().</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> text<span class="op">.</span>get<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>3 42 5
+Arif</code></pre>
+<p><code>Box</code> terakhir adalah jebakannya. <code>"Arif"</code>
+bukan <code>std::string</code>, melainkan array karakter, yang berubah
+menjadi <code>const char*</code>. <code>Box</code> itu berisi sebuah
+pointer, tanpa <code>size()</code> dan tanpa fungsi string lainnya.
+Mencetaknya tetap berhasil, karena <code>&lt;&lt;</code> tahu cara
+mencetak <code>const char*</code>, jadi kesalahannya bisa tetap
+tersembunyi untuk sementara. <code>Stack</code> tidak punya constructor
+yang menerima nilai, jadi tidak ada yang bisa dijadikan dasar deduksi,
+dan kamu harus menulis <code>Stack&lt;std::string&gt;</code>.</p>
+<div class="note">
+<p>Parameter template juga bisa berupa angka.
+<code>std::array&lt;int, 3&gt;</code> dari Bab 14 adalah template class
+dengan sebuah tipe dan sebuah ukuran. Ukurannya adalah bagian dari tipe:
+<code>std::array&lt;int, 3&gt;</code> dan
+<code>std::array&lt;int, 4&gt;</code> adalah tipe yang berbeda, dan
+ukurannya harus sudah diketahui saat meng-compile.</p>
+</div>
 <h2 id="dua-hal-yang-perlu-diketahui">Dua hal yang perlu diketahui</h2>
 <ul>
 <li><strong>Template ditaruh di header.</strong> Compiler membutuhkan
@@ -247,11 +584,48 @@ file <code>.cpp</code> hanya bisa dipakai di file itu.</li>
 <li><strong>Mulailah tanpa template.</strong> Tulis fungsinya untuk tipe
 yang kamu butuhkan. Ubah menjadi template saat ada tipe kedua.</li>
 </ul>
+<p>Aturan pertama itu pasti pernah mengejutkan semua orang.
+<a class="src-link" href="../exercises/26/template-in-cpp/" target="_blank" rel="noopener"><code>exercises/26/template-in-cpp/</code></a> memecah sebuah template
+dengan cara Bab 20 memecah fungsi biasa: deklarasinya di
+<code>largest.h</code>, isinya di <code>largest.cpp</code>.</p>
+<pre><code>$ (cd exercises/26/template-in-cpp &amp;&amp; g++ -std=c++20 -Wall -Wextra -pedantic -o largest main.cpp largest.cpp)
+/usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/ccXXXXXX.o: in function `main&#39;:
+main.cpp:(.text+0x4d): undefined reference to `int largest&lt;int&gt;(std::vector&lt;int, std::allocator&lt;int&gt; &gt; const&amp;)&#39;
+collect2: error: ld returned 1 exit status</code></pre>
+<p>Kedua file berhasil di-compile. Linker-nya yang gagal. Ikuti apa yang
+terjadi:</p>
+<ol type="1">
+<li><code>main.cpp</code> hanya melihat deklarasinya. Ia membutuhkan
+<code>largest&lt;int&gt;</code>, jadi ia meninggalkan catatan untuk
+linker: "seseorang harus menyediakan
+<code>largest&lt;int&gt;</code>".</li>
+<li><code>largest.cpp</code> punya isinya, tetapi tidak ada yang
+memanggil <code>largest</code> dengan tipe apa pun di file itu. Template
+yang tidak diinstansiasi tidak menghasilkan kode, jadi
+<code>largest.cpp</code> tidak menyediakan apa-apa.</li>
+<li>Linker menemukan catatan itu tetapi tidak menemukan fungsinya, lalu
+melaporkan <code>undefined reference</code>.</li>
+</ol>
+<p>Perbaikannya adalah memindahkan isinya ke <code>largest.h</code> dan
+menghapus <code>largest.cpp</code>. Karena itulah solusi bab ini, juga
+template class di standard library, seluruhnya ada di header.</p>
 <div class="try-this">
 <p>Panggil <code>contains(names, "Budi")</code>, tanpa
 <code>std::string</code>, di <a class="src-link" href="../exercises/26/01-template.cpp" target="_blank" rel="noopener"><code>exercises/26/01-template.cpp</code></a>.
 Baca pesannya: compiler menemukan dua jawaban yang berbeda untuk
 <code>T</code>.</p>
+</div>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/26/08-standard-concepts.cpp" target="_blank" rel="noopener"><code>exercises/26/08-standard-concepts.cpp</code></a>, ganti
+<code>std::equality_comparable</code> dengan
+<code>std::totally_ordered</code>. <code>Point</code> punya
+<code>==</code> tetapi tidak punya <code>&lt;</code>. Baca pesannya dan
+temukan baris yang menyebutkan concept-nya.</p>
+</div>
+<div class="try-this">
+<p>Perbaiki <a class="src-link" href="../exercises/26/template-in-cpp/" target="_blank" rel="noopener"><code>exercises/26/template-in-cpp/</code></a> dengan
+memindahkan isi <code>largest</code> ke header. Lalu compile
+<code>main.cpp</code> saja.</p>
 </div>
 <h2 id="pr">PR</h2>
 <div class="homework">

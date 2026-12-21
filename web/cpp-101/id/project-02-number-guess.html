@@ -117,6 +117,12 @@ try {
 Angka</h1>
 <p>Ini game dari flowchart di Bab 1. Program memilih sebuah angka, dan
 pemain punya tujuh tebakan untuk menemukannya.</p>
+<p>Proyek ini memakai semua yang ada di Bagian 3: keputusan untuk
+petunjuknya, loop untuk tebakannya, loop kedua yang membungkus seluruh
+permainan, pemeriksaan input dari Bab 10, dan angka random dari Bab 11.
+Proyek ini cukup kecil untuk diselesaikan dalam satu sore, dan cukup
+besar sehingga membangun semuanya sekaligus lalu baru menguji biasanya
+gagal. Bangun secara bertahap.</p>
 <h2 id="apa-yang-harus-dibuat">Apa yang harus dibuat</h2>
 <p>Satu permainan bisa terlihat seperti ini, dengan input seperti
 <code>abc</code> ditangani dengan benar:</p>
@@ -145,6 +151,57 @@ jatah tebakan.</li>
 <code>finished.cpp</code>.</p>
 <pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o number-guess projects/02-number-guess/starter.cpp
 $ ./number-guess</code></pre>
+<p>Starter-nya sudah membuat generator dan memilih <code>secret</code>.
+Starter itu juga mencetak angka rahasianya, supaya kamu bisa menguji
+petunjukmu. Hapus baris itu kalau game-nya sudah bekerja.</p>
+<h2 id="rencanakan-dulu">Rencanakan dulu</h2>
+<p>Sebelum mengetik, tuliskan variabel apa saja yang dibutuhkan game ini
+dan di mana masing-masing dibuat. Itu sudah menentukan banyak hal dari
+strukturnya:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variabel</th>
+<th>Berisi</th>
+<th>Dibuat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>secret</code></td>
+<td>angka yang harus ditemukan</td>
+<td>di awal setiap permainan</td>
+</tr>
+<tr>
+<td><code>guess</code></td>
+<td>angka yang baru saja diketik</td>
+<td>di setiap putaran</td>
+</tr>
+<tr>
+<td><code>used</code></td>
+<td>berapa tebakan yang sudah terhitung</td>
+<td>di awal setiap permainan</td>
+</tr>
+<tr>
+<td><code>found</code></td>
+<td>apakah angkanya sudah ditemukan</td>
+<td>di awal setiap permainan</td>
+</tr>
+<tr>
+<td><code>again</code></td>
+<td>jawaban untuk "Again?"</td>
+<td>sekali, sebelum loop luar</td>
+</tr>
+</tbody>
+</table></div>
+<p>Aturan dari Bab 11 berlaku: variabel yang harus mulai dari awal di
+setiap permainan dibuat di dalam loop luar, di bagian atasnya. Kalau
+<code>used</code> dibuat sekali saja, sebelum loop luar, permainan kedua
+akan dimulai dengan jatah tebakan yang sudah terpakai oleh permainan
+pertama.</p>
+<p>Generator dan distribusinya dibuat sekali, sebelum kedua loop. Setiap
+permainan hanya meminta angka baru dari keduanya. Bab 11 sudah
+menunjukkan apa yang terjadi kalau generator dibuat di dalam loop.</p>
 <h2 id="buat-selangkah-demi-selangkah">Buat selangkah demi
 selangkah</h2>
 <p>Compile dan uji setelah setiap langkah:</p>
@@ -155,6 +212,60 @@ selangkah</h2>
 <li>Pemeriksaan input dari Bab 10.</li>
 <li>Loop kedua yang membungkus semuanya, untuk "Again?".</li>
 </ol>
+<h3 id="langkah-1-satu-tebakan">Langkah 1: satu tebakan</h3>
+<p>Baca satu angka dan bandingkan dengan <code>secret</code>. Itu
+berarti <code>if</code>, <code>else if</code>, dan <code>else</code>,
+seperti di Bab 9. Perbandingan mana yang diletakkan pertama tidak
+berpengaruh di sini, karena ketiga kasusnya tidak tumpang-tindih: sebuah
+angka itu sama, lebih kecil, atau lebih besar, tidak pernah dua di
+antaranya.</p>
+<p>Uji tiga kali: sekali dengan angka rahasianya sendiri, sekali dengan
+angka yang lebih kecil, sekali dengan angka yang lebih besar. Angka
+rahasia yang tercetak memberi tahu apa yang harus kamu ketik.</p>
+<h3 id="langkah-2-ulangi-sampai-benar">Langkah 2: ulangi sampai
+benar</h3>
+<p>Masukkan pembacaan dan perbandingannya ke dalam loop. Kamu tidak tahu
+berapa putaran yang dibutuhkan, jadi ini <code>while</code>. Loop-nya
+berakhir saat tebakannya benar, jadi kamu butuh sesuatu yang bisa
+dilihat oleh kondisinya. <code>bool found</code>, yang dibuat sebelum
+loop dan diubah di cabang "correct", cocok untuk itu.</p>
+<p>Uji dengan mengetik beberapa angka yang salah lalu angka yang benar.
+Loop-nya harus berakhir sesudah angka yang benar, dan tidak
+sebelumnya.</p>
+<h3 id="langkah-3-hitung-dan-batasi">Langkah 3: hitung dan batasi</h3>
+<p>Tambahkan <code>used</code>, mulai dari 0, dan tambah 1 sesudah
+setiap tebakan. Sekarang ada dua hal yang bisa mengakhiri loop. Tulis
+keduanya di kondisi, dan sesudah loop, periksa <code>found</code> untuk
+tahu yang mana dari keduanya yang terjadi.</p>
+<p>Uji kedua akhirnya: temukan angkanya dalam beberapa tebakan, dan juga
+sengaja ketik tujuh angka yang salah. Sesudah yang ketujuh, game-nya
+harus berhenti dan menampilkan angkanya. Periksa juga tepinya: tebakan
+ketujuh yang benar harus dihitung sebagai ditemukan, bukan "jatah
+tebakan habis".</p>
+<h3 id="langkah-4-input-yang-buruk">Langkah 4: input yang buruk</h3>
+<p>Ketik <code>abc</code> di game dari langkah 3. Tanpa pemeriksaan,
+pembacaannya gagal, dan setiap pembacaan berikutnya langsung gagal, jadi
+loop-nya menghabiskan jatah tebakan tanpa menunggumu. Salin perbaikan
+dari Bab 10: uji pembacaannya, <code>clear</code>, <code>ignore</code>,
+dan tangani akhir input.</p>
+<p>Pembacaan yang gagal tidak boleh dihitung sebagai tebakan, begitu
+juga angka di luar 1 sampai 100. <code>continue</code> berguna di sini:
+ia langsung kembali ke bagian atas loop dan melewati kode yang menambah
+1 ke <code>used</code>. Karena itulah penghitungnya sebaiknya dinaikkan
+sesudah pemeriksaan, bukan sebelumnya.</p>
+<p>Uji dengan <code>abc</code>, dengan <code>0</code>, dengan
+<code>101</code>, dengan <code>1</code> dan <code>100</code> (tepi yang
+valid), dan dengan Ctrl + D, yang harus mengakhiri program dengan rapi
+alih-alih berputar terus.</p>
+<h3 id="langkah-5-main-lagi">Langkah 5: main lagi</h3>
+<p>Masukkan seluruh permainan ke dalam loop luar yang berjalan selama
+jawabannya <code>y</code>. Semua yang menjadi milik satu permainan
+pindah ke dalamnya: angka rahasia yang baru, <code>used</code>,
+<code>found</code>, dan loop dalam. Tanyakan "Again?" di bagian paling
+akhir loop luar.</p>
+<p>Uji dua permainan berturut-turut. Permainan kedua harus punya angka
+rahasia baru dan tujuh tebakan yang masih utuh. Lalu jawab
+<code>n</code>, dan coba juga Ctrl + D di pertanyaan "Again?".</p>
 <h2 id="petunjuk">Petunjuk</h2>
 <ul>
 <li>Ada dua hal yang bisa mengakhiri loop dalam: angkanya ditemukan,
@@ -164,7 +275,63 @@ atau jatah tebakannya habis. Tulis keduanya di kondisi:
 keduanya.</li>
 <li>Selama pengujian, cetak angka rahasianya atau pakai seed yang
 tetap.</li>
+<li>Pakai konstanta bernama untuk 1, 100, dan 7, seperti yang dilakukan
+starter untuk jangkauannya. Dengan begitu pesan, pemeriksaan jangkauan,
+dan batasnya selalu sesuai, dan pengaturan tingkat kesulitan nanti hanya
+mengubah tiga baris.</li>
+<li>Pakai <code>std::format</code> dari Bab 8 untuk pesan yang berisi
+beberapa angka, seperti "Guess 3: " atau baris pertama setiap
+permainan.</li>
 </ul>
+<h2 id="daftar-pengujian">Daftar pengujian</h2>
+<p>Kalau semua langkah sudah selesai, jalankan daftar ini sekali lagi.
+Setiap baris menguji satu persyaratan:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Harapan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>angka rahasia di tebakan pertama</td>
+<td>benar, sesudah 1 tebakan</td>
+</tr>
+<tr>
+<td>tujuh angka yang salah</td>
+<td>angka rahasia ditampilkan sesudah yang ketujuh</td>
+</tr>
+<tr>
+<td>tebakan ketujuh yang benar</td>
+<td>dihitung sebagai ditemukan</td>
+</tr>
+<tr>
+<td><code>abc</code></td>
+<td>"not a number", nomor tebakannya tetap sama</td>
+</tr>
+<tr>
+<td><code>0</code> dan <code>101</code></td>
+<td>"out of range", nomor tebakannya tetap sama</td>
+</tr>
+<tr>
+<td><code>1</code> dan <code>100</code></td>
+<td>diterima, dengan petunjuk</td>
+</tr>
+<tr>
+<td><code>y</code> sesudah permainan</td>
+<td>permainan baru dengan angka rahasia baru</td>
+</tr>
+<tr>
+<td>Ctrl + D di pertanyaan mana pun</td>
+<td>program berakhir tanpa berputar terus</td>
+</tr>
+</tbody>
+</table></div>
+<p>Baris pertama memperlihatkan cacat kecil di
+<code>finished.cpp</code>: program itu mencetak
+<code>Correct, in 1 guesses.</code> Memperbaikinya adalah kesempatan
+yang baik untuk memakai operator kondisional dari Bab 9.</p>
 <h2 id="pikirkan">Pikirkan</h2>
 <p>Tujuh tebakan selalu cukup kalau kamu bermain dengan baik. Mengapa?
 Tebak selalu angka di tengah dari yang tersisa, maka jangkauannya
@@ -172,6 +339,15 @@ menjadi setengahnya: 100, 50, 25, 12, 6, 3, 1. Ini disebut
 <strong>binary search</strong> (pencarian biner), dan dengan cara inilah
 program menemukan satu kata di antara sejuta kata yang sudah urut dalam
 sekitar dua puluh langkah.</p>
+<p>Setiap tebakan paling sedikit membagi dua angka yang masih mungkin.
+Sesudah tujuh kali dibagi dua, 100 angka tinggal satu. Enam tidak akan
+cukup untuk setiap angka rahasia: enam tebakan paling banyak bisa
+membedakan 63 angka (1 + 2 + 4 + 8 + 16 + 32), dan 100 lebih dari itu.
+Tujuh tebakan mencakup 127, jadi batas tujuh itu tepat seperti yang
+dibutuhkan pemain yang sempurna untuk 1 sampai 100.</p>
+<p>Sejuta kira-kira 2 pangkat 20, dan dari situlah "sekitar dua puluh
+langkah" berasal. Menggandakan daftarnya menjadi dua juta hanya menambah
+satu langkah lagi.</p>
 <h2 id="ide-pengembangan">Ide pengembangan</h2>
 <ul>
 <li>Biarkan pemain memilih tingkat kesulitan yang menentukan jangkauan
@@ -180,6 +356,9 @@ dan jumlah tebakan.</li>
 berjalan.</li>
 <li>Tukar perannya: kamu memikirkan sebuah angka dan program yang
 menebak.</li>
+<li>Beri peringatan kepada pemain yang menebak angka yang sudah
+dikesampingkan oleh petunjuk sebelumnya, misalnya 60 sesudah "Too high"
+untuk 50.</li>
 </ul>
 <p>Berikutnya <a href="12-functions.html">Bab 12, Fungsi</a>.</p>
 

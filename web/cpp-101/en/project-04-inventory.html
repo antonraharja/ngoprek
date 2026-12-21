@@ -142,6 +142,11 @@ total.</li>
 <li>The class <code>Inventory</code> never reads input or prints. Only
 <code>main.cpp</code> does.</li>
 </ul>
+<p>Follow the session above line by line before you start. After the
+second <code>add rice</code>, there are 25 pieces of rice at the new
+price of 14500, so its value is 25 × 14500 = 362500. The eggs went from
+30 to 18. The second <code>remove eggs</code> asked for 50 and was
+refused, so the 18 stayed. The total is the sum of the two values.</p>
 <h2 id="files">Files</h2>
 <p>Both <code>starter/</code> and <code>finished/</code> in
 <a class="src-link" href="../projects/04-inventory/" target="_blank" rel="noopener"><code>projects/04-inventory/</code></a> have the same four files:</p>
@@ -173,19 +178,149 @@ total.</li>
 </table></div>
 <p>In the starter, <code>item.h</code> and <code>inventory.h</code> are
 complete. Read them first. They describe what you have to build.</p>
-<pre><code>$ cd projects/04-inventory/starter
-$ g++ -std=c++20 -Wall -Wextra -pedantic -o inventory main.cpp inventory.cpp
-$ ./inventory</code></pre>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;item.h&quot;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;vector&gt;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Inventory <span class="op">{</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Adds pieces. A new name creates an item; a known one gets the</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="co">// new price. False if the quantity or the price is not valid.</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> add<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> name<span class="op">,</span> <span class="dt">int</span> quantity<span class="op">,</span> <span class="dt">long</span> <span class="dt">long</span> price<span class="op">);</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="co">// Takes pieces out. False if there are not enough.</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> remove<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> name<span class="op">,</span> <span class="dt">int</span> quantity<span class="op">);</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">long</span> <span class="dt">long</span> total_value<span class="op">()</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span>Item<span class="op">&gt;&amp;</span> items<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">items_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>Item<span class="op">&gt;</span> <span class="va">items_</span><span class="op">;</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p>The comments above each function are the contract: what it does and
+when it returns <code>false</code>. Your job in
+<code>inventory.cpp</code> is to make the bodies keep that contract.
+<code>main.cpp</code> will rely on it.</p>
+<p>The starter compiles and runs, but it knows only
+<code>quit</code>:</p>
+<pre><code>Commands: add NAME QUANTITY PRICE, remove NAME QUANTITY, list, quit
+&gt; add rice 20 14000
+Unknown command: add
+&gt; Unknown command: rice
+&gt; Unknown command: 20
+&gt; Unknown command: 14000
+&gt; quit
+0 items</code></pre>
+<p><code>add</code> is unknown, and so are <code>rice</code>,
+<code>20</code> and <code>14000</code>: the loop reads one word at a
+time, and each one ends up as a command. Stage 1 handles
+<code>add</code> and its three values; stage 6 makes an unknown command
+skip the rest of its line.</p>
+<h2 id="design-choices">Design choices</h2>
+<p>Some decisions are already made in the two headers. Each has a
+reason.</p>
+<ul>
+<li><strong>A struct for <code>Item</code>, a class for
+<code>Inventory</code>.</strong> Any combination of a name, a quantity
+and a price is a valid item on its own. The rules ("names are unique",
+"no quantity of 0") are about the whole collection, so the class that
+holds the collection protects them.</li>
+<li><strong>The price is a <code>long long</code>, in whole
+rupiah.</strong> No decimals, so no rounding errors.
+<code>long long</code> because the total value of a shop can pass
+2147483647, the largest <code>int</code>.</li>
+<li><strong><code>items()</code> returns a <code>const</code> reference
+to the vector.</strong> <code>main.cpp</code> can read every item for
+the list, without a copy, but cannot change one. Every change goes
+through <code>add</code> and <code>remove</code>, which check it.</li>
+<li><strong><code>add</code> and <code>remove</code> return
+<code>bool</code>.</strong> The class reports whether it worked.
+<code>main.cpp</code> decides what to tell the user. Two different
+messages for two different mistakes are easy to add later, in one
+place.</li>
+</ul>
 <h2 id="why-the-class-does-not-print">Why the class does not print</h2>
 <p><code>Inventory::add</code> returns <code>false</code> when something
 is wrong. It does not say so itself. That keeps the rules of the shop
 apart from the way you talk to the user. The same class could later be
 used by a program with windows and buttons, or by an automatic test.</p>
+<p>There is a practical side too. A class that prints is hard to check:
+you would have to read the screen. A class that returns
+<code>true</code> or <code>false</code> can be checked by a few lines of
+code. Chapter 29 shows how to write such checks as tests.</p>
+<h2 id="build-it-in-stages">Build it in stages</h2>
+<p>Compile and run after every stage. A small step that works is worth
+more than a large one that might.</p>
+<p><strong>Stage 1: <code>add</code> for new names.</strong> In
+<code>inventory.cpp</code>, make <code>add</code> refuse a quantity of 0
+or less and a negative price. For a name that is not in the vector yet,
+add a new <code>Item</code>. In <code>main.cpp</code>, handle the
+command <code>add</code>: read the name, the quantity and the price with
+<code>std::cin</code>, and call <code>inventory.add</code>. Test with
+two different items. The message at the end of the starter,
+<code>2 items</code>, shows that it worked before you have a
+<code>list</code>.</p>
+<p><strong>Stage 2: <code>list</code>.</strong> Print a header and one
+line per item, with <code>std::format</code> and fixed widths, as in the
+session above. Print the value of each line as quantity × price. Leave
+the total at 0 for now. Test that the columns line up with a long name
+and a large price.</p>
+<p><strong>Stage 3: <code>add</code> for known names and the
+order.</strong> If the name exists, raise its quantity and set the new
+price. Keep the vector sorted by name: sort it after adding a new item,
+with a projection as in Chapter 17. Test with the first three lines of
+the session at the top. The rice must appear once, with 25 pieces.</p>
+<p><strong>Stage 4: <code>total_value</code>.</strong> A loop over the
+items, adding up quantity × price. Print it in the last line of
+<code>list</code>. Check it with the numbers from the session.</p>
+<p><strong>Stage 5: <code>remove</code>.</strong> Find the item. Refuse
+an unknown name, a quantity of 0 or less, and more than there is.
+Otherwise reduce the quantity, and erase the item when it reaches 0. In
+<code>main.cpp</code>, print a message when <code>remove</code> returns
+<code>false</code>. Test four cases: an unknown name, too many, part of
+the stock, and all of it.</p>
+<p><strong>Stage 6: wrong input.</strong> Type
+<code>add rice lots 100</code>. Reading the quantity fails, and
+<code>std::cin</code> stops working until it is cleared, as in Chapter
+8. Clear it, skip the rest of the line, and print how the command is
+used. Do the same for an unknown command, so that its other words are
+not read as commands.</p>
+<p>This is how the finished program answers the cases of stages 5 and
+6:</p>
+<pre><code>Commands: add NAME QUANTITY PRICE, remove NAME QUANTITY, list, quit
+&gt; add salt 0 1000
+The quantity must be above 0 and the price not below 0.
+&gt; add rice lots 100
+Usage: add NAME QUANTITY PRICE
+&gt; remove tea 1
+Cannot remove 1 x tea.
+&gt; add tea 2 9000
+&gt; remove tea 2
+&gt; sell tea
+Unknown command: sell
+&gt; list
+Item           Qty     Price       Value
+Total                                  0
+&gt; quit</code></pre>
+<ul>
+<li><code>add salt 0 1000</code> is refused by the class.
+<code>main.cpp</code> explains why.</li>
+<li><code>add rice lots 100</code> cannot be read at all. That is a
+problem of the input, not of the shop, so <code>main.cpp</code> handles
+it without calling the class.</li>
+<li><code>remove tea 2</code> removes all the tea, so the item
+disappears and the list is empty again.</li>
+<li><code>sell tea</code> is unknown. The rest of the line,
+<code>tea</code>, is skipped, so it is not taken as the next
+command.</li>
+</ul>
 <h2 id="hints">Hints</h2>
 <ul>
 <li><p>Find an item with a projection:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> item <span class="op">=</span> <span class="bu">std::</span>ranges::find<span class="op">(</span><span class="va">items_</span><span class="op">,</span> name<span class="op">,</span> <span class="op">&amp;</span>Item<span class="op">::</span>name<span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> item <span class="op">=</span> <span class="bu">std::</span>ranges::find<span class="op">(</span><span class="va">items_</span><span class="op">,</span> name<span class="op">,</span> <span class="op">&amp;</span>Item<span class="op">::</span>name<span class="op">);</span></span></code></pre></div>
 <p>The result is an iterator. If it is <code>items_.end()</code>, there
 is no such item. Otherwise <code>item-&gt;quantity</code> reaches a
 member. The arrow is short for <code>(*item).quantity</code>.</p></li>
@@ -193,7 +328,64 @@ member. The arrow is short for <code>(*item).quantity</code>.</p></li>
 points at.</p></li>
 <li><p>Write and test <code>add</code> and <code>list</code> first, then
 <code>remove</code>.</p></li>
+<li><p>Check the input to <code>remove</code> before you use the
+iterator. With an unknown name, <code>item</code> is
+<code>items_.end()</code>, and <code>item-&gt;quantity</code> would read
+past the end of the vector.</p></li>
+<li><p>When <code>add</code> sorts the vector, any iterator into it may
+point at a different item afterwards. Finish all work with the iterator
+before sorting, or find the item again.</p></li>
+<li><p><code>std::cin &gt;&gt; name &gt;&gt; quantity &gt;&gt; price</code>
+is <code>false</code> when any of the three fails. Use it as the
+condition of an <code>if</code>, as in Chapter 8.</p></li>
 </ul>
+<h2 id="testing-checklist">Testing checklist</h2>
+<p>Before you call it finished, try each of these and compare with the
+requirements:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>add rice 20 14000</code>, then
+<code>add rice 5 14500</code></td>
+<td>one rice line, 25 pieces, price 14500</td>
+</tr>
+<tr>
+<td><code>add salt 0 1000</code></td>
+<td>refused, nothing added</td>
+</tr>
+<tr>
+<td><code>add salt 3 -5</code></td>
+<td>refused, nothing added</td>
+</tr>
+<tr>
+<td><code>remove eggs 50</code> with 18 eggs</td>
+<td>refused, still 18</td>
+</tr>
+<tr>
+<td><code>remove eggs 18</code> with 18 eggs</td>
+<td>eggs disappear from the list</td>
+</tr>
+<tr>
+<td><code>remove tea 1</code> with no tea</td>
+<td>refused</td>
+</tr>
+<tr>
+<td><code>add rice lots 100</code></td>
+<td>usage message, the program keeps working</td>
+</tr>
+<tr>
+<td>names added as <code>tea</code>, <code>eggs</code>,
+<code>rice</code></td>
+<td>listed as eggs, rice, tea</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="ideas-to-extend-it">Ideas to extend it</h2>
 <ul>
 <li>A command <code>low N</code> that shows items with fewer than N
@@ -202,6 +394,10 @@ pieces.</li>
 <code>std::map&lt;std::string, Item&gt;</code>. Only
 <code>inventory.h</code> and <code>inventory.cpp</code> should have to
 change much. What about <code>items()</code>?</li>
+<li>A command <code>price NAME PRICE</code> that changes only the price.
+Should it be a new member function, or can <code>add</code> with a
+quantity of 0 do it? Look at what <code>add</code> promises in its
+comment before you decide.</li>
 </ul>
 <p>Next is <a href="21-pointers.html">Chapter 21, Pointers and
 lifetime</a>.</p>

@@ -117,6 +117,11 @@ try {
 <p>Bab ini menjawab satu pertanyaan: saat kamu memberikan variabel ke
 sebuah fungsi, apakah fungsi itu mendapat variabelnya atau
 salinannya?</p>
+<p>Jawabannya menentukan dua hal. Bisakah fungsi itu mengubah
+variabelmu? Dan apakah komputer harus menyalin nilainya dulu, yang untuk
+teks panjang atau daftar sejuta angka memakan waktu dan memori? C++
+membiarkanmu memilih, untuk setiap parameter, dan pilihan itu ditulis di
+tipenya.</p>
 <h2 id="secara-default-salinan">Secara default, salinan</h2>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> heal_copy<span class="op">(</span><span class="dt">int</span> health<span class="op">)</span> <span class="op">{</span></span>
@@ -142,41 +147,171 @@ Variabel di <code>main</code> tidak tersentuh.</p>
 Parameternya adalah <strong>reference</strong>: nama lain untuk variabel
 milik pemanggil. Apa yang dilakukan fungsi terhadapnya terjadi pada
 variabel aslinya.</p>
-<h2 id="apa-itu-reference">Apa itu reference</h2>
+<p>Bab 12 menunjukkan bahwa setiap panggilan mendapat variabelnya
+sendiri. Untuk <code>heal_copy</code>, artinya sebuah <code>int</code>
+baru bernama <code>health</code> dibuat, dan 50 disalin ke dalamnya.
+Sekarang ada dua variabel bernilai 50, satu di <code>main</code> dan
+satu di <code>heal_copy</code>. Menambah 20 mengubah yang kedua. Ketika
+fungsinya kembali, variabel kedua itu dihancurkan, dan 70-nya
+hilang.</p>
+<p>Untuk <code>heal</code>, tidak ada <code>int</code> baru yang dibuat.
+Nama <code>health</code> di dalam fungsi merujuk ke variabel milik
+<code>main</code> itu sendiri. Hanya ada satu variabel, dan akhirnya
+berisi 70.</p>
+<p>Menyalin secara default adalah pilihan yang aman. Ketika kamu
+memanggil sebuah fungsi, kamu bisa yakin fungsi itu tidak mengubah
+variabelmu, kecuali tipe parameternya menyebut <code>&amp;</code>. Kamu
+bisa melihatnya dari deklarasinya saja, tanpa membaca isinya.</p>
+<p>Contoh klasiknya adalah menukar dua nilai. Dengan salinan, fungsinya
+menukar dua variabel miliknya sendiri dan tidak ada yang lain:</p>
 <div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> score <span class="op">=</span> <span class="dv">10</span><span class="op">;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">&amp;</span> same <span class="op">=</span> score<span class="op">;</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> copy <span class="op">=</span> score<span class="op">;</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>same <span class="op">+=</span> <span class="dv">5</span><span class="op">;</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>copy <span class="op">+=</span> <span class="dv">100</span><span class="op">;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;score &quot;</span> <span class="op">&lt;&lt;</span> score <span class="op">&lt;&lt;</span> <span class="st">&quot;, same &quot;</span> <span class="op">&lt;&lt;</span> same <span class="op">&lt;&lt;</span> <span class="st">&quot;, copy &quot;</span> <span class="op">&lt;&lt;</span> copy <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> swap_copies<span class="op">(</span><span class="dt">int</span> a<span class="op">,</span> <span class="dt">int</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> old_a <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> b<span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> old_a<span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> swap_values<span class="op">(</span><span class="dt">int</span><span class="op">&amp;</span> a<span class="op">,</span> <span class="dt">int</span><span class="op">&amp;</span> b<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> old_a <span class="op">=</span> a<span class="op">;</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> b<span class="op">;</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    b <span class="op">=</span> old_a<span class="op">;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> left <span class="op">=</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> right <span class="op">=</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>    swap_copies<span class="op">(</span>left<span class="op">,</span> right<span class="op">);</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after swap_copies: &quot;</span> <span class="op">&lt;&lt;</span> left <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> right <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>    swap_values<span class="op">(</span>left<span class="op">,</span> right<span class="op">);</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after swap_values: &quot;</span> <span class="op">&lt;&lt;</span> left <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> right <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>after swap_copies: 1 2
+after swap_values: 2 1</code></pre>
+<p>Kedua fungsi punya isi yang persis sama. Hanya tipe parameternya yang
+berbeda, dan bersama itu hasilnya. Standard library sudah menyediakan
+fungsi ini sebagai <code>std::swap</code>, di
+<code>&lt;utility&gt;</code>.</p>
+<h2 id="apa-itu-reference">Apa itu reference</h2>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> score <span class="op">=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">&amp;</span> same <span class="op">=</span> score<span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> copy <span class="op">=</span> score<span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>same <span class="op">+=</span> <span class="dv">5</span><span class="op">;</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>copy <span class="op">+=</span> <span class="dv">100</span><span class="op">;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;score &quot;</span> <span class="op">&lt;&lt;</span> score <span class="op">&lt;&lt;</span> <span class="st">&quot;, same &quot;</span> <span class="op">&lt;&lt;</span> same <span class="op">&lt;&lt;</span> <span class="st">&quot;, copy &quot;</span> <span class="op">&lt;&lt;</span> copy <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>score 15, same 15, copy 110</code></pre>
 <p><code>same</code> dan <code>score</code> adalah dua nama untuk satu
 tempat di memori. <code>copy</code> punya tempatnya sendiri. Reference
 harus dihubungkan saat dibuat, dan tetap terhubung ke variabel yang
 sama.</p>
+<p>Bayangkan memori sebagai deretan kotak. <code>score</code> adalah
+satu kotak. <code>copy</code> adalah kotak kedua, yang menerima salinan
+isi kotak pertama. <code>same</code> sama sekali bukan kotak. Ia label
+kedua yang ditempel di kotak <code>score</code>. Apa pun yang kamu
+lakukan lewat salah satu label terjadi pada kotak yang sama.</p>
+<p>"Tetap terhubung" punya akibat yang mengejutkan banyak orang.
+<code>=</code> dengan reference di sebelah kiri tidak memindahkan
+labelnya. Ia menyalin sebuah nilai ke dalam kotak:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> keiko <span class="op">=</span> <span class="dv">10</span><span class="op">;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> arif <span class="op">=</span> <span class="dv">20</span><span class="op">;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">&amp;</span> player <span class="op">=</span> keiko<span class="op">;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>player <span class="op">=</span> arif<span class="op">;</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>player <span class="op">+=</span> <span class="dv">1</span><span class="op">;</span></span></code></pre></div>
+<pre><code>keiko 21, arif 20</code></pre>
+<p><code>player = arif;</code> tidak membuat <code>player</code> menjadi
+nama untuk <code>arif</code>. Pernyataan itu menyimpan 20 di variabel
+yang dinamai <code>player</code>, yaitu <code>keiko</code>. Lalu
+<code>+= 1</code> membuatnya 21. <code>arif</code> tidak pernah
+disentuh. Tidak ada cara untuk menghubungkan reference ke variabel lain
+belakangan, dan karena itulah reference harus dihubungkan saat dibuat:
+<code>int&amp; player;</code> saja tidak bisa di-compile.</p>
+<p>Reference juga harus dihubungkan ke sebuah variabel, sesuatu yang
+punya tempat di memori. Coba berikan angka biasa ke
+<code>heal</code>:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> heal<span class="op">(</span><span class="dt">int</span><span class="op">&amp;</span> health<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    health <span class="op">+=</span> <span class="dv">20</span><span class="op">;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    heal<span class="op">(</span><span class="dv">50</span><span class="op">);</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>exercises/13/06-no-variable.cpp: In function ‘int main()’:
+exercises/13/06-no-variable.cpp:12:10: error: cannot bind non-const lvalue reference of type ‘int&amp;’ to an rvalue of type ‘int’
+   12 |     heal(50);
+      |          ^~
+exercises/13/06-no-variable.cpp:7:16: note: initializing argument 1 of ‘void heal(int&amp;)’
+    7 | void heal(int&amp; health) {
+      |           ~~~~~^~~~~~</code></pre>
+<p>Kata-katanya teknis, tetapi artinya sederhana.
+<strong>Lvalue</strong> adalah sesuatu yang punya tempat di memori,
+misalnya variabel. Ia bisa berdiri di sebelah kiri <code>=</code>.
+<strong>Rvalue</strong> adalah nilai tanpa tempat, misalnya angka 50
+atau hasil <code>a + b</code>. <code>heal</code> membutuhkan tempat
+untuk menulis health yang baru, dan <code>50</code> tidak punya tempat.
+<code>note</code> menunjuk ke parameter yang menyebabkan masalahnya.</p>
 <h2 id="reference-const">Reference const</h2>
 <p>Menyalin sebuah <code>int</code> hampir tanpa biaya. Menyalin teks
 sejuta karakter tidak. Reference menghindari penyalinan itu, tetapi juga
 mengizinkan fungsi mengubah aslinya. <code>const</code> mencabut izin
 itu:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count_letter<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> text<span class="op">,</span> <span class="dt">char</span> wanted<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">char</span> letter <span class="op">:</span> text<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>letter <span class="op">==</span> wanted<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>            <span class="op">++</span>count<span class="op">;</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> count<span class="op">;</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count_letter<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> text<span class="op">,</span> <span class="dt">char</span> wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> count <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">char</span> letter <span class="op">:</span> text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>letter <span class="op">==</span> wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>            <span class="op">++</span>count<span class="op">;</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> count<span class="op">;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p><code>const std::string&amp;</code> berarti: jangan salin, dan
 berjanji tidak mengubah. Compiler memastikan kamu menepati janji itu.
 Tipe ini juga menerima teks yang diketik langsung di dalam panggilan,
 seperti <code>count_letter("tattoo", 't')</code>, sedangkan
 <code>&amp;</code> biasa tidak.</p>
+<pre><code>5
+3</code></pre>
+<p>Untuk <code>count_letter("tattoo", 't')</code>, tidak ada variabel
+<code>std::string</code> yang bisa dihubungkan. Compiler membuat string
+sementara dari teks dalam tanda kutip itu, menghubungkan
+<code>text</code> ke string itu, dan menghancurkannya sesudah panggilan.
+Itu diizinkan untuk reference <code>const</code>, karena fungsinya tidak
+bisa menulis ke string sementara itu. Untuk <code>&amp;</code> biasa,
+itu ditolak, seperti pada <code>heal(50)</code>, karena perubahan pada
+string sementara akan hilang tanpa ada yang menyadarinya.</p>
+<p>Janji itu diperiksa. Fungsi yang menerima reference
+<code>const</code> lalu mencoba mengubahnya tidak bisa di-compile:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> shout<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    text <span class="op">+=</span> <span class="st">&quot;!&quot;</span><span class="op">;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string word <span class="op">=</span> <span class="st">&quot;goal&quot;</span><span class="op">;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>    shout<span class="op">(</span>word<span class="op">);</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>exercises/13/07-const-promise.cpp: In function ‘void shout(const std::string&amp;)’:
+exercises/13/07-const-promise.cpp:10:10: error: no match for ‘operator+=’ (operand types are ‘const std::strin...</code></pre>
+<p>Pesannya panjang, karena <code>std::string</code> punya nama asli
+yang panjang. Cari kata-kata yang penting: tipe operand-nya adalah
+<code>const std::string</code> dan sepotong teks. Tidak ada
+<code>+=</code> untuk string <code>const</code>, karena <code>+=</code>
+mengubahnya. Baris-baris sesudah error pertama mendaftar fungsi-fungsi
+<code>+=</code> yang memang ada dan menjelaskan mengapa masing-masing
+tidak cocok. Biasanya kamu bisa berhenti membaca setelah dua baris
+pertama.</p>
+<p>Inilah jenis compiler error yang paling berguna. Kesalahannya
+ditemukan ketika kamu mem-build programnya, bukan oleh pengguna
+berminggu-minggu kemudian, dan pesannya menunjuk ke baris yang
+tepat.</p>
 <h2 id="mana-yang-dipakai">Mana yang dipakai</h2>
 <div class="table-wrap"><table>
 <thead>
@@ -201,44 +336,182 @@ seperti <code>count_letter("tattoo", 't')</code>, sedangkan
 </tr>
 </tbody>
 </table></div>
+<p>Mengapa tidak memberikan semuanya sebagai reference
+<code>const</code>? Untuk nilai kecil, salinan sama murahnya dengan
+reference, atau lebih murah. Reference diberikan sebagai alamat
+variabelnya, dan setiap pemakaian di dalam fungsi harus mengikuti alamat
+itu. Sebuah <code>int</code> tidak lebih besar dari sebuah alamat.
+Menyalinnya adalah hal paling sederhana yang bisa dilakukan
+komputer.</p>
+<p>Untuk <code>std::string</code>, menyalin berarti meminta memori baru
+dan menyalin setiap karakter. Untuk teks beberapa huruf itu cepat,
+tetapi tidak pernah gratis, dan di dalam loop biayanya menumpuk.
+<code>const&amp;</code> biayanya sama, berapa pun panjang teksnya.</p>
 <p>Lebih baik mengembalikan hasil daripada mengubah parameter.
 <code>score = add_bonus(score, 50);</code> menunjukkan perubahannya di
 baris yang memanggil. <code>add_bonus(score, 50);</code>
 menyembunyikannya.</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> with_bonus<span class="op">(</span><span class="dt">int</span> score<span class="op">,</span> <span class="dt">int</span> bonus<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> score <span class="op">+</span> bonus<span class="op">;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> add_bonus<span class="op">(</span><span class="dt">int</span><span class="op">&amp;</span> score<span class="op">,</span> <span class="dt">int</span> bonus<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    score <span class="op">+=</span> bonus<span class="op">;</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> a <span class="op">=</span> <span class="dv">100</span><span class="op">;</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    a <span class="op">=</span> with_bonus<span class="op">(</span>a<span class="op">,</span> <span class="dv">50</span><span class="op">);</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> b <span class="op">=</span> <span class="dv">100</span><span class="op">;</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    add_bonus<span class="op">(</span>b<span class="op">,</span> <span class="dv">50</span><span class="op">);</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> c <span class="op">=</span> with_bonus<span class="op">(</span><span class="dv">100</span><span class="op">,</span> <span class="dv">50</span><span class="op">);</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> a <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> b <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> c <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>150 150 150</code></pre>
+<p>Ketiganya menghasilkan 150, tetapi cara membacanya berbeda.
+<code>a = with_bonus(a, 50);</code> mengatakan di baris yang memanggil
+bahwa <code>a</code> berubah. <code>add_bonus(b, 50);</code> terlihat
+sama seperti panggilan yang hanya membaca <code>b</code>; kamu harus
+mengenal fungsinya untuk tahu bahwa <code>b</code> berubah. Dan hanya
+<code>with_bonus</code> yang bisa dipakai dengan angka biasa, seperti
+untuk <code>c</code>, atau di tengah sebuah perhitungan.</p>
+<p>Pakai reference yang bukan <code>const</code> kalau mengubah variabel
+pemanggil memang tujuan utama fungsinya, seperti pada <code>swap</code>
+atau <code>order</code>, atau kalau object-nya besar dan kamu hanya
+mengubah sebagian kecilnya.</p>
 <h2 id="stdstring_view">std::string_view</h2>
 <p><code>std::string_view</code> dibuat untuk membaca teks. Ia adalah
 nilai kecil yang mengatakan "teks ini, dari sini sampai sana", siapa pun
 pemiliknya:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> is_command<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> text<span class="op">.</span>starts_with<span class="op">(</span><span class="ch">&#39;/&#39;</span><span class="op">);</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">bool</span> is_command<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> text<span class="op">.</span>starts_with<span class="op">(</span><span class="ch">&#39;/&#39;</span><span class="op">);</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>true
+false</code></pre>
 <p>Ia bekerja dengan <code>std::string</code> dan dengan teks dalam
 tanda kutip, tidak pernah menyalin karakternya, dan diberikan tanpa
 <code>&amp;</code>. Ia punya <code>size</code>, <code>find</code>,
 <code>substr</code>, dan sebagian besar fungsi pembaca lain milik
 <code>std::string</code>.</p>
+<p>Di dalamnya, sebuah <code>std::string_view</code> hanyalah dua angka:
+tempat teks itu mulai di memori, dan berapa karakter panjangnya.
+Menyalin sebuah view menyalin kedua angka itu, bukan teksnya. Karena
+itulah view diberikan sebagai nilai, seperti <code>int</code>.</p>
+<p><code>substr</code> pada sebuah view mengembalikan view lain ke
+bagian dari teks yang sama. Tidak ada karakter yang disalin:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string_view first_word<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> space <span class="op">=</span> text<span class="op">.</span>find<span class="op">(</span><span class="ch">&#39; &#39;</span><span class="op">);</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>space <span class="op">==</span> <span class="bu">std::</span>string_view::npos<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> text<span class="op">;</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> text<span class="op">.</span>substr<span class="op">(</span><span class="dv">0</span><span class="op">,</span> space<span class="op">);</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string line <span class="op">=</span> <span class="st">&quot;copy this text&quot;</span><span class="op">;</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string_view word <span class="op">=</span> first_word<span class="op">(</span>line<span class="op">);</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;[&quot;</span> <span class="op">&lt;&lt;</span> word <span class="op">&lt;&lt;</span> <span class="st">&quot;] has &quot;</span> <span class="op">&lt;&lt;</span> word<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; characters</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;[&quot;</span> <span class="op">&lt;&lt;</span> first_word<span class="op">(</span><span class="st">&quot;single&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;]</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string owned<span class="op">{</span>word<span class="op">};</span></span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    owned <span class="op">+=</span> <span class="st">&quot;!&quot;</span><span class="op">;</span></span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> owned <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> line <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>[copy] has 4 characters
+[single]
+copy! copy this text</code></pre>
+<p><code>first_word</code> mengembalikan view ke empat karakter pertama
+<code>line</code>. Kalau kamu butuh string milikmu sendiri, untuk
+disimpan atau diubah, buat string dari view itu:
+<code>std::string owned{word};</code>. Lalu <code>owned</code> punya
+salinan karakternya sendiri, dan menambahkan <code>!</code> tidak
+memengaruhi <code>line</code>.</p>
+<p><code>find</code> pada sebuah view mengembalikan
+<code>std::string_view::npos</code> kalau tidak menemukan apa-apa, ide
+yang sama dengan <code>std::string::npos</code> di Bab 7.</p>
 <p>Ia tidak memiliki teksnya. Pakai untuk parameter. Jangan menyimpannya
 setelah string yang dilihatnya sudah tidak ada.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Kamu ingin</th>
+<th>Pakai</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>membaca teks di dalam fungsi</td>
+<td><code>std::string_view</code> atau
+<code>const std::string&amp;</code></td>
+</tr>
+<tr>
+<td>mengubah teks milik pemanggil</td>
+<td><code>std::string&amp;</code></td>
+</tr>
+<tr>
+<td>menyimpan teks, di variabel atau container</td>
+<td><code>std::string</code></td>
+</tr>
+<tr>
+<td>mengembalikan teks baru</td>
+<td><code>std::string</code></td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="reference-yang-hidup-lebih-lama-dari-variabelnya">Reference yang
 hidup lebih lama dari variabelnya</h2>
 <p>Jangan pernah mengembalikan reference ke variabel milik fungsi itu
 sendiri:</p>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> broken<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string text <span class="op">=</span> <span class="st">&quot;hello&quot;</span><span class="op">;</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> text<span class="op">;</span>   <span class="co">// warning: reference to local variable &#39;text&#39; returned</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> broken<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string text <span class="op">=</span> <span class="st">&quot;hello&quot;</span><span class="op">;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> text<span class="op">;</span></span>
+<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>exercises/13/09-dangling.cpp: In function ‘const std::string&amp; broken()’:
+exercises/13/09-dangling.cpp:12:12: warning: reference to local variable ‘text’ returned [-Wreturn-local-addr]
+   12 |     return text;
+      |            ^~~~
+exercises/13/09-dangling.cpp:11:17: note: declared here
+   11 |     std::string text = &quot;hello&quot;;</code></pre>
 <p><code>text</code> dihancurkan ketika fungsinya berakhir, jadi
 reference-nya menunjuk ke sesuatu yang sudah tidak ada. Ini disebut
 <strong>dangling reference</strong>, dan memakainya adalah undefined
-behaviour. Kembalikan nilainya: <code>std::string fine() { ... }</code>.
-Compiler pandai menghindari penyalinan di situ.</p>
+behaviour. Program ini menanyakan ukuran string lewat dangling reference
+itu:</p>
+<pre><code>$ ./dangling
+Segmentation fault (core dumped)</code></pre>
+<p>Di sini programnya crash. Bisa saja program itu malah mencetak angka
+yang salah, atau 5 karena kebetulan, lalu gagal di hari lain. Undefined
+behaviour berarti aturan C++ tidak lagi mengatakan apa yang dilakukan
+program. Karena itulah compiler memberi warning. Perlakukan warning itu
+sebagai error.</p>
+<p>Perbaikannya adalah mengembalikan nilai:
+<code>std::string fine() { ... }</code>. Compiler pandai menghindari
+penyalinan di situ. Ia membangun string itu langsung di tempat yang
+diinginkan pemanggil.</p>
+<p>Mengembalikan reference boleh saja kalau variabelnya hidup lebih lama
+dari panggilannya. Fungsi yang menerima reference lalu mengembalikan
+reference yang sama itu aman, karena variabel milik pemanggil masih ada.
+Fungsi yang mengembalikan reference ke variabel lokalnya sendiri tidak
+pernah aman.</p>
+<p>Masalah yang sama ada pada <code>std::string_view</code>. View ke
+string yang sudah dihancurkan adalah dangling view. View ke teks dalam
+tanda kutip, seperti <code>first_word("single")</code>, aman, karena
+teks dalam tanda kutip ada selama program berjalan.</p>
 <div class="try-this">
 <p>Hapus <code>&amp;</code> dari <code>heal</code> di
 <a class="src-link" href="../exercises/13/01-copy-or-reference.cpp" target="_blank" rel="noopener"><code>exercises/13/01-copy-or-reference.cpp</code></a> dan jalankan. Lalu
 kembalikan dan panggil <code>heal(50)</code>. Baca error-nya: tidak ada
 variabel yang bisa dihubungkan.</p>
+</div>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/13/11-two-names.cpp" target="_blank" rel="noopener"><code>exercises/13/11-two-names.cpp</code></a>, tambahkan
+<code>arif += 5;</code> di akhir dan cetak keduanya lagi. Apakah
+<code>player</code> ikut berubah? Lalu ubah
+<code>int&amp; player = keiko;</code> menjadi
+<code>int player = keiko;</code> dan tebak output-nya sebelum kamu
+menjalankannya.</p>
 </div>
 <h2 id="pr">PR</h2>
 <div class="homework">

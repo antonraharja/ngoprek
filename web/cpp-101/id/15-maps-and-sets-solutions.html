@@ -114,10 +114,17 @@ try {
   <main>
     <article>
       <h1 id="15-map-dan-set--solusi-pr">15. Map dan set — Solusi PR</h1>
-<p>File solusinya ada di
-<a class="src-link" href="../exercises/15/homework/solutions/" target="_blank" rel="noopener"><code>exercises/15/homework/solutions/</code></a>.</p>
+<p>File solusinya ada di <a class="src-link" href="../exercises/15/homework/solutions/" target="_blank" rel="noopener"><code>exercises/15/homework/solutions/</code></a>.
+File yang namanya mengandung <code>brackets</code>, <code>spaces</code>,
+atau <code>sort-word</code> adalah kesalahan-kesalahan yang dibahas di
+halaman ini.</p>
 <h2 id="soal-1--kamus">Soal 1 — Kamus</h2>
 <p><strong>Cara memikirkannya.</strong> Periksa, lalu baca.</p>
+<p>Map-nya sudah berisi kata-katanya, jadi pekerjaannya ada di loop:
+untuk setiap kata yang diketik, tanyakan apakah kata itu sebuah key.
+Kalau ya, baca nilainya dengan <code>at</code>. Kalau tidak, cetak
+pesannya. <code>contains</code> menjawab pertanyaan pertama tanpa
+mengubah map-nya, dan <code>at</code> membaca tanpa mengubahnya.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string word<span class="op">;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> word<span class="op">)</span> <span class="op">{</span></span>
@@ -136,35 +143,134 @@ water = air</code></pre>
 <p>Kamusnya di sini <code>const</code>. Akibatnya
 <code>dictionary[word]</code> bahkan tidak bisa di-compile, karena bisa
 menambahkan entri. Compiler melindungimu dari jebakan yang dibahas di
-bab ini.</p>
+bab ini. <a class="src-link" href="../exercises/15/06-const-map.cpp" target="_blank" rel="noopener"><code>exercises/15/06-const-map.cpp</code></a> di sana menunjukkan
+pesan error-nya.</p>
+<p>Membuat sebuah variabel <code>const</code> kalau variabel itu tidak
+boleh berubah adalah kebiasaan yang layak dimiliki. Biayanya satu kata,
+dan compiler lalu menemukan sekelompok kesalahan untukmu.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Menguji dengan <code>[]</code>. Kelihatannya masuk akal, dan
+output-nya bahkan benar:</li>
+</ul>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> word<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>dictionary<span class="op">[</span>word<span class="op">]</span> <span class="op">!=</span> <span class="st">&quot;&quot;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> word <span class="op">&lt;&lt;</span> <span class="st">&quot; = &quot;</span> <span class="op">&lt;&lt;</span> dictionary<span class="op">[</span>word<span class="op">]</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> word <span class="op">&lt;&lt;</span> <span class="st">&quot; is not in the dictionary</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> dictionary<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; entries now</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>cat dog fish water
+cat = kucing
+dog is not in the dictionary
+fish is not in the dictionary
+water = air
+5 entries now</code></pre>
+<p>Map-nya mulai dengan tiga entri dan berakhir dengan lima.
+<code>dog</code> dan <code>fish</code> ditambahkan dengan terjemahan
+kosong oleh tes itu sendiri. Di program kecil, kamu tidak akan
+menyadarinya. Di program yang berjalan lama, map-nya bertambah besar
+dengan setiap kata yang tidak dikenal. Dan lain kali seseorang mencari
+<code>dog</code>, map-nya mengatakan kata itu ada, dengan nilai
+kosong.</p>
+<ul>
+<li>Memanggil <code>at</code> tanpa <code>contains</code>. Kata tidak
+dikenal yang pertama menghentikan programnya dengan
+<code>std::out_of_range</code>, seperti yang ditunjukkan
+<a class="src-link" href="../exercises/15/05-at-missing.cpp" target="_blank" rel="noopener"><code>exercises/15/05-at-missing.cpp</code></a> di bab ini.</li>
+</ul>
 <h2 id="soal-2--jumlah-huruf">Soal 2 — Jumlah huruf</h2>
 <p><strong>Cara memikirkannya.</strong> Sama dengan menghitung kata,
 dengan <code>char</code> sebagai key.
 <code>std::string(count, '*')</code> membuat bintangnya.</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>map<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> counts<span class="op">;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">char</span> letter <span class="op">:</span> text<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>letter <span class="op">!=</span> <span class="ch">&#39; &#39;</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>counts<span class="op">[</span>letter<span class="op">];</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>letter<span class="op">,</span> count<span class="op">]</span> <span class="op">:</span> counts<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> letter <span class="op">&lt;&lt;</span> <span class="st">&quot;: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>string<span class="op">(</span>count<span class="op">,</span> <span class="ch">&#39;*&#39;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>map<span class="op">&lt;</span><span class="dt">char</span><span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> counts<span class="op">;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">char</span> letter <span class="op">:</span> text<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>letter <span class="op">!=</span> <span class="ch">&#39; &#39;</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>counts<span class="op">[</span>letter<span class="op">];</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> <span class="op">[</span>letter<span class="op">,</span> count<span class="op">]</span> <span class="op">:</span> counts<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> letter <span class="op">&lt;&lt;</span> <span class="st">&quot;: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>string<span class="op">(</span>count<span class="op">,</span> <span class="ch">&#39;*&#39;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>banana bread
+a: ****
+b: **
+d: *
+e: *
+n: **
+r: *</code></pre>
+<p>Tipe key-nya <code>char</code>, satu karakter. Karakter dibandingkan
+menurut kodenya, seperti string di bab ini, jadi huruf-hurufnya keluar
+dalam urutan abjad. Tipe nilainya <code>int</code>, jadi huruf baru
+dimulai dari 0.</p>
+<p><code>std::string(count, '*')</code> memakai bentuk "jumlah dan
+nilai" yang sama seperti <code>std::vector&lt;int&gt;(3, 7)</code> di
+Bab 14: <code>count</code> salinan dari <code>'*'</code>.</p>
+<p>Programnya membaca dengan <code>std::getline</code>, jadi seluruh
+baris, termasuk spasinya, ada di <code>text</code>. Dengan
+<code>std::cin &gt;&gt; text</code>, hanya kata pertama yang akan
+dihitung.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Lupa melewati spasi:</li>
+</ul>
+<pre><code>cat dog fish water
+ : ***
+a: **
+c: *
+d: *
+e: *
+f: *
+g: *
+h: *
+i: *
+o: *
+r: *
+s: *
+t: **
+w: *</code></pre>
+<p>Baris pertama output-nya terlihat kosong, tetapi itu spasinya: tiga
+spasi di input, tiga bintang. Spasi punya kode yang lebih kecil dari
+setiap huruf, jadi spasi diurutkan paling depan.</p>
+<ul>
+<li>Mengira <code>A</code> dan <code>a</code> dihitung bersama. Keduanya
+karakter berbeda dengan kode berbeda, dan masing-masing mendapat
+entrinya sendiri, dengan semua huruf besar sebelum semua huruf kecil.
+Untuk menghitungnya bersama, ubah dulu setiap huruf menjadi huruf kecil.
+<code>std::tolower</code> dari <code>&lt;cctype&gt;</code> melakukan
+itu.</li>
+</ul>
 <h2 id="soal-3--teman-yang-sama">Soal 3 — Teman yang sama</h2>
 <p><strong>Cara memikirkannya.</strong> Telusuri satu set dan tanyakan
 ke set yang lain.</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> name <span class="op">:</span> keiko<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>dewi<span class="op">.</span>contains<span class="op">(</span>name<span class="op">))</span> <span class="op">{</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> name <span class="op">:</span> keiko<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>dewi<span class="op">.</span>contains<span class="op">(</span>name<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>Budi
+Sari</code></pre>
+<p>Loop-nya menelusuri teman-teman Keiko dalam urutan terurut: Arif,
+Budi, Sari. Untuk masing-masing, <code>dewi.contains(name)</code>
+bertanya ke set yang lain. Arif tidak ada di sana, Budi dan Sari ada.
+Output-nya terurut, karena loop-nya menelusuri set yang terurut.</p>
+<p>Tidak penting set mana yang ditelusuri loop-nya. Nama-nama yang sama
+tetap sama. Kalau satu set jauh lebih kecil, telusuri yang kecil: dengan
+begitu pertanyaan yang diajukan lebih sedikit.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li>Dua nested loop yang membandingkan setiap pasangan. Itu berhasil,
 tetapi set bisa menjawab pertanyaannya secara langsung dan jauh lebih
-cepat.</li>
+cepat. Dengan seribu nama di setiap set, nested loop itu membuat sejuta
+perbandingan. Solusinya mengajukan seribu pertanyaan yang masing-masing
+butuh sekitar sepuluh langkah.</li>
+<li>Menghapus nama dari satu set selagi loop menelusurinya, supaya hanya
+yang sama yang tersisa. Itu merusak loop-nya. Cetak nama-namanya, atau
+kumpulkan di set ketiga.</li>
 </ul>
 <h2 id="tantangan--anagram">Tantangan — Anagram</h2>
 <p><strong>Cara memikirkannya.</strong> Cari key yang sama untuk semua
@@ -172,23 +278,90 @@ kata dalam satu kelompok. Huruf-huruf yang sudah diurutkan adalah key
 seperti itu: <code>listen</code> dan <code>silent</code> sama-sama
 menjadi <code>eilnst</code>. Nilainya kemudian adalah vector berisi
 semua kata dalam kelompok itu.</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;&gt;</span> groups<span class="op">;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> word <span class="op">:</span> words<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string key <span class="op">=</span> word<span class="op">;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>ranges::sort<span class="op">(</span>key<span class="op">);</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    groups<span class="op">[</span>key<span class="op">].</span>push_back<span class="op">(</span>word<span class="op">);</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;&gt;</span> groups<span class="op">;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> word <span class="op">:</span> words<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string key <span class="op">=</span> word<span class="op">;</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>ranges::sort<span class="op">(</span>key<span class="op">);</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    groups<span class="op">[</span>key<span class="op">].</span>push_back<span class="op">(</span>word<span class="op">);</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>apple
 listen silent
 stone notes onset</code></pre>
 <p><code>groups[key].push_back(word)</code> mengandalkan perilaku yang
 sama seperti saat menghitung: key yang belum ada dimulai dengan vector
 kosong.</p>
+<p>Map-nya terisi seperti ini:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Kata</th>
+<th>Key</th>
+<th>Kelompok sesudahnya</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>listen</code></td>
+<td><code>eilnst</code></td>
+<td>listen</td>
+</tr>
+<tr>
+<td><code>stone</code></td>
+<td><code>enost</code></td>
+<td>stone</td>
+</tr>
+<tr>
+<td><code>silent</code></td>
+<td><code>eilnst</code></td>
+<td>listen silent</td>
+</tr>
+<tr>
+<td><code>notes</code></td>
+<td><code>enost</code></td>
+<td>stone notes</td>
+</tr>
+<tr>
+<td><code>apple</code></td>
+<td><code>aelpp</code></td>
+<td>apple</td>
+</tr>
+<tr>
+<td><code>onset</code></td>
+<td><code>enost</code></td>
+<td>stone notes onset</td>
+</tr>
+</tbody>
+</table></div>
+<p>Kelompok-kelompoknya dicetak sesuai urutan key-nya:
+<code>aelpp</code>, <code>eilnst</code>, <code>enost</code>. Di dalam
+satu kelompok, kata-katanya tetap dalam urutan saat ditambahkan, karena
+nilainya vector.</p>
+<p>Key hanyalah alat bantu dan tidak dicetak. Loop-nya tetap menamainya
+di <code>[key, group]</code>, karena structured binding butuh satu nama
+untuk setiap bagian.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li>Mengurutkan <code>word</code> itu sendiri. Itu reference
-<code>const</code>, jadi tidak bisa di-compile. Urutkan salinannya.</li>
+<code>const</code>, jadi tidak bisa di-compile:</li>
+</ul>
+<pre><code>exercises/15/homework/solutions/04-anagrams-sort-word.cpp: In function ‘int main()’:
+exercises/15/homework/solutions/04-anagrams-sort-word.cpp:16:26: error: no match for call to ‘(const std::ranges::__sort_fn) (const std::string&amp;)’
+   16 |         std::ranges::sort(word);
+      |         ~~~~~~~~~~~~~~~~~^~~~~~</code></pre>
+<p>Pesannya tidak menyebut <code>const</code> secara terang-terangan,
+tetapi tipe di dalam kurungnya menyebutnya:
+<code>const std::string&amp;</code>. <code>sort</code> butuh string yang
+boleh diubahnya. Urutkan salinannya, seperti yang dilakukan solusi
+dengan <code>std::string key = word;</code>. Bahkan tanpa
+<code>const</code>, mengurutkan <code>word</code> tetap salah, karena
+kata-kata aslinya lalu hilang dan programnya akan mencetak
+<code>eilnst</code>, bukan <code>listen</code>.</p>
+<ul>
+<li>Memakai <code>std::set</code> sebagai nilainya. Kata-katanya lalu
+terurut di dalam setiap kelompok, dan kata yang muncul dua kali di input
+hanya muncul sekali. Keduanya bisa jadi yang kamu inginkan, tetapi itu
+jawaban yang berbeda.</li>
 </ul>
 
     </article>

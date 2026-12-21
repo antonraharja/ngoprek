@@ -117,6 +117,10 @@ try {
 <p>Build a program that prints a banner for a club, a team or a game. It
 only uses what Part 1 covered: <code>std::cout</code>, strings, escape
 sequences and comments.</p>
+<p>The program is small, but it trains the two habits Part 1 is about:
+working in small steps with a compile after each one, and checking the
+output exactly, character by character, instead of trusting that it
+looks about right.</p>
 <h2 id="what-to-build">What to build</h2>
 <p>Something like this, with your own text:</p>
 <pre><code>+------------------------------+
@@ -147,6 +151,111 @@ after trying.</li>
 <p>Compile and run your version:</p>
 <pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o banner projects/00-banner/starter.cpp
 $ ./banner</code></pre>
+<h2 id="plan-before-you-code">Plan before you code</h2>
+<p>Draw the banner first, on squared paper or in an empty text file in
+VS Code, with one character per square. Decide:</p>
+<ul>
+<li><strong>The width.</strong> Count every character of the top border,
+the corners included. The example is 32 characters wide: a
+<code>|</code>, 30 characters of space and text, and another
+<code>|</code>.</li>
+<li><strong>The lines.</strong> Which lines have text, which are empty,
+and where the number goes.</li>
+<li><strong>Where the text sits.</strong> Text starting at the same
+column on every line is easiest. Centred text looks better but needs
+more counting.</li>
+</ul>
+<p>The drawing is your specification: when the program's output matches
+it, the program is done. Writing it down first means you are not
+designing and debugging at the same time.</p>
+<h2 id="build-it-in-stages">Build it in stages</h2>
+<p>Compile and run after every stage. If something is wrong, it is in
+the lines you just added, which is a much smaller place to look than the
+whole program.</p>
+<h3 id="stage-1-the-top-and-bottom-border">Stage 1: the top and bottom
+border</h3>
+<p>Replace the <code>TODO</code> line with two statements: the top
+border and the bottom border. They are the same string, so write it once
+and copy the line.</p>
+<p><strong>Test:</strong> run it and check that both lines have the
+width from your drawing. In VS Code, the status bar at the bottom shows
+the cursor's column (<code>Col</code>), which helps when counting a long
+line of <code>-</code>.</p>
+<h3 id="stage-2-the-empty-lines">Stage 2: the empty lines</h3>
+<p>Add the empty lines between the borders: a <code>|</code>, spaces,
+and a <code>|</code>. Copy the top border line, then replace its
+characters, so the length stays the same.</p>
+<p><strong>Test:</strong> the right-hand <code>|</code> of every line
+must be exactly under the <code>+</code> of the border. If one sticks
+out or falls short, count the spaces in that line again.</p>
+<h3 id="stage-3-the-text">Stage 3: the text</h3>
+<p>Replace some empty lines with text lines. For each one, start from a
+copy of an empty line and overwrite spaces with letters, so the line
+keeps its length. Each letter you add takes the place of one space.</p>
+<p>To centre a word, subtract its length from the inside width and split
+the remaining spaces between the two sides. With an inside width of 30
+and a 10-letter word, that is 10 spaces on each side.</p>
+<p><strong>Test:</strong> the same edge check as in stage 2, on every
+line.</p>
+<h3 id="stage-4-the-backslash-and-the-quote">Stage 4: the backslash and
+the quote</h3>
+<p>Add the special characters. This is where most banners go crooked. In
+the code, <code>\\</code> and <code>\"</code> are two characters each,
+but in the output they are one. If you lined up the code, the output is
+now one space short for every escape sequence. Always count the output,
+never the code.</p>
+<p><strong>Test:</strong> compile, run, and look at the right edge
+again. Check that g++ gave no warning. A warning about an unknown escape
+sequence means a single <code>\</code> somewhere, as in Chapter 3.</p>
+<h3 id="stage-5-the-calculated-number">Stage 5: the calculated
+number</h3>
+<p>Print the number with its own <code>&lt;&lt;</code>, outside the
+quotes, so the program calculates it. Put the text before and after it
+as separate strings.</p>
+<p>The number's width is part of the line's length. A result of 7 takes
+one column, a result of 12 takes two. Count the digits of the result,
+not of the calculation: <code>4 + 3</code> is five characters in the
+code and one in the output.</p>
+<p><strong>Test:</strong> check the edge, and change one of the numbers
+in the calculation to see that the output changes with it. Change it
+back after.</p>
+<h3 id="stage-6-the-comment">Stage 6: the comment</h3>
+<p>Add the comment at the top that says who the banner is for. Compile
+once more. A comment cannot change the output, but a missing
+<code>*/</code> at the end of a block comment would hide the code below
+it.</p>
+<h2 id="checking-the-width">Checking the width</h2>
+<p>Counting by eye works, but a command can count for you. Here it
+checks the finished version:</p>
+<pre><code>$ ./banner | awk &#39;{ print length }&#39;
+32
+32
+32
+32
+32
+32
+32
+32
+32</code></pre>
+<p>The <code>|</code> between the two commands sends the output of
+<code>./banner</code> to <code>awk</code>, a small text-processing tool
+that comes with Linux, and <code>{ print length }</code> tells it to
+print the length of each line. Every line of the banner is 32
+characters, so the sides are straight. If one number differs, that line
+is the one to fix, and the difference says by how many characters.</p>
+<h2 id="design-choices">Design choices</h2>
+<ul>
+<li><strong>One statement per line of output.</strong> Each line of the
+code makes one line of the banner, so a crooked line in the output
+points to exactly one line in the code. A single long statement would
+also work, but then a mistake is harder to find.</li>
+<li><strong>A fixed width.</strong> All the counting is against one
+number. Decide it first and do not change it halfway, or every line
+needs counting again.</li>
+<li><strong>Plain strings with escape sequences.</strong> They are what
+this part taught, and they make you count escape sequences carefully.
+The raw string idea under "Ideas to extend it" is the comparison.</li>
+</ul>
 <h2 id="hints">Hints</h2>
 <ul>
 <li>Print the top border first and count its characters. Every other
@@ -154,11 +263,15 @@ line must be the same length.</li>
 <li><code>\\</code> and <code>\"</code> are two characters in the code
 and one in the output. Count the output.</li>
 <li>Work one line at a time: add a line, compile, look.</li>
+<li>If a line is one character off and you cannot see why, look for an
+escape sequence in it.</li>
 </ul>
 <h2 id="ideas-to-extend-it">Ideas to extend it</h2>
 <ul>
 <li>Make a second banner with a raw string, <code>R"(...)"</code>, which
 may contain real line breaks. Which version is easier to read?</li>
+<li>Add a line with the number of days until the next meeting,
+calculated from two numbers, and keep the border straight.</li>
 </ul>
 <p>Next is <a href="05-variables-and-types.html">Chapter 5, Variables
 and types</a>.</p>

@@ -118,6 +118,58 @@ try {
 too short, or the size is only known while the program runs. Such
 objects live on the <strong>heap</strong>, memory you can request at any
 time.</p>
+<h2 id="stack-and-heap">Stack and heap</h2>
+<p>A running program uses two main areas of memory for its objects.</p>
+<p>The <strong>stack</strong> holds local variables. When a function is
+called, its variables get room at the top of the stack. When it returns,
+that room is taken back, all at once. This is fast and needs no
+bookkeeping, but it ties every object to one block. The stack is also
+small, a few megabytes on Linux.</p>
+<p>The <strong>heap</strong> is a large pool that the program can take
+from and give back to in any order. An object on the heap lives until
+someone says it is no longer needed. That is useful, and it is also the
+problem: someone has to say it, exactly once.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>Stack</th>
+<th>Heap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>holds</td>
+<td>local variables, parameters</td>
+<td>objects you request</td>
+</tr>
+<tr>
+<td>lifetime</td>
+<td>ends at the closing brace</td>
+<td>until it is released</td>
+</tr>
+<tr>
+<td>size</td>
+<td>small, a few MB</td>
+<td>most of the computer's memory</td>
+</tr>
+<tr>
+<td>speed of getting room</td>
+<td>very fast</td>
+<td>slower, the library must search</td>
+</tr>
+<tr>
+<td>who cleans up</td>
+<td>automatic</td>
+<td>you, or an object that owns it</td>
+</tr>
+</tbody>
+</table></div>
+<p>You have used the heap all along without seeing it. A
+<code>std::vector</code> or <code>std::string</code> keeps a small part
+of itself on the stack, and its elements or characters on the heap. When
+the vector ends, it releases them. This chapter shows how to do the same
+for a single object.</p>
 <h2 id="the-old-way-and-why-not">The old way, and why not</h2>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>Robot<span class="op">*</span> robot <span class="op">=</span> <span class="kw">new</span> Robot<span class="op">(</span><span class="st">&quot;R1&quot;</span><span class="op">);</span>   <span class="co">// create on the heap</span></span>
@@ -128,43 +180,70 @@ it. Every <code>new</code> needs exactly one <code>delete</code>, on
 every path through the program. Forget it and the memory is lost: a
 <strong>memory leak</strong>. Do it twice, or use the object afterwards,
 and you get undefined behaviour.</p>
+<p>"Every path" is the hard part. This function gives up early when the
+battery is low:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> test<span class="op">(</span><span class="dt">int</span> battery<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    Robot<span class="op">*</span> robot <span class="op">=</span> <span class="kw">new</span> Robot<span class="op">(</span><span class="st">&quot;R&quot;</span> <span class="op">+</span> <span class="bu">std::</span>to_string<span class="op">(</span>battery<span class="op">));</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>battery <span class="op">&lt;</span> <span class="dv">20</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;battery low, stop</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span>  <span class="co">// the delete below never runs</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> robot<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot; passes</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="kw">delete</span> robot<span class="op">;</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>build R80
+R80 passes
+scrap R80
+build R10
+battery low, stop
+end of main</code></pre>
+<p>The first robot is built and scrapped. The second is built and never
+scrapped. Its memory stays taken until the program ends, and nothing can
+reach it any more, because the only pointer to it, <code>robot</code>,
+is gone. In a program that runs for days, such as a server or a game,
+small leaks add up until the memory is full.</p>
+<p>You could add <code>delete robot;</code> before the
+<code>return</code>. Then every new <code>return</code> needs one too,
+and so does every error that leaves the function, as Chapter 27 shows.
+It is easy to miss one, and the compiler does not help.</p>
 <p>You will see this in older code. In modern C++ you do not write
 it.</p>
 <h2 id="stdunique_ptr">std::unique_ptr</h2>
 <p>A <code>std::unique_ptr</code> from <code>&lt;memory&gt;</code> is a
 pointer that <strong>owns</strong> its object. When the pointer is
 destroyed, so is the object:</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;memory&gt;</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;utility&gt;</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Robot <span class="op">{</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">;</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Robot<span class="op">(</span><span class="bu">std::</span>string robot_name<span class="op">)</span> <span class="op">:</span> name<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>robot_name<span class="op">))</span> <span class="op">{</span></span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;build &quot;</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Robot<span class="op">()</span> <span class="op">{</span> <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;scrap &quot;</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
-<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Robot<span class="op">&gt;</span> make_robot<span class="op">(</span><span class="dt">bool</span> wanted<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>wanted<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">nullptr</span><span class="op">;</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Robot<span class="op">&gt;(</span><span class="st">&quot;R1&quot;</span><span class="op">);</span></span>
-<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Robot<span class="op">&gt;</span> first <span class="op">=</span> make_robot<span class="op">(</span><span class="kw">true</span><span class="op">);</span></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> first<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot; is ready</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Robot<span class="op">&gt;</span> second <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>first<span class="op">);</span></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;first is empty: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> <span class="op">(</span>first <span class="op">==</span> <span class="kw">nullptr</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> second<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot; has a new owner</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;memory&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;utility&gt;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Robot <span class="op">{</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">;</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Robot<span class="op">(</span><span class="bu">std::</span>string robot_name<span class="op">)</span> <span class="op">:</span> name<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>robot_name<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;build &quot;</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Robot<span class="op">()</span> <span class="op">{</span> <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;scrap &quot;</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Robot<span class="op">&gt;</span> make_robot<span class="op">(</span><span class="dt">bool</span> wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Robot<span class="op">&gt;(</span><span class="st">&quot;R1&quot;</span><span class="op">);</span></span>
+<span id="cb4-20"><a href="#cb4-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-21"><a href="#cb4-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-22"><a href="#cb4-22" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb4-23"><a href="#cb4-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Robot<span class="op">&gt;</span> first <span class="op">=</span> make_robot<span class="op">(</span><span class="kw">true</span><span class="op">);</span></span>
+<span id="cb4-24"><a href="#cb4-24" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> first<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot; is ready</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb4-25"><a href="#cb4-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-26"><a href="#cb4-26" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Robot<span class="op">&gt;</span> second <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>first<span class="op">);</span></span>
+<span id="cb4-27"><a href="#cb4-27" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;first is empty: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> <span class="op">(</span>first <span class="op">==</span> <span class="kw">nullptr</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb4-28"><a href="#cb4-28" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> second<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot; has a new owner</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb4-29"><a href="#cb4-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb4-30"><a href="#cb4-30" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>build R1
 R1 is ready
 first is empty: true
@@ -175,6 +254,31 @@ The values in parentheses go to its constructor. You use the pointer
 like any other, with <code>*</code>, <code>-&gt;</code> and a test for
 <code>nullptr</code>. There is no <code>delete</code> anywhere, and the
 robot is still scrapped.</p>
+<p>How does it work? A <code>unique_ptr</code> is a small class that
+holds a plain pointer. Its destructor calls <code>delete</code> on that
+pointer. Because the <code>unique_ptr</code> is a local variable, its
+destructor runs at the closing brace, on every path. This is the same
+rule you saw for <code>Noisy</code> in Chapter 21. Here is the battery
+test again, with a <code>unique_ptr</code>:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> test<span class="op">(</span><span class="dt">int</span> battery<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> robot <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Robot<span class="op">&gt;(</span><span class="st">&quot;R&quot;</span> <span class="op">+</span> <span class="bu">std::</span>to_string<span class="op">(</span>battery<span class="op">));</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>battery <span class="op">&lt;</span> <span class="dv">20</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;battery low, stop</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span>  <span class="co">// robot is scrapped here too</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> robot<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot; passes</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>build R80
+R80 passes
+scrap R80
+build R10
+battery low, stop
+scrap R10
+end of main</code></pre>
+<p>Now <code>R10</code> is scrapped too, at the early
+<code>return</code>. A <code>unique_ptr</code> is exactly as small and
+as fast as a plain pointer. The safety costs nothing while the program
+runs.</p>
 <p><em>Unique</em> means there is exactly one owner. So it cannot be
 copied:</p>
 <pre><code>exercises/22/04-copy-error.cpp: In function ‘int main()’:
@@ -183,6 +287,121 @@ exercises/22/04-copy-error.cpp:11:19: error: use of deleted function ‘std::uni
 together with <code>unique_ptr</code> means "you tried to copy an
 owner". You can hand the ownership over with <code>std::move</code>.
 Afterwards the old pointer is <code>nullptr</code>.</p>
+<p>Why forbid the copy? If two <code>unique_ptr</code>s held the same
+address, both destructors would <code>delete</code> the same object.
+Deleting twice is undefined behaviour. Forbidding the copy makes that
+mistake impossible to compile.</p>
+<h3 id="handing-over-and-letting-go">Handing over and letting go</h3>
+<p>A function can take over an object by taking a
+<code>unique_ptr</code> by value. Then the object belongs to the
+function and ends with it:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> recycle<span class="op">(</span><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Robot<span class="op">&gt;</span> robot<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;recycling &quot;</span> <span class="op">&lt;&lt;</span> robot<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span>  <span class="co">// robot is the owner here, so the robot ends here</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> first <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Robot<span class="op">&gt;(</span><span class="st">&quot;R1&quot;</span><span class="op">);</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    recycle<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>first<span class="op">));</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;back in main</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> second <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Robot<span class="op">&gt;(</span><span class="st">&quot;R2&quot;</span><span class="op">);</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    second<span class="op">.</span>reset<span class="op">();</span>  <span class="co">// destroy it now</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;second is empty: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> <span class="op">(</span>second <span class="op">==</span> <span class="kw">nullptr</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    second <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Robot<span class="op">&gt;(</span><span class="st">&quot;R3&quot;</span><span class="op">);</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;end of main</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>build R1
+recycling R1
+scrap R1
+back in main
+build R2
+scrap R2
+second is empty: true
+build R3
+end of main
+scrap R3</code></pre>
+<p><code>recycle(std::move(first))</code> moves the ownership into the
+parameter. When <code>recycle</code> returns, the parameter ends, and so
+does <code>R1</code>. By then <code>first</code> in <code>main</code> is
+empty. <code>second.reset()</code> destroys the object at once and
+leaves the pointer empty. Assigning a new <code>unique_ptr</code>, as
+with <code>R3</code>, destroys the old object first if there is one.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Code</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>auto p = std::make_unique&lt;T&gt;(...)</code></td>
+<td>create an object that <code>p</code> owns</td>
+</tr>
+<tr>
+<td><code>p-&gt;member</code>, <code>*p</code></td>
+<td>use the object</td>
+</tr>
+<tr>
+<td><code>if (p)</code></td>
+<td>is there an object?</td>
+</tr>
+<tr>
+<td><code>p.get()</code></td>
+<td>a plain pointer to it, for looking only</td>
+</tr>
+<tr>
+<td><code>p.reset()</code></td>
+<td>destroy the object now, <code>p</code> becomes empty</td>
+</tr>
+<tr>
+<td><code>q = std::move(p)</code></td>
+<td><code>q</code> owns it, <code>p</code> is empty</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="unique_ptr-in-a-vector">unique_ptr in a vector</h3>
+<p>A vector of <code>unique_ptr</code>s owns all its objects. Adding is
+the same as for any vector, as long as you hand over the ownership:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Robot<span class="op">&gt;&gt;</span> robots<span class="op">;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string name <span class="op">:</span> <span class="op">{</span><span class="st">&quot;R1&quot;</span><span class="op">,</span> <span class="st">&quot;R2&quot;</span><span class="op">,</span> <span class="st">&quot;R3&quot;</span><span class="op">})</span> <span class="op">{</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    robots<span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>make_unique<span class="op">&lt;</span>Robot<span class="op">&gt;(</span>name<span class="op">));</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="kw">auto</span><span class="op">&amp;</span> robot <span class="op">:</span> robots<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> robot<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot; reports</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>robots<span class="op">.</span>erase<span class="op">(</span>robots<span class="op">.</span>begin<span class="op">()</span> <span class="op">+</span> <span class="dv">1</span><span class="op">);</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> robots<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; robots left</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>build R1
+build R2
+build R3
+R1 reports
+R2 reports
+R3 reports
+scrap R2
+2 robots left
+scrap R1
+scrap R3</code></pre>
+<p><code>push_back(std::make_unique&lt;Robot&gt;(name))</code> needs no
+<code>std::move</code>: the result of <code>make_unique</code> is a
+temporary, and temporaries are moved automatically. <code>erase</code>
+destroys the element, and with it <code>R2</code>. The others go at the
+end of <code>main</code>, in the order of the vector.</p>
+<p>The loop has to use a reference. Without <code>&amp;</code> it copies
+each element, and a <code>unique_ptr</code> cannot be copied:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="kw">auto</span> number <span class="op">:</span> numbers<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="op">*</span>number <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>exercises/22/08-loop-copy-error.cpp: In function ‘int main()’:
+exercises/22/08-loop-copy-error.cpp:14:24: error: use of deleted function ‘std::unique_ptr&lt;_Tp, _Dp&gt;::unique_p...
+   14 |     for (auto number : numbers) {</code></pre>
+<p>The message names the line of the loop and the deleted copy, the same
+as before. <code>for (const auto&amp; number : numbers)</code> fixes
+it.</p>
 <h2 id="owners-and-visitors">Owners and visitors</h2>
 <p>Ask of every pointer: is it the owner, or does it only look?</p>
 <div class="table-wrap"><table>
@@ -213,30 +432,71 @@ Afterwards the old pointer is <code>nullptr</code>.</p>
 </table></div>
 <p>In modern C++, a plain pointer <code>T*</code> never owns anything.
 Get one from a smart pointer with <code>owner.get()</code>.</p>
+<p>This rule makes code easy to read. A function with a parameter
+<code>const Robot&amp;</code> only looks at a robot, and works with any
+robot, wherever it lives. A function with a parameter
+<code>std::unique_ptr&lt;Robot&gt;</code> keeps the robot, and the
+caller has to write <code>std::move</code>, which makes the hand-over
+visible. You never have to ask whether a <code>Robot*</code> should be
+deleted. It should not.</p>
+<div class="warn">
+<p>A visitor must not outlive the owner. A <code>T*</code> obtained with
+<code>get()</code> dangles as soon as the <code>unique_ptr</code> is
+reset or destroyed, exactly like the pointers in Chapter 21.</p>
+</div>
 <h2 id="objects-that-contain-their-own-kind">Objects that contain their
 own kind</h2>
 <p>A struct cannot have a member of its own type, because it would be
 infinitely large. It can have a pointer to one. This is a <strong>linked
 list</strong>, in which each node owns the next:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Node <span class="op">{</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string text<span class="op">;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Node<span class="op">&gt;</span> next<span class="op">;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Node<span class="op">&gt;</span> head<span class="op">;</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string text <span class="op">:</span> <span class="op">{</span><span class="st">&quot;third&quot;</span><span class="op">,</span> <span class="st">&quot;second&quot;</span><span class="op">,</span> <span class="st">&quot;first&quot;</span><span class="op">})</span> <span class="op">{</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> node <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Node<span class="op">&gt;(</span>text<span class="op">);</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    node<span class="op">-&gt;</span>next <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>head<span class="op">);</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    head <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>node<span class="op">);</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Node<span class="op">*</span> node <span class="op">=</span> head<span class="op">.</span>get<span class="op">();</span> node <span class="op">!=</span> <span class="kw">nullptr</span><span class="op">;</span> node <span class="op">=</span> node<span class="op">-&gt;</span>next<span class="op">.</span>get<span class="op">())</span> <span class="op">{</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> node<span class="op">-&gt;</span>text <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Node <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string text<span class="op">;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Node<span class="op">&gt;</span> next<span class="op">;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Node<span class="op">&gt;</span> head<span class="op">;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string text <span class="op">:</span> <span class="op">{</span><span class="st">&quot;third&quot;</span><span class="op">,</span> <span class="st">&quot;second&quot;</span><span class="op">,</span> <span class="st">&quot;first&quot;</span><span class="op">})</span> <span class="op">{</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> node <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Node<span class="op">&gt;(</span>text<span class="op">);</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    node<span class="op">-&gt;</span>next <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>head<span class="op">);</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    head <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>node<span class="op">);</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Node<span class="op">*</span> node <span class="op">=</span> head<span class="op">.</span>get<span class="op">();</span> node <span class="op">!=</span> <span class="kw">nullptr</span><span class="op">;</span> node <span class="op">=</span> node<span class="op">-&gt;</span>next<span class="op">.</span>get<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> node<span class="op">-&gt;</span>text <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>first
 second
 third</code></pre>
+<p>The first loop builds the list from the front. Each round makes a new
+node, hangs the old list behind it, and makes it the new head. That is
+why the texts are given in reverse order. The three lines of a
+round:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Line</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>auto node = std::make_unique&lt;Node&gt;(text);</code></td>
+<td>a new node, its <code>next</code> is empty</td>
+</tr>
+<tr>
+<td><code>node-&gt;next = std::move(head);</code></td>
+<td>the new node takes over the whole old list</td>
+</tr>
+<tr>
+<td><code>head = std::move(node);</code></td>
+<td>the head now owns the new node</td>
+</tr>
+</tbody>
+</table></div>
+<p>The second loop only reads, so it walks with a plain
+<code>const Node*</code> from <code>head.get()</code>, following each
+<code>next.get()</code> until it reaches <code>nullptr</code>.</p>
 <p>When <code>head</code> is destroyed, it destroys the first node,
 which destroys the next, and so on. In real programs use a
 <code>std::vector</code>, which is faster for almost everything. The
@@ -245,23 +505,77 @@ challenge.</p>
 <h2 id="stdshared_ptr">std::shared_ptr</h2>
 <p>Sometimes an object has several owners, and should live as long as
 any of them does. A <code>std::shared_ptr</code> counts:</p>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> picture <span class="op">=</span> <span class="bu">std::</span>make_shared<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;(</span><span class="st">&quot;tree.png&quot;</span><span class="op">);</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;owners: &quot;</span> <span class="op">&lt;&lt;</span> picture<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;&gt;</span> sprites<span class="op">(</span><span class="dv">3</span><span class="op">,</span> picture<span class="op">);</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;owners: &quot;</span> <span class="op">&lt;&lt;</span> picture<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;owners: &quot;</span> <span class="op">&lt;&lt;</span> picture<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> picture <span class="op">=</span> <span class="bu">std::</span>make_shared<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;(</span><span class="st">&quot;tree.png&quot;</span><span class="op">);</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;owners: &quot;</span> <span class="op">&lt;&lt;</span> picture<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;&gt;</span> sprites<span class="op">(</span><span class="dv">3</span><span class="op">,</span> picture<span class="op">);</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;owners: &quot;</span> <span class="op">&lt;&lt;</span> picture<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;owners: &quot;</span> <span class="op">&lt;&lt;</span> picture<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span></code></pre></div>
 <pre><code>owners: 1
 owners: 4
 owners: 1</code></pre>
 <p>It may be copied. Each copy adds an owner, and the last one to go
-destroys the object.</p>
+destroys the object. The count is stored next to the object. Copying a
+<code>shared_ptr</code> adds one to it, and destroying one takes one
+away. When it reaches 0, the object is deleted. That bookkeeping makes a
+<code>shared_ptr</code> larger and slower than a
+<code>unique_ptr</code>.</p>
 <p>Shared ownership makes it hard to say when something ends. Two
-objects that own each other never end at all. Use it only when there
-really are several owners.</p>
+objects that own each other never end at all:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Person <span class="op">{</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">;</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>shared_ptr<span class="op">&lt;</span>Person<span class="op">&gt;</span> friend_of<span class="op">;</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Person<span class="op">(</span><span class="bu">std::</span>string person_name<span class="op">)</span> <span class="op">:</span> name<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>person_name<span class="op">))</span> <span class="op">{}</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Person<span class="op">()</span> <span class="op">{</span> <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;goodbye &quot;</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>        <span class="kw">auto</span> keiko <span class="op">=</span> <span class="bu">std::</span>make_shared<span class="op">&lt;</span>Person<span class="op">&gt;(</span><span class="st">&quot;Keiko&quot;</span><span class="op">);</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>        <span class="kw">auto</span> arif <span class="op">=</span> <span class="bu">std::</span>make_shared<span class="op">&lt;</span>Person<span class="op">&gt;(</span><span class="st">&quot;Arif&quot;</span><span class="op">);</span></span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>        keiko<span class="op">-&gt;</span>friend_of <span class="op">=</span> arif<span class="op">;</span></span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Arif has &quot;</span> <span class="op">&lt;&lt;</span> arif<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; owners</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after the first block</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
+<span id="cb20-18"><a href="#cb20-18" aria-hidden="true" tabindex="-1"></a>        <span class="kw">auto</span> sari <span class="op">=</span> <span class="bu">std::</span>make_shared<span class="op">&lt;</span>Person<span class="op">&gt;(</span><span class="st">&quot;Sari&quot;</span><span class="op">);</span></span>
+<span id="cb20-19"><a href="#cb20-19" aria-hidden="true" tabindex="-1"></a>        <span class="kw">auto</span> budi <span class="op">=</span> <span class="bu">std::</span>make_shared<span class="op">&lt;</span>Person<span class="op">&gt;(</span><span class="st">&quot;Budi&quot;</span><span class="op">);</span></span>
+<span id="cb20-20"><a href="#cb20-20" aria-hidden="true" tabindex="-1"></a>        sari<span class="op">-&gt;</span>friend_of <span class="op">=</span> budi<span class="op">;</span></span>
+<span id="cb20-21"><a href="#cb20-21" aria-hidden="true" tabindex="-1"></a>        budi<span class="op">-&gt;</span>friend_of <span class="op">=</span> sari<span class="op">;</span>  <span class="co">// now they own each other</span></span>
+<span id="cb20-22"><a href="#cb20-22" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Sari has &quot;</span> <span class="op">&lt;&lt;</span> sari<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; owners</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb20-23"><a href="#cb20-23" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb20-24"><a href="#cb20-24" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after the second block</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>Arif has 2 owners
+goodbye Keiko
+goodbye Arif
+after the first block
+Sari has 2 owners
+after the second block</code></pre>
+<p>Keiko and Arif say goodbye at the end of the first block. Keiko owns
+Arif, but nobody owns Keiko except the local variable
+<code>keiko</code>. When it ends, Keiko goes, and with her the last
+owner of Arif.</p>
+<p>Sari and Budi never say goodbye. At the end of the second block, the
+local variables <code>sari</code> and <code>budi</code> end, and each
+count drops from 2 to 1. The remaining owner of Sari is Budi, and the
+remaining owner of Budi is Sari. Neither count reaches 0. Both objects
+stay in memory, and nothing can reach them: a leak, without a single
+<code>new</code>.</p>
+<p>The fix is the rule from the previous section. Decide who owns whom.
+If friendship goes both ways, a third object, such as a list of all
+people, owns them, and the links between them are plain pointers that
+only look.</p>
+<div class="note">
+<p>The standard library also has <code>std::weak_ptr</code>, a pointer
+that watches a <code>shared_ptr</code> object without counting as an
+owner. It is the usual way to break a cycle when you really need
+<code>shared_ptr</code>. This book does not use it.</p>
+</div>
 <h2 id="do-you-need-a-pointer-at-all">Do you need a pointer at all?</h2>
 <p>Usually not. In this order:</p>
 <ol type="1">
@@ -271,10 +585,20 @@ really are several owners.</p>
 <li>A <code>std::unique_ptr</code>.</li>
 <li>A <code>std::shared_ptr</code>.</li>
 </ol>
+<p>Real reasons to reach for a <code>unique_ptr</code>: the object must
+outlive the block that creates it, the object is very large, or other
+objects keep pointers to it and it must not move, as the rooms in the
+Part 6 project. Chapter 25 adds one more: a vector that holds objects of
+different classes.</p>
 <div class="try-this">
 <p>In <a class="src-link" href="../exercises/22/01-unique.cpp" target="_blank" rel="noopener"><code>exercises/22/01-unique.cpp</code></a>, call
 <code>make_robot(false)</code> instead. What happens at
 <code>first-&gt;name</code>? Add a check.</p>
+</div>
+<div class="try-this">
+<p>In <a class="src-link" href="../exercises/22/07-vector-of-unique.cpp" target="_blank" rel="noopener"><code>exercises/22/07-vector-of-unique.cpp</code></a>, add
+<code>robots.clear();</code> before the line that prints how many are
+left. Predict which lines appear and in which order, then run it.</p>
 </div>
 <h2 id="homework">Homework</h2>
 <div class="homework">

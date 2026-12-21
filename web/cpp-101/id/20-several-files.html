@@ -117,6 +117,19 @@ try {
 <p>Program terus bertambah besar. Dalam satu file berisi 2000 baris,
 tidak ada yang bisa ditemukan, dan setiap perubahan kecil meng-compile
 semuanya lagi. Bab ini memecah sebuah program.</p>
+<p>Memecah program membantu dalam tiga hal:</p>
+<ul>
+<li><strong>Menemukan sesuatu.</strong> File <code>inventory.cpp</code>
+berisi kode inventaris. Kamu tidak perlu menggulir melewati menu untuk
+menemukannya.</li>
+<li><strong>Meng-compile lebih sedikit.</strong> Setiap source file
+di-compile sendiri-sendiri. Setelah ada perubahan di satu file, hanya
+file itu yang perlu di-compile lagi. Di proyek besar, bedanya adalah
+antara hitungan detik dan menit.</li>
+<li><strong>Memakai kode lagi.</strong> Sepasang file berisi beberapa
+fungsi yang berguna bisa disalin ke program berikutnya, dan header-nya
+memberi tahu pembaca berikutnya apa saja yang ditawarkan.</li>
+</ul>
 <h2 id="header-dan-source-file">Header dan source file</h2>
 <ul>
 <li>Sebuah <strong>header</strong>, <code>.h</code>, berisi
@@ -125,6 +138,12 @@ memanggilnya.</li>
 <li>Sebuah <strong>source file</strong>, <code>.cpp</code>, berisi
 <strong>definisi</strong>: apa yang dilakukannya.</li>
 </ul>
+<p><strong>Deklarasi</strong> adalah baris pertama sebuah fungsi,
+diakhiri titik koma: namanya, parameternya, dan tipe kembaliannya. Hanya
+itu yang dibutuhkan compiler untuk memeriksa sebuah pemanggilan.
+<strong>Definisi</strong> menambahkan badan fungsinya. Kamu sudah
+menemui bedanya di Bab 12, saat sebuah fungsi dideklarasikan sebelum
+<code>main</code> dan didefinisikan setelahnya.</p>
 <p>Contohnya ada di <a class="src-link" href="../exercises/20/temperature/" target="_blank" rel="noopener"><code>exercises/20/temperature/</code></a>. Pertama
 header-nya, <code>temperature.h</code>:</p>
 <div class="sourceCode" id="cb1"><pre
@@ -162,6 +181,10 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#c
 buatanmu sendiri, di sebelah file yang menyertakannya.
 <code>&lt;iostream&gt;</code> dengan kurung sudut adalah untuk
 library.</p>
+<p><code>temperature.cpp</code> juga menyertakan header-nya sendiri.
+Dengan begitu compiler bisa membandingkan setiap definisi dengan
+deklarasinya. Kalau keduanya tidak cocok, kamu langsung tahu di file
+ini, bukan belakangan dari linker.</p>
 <p>Sebutkan semua file <code>.cpp</code> saat kamu meng-compile, dan
 jangan pernah header-nya:</p>
 <pre><code>$ cd exercises/20/temperature
@@ -169,6 +192,8 @@ $ g++ -std=c++20 -Wall -Wextra -pedantic -o temperature main.cpp temperature.cpp
 $ ./temperature
 212
 10</code></pre>
+<p>Header tidak di-compile sendiri. Header hanya pernah dibaca sebagai
+bagian dari file <code>.cpp</code> yang menyertakannya.</p>
 <h2 id="yang-terjadi-saat-kamu-meng-compile">Yang terjadi saat kamu
 meng-compile</h2>
 <p>Sebuah <code>#include</code> menyalin teks header ke dalam file.
@@ -182,17 +207,122 @@ pemanggilannya.</li>
 program. Sekarang setiap fungsi yang dipanggil harus benar-benar ada,
 satu kali.</li>
 </ol>
+<p>Kamu bisa melihat proses penyalinan itu. <code>g++ -E</code> berhenti
+setelah mengolah baris-baris <code>#</code> dan mencetak apa yang akan
+dibaca oleh compiler yang sebenarnya. Untuk
+<code>temperature.cpp</code>, dengan baris yang diawali <code>#</code>
+disaring keluar:</p>
+<pre><code>$ g++ -std=c++20 -E temperature.cpp | grep -v &#39;^#&#39; | cat -s
+
+
+
+namespace temperature {
+
+double to_fahrenheit(double celsius);
+double to_celsius(double fahrenheit);
+
+}
+
+namespace temperature {
+
+double to_fahrenheit(double celsius) {
+    return celsius * 9 / 5 + 32;
+}
+
+double to_celsius(double fahrenheit) {
+    return (fahrenheit - 32) * 5 / 9;
+}
+
+}</code></pre>
+<p>Blok pertama adalah teks dari <code>temperature.h</code>, yang
+ditempelkan di tempat baris <code>#include</code>. Komentarnya hilang,
+begitu juga <code>#pragma once</code>, yang merupakan instruksi untuk
+langkah ini. Untuk file yang menyertakan <code>&lt;iostream&gt;</code>,
+perintah yang sama mencetak puluhan ribu baris, dan itulah sebabnya
+meng-compile program kecil pun butuh sedikit waktu.</p>
+<p>Kedua tugas itu juga bisa dijalankan satu per satu. <code>-c</code>
+berarti "hanya compile, jangan link". Opsi ini menulis sebuah
+<strong>object file</strong>, <code>.o</code>, berisi kode mesin dari
+satu source file:</p>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -c main.cpp
+$ g++ -std=c++20 -Wall -Wextra -pedantic -c temperature.cpp
+$ ls
+main.cpp
+main.o
+temperature
+temperature.cpp
+temperature.h
+temperature.o
+$ g++ -o temperature main.o temperature.o
+$ ./temperature
+212
+10</code></pre>
+<p><code>main.o</code> berisi kode <code>main</code> dan sebuah catatan
+yang berbunyi "aku butuh <code>temperature::to_fahrenheit(double)</code>
+dan <code>temperature::to_celsius(double)</code> dari suatu tempat".
+<code>temperature.o</code> berisi kedua fungsi itu. Baris
+<code>g++</code> terakhir adalah link: ia menggabungkan kedua object
+file dan menghubungkan setiap pemanggilan dengan fungsinya.</p>
+<p>Kalau kamu meng-compile semua file dalam satu perintah, g++
+mengerjakan langkah yang sama, dengan object file sementara yang dihapus
+setelahnya. Alat build, seperti CMake di Bab 29, menyimpan object
+file-nya. Kalau kamu hanya mengubah <code>main.cpp</code>, alat itu
+hanya meng-compile ulang <code>main.cpp</code> lalu me-link
+<code>main.o</code> yang baru dengan <code>temperature.o</code> yang
+lama.</p>
 <p>Kalau ada definisi yang hilang, langkah compile berhasil dan
 <strong>linker</strong> yang mengeluh. Di sini
-<code>temperature.cpp</code> tidak disertakan:</p>
-<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o temperature main.cpp
-...
+<code>temperature.o</code> tidak diikutkan saat link:</p>
+<pre><code>$ g++ -o temperature main.o
+/usr/bin/x86_64-linux-gnu-ld.bfd: main.o: in function `main&#39;:
 main.cpp:(.text+0x15): undefined reference to `temperature::to_fahrenheit(double)&#39;
-...</code></pre>
-<p>Output aslinya lebih panjang. Cari <code>undefined reference</code>.
-Artinya, sesuatu sudah dideklarasikan dan dipakai, tetapi definisinya
-tidak ditemukan. Penyebab yang biasa adalah file <code>.cpp</code> yang
-terlupa, atau definisi yang parameternya berbeda dari deklarasinya.</p>
+/usr/bin/x86_64-linux-gnu-ld.bfd: main.cpp:(.text+0x54): undefined reference to `temperature::to_celsius(double)&#39;
+collect2: error: ld returned 1 exit status</code></pre>
+<p>Baca baris demi baris:</p>
+<ul>
+<li>Kata pertama adalah linker, program yang mengerjakan langkah link.
+Namanya bergantung pada sistem; di komputermu mungkin
+<code>/usr/bin/ld</code>.</li>
+<li><code>main.o: in function 'main'</code> menyatakan di mana fungsi
+yang hilang itu dibutuhkan: di <code>main</code>, di object file dari
+<code>main.cpp</code>.</li>
+<li><code>undefined reference to 'temperature::to_fahrenheit(double)'</code>
+menyebutkan apa yang hilang, lengkap dengan namespace dan tipe
+parameternya.</li>
+<li><code>main.cpp:(.text+0x15)</code> adalah posisi di dalam kode mesin
+<code>main.cpp</code>, bukan nomor baris. Linker bekerja dengan object
+file dan tidak lagi tahu baris-baris source-nya.</li>
+<li><code>collect2: error: ld returned 1 exit status</code> hanya
+menyatakan bahwa link-nya gagal. Alasannya ada di baris-baris di
+atasnya.</li>
+</ul>
+<p><code>undefined reference</code> artinya sesuatu sudah dideklarasikan
+dan dipakai, tetapi definisinya tidak ditemukan. Penyebab yang biasa
+adalah file <code>.cpp</code> yang terlupa, atau definisi yang
+parameternya berbeda dari deklarasinya.</p>
+<p>Kedua jenis error itu mudah dibedakan:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Error dari</th>
+<th>Bentuknya</th>
+<th>Artinya</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>compiler</td>
+<td><code>main.cpp:7:5: error: ...</code></td>
+<td>ada yang salah di satu file; ada nomor barisnya</td>
+</tr>
+<tr>
+<td>linker</td>
+<td><code>undefined reference</code>,
+<code>multiple definition</code></td>
+<td>file-file itu tidak cocok satu sama lain; tidak ada nomor baris</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="aturan-untuk-header">Aturan untuk header</h2>
 <ul>
 <li>Awali setiap header dengan <code>#pragma once</code>. Ini mencegah
@@ -206,6 +336,137 @@ Itu akan memengaruhi setiap file yang menyertakannya.</li>
 sama-sama berisi fungsi itu, dan linker melaporkan
 <code>multiple definition</code>.</li>
 </ul>
+<p>Setiap aturan berasal dari masalah nyata. Dua bagian berikut
+menunjukkan aturan pertama dan terakhir.</p>
+<h3 id="mengapa-pragma-once">Mengapa #pragma once</h3>
+<p>Sebuah header sering ter-include dua kali tanpa disengaja. Di
+<a class="src-link" href="../exercises/20/no-guard/" target="_blank" rel="noopener"><code>exercises/20/no-guard/</code></a>, <code>line.h</code> menyertakan
+<code>point.h</code>, karena garis terdiri dari titik.
+<code>main.cpp</code> memakai keduanya, jadi ia menyertakan
+keduanya:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;point.h&quot;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Line <span class="op">{</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    Point start<span class="op">;</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    Point end<span class="op">;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;line.h&quot;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;point.h&quot;</span></span></code></pre></div>
+<p><code>point.h</code> tidak punya <code>#pragma once</code>. Setelah
+penyalinan, <code>main.cpp</code> berisi <code>struct Point</code> dua
+kali:</p>
+<pre><code>$ cd ../no-guard
+$ g++ -std=c++20 -Wall -Wextra -pedantic -o no-guard main.cpp
+In file included from main.cpp:8:
+point.h:4:8: error: redefinition of ‘struct Point’
+    4 | struct Point {
+      |        ^~~~~
+In file included from line.h:1,
+                 from main.cpp:7:
+point.h:4:8: note: previous definition of ‘struct Point’
+    4 | struct Point {
+      |        ^~~~~</code></pre>
+<p>Note-nya menunjukkan jalur salinan pertama: dari
+<code>point.h</code>, yang di-include oleh <code>line.h</code>, yang
+di-include oleh <code>main.cpp</code> di baris 7. Sebuah tipe hanya
+boleh didefinisikan sekali di setiap source file. Tambahkan
+<code>#pragma once</code> sebagai baris pertama <code>point.h</code>,
+dan <code>#include</code> yang kedua akan dilewati.</p>
+<p>Kode lama, dan kode yang harus berjalan dengan semua compiler,
+memakai <strong>include guard</strong> sebagai ganti
+<code>#pragma once</code>:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#ifndef POINT_H</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#define POINT_H</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Point <span class="op">{</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> x <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> y <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a><span class="pp">#endif</span></span></code></pre></div>
+<p>Pertama kali, <code>POINT_H</code> belum didefinisikan, jadi teksnya
+dipakai dan <code>POINT_H</code> didefinisikan. Kedua kalinya, semua
+yang ada di antara <code>#ifndef</code> dan <code>#endif</code>
+dilewati. Hasilnya sama. Kamu akan melihat kedua bentuk itu; buku ini
+memakai <code>#pragma once</code>, yang didukung semua compiler yang
+umum.</p>
+<h3 id="mengapa-tidak-ada-badan-fungsi-di-header">Mengapa tidak ada
+badan fungsi di header</h3>
+<p>Di <a class="src-link" href="../exercises/20/multiple-definition/" target="_blank" rel="noopener"><code>exercises/20/multiple-definition/</code></a>, fungsi
+<code>twice</code> didefinisikan di sebuah header, dan dua source file
+menyertakannya:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma once</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> twice<span class="op">(</span><span class="dt">int</span> x<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">2</span> <span class="op">*</span> x<span class="op">;</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>$ cd ../multiple-definition
+$ g++ -std=c++20 -Wall -Wextra -pedantic -o multiple main.cpp report.cpp
+/usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/ccpI0CB7.o: in function `twice(int)&#39;:
+report.cpp:(.text+0x0): multiple definition of `twice(int)&#39;; /tmp/cciZ4WMj.o:main.cpp:(.text+0x0): first defined here
+collect2: error: ld returned 1 exit status</code></pre>
+<p>Setiap source file berhasil di-compile. <code>#pragma once</code>
+tidak membantu di sini, karena ia bekerja di dalam satu source file,
+sedangkan ini dua. Jadi object file dari <code>main.cpp</code> berisi
+<code>twice</code>, dan object file dari <code>report.cpp</code> juga.
+Linker menemukan dua fungsi dengan nama yang sama dan tidak tahu mana
+yang harus dipakai. Nama-nama seperti <code>/tmp/cc...o</code> adalah
+object file sementara dari build satu perintah tadi.</p>
+<p>Ada dua cara memperbaikinya:</p>
+<ul>
+<li>Pindahkan badan fungsinya ke source file, <code>helpers.cpp</code>,
+dan simpan hanya deklarasinya di header. Ini cara yang biasa.</li>
+<li>Tandai fungsinya <code>inline</code>:
+<code>inline int twice(int x) { ... }</code>. Itu memberi tahu linker
+bahwa salinan yang identik diperbolehkan dan ia boleh menyimpan satu
+saja. Pakai untuk fungsi yang sangat pendek.</li>
+</ul>
+<p>Member function yang ditulis di dalam badan class otomatis
+<code>inline</code>. Itulah sebabnya class di header boleh berisi badan
+fungsi yang pendek, seperti di bagian berikutnya.</p>
+<p>Apa yang boleh masuk ke header, dan apa yang tidak:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Di header</th>
+<th>Boleh</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>deklarasi fungsi</td>
+<td>ya</td>
+</tr>
+<tr>
+<td>definisi <code>struct</code> dan <code>class</code></td>
+<td>ya, dengan <code>#pragma once</code></td>
+</tr>
+<tr>
+<td>member function pendek di dalam class</td>
+<td>ya, karena <code>inline</code></td>
+</tr>
+<tr>
+<td>konstanta <code>constexpr</code></td>
+<td>ya</td>
+</tr>
+<tr>
+<td><code>#include</code> untuk apa yang dipakai header itu</td>
+<td>ya</td>
+</tr>
+<tr>
+<td>badan fungsi biasa</td>
+<td>tidak, kecuali ditandai <code>inline</code></td>
+</tr>
+<tr>
+<td><code>using namespace ...;</code></td>
+<td>tidak</td>
+</tr>
+</tbody>
+</table></div>
 <h2 id="namespace">Namespace</h2>
 <p><code>namespace temperature { ... }</code> memasukkan nama-nama di
 dalamnya ke dalam satu kelompok. Dari luar kamu menulis
@@ -213,38 +474,107 @@ dalamnya ke dalam satu kelompok. Dari luar kamu menulis
 <code>std::sort</code>. Dengan begitu dua library bisa sama-sama punya
 fungsi <code>to_celsius</code> tanpa bentrok. Program kecil tidak
 membutuhkannya.</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> metric <span class="op">{</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> speed_limit<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">100</span><span class="op">;</span>  <span class="co">// km/h</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span>  <span class="co">// namespace metric</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> imperial <span class="op">{</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> speed_limit<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">62</span><span class="op">;</span>  <span class="co">// mph</span></span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span>  <span class="co">// namespace imperial</span></span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a><span class="kw">namespace</span> game<span class="op">::</span>physics <span class="op">{</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-19"><a href="#cb14-19" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> gravity<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb14-20"><a href="#cb14-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fl">9.81</span><span class="op">;</span></span>
+<span id="cb14-21"><a href="#cb14-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb14-22"><a href="#cb14-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-23"><a href="#cb14-23" aria-hidden="true" tabindex="-1"></a><span class="op">}</span>  <span class="co">// namespace game::physics</span></span>
+<span id="cb14-24"><a href="#cb14-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-25"><a href="#cb14-25" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb14-26"><a href="#cb14-26" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> metric<span class="op">::</span>speed_limit<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; km/h</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb14-27"><a href="#cb14-27" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> imperial<span class="op">::</span>speed_limit<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; mph</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb14-28"><a href="#cb14-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-29"><a href="#cb14-29" aria-hidden="true" tabindex="-1"></a>    <span class="kw">using</span> game<span class="op">::</span>physics<span class="op">::</span>gravity<span class="op">;</span></span>
+<span id="cb14-30"><a href="#cb14-30" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> gravity<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; m/s2</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>100 km/h
+62 mph
+9.81 m/s2</code></pre>
+<ul>
+<li><code>metric::speed_limit</code> dan
+<code>imperial::speed_limit</code> punya nama yang sama tetapi berada di
+namespace yang berbeda, jadi tidak bentrok.</li>
+<li><code>game::physics</code> adalah namespace di dalam namespace.
+Menulisnya sebagai <code>namespace game::physics { ... }</code> adalah
+bentuk pendeknya.</li>
+<li><code>using game::physics::gravity;</code> membawa satu nama ke
+scope saat ini, jadi kodenya bisa menulis <code>gravity()</code>. Di
+dalam fungsi atau file <code>.cpp</code>, itu tidak masalah. Ia terbatas
+pada satu nama, dan kamu bisa melihat dari mana nama itu berasal.</li>
+</ul>
+<p>Komentar setelah kurung kurawal penutup,
+<code>// namespace metric</code>, hanya untuk pembaca. Sebuah namespace
+bisa sepanjang ratusan baris, dan kurung kurawalnya sendiri tidak
+menyatakan apa yang ditutupnya.</p>
+<p>Namespace juga bagian dari nama lengkap sebuah fungsi. Itulah
+sebabnya pesan linker di atas menyebut
+<code>temperature::to_fahrenheit(double)</code>. Kalau header menaruh
+fungsi di dalam namespace dan source file-nya lupa namespace itu,
+keduanya mendeklarasikan dua fungsi yang berbeda, dan linker melaporkan
+<code>undefined reference</code>.</p>
 <h2 id="memecah-sebuah-class">Memecah sebuah class</h2>
 <p>Class-nya masuk ke header, dan isi fungsi yang lebih panjang masuk ke
 source file. Dari <a class="src-link" href="../exercises/20/counter/" target="_blank" rel="noopener"><code>exercises/20/counter/</code></a>:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;map&gt;</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> WordCounter <span class="op">{</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> add<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> word<span class="op">);</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> count<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> word<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> empty<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">counts_</span><span class="op">.</span>empty<span class="op">();</span> <span class="op">}</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> <span class="va">counts_</span><span class="op">;</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;counter.h&quot;</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> WordCounter<span class="op">::</span>add<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> word<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">++</span><span class="va">counts_</span><span class="op">[</span>word<span class="op">];</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> WordCounter<span class="op">::</span>count<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> word<span class="op">)</span> <span class="at">const</span> <span class="op">{</span></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">counts_</span><span class="op">.</span>contains<span class="op">(</span>word<span class="op">)</span> <span class="op">?</span> <span class="va">counts_</span><span class="op">.</span>at<span class="op">(</span>word<span class="op">)</span> <span class="op">:</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;map&gt;</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> WordCounter <span class="op">{</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> add<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> word<span class="op">);</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> count<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> word<span class="op">)</span> <span class="at">const</span><span class="op">;</span></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">bool</span> empty<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">counts_</span><span class="op">.</span>empty<span class="op">();</span> <span class="op">}</span></span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> <span class="va">counts_</span><span class="op">;</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;counter.h&quot;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> WordCounter<span class="op">::</span>add<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> word<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">++</span><span class="va">counts_</span><span class="op">[</span>word<span class="op">];</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> WordCounter<span class="op">::</span>count<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> word<span class="op">)</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">counts_</span><span class="op">.</span>contains<span class="op">(</span>word<span class="op">)</span> <span class="op">?</span> <span class="va">counts_</span><span class="op">.</span>at<span class="op">(</span>word<span class="op">)</span> <span class="op">:</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p><code>WordCounter::add</code> berarti "fungsi <code>add</code> milik
 <code>WordCounter</code>". <code>const</code> harus ditulis ulang.
 Fungsi pendek, seperti <code>empty</code>, boleh tetap di dalam
 class.</p>
+<p>Tanpa <code>WordCounter::</code> di depannya, <code>count</code> di
+<code>counter.cpp</code> akan menjadi fungsi baru yang terpisah, di luar
+class. Fungsi itu tidak mengenal <code>counts_</code>, dan compiler
+mengatakannya: <code>'counts_' was not declared in this scope</code>.
+Halaman solusi bab ini menunjukkan pesan lengkapnya untuk PR.</p>
+<p>Member private tetap di header. Itu mungkin terlihat aneh, karena
+pemakai class toh tidak bisa menyentuhnya. Alasannya, compiler harus
+tahu ukuran sebuah <code>WordCounter</code> di mana pun object itu
+dibuat, dan ukurannya bergantung pada member-nya.</p>
 <p>Pembaca yang ingin memakai class ini hanya butuh header-nya. Anggap
 saja header itu lembar petunjuk pemakaiannya.</p>
+<pre><code>$ cd ../counter
+$ g++ -std=c++20 -Wall -Wextra -pedantic -o counter main.cpp counter.cpp
+$ ./counter
+2 0</code></pre>
 <div class="note">
 <p>C++20 juga punya <strong>modules</strong>, yang dimaksudkan untuk
 menggantikan header seiring waktu. Dukungannya di compiler dan alat
@@ -256,6 +586,14 @@ jadi buku ini juga begitu.</p>
 <code>to_kelvin(celsius)</code>. Pertama, tambahkan hanya deklarasi dan
 sebuah pemanggilan, lalu lihat error-nya. Setelah itu tambahkan
 definisinya.</p>
+</div>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/20/no-guard/" target="_blank" rel="noopener"><code>exercises/20/no-guard/</code></a>, tambahkan
+<code>#pragma once</code> ke <code>point.h</code> lalu compile lagi.
+Kemudian, di <a class="src-link" href="../exercises/20/multiple-definition/" target="_blank" rel="noopener"><code>exercises/20/multiple-definition/</code></a>, perbaiki
+build-nya dengan dua cara: sekali dengan <code>inline</code>, sekali
+dengan <code>helpers.cpp</code> yang baru. Jangan lupa menambahkan
+<code>helpers.cpp</code> ke perintah compile.</p>
 </div>
 <h2 id="pr">PR</h2>
 <p>Setiap soal punya folder sendiri. Masuk ke folder itu sebelum kamu

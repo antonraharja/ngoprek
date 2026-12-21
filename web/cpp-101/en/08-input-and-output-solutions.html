@@ -120,6 +120,10 @@ formatted output — Homework solutions</h1>
 <h2 id="problem-1--rectangle">Problem 1 — Rectangle</h2>
 <p><strong>How to think about it.</strong> Input, work, output. The
 sizes may have decimals, so both are <code>double</code>.</p>
+<p>Most programs in this part have that shape. First read every value,
+then calculate, then print. Keeping the three steps apart makes each one
+easy to check. The formulas are: area = width × height, perimeter = 2 ×
+(width + height).</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> width <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> height <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
@@ -131,21 +135,55 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Area: &quot;</span> <span class="op">&lt;&lt;</span> width <span class="op">*</span> height <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Perimeter: &quot;</span> <span class="op">&lt;&lt;</span> <span class="dv">2</span> <span class="op">*</span> <span class="op">(</span>width <span class="op">+</span> height<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p>Both variables start at 0, as Chapter 5 recommends, even though
+<code>&gt;&gt;</code> will overwrite them. If a read fails, the variable
+has a known value instead of garbage.</p>
+<p><strong>A wrong attempt.</strong> The same program with
+<code>int</code> sizes, from
+<a class="src-link" href="../exercises/08/10-rectangle-int.cpp" target="_blank" rel="noopener"><code>exercises/08/10-rectangle-int.cpp</code></a>, with <code>4.5</code>
+typed as the width:</p>
+<pre><code>Width: 4.5
+Height: Area: 0
+Perimeter: 8</code></pre>
+<p>The program did not wait for the height. <code>&gt;&gt;</code> for an
+<code>int</code> read <code>4</code> and stopped at the dot, which
+cannot be part of an <code>int</code>. <code>.5</code> stayed in the
+buffer. The next <code>&gt;&gt;</code> found <code>.5</code>, which does
+not start with a digit, so the read failed and <code>height</code>
+became 0. The area is 4 × 0 and the perimeter 2 × (4 + 0). The cause is
+in the first line, and the symptom in the second.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li>Using <code>int</code>. Typing <code>4.5</code> then stores 4 and
 leaves <code>.5</code> behind, which breaks the next read.</li>
-<li><code>2 * width + height</code> without parentheses.</li>
+<li><code>2 * width + height</code> without parentheses. For 4.5 and 2
+that gives 11 instead of 13, because <code>*</code> is done before
+<code>+</code>.</li>
+<li>Calculating before reading:
+<code>double area = width * height;</code> above the
+<code>&gt;&gt;</code> lines uses the starting values, 0 and 0. An
+assignment calculates once, at that moment, as Chapter 5 showed.</li>
 </ul>
 <h2 id="problem-2--skipped-question">Problem 2 — Skipped question</h2>
 <p><strong>How to think about it.</strong> The newline after the age is
 still waiting, and <code>getline</code> takes it as an empty line. Skip
-it with <code>std::ws</code>:</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>getline<span class="op">(</span><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> <span class="bu">std::</span>ws<span class="op">,</span> city<span class="op">);</span></span></code></pre></div>
+it with <code>std::ws</code>.</p>
+<p>First run the original and watch what happens. With <code>16</code>
+typed as the age:</p>
+<pre><code>Age: 16
+City: 16, from</code></pre>
+<p>The program ended right after the age. <code>City: </code> was
+printed, but the answer was already decided: an empty line. The buffer
+table in the chapter shows the same steps with <code>1999</code>. Then
+the fix:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>getline<span class="op">(</span><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> <span class="bu">std::</span>ws<span class="op">,</span> city<span class="op">);</span></span></code></pre></div>
 <pre><code>Age: 16
 City: Banda Aceh
 16, from Banda Aceh</code></pre>
+<p><code>std::cin &gt;&gt; std::ws</code> removes the newline that was
+left behind. The buffer is then empty, so <code>getline</code> waits,
+and it reads the whole line, space included.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li>Replacing <code>getline</code> with
@@ -156,38 +194,89 @@ City: Banda Aceh
 <p><strong>How to think about it.</strong> Two columns: 12 wide to the
 left, 10 wide to the right with two decimals. The line of dashes is an
 empty string filled up with <code>-</code> to 22, the total width.</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> noodles <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> <span class="fl">12.5</span><span class="op">;</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> tea <span class="op">=</span> <span class="fl">8.5</span><span class="op">;</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Noodles x2&quot;</span><span class="op">,</span> noodles<span class="op">);</span></span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Iced tea x1&quot;</span><span class="op">,</span> tea<span class="op">);</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:-&lt;22}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">);</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Total&quot;</span><span class="op">,</span> noodles <span class="op">+</span> tea<span class="op">);</span></span></code></pre></div>
+<p>Plan the widths from the longest value in each column. The longest
+label is <code>Iced tea x1</code>, 11 characters, so 12 leaves at least
+one space. The largest amount is the total, 33.50, which is 5
+characters. 10 gives room for larger totals. 12 + 10 = 22 is the width
+of the ruler line.</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> noodles <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> <span class="fl">12.5</span><span class="op">;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> tea <span class="op">=</span> <span class="fl">8.5</span><span class="op">;</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Noodles x2&quot;</span><span class="op">,</span> noodles<span class="op">);</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Iced tea x1&quot;</span><span class="op">,</span> tea<span class="op">);</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:-&lt;22}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">);</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Total&quot;</span><span class="op">,</span> noodles <span class="op">+</span> tea<span class="op">);</span></span></code></pre></div>
+<p>The amounts are calculated from the prices, so a change in a price
+changes the total too. The ruler is
+<code>std::format("{:-&lt;22}", "")</code>: an empty value, left-aligned
+in 22 characters, with <code>-</code> as the fill.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li><code>{:10.2}</code> without the <code>f</code>. That means two
-<em>significant</em> digits, so 25 is fine but 33.5 becomes 34.</li>
+<em>significant</em> digits, so 25 is fine but 33.5 becomes 34. From
+<a class="src-link" href="../exercises/08/11-receipt-no-f.cpp" target="_blank" rel="noopener"><code>exercises/08/11-receipt-no-f.cpp</code></a>:</li>
+</ul>
+<pre><code>[        25]
+[        34]
+[     33.50]</code></pre>
+<p>The first two look like whole numbers. Without a type letter, the
+precision counts all digits, before and after the dot. With
+<code>f</code>, it counts only the digits after the dot. This mistake
+hides well, because some values look right.</p>
+<ul>
+<li>Typing <code>25.00</code> and <code>33.50</code> as text. The
+receipt looks right, but the program does no calculation, and a price
+change would not show up.</li>
+<li>Different widths on different lines, so the total does not line up
+with the amounts above it.</li>
 </ul>
 <h2 id="challenge--temperature">Challenge — Temperature</h2>
 <p><strong>How to think about it.</strong> Work out both results first,
 then print three lines with the same pattern.</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> celsius <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Celsius: &quot;</span><span class="op">;</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> celsius<span class="op">;</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> fahrenheit <span class="op">=</span> celsius <span class="op">*</span> <span class="dv">9</span> <span class="op">/</span> <span class="dv">5</span> <span class="op">+</span> <span class="dv">32</span><span class="op">;</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> kelvin <span class="op">=</span> celsius <span class="op">+</span> <span class="fl">273.15</span><span class="op">;</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;8.1f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Celsius&quot;</span><span class="op">,</span> celsius<span class="op">);</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;8.1f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Fahrenheit&quot;</span><span class="op">,</span> fahrenheit<span class="op">);</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;8.1f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Kelvin&quot;</span><span class="op">,</span> kelvin<span class="op">);</span></span></code></pre></div>
+<p>Before writing the code, check the formulas with a value you know.
+Water boils at 100 °C, which is 212 °F: 100 × 9 / 5 + 32 = 180 + 32 =
+212. For the example in the problem, 31.5 × 9 / 5 + 32 = 88.7 and 31.5 +
+273.15 = 304.65. The expected output shows 304.6, not 304.7. The
+<code>double</code> that is stored is slightly below 304.65, as Chapter
+6 explained, so rounding to one decimal goes down. Your hand calculation
+and the program can differ in the last digit for this reason.</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> celsius <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Celsius: &quot;</span><span class="op">;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cin <span class="op">&gt;&gt;</span> celsius<span class="op">;</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> fahrenheit <span class="op">=</span> celsius <span class="op">*</span> <span class="dv">9</span> <span class="op">/</span> <span class="dv">5</span> <span class="op">+</span> <span class="dv">32</span><span class="op">;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> kelvin <span class="op">=</span> celsius <span class="op">+</span> <span class="fl">273.15</span><span class="op">;</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;8.1f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Celsius&quot;</span><span class="op">,</span> celsius<span class="op">);</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;8.1f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Fahrenheit&quot;</span><span class="op">,</span> fahrenheit<span class="op">);</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;12}{:&gt;8.1f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Kelvin&quot;</span><span class="op">,</span> kelvin<span class="op">);</span></span></code></pre></div>
+<p>The three output lines use one pattern,
+<code>{:&lt;12}{:&gt;8.1f}</code>. Only the label and the value change,
+so the lines are guaranteed to line up.</p>
+<p><strong>A wrong attempt.</strong> Copying the formula as "Celsius
+times 9/5" with the fraction in parentheses. From
+<a class="src-link" href="../exercises/08/12-temperature-int-division.cpp" target="_blank" rel="noopener"><code>exercises/08/12-temperature-int-division.cpp</code></a>, which prints
+both versions:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> wrong <span class="op">=</span> celsius <span class="op">*</span> <span class="op">(</span><span class="dv">9</span> <span class="op">/</span> <span class="dv">5</span><span class="op">)</span> <span class="op">+</span> <span class="dv">32</span><span class="op">;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> right <span class="op">=</span> celsius <span class="op">*</span> <span class="dv">9</span> <span class="op">/</span> <span class="dv">5</span> <span class="op">+</span> <span class="dv">32</span><span class="op">;</span></span></code></pre></div>
+<pre><code>Celsius: 31.5
+wrong 63.5, right 88.7</code></pre>
+<p><code>(9 / 5)</code> is worked out first, with two <code>int</code>s,
+which gives 1. So the wrong formula is <code>celsius * 1 + 32</code>.
+Without the parentheses, the operators go from left to right:
+<code>celsius * 9</code> is a <code>double</code>, and that
+<code>double</code> divided by 5 keeps its decimals.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li><code>celsius * (9 / 5) + 32</code>. The part in parentheses is a
 whole-number division and gives 1. <code>celsius * 9 / 5</code> is safe,
 because <code>celsius * 9</code> is already a <code>double</code>.</li>
+<li>Reading the temperature into an <code>int</code>. Then
+<code>31.5</code> stops at the dot, as in Problem 1, and the result is
+for 31 degrees.</li>
 </ul>
 
     </article>

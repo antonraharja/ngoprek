@@ -117,6 +117,12 @@ try {
 Guess</h1>
 <p>This is the game from the flowchart in Chapter 1. The program picks a
 number, and the player has seven guesses to find it.</p>
+<p>The project uses everything from Part 3: decisions for the hints, a
+loop for the guesses, a second loop around the whole game, input
+checking from Chapter 10, and random numbers from Chapter 11. It is
+small enough to finish in an afternoon, and large enough that building
+it all at once and then testing usually goes wrong. Build it in
+stages.</p>
 <h2 id="what-to-build">What to build</h2>
 <p>A game might look like this, with input such as <code>abc</code>
 handled properly:</p>
@@ -143,6 +149,55 @@ Again? (y/n): n</code></pre>
 which picks the number, and <code>finished.cpp</code>.</p>
 <pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o number-guess projects/02-number-guess/starter.cpp
 $ ./number-guess</code></pre>
+<p>The starter already creates the generator and picks
+<code>secret</code>. It also prints the secret, so that you can test
+your hints. Remove that line when the game works.</p>
+<h2 id="plan-first">Plan first</h2>
+<p>Before typing, write down which variables the game needs and where
+each one is created. That decides a lot of the structure:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Holds</th>
+<th>Created</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>secret</code></td>
+<td>the number to find</td>
+<td>at the start of each game</td>
+</tr>
+<tr>
+<td><code>guess</code></td>
+<td>the number just typed</td>
+<td>in each round</td>
+</tr>
+<tr>
+<td><code>used</code></td>
+<td>how many guesses count so far</td>
+<td>at the start of each game</td>
+</tr>
+<tr>
+<td><code>found</code></td>
+<td>whether the number was found</td>
+<td>at the start of each game</td>
+</tr>
+<tr>
+<td><code>again</code></td>
+<td>the answer to "Again?"</td>
+<td>once, before the outer loop</td>
+</tr>
+</tbody>
+</table></div>
+<p>The rule from Chapter 11 applies: a variable that must start fresh
+for each game is created inside the outer loop, at the top. If
+<code>used</code> were created once, before the outer loop, the second
+game would start with the guesses of the first one already used up.</p>
+<p>The generator and the distribution are created once, before both
+loops. Each game only asks them for a new number. Chapter 11 showed what
+happens when a generator is created in a loop.</p>
 <h2 id="build-it-in-steps">Build it in steps</h2>
 <p>Compile and test after each step:</p>
 <ol type="1">
@@ -152,6 +207,54 @@ $ ./number-guess</code></pre>
 <li>The input check from Chapter 10.</li>
 <li>A second loop around everything, for "Again?".</li>
 </ol>
+<h3 id="step-1-one-guess">Step 1: one guess</h3>
+<p>Read one number and compare it with <code>secret</code>. That is an
+<code>if</code>, an <code>else if</code> and an <code>else</code>, as in
+Chapter 9. Which comparison goes first does not matter here, because the
+three cases do not overlap: a number is equal, smaller or larger, never
+two of them.</p>
+<p>Test it three times: once with the secret itself, once with a smaller
+number, once with a larger one. The printed secret tells you what to
+type.</p>
+<h3 id="step-2-repeat-until-correct">Step 2: repeat until correct</h3>
+<p>Put the read and the comparison in a loop. You do not know how many
+rounds it takes, so this is a <code>while</code>. It ends when the guess
+is right, so you need something the condition can look at. A
+<code>bool found</code>, created before the loop and set in the
+"correct" branch, works well.</p>
+<p>Test it by typing a few wrong numbers and then the right one. The
+loop must end after the right one, and not before.</p>
+<h3 id="step-3-count-and-limit">Step 3: count and limit</h3>
+<p>Add <code>used</code>, start it at 0, and add 1 after each guess. Now
+two things can end the loop. Write both in the condition, and after the
+loop, check <code>found</code> to know which of the two happened.</p>
+<p>Test both endings: find the number in a few guesses, and also type
+seven wrong numbers on purpose. After the seventh, the game must stop
+and show the number. Also check the edge: a correct seventh guess must
+count as found, not as "out of guesses".</p>
+<h3 id="step-4-bad-input">Step 4: bad input</h3>
+<p>Type <code>abc</code> in the game from step 3. Without a check, the
+read fails, and every later read fails at once, so the loop runs out of
+guesses without waiting for you. Copy the repair from Chapter 10: test
+the read, <code>clear</code>, <code>ignore</code>, and handle the end of
+the input.</p>
+<p>A failed read must not count as a guess, and neither must a number
+outside 1 to 100. <code>continue</code> is useful here: it goes straight
+back to the top of the loop and skips the code that adds 1 to
+<code>used</code>. That is why the counter should be increased after the
+checks, not before.</p>
+<p>Test with <code>abc</code>, with <code>0</code>, with
+<code>101</code>, with <code>1</code> and <code>100</code> (the edges,
+which are valid), and with Ctrl + D, which must end the program cleanly
+instead of looping.</p>
+<h3 id="step-5-play-again">Step 5: play again</h3>
+<p>Put the whole game in an outer loop that runs while the answer is
+<code>y</code>. Everything that belongs to one game moves inside it: the
+new secret, <code>used</code>, <code>found</code>, and the inner loop.
+Ask "Again?" at the very end of the outer loop.</p>
+<p>Test two games in a row. The second must have a new secret and seven
+fresh guesses. Then answer <code>n</code>, and also try Ctrl + D at the
+"Again?" question.</p>
 <h2 id="hints">Hints</h2>
 <ul>
 <li>Two things can end the inner loop: the number was found, or the
@@ -160,7 +263,61 @@ guesses are used up. Write both in the condition:
 <li>After the loop, <code>found</code> tells you which of the two it
 was.</li>
 <li>While testing, print the secret number or use a fixed seed.</li>
+<li>Use named constants for 1, 100 and 7, as the starter does for the
+range. Then the messages, the range check and the limit always agree,
+and a difficulty setting later only changes three lines.</li>
+<li>Use <code>std::format</code> from Chapter 8 for messages that
+contain several numbers, such as "Guess 3: " or the first line of each
+game.</li>
 </ul>
+<h2 id="testing-checklist">Testing checklist</h2>
+<p>When all steps are done, run through this list once more. Each line
+tests one requirement:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>the secret on the first guess</td>
+<td>correct, after 1 guess</td>
+</tr>
+<tr>
+<td>seven wrong numbers</td>
+<td>the secret is shown after the seventh</td>
+</tr>
+<tr>
+<td>a correct seventh guess</td>
+<td>counts as found</td>
+</tr>
+<tr>
+<td><code>abc</code></td>
+<td>"not a number", the guess number stays the same</td>
+</tr>
+<tr>
+<td><code>0</code> and <code>101</code></td>
+<td>"out of range", the guess number stays the same</td>
+</tr>
+<tr>
+<td><code>1</code> and <code>100</code></td>
+<td>accepted, with a hint</td>
+</tr>
+<tr>
+<td><code>y</code> after a game</td>
+<td>a new game with a new secret</td>
+</tr>
+<tr>
+<td>Ctrl + D at any question</td>
+<td>the program ends without looping</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first line shows a small flaw in <code>finished.cpp</code>: it
+prints <code>Correct, in 1 guesses.</code> Fixing that is a good use of
+the conditional operator from Chapter 9.</p>
 <h2 id="think-about-it">Think about it</h2>
 <p>Seven guesses are always enough if you play well. Why? Guess the
 middle of what is left each time, and the range halves: 100, 50, 25, 12,
@@ -169,12 +326,28 @@ middle of what is left each time, and the range halves: 100, 50, 25, 12,
 <li>This is <strong>binary search</strong>, and it is how a program
 finds a word among a million sorted words in about twenty steps.</li>
 </ol>
+<p>Each guess at least halves the numbers that are still possible. After
+seven halvings, 100 numbers are down to one. Six would not be enough for
+every secret: six guesses can tell apart at most 63 numbers (1 + 2</p>
+<ul>
+<li>4 + 8 + 16 + 32), and 100 is more than that. Seven guesses cover
+127, so the limit of seven is exactly what a perfect player needs for 1
+to</li>
+</ul>
+<ol start="100" type="1">
+<li></li>
+</ol>
+<p>A million is about 2 to the power 20, which is where "about twenty
+steps" comes from. Doubling the list to two million adds only one more
+step.</p>
 <h2 id="ideas-to-extend-it">Ideas to extend it</h2>
 <ul>
 <li>Let the player choose a difficulty that sets the range and the
 number of guesses.</li>
 <li>Keep the best score over all the games of one run.</li>
 <li>Swap the roles: you think of a number and the program guesses.</li>
+<li>Warn the player who guesses a number that the earlier hints already
+ruled out, for example 60 after "Too high" for 50.</li>
 </ul>
 <p>Next is <a href="12-functions.html">Chapter 12, Functions</a>.</p>
 

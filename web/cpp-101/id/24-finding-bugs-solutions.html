@@ -122,15 +122,86 @@ try {
 menghentikan program lebih dulu. Dalam kasus itu, <code>bt</code> di gdb
 menampilkan daftar fungsi yang sedang berjalan, dan baris untuk
 <code>main</code> adalah baris yang berisi <code>widths[i]</code>.</p>
+<p><strong>Cara memikirkannya.</strong> Program hanya mencetak sebagian
+grid lalu berhenti. Apa pun bentuk pesannya, pertanyaannya sama: baris
+mana di <code>main</code> yang sedang berjalan? gdb menjawabnya dengan
+<code>bt</code>. Di daftar yang dicetaknya, lewati frame dari library C
+dan dari <code>stl_vector.h</code>, lalu cari yang pertama menyebut
+file-mu. Dengan g++ 15:</p>
+<pre><code>$ g++ -std=c++20 -g -fsanitize=address,undefined -o grid exercises/24/homework/01-grid.cpp
+$ gdb -q -batch -ex run -ex bt ./grid 2&gt;&amp;1 | grep &#39;^#&#39;
+#0  __pthread_kill_implementation (threadid=&lt;optimized out&gt;, signo=6, no_tid=0) at ./npt
+#1  __pthread_kill_internal (threadid=&lt;optimized out&gt;, signo=6) at ./nptl/pthread_kill.c
+#2  __GI___pthread_kill (threadid=&lt;optimized out&gt;, signo=signo@entry=6) at ./nptl/pthrea
+#3  __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+#4  __GI_abort () at ./stdlib/abort.c:77
+#5  std::__glibcxx_assert_fail(char const*, int, char const*, char const*) () from /usr/
+#6  std::vector&lt;int, std::allocator&lt;int&gt; &gt;::operator[] (this=0x7bfff48f0040, __n=3) at /
+#7  main () at exercises/24/homework/01-grid.cpp:14</code></pre>
+<p><code>#6</code> adalah <code>operator[]</code> dengan
+<code>__n=3</code>: ada yang meminta posisi 3. <code>#7</code> adalah
+baris 14 di file PR, <code>widths[i]</code>, dan vector-nya punya tiga
+elemen, di posisi 0, 1, dan 2.</p>
 <p>Loop-nya berjalan dari 1 sampai 3, padahal posisinya 0 sampai 2. Loop
 itu melewatkan baris pertama dan membaca baris yang tidak ada.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>i</code></th>
+<th><code>widths[i]</code></th>
+<th>Baris yang dicetak</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>4</td>
+<td><code>....</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>4</td>
+<td><code>....</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>tidak ada</td>
+<td>berhenti di sini, atau mencetak sampah</td>
+</tr>
+</tbody>
+</table></div>
 <p>Mulai dari 0 dengan <code>&lt;</code> adalah perbaikan yang benar.
 Lebih baik lagi, loop yang tidak memakai posisi sama sekali:</p>
-<div class="sourceCode" id="cb1"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> widths <span class="op">=</span> <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">4</span><span class="op">};</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> width <span class="op">:</span> widths<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>string<span class="op">(</span>width<span class="op">,</span> <span class="ch">&#39;.&#39;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> widths <span class="op">=</span> <span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="dv">4</span><span class="op">,</span> <span class="dv">4</span><span class="op">};</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> width <span class="op">:</span> widths<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>string<span class="op">(</span>width<span class="op">,</span> <span class="ch">&#39;.&#39;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>....
+....
+....</code></pre>
+<p>Range-based <code>for</code> mengunjungi setiap elemen satu kali, dan
+tidak ada angka yang bisa kelebihan satu.</p>
+<div class="note">
+<p>PR ini sengaja memakai vector berisi <code>int</code> untuk
+lebar-lebarnya. Kalau loop-nya membaca melewati akhir sebuah
+<code>std::string</code> dengan <code>[]</code>, pembacaan itu bisa
+terjadi di dalam kode library yang sudah di-compile, yang tidak di-build
+dengan <code>-fsanitize=address</code>, sehingga AddressSanitizer bisa
+melewatkannya. Dengan vector berisi <code>int</code>, pembacaannya
+terjadi di kode yang di-compile dari file-mu, tempat sanitizer bisa
+melihatnya.</p>
+</div>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Mengganti <code>&lt;=</code> dengan <code>&lt;</code> tetapi tetap
+mulai dari 1. Program lalu berjalan mulus dan mencetak dua baris. Tidak
+ada alat yang protes, karena tidak ada lagi yang di luar batas. Hanya
+output-nya yang menunjukkan bug-nya.</li>
+<li>Hanya membaca baris pertama pesannya, yang menyebut
+<code>stl_vector.h</code>, lalu mencari bug-nya di sana. Bug-nya tidak
+pernah ada di library. Cari file-mu sendiri di daftar itu.</li>
+</ul>
 <h2 id="soal-2--buang-bilangan-genap">Soal 2 — Buang bilangan genap</h2>
 <p>Program itu mencetak:</p>
 <pre><code>1 3 4 5</code></pre>
@@ -139,27 +210,129 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 pertama dihapus, semua yang ada setelahnya maju satu tempat, dan angka 4
 yang kedua sekarang ada di posisi 2. Lalu <code>i</code> menjadi 3 dan
 melewatinya.</p>
+<p>Penelusuran lengkapnya:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th><code>i</code></th>
+<th>Vector sebelumnya</th>
+<th><code>numbers[i]</code></th>
+<th>Tindakan</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1 2 3 4 4 5</td>
+<td>1</td>
+<td>simpan</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1 2 3 4 4 5</td>
+<td>2</td>
+<td>hapus</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1 3 4 4 5</td>
+<td>4</td>
+<td>hapus</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1 3 4 5</td>
+<td>5</td>
+<td>simpan</td>
+</tr>
+<tr>
+<td>4</td>
+<td>1 3 4 5</td>
+<td></td>
+<td><code>i</code> tidak lebih kecil dari 4, loop berakhir</td>
+</tr>
+</tbody>
+</table></div>
+<p>Setiap penghapusan melewatkan elemen tepat sesudahnya. Angka 2
+diikuti 3, yang ganjil, jadi melewatkannya tidak merugikan. Angka 4 yang
+pertama diikuti angka 4 lagi, yang terlewat dan tetap tinggal.
+Programnya salah untuk input apa pun yang punya dua bilangan genap
+berturut-turut. Tidak ada sanitizer yang protes, karena setiap akses ada
+di dalam vector.</p>
 <p>Kamu bisa menaikkan <code>i</code> hanya kalau tidak ada yang
-dihapus. Library sudah bisa melakukannya untukmu:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>erase_if<span class="op">(</span>numbers<span class="op">,</span> <span class="op">[](</span><span class="dt">int</span> number<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> number <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">0</span><span class="op">;</span> <span class="op">});</span></span></code></pre></div>
+dihapus:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>size_t i <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span>i <span class="op">&lt;</span> numbers<span class="op">.</span>size<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>numbers<span class="op">[</span>i<span class="op">]</span> <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>        numbers<span class="op">.</span>erase<span class="op">(</span>numbers<span class="op">.</span>begin<span class="op">()</span> <span class="op">+</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="bu">std::</span>ptrdiff_t<span class="op">&gt;(</span>i<span class="op">));</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>i<span class="op">;</span>  <span class="co">// only move on when nothing was erased</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>1 3 5</code></pre>
+<p>Library sudah bisa melakukannya untukmu:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>erase_if<span class="op">(</span>numbers<span class="op">,</span> <span class="op">[](</span><span class="dt">int</span> number<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> number <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">0</span><span class="op">;</span> <span class="op">});</span></span></code></pre></div>
+<pre><code>1 3 5</code></pre>
+<p><code>std::erase_if</code>, yang baru ada di C++20, membuang setiap
+elemen yang membuat lambda-nya mengembalikan <code>true</code>. Cara ini
+juga lebih cepat. Setiap <code>erase</code> di loop memindahkan semua
+elemen sesudahnya satu tempat, jadi vector panjang dengan banyak
+bilangan genap memindahkan elemen yang sama berulang-ulang.
+<code>std::erase_if</code> memindahkan setiap elemen yang disimpan hanya
+satu kali.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li><code>--i</code> setelah penghapusan. Dengan <code>i</code> bernilai
+0 dan bilangan pertama genap, <code>i</code> akan turun di bawah 0.
+<code>std::size_t</code> tidak bisa negatif, jadi nilainya berputar
+menjadi angka yang sangat besar.</li>
+<li>Range-based <code>for</code> yang menghapus. Penghapusan membuat
+iterator yang dipakai loop menjadi tidak valid, dan itu undefined
+behaviour.</li>
+</ul>
 <h2 id="soal-3--leak">Soal 3 — Leak</h2>
 <p>Akhir laporannya menyebutkan berapa banyak yang hilang:</p>
 <pre><code>$ g++ -std=c++20 -g -fsanitize=address,undefined -o leak exercises/24/homework/03-leak.cpp
 $ ./leak 2&gt;&amp;1 | tail -1
 SUMMARY: AddressSanitizer: 189 byte(s) leaked in 6 allocation(s).</code></pre>
+<p>Lebih ke atas, laporannya menyebutkan dari mana memori yang hilang
+itu berasal:</p>
+<pre><code>$ ./leak 2&gt;&amp;1 | grep -E &quot;leak of|in main&quot;
+Direct leak of 96 byte(s) in 3 object(s) allocated from:
+    #2 0x5581c0de in main exercises/24/homework/03-leak.cpp:17
+Indirect leak of 93 byte(s) in 3 object(s) allocated from:
+    #12 0x5581c0de in main exercises/24/homework/03-leak.cpp:17</code></pre>
+<p>Leak ditemukan saat program berakhir. Pada saat itu LeakSanitizer
+mencari memori heap yang masih terpakai dan tidak lagi dituju oleh
+pointer mana pun. Leak <strong>direct</strong> (langsung) adalah ketiga
+object <code>std::string</code> yang dibuat dengan <code>new</code>,
+masing-masing 32 byte. Leak <strong>indirect</strong> (tidak langsung)
+adalah memori yang hanya ditunjuk oleh object yang bocor:
+karakter-karakter setiap string, yang terlalu panjang untuk muat di
+dalam object string itu sendiri. Kedua daftar menunjuk ke baris 17,
+pemanggilan <code>make_name</code> di <code>main</code>. Perbaiki leak
+yang direct, dan yang indirect ikut hilang.</p>
 <p><strong>Cara memikirkannya.</strong> <code>make_name</code> membuat
 sebuah string dengan <code>new</code> dan tidak ada yang pernah
 menghapusnya. Siapa yang seharusnya memilikinya? Jawaban paling
 sederhana adalah pemanggilnya, sebagai nilai biasa:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string make_name<span class="op">(</span><span class="dt">int</span> number<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&quot;a fairly long name, number &quot;</span> <span class="op">+</span> <span class="bu">std::</span>to_string<span class="op">(</span>number<span class="op">);</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string make_name<span class="op">(</span><span class="dt">int</span> number<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&quot;a fairly long name, number &quot;</span> <span class="op">+</span> <span class="bu">std::</span>to_string<span class="op">(</span>number<span class="op">);</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>84</code></pre>
+<p>Mengembalikan <code>std::string</code> sebagai nilai tidak
+menyalinnya. Hasilnya adalah nilai sementara, dan <code>.size()</code>
+membacanya sebelum nilai itu berakhir di titik koma.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li>Mengembalikan <code>std::unique_ptr&lt;std::string&gt;</code>. Itu
 benar, tetapi string sudah mengelola memorinya sendiri.</li>
+<li>Tetap memakai <code>new</code> dan menambahkan <code>delete</code>
+setelah loop. Loop-nya tidak menyimpan pointer-pointer itu, jadi pada
+saat itu tidak ada lagi yang bisa di-delete.</li>
 </ul>
 <h2 id="tantangan--binary-search">Tantangan — Binary search</h2>
 <p><strong>Cara memikirkannya.</strong> Lihat rentangnya di gdb, atau
@@ -169,6 +342,46 @@ mencari 4, rentangnya menjadi <code>low</code> = 0, <code>high</code> =
 <code>sorted[1]</code> bernilai 3, terlalu kecil, jadi
 <code>low = middle</code>, yaitu 1 lagi. Tidak ada lagi yang
 berubah.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Putaran</th>
+<th><code>low</code></th>
+<th><code>high</code></th>
+<th><code>middle</code></th>
+<th><code>sorted[middle]</code></th>
+<th>Lalu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>4</td>
+<td>2</td>
+<td>5</td>
+<td>terlalu besar, <code>high = 2</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>0</td>
+<td>2</td>
+<td>1</td>
+<td>3</td>
+<td>terlalu kecil, <code>low = 1</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>2</td>
+<td>1</td>
+<td>3</td>
+<td>terlalu kecil, <code>low = 1</code>, sama seperti sebelumnya</td>
+</tr>
+</tbody>
+</table></div>
+<p>Mulai putaran 3, setiap putaran sama saja. Loop-nya tidak pernah
+berakhir.</p>
 <ul>
 <li><strong>Kemajuan.</strong> Posisi tengah sudah diperiksa, jadi
 jangan ikutkan lagi: <code>low = middle + 1</code> dan
@@ -177,29 +390,69 @@ jangan ikutkan lagi: <code>low = middle + 1</code> dan
 rentang yang isinya satu elemen tidak pernah diperiksa. Pakai
 <code>low &lt;= high</code>.</li>
 </ul>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> position_of<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> sorted<span class="op">,</span> <span class="dt">int</span> wanted<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> low <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> high <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>sorted<span class="op">.</span>size<span class="op">())</span> <span class="op">-</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>low <span class="op">&lt;=</span> high<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> middle <span class="op">=</span> low <span class="op">+</span> <span class="op">(</span>high <span class="op">-</span> low<span class="op">)</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>sorted<span class="op">[</span>middle<span class="op">]</span> <span class="op">==</span> wanted<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> middle<span class="op">;</span></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>sorted<span class="op">[</span>middle<span class="op">]</span> <span class="op">&lt;</span> wanted<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>            low <span class="op">=</span> middle <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>            high <span class="op">=</span> middle <span class="op">-</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<h3 id="setengah-perbaikan">Setengah perbaikan</h3>
+<p>Dengan perubahan pertama saja, program tidak macet lagi, tetapi satu
+pencarian masih salah:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> <span class="op">(</span>low <span class="op">&lt;</span> high<span class="op">)</span> <span class="op">{</span>  <span class="co">// still the old condition</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> middle <span class="op">=</span> <span class="op">(</span>low <span class="op">+</span> high<span class="op">)</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>sorted<span class="op">[</span>middle<span class="op">]</span> <span class="op">==</span> wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> middle<span class="op">;</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>sorted<span class="op">[</span>middle<span class="op">]</span> <span class="op">&lt;</span> wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>        low <span class="op">=</span> middle <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>        high <span class="op">=</span> middle <span class="op">-</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>5: 2
+1: 0
+4: -1
+9: -1</code></pre>
+<p><code>9: -1</code> salah. Saat mencari 9, rentangnya menyusut menjadi
+<code>low</code> = 4 dan <code>high</code> = 4: satu elemen, yaitu 9 itu
+sendiri. <code>low &lt; high</code> bernilai false, jadi loop berakhir
+sebelum sempat melihatnya. Inilah sebabnya soalnya mengatakan bahwa
+kesalahannya lebih dari satu. Setelah setiap perubahan, uji elemen
+pertama, elemen terakhir, dan nilai yang tidak ada.</p>
+<p>Perbaikan lengkapnya:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> position_of<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> sorted<span class="op">,</span> <span class="dt">int</span> wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> low <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> high <span class="op">=</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;(</span>sorted<span class="op">.</span>size<span class="op">())</span> <span class="op">-</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="op">(</span>low <span class="op">&lt;=</span> high<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>        <span class="dt">int</span> middle <span class="op">=</span> low <span class="op">+</span> <span class="op">(</span>high <span class="op">-</span> low<span class="op">)</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>sorted<span class="op">[</span>middle<span class="op">]</span> <span class="op">==</span> wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> middle<span class="op">;</span></span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="op">(</span>sorted<span class="op">[</span>middle<span class="op">]</span> <span class="op">&lt;</span> wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>            low <span class="op">=</span> middle <span class="op">+</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span> <span class="cf">else</span> <span class="op">{</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>            high <span class="op">=</span> middle <span class="op">-</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">-</span><span class="dv">1</span><span class="op">;</span></span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>5: 2
 1: 0
 4: -1
 9: 4</code></pre>
 <p><code>low + (high - low) / 2</code> menghasilkan posisi tengah yang
 sama, tetapi tidak bisa overflow untuk posisi yang sangat besar.</p>
+<p>Dengan kedua perbaikan, setiap putaran membuat rentangnya paling
+sedikit satu lebih kecil, jadi loop-nya pasti berakhir. Loop berakhir
+saat <code>low</code> melewati <code>high</code>, artinya rentangnya
+kosong dan angkanya tidak ada. Setiap putaran juga membagi dua
+rentangnya, jadi vector terurut berisi sejuta angka butuh sekitar 20
+putaran.</p>
+<p><strong>Kesalahan umum.</strong></p>
+<ul>
+<li>Hanya menguji nilai yang ditemukan di tengah. Bug-nya ada di
+tepi-tepinya: elemen pertama, elemen terakhir, dan nilai yang tidak
+ada.</li>
+<li>Mengatasi macetnya dengan membatasi jumlah putaran. Itu
+menyembunyikan bug-nya.</li>
+</ul>
 <p>Library punya <code>std::ranges::binary_search</code> dan
 <code>std::ranges::lower_bound</code>.</p>
 

@@ -121,6 +121,11 @@ try {
 CMakeLists.txt</h2>
 <p><strong>How to think about it.</strong> Copy the one from the
 chapter. Two things change: the name, and the list of source files.</p>
+<p>Look at the folder first: <code>main.cpp</code>,
+<code>temperature.cpp</code> and <code>temperature.h</code>. Only the
+<code>.cpp</code> files go into <code>add_executable</code>. The header
+is found through the <code>#include</code> in each <code>.cpp</code>
+file, so it does not have to be listed.</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">cmake_minimum_required</span>(<span class="ot">VERSION</span> <span class="dt">3.22</span>)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">project</span>(temperature <span class="ot">LANGUAGES</span> <span class="ot">CXX</span>)</span>
@@ -131,57 +136,251 @@ class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb1-1"><a href
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">add_executable</span>(<span class="bn">temperature</span> main.cpp temperature.cpp)</span>
 <span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">target_compile_options</span>(<span class="bn">temperature</span> <span class="ot">PRIVATE</span> -Wall -Wextra -pedantic)</span></code></pre></div>
+<p>The target is called <code>temperature</code>, so
+<code>target_compile_options</code> must name <code>temperature</code>
+too. The name in <code>project</code> may differ from the name of the
+program. It names the whole project, which can have several targets.</p>
+<pre><code>$ cd exercises/29/homework/solutions/01-cmake
+$ cmake -S . -B build
+$ cmake --build build
+[ 33%] Building CXX object CMakeFiles/temperature.dir/main.cpp.o
+[ 66%] Building CXX object CMakeFiles/temperature.dir/temperature.cpp.o
+[100%] Linking CXX executable temperature
+[100%] Built target temperature
+$ ./build/temperature
+212
+$ cd ../../../../..</code></pre>
+<p>(The output of the first command is left out here.)</p>
+<p>100 degrees Celsius is 212 degrees Fahrenheit, so the program
+works.</p>
 <p><strong>Common mistakes.</strong></p>
 <ul>
 <li>Forgetting <code>temperature.cpp</code>. That gives the
 <code>undefined reference</code> of Chapter 20.</li>
 <li>Typing <code>cmake</code> without <code>-B build</code>. The
 generated files then land between your source files.</li>
+<li>Running <code>cmake -S . -B build</code> in the wrong folder.</li>
 </ul>
+<p>Here is the first mistake, in the homework folder, with
+<code>add_executable(temperature main.cpp)</code>:</p>
+<pre><code>$ cd exercises/29/homework/01-cmake
+$ cmake --build build
+[ 50%] Building CXX object CMakeFiles/temperature.dir/main.cpp.o
+[100%] Linking CXX executable temperature
+/usr/bin/x86_64-linux-gnu-ld.bfd: CMakeFiles/temperature.dir/main.cpp.o: in function `main&#39;:
+main.cpp:(.text+0x15): undefined reference to `to_fahrenheit(double)&#39;
+collect2: error: ld returned 1 exit status
+gmake[2]: *** [CMakeFiles/temperature.dir/build.make:101: temperature] Error 1
+gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/temperature.dir/all] Error 2
+gmake: *** [Makefile:91: all] Error 2
+$ cd ../../../..</code></pre>
+<p>The compiler step works: <code>main.cpp</code> compiles, because the
+header declares <code>to_fahrenheit</code>. The link fails, because no
+object file contains the function. The lines that start with
+<code>gmake</code> come from <code>make</code>, which reports that the
+step failed. On some systems they start with <code>make</code> in place
+of <code>gmake</code>. Read the linker message above them, as in Chapter
+20.</p>
+<p>And the third mistake, in <a class="src-link" href="../exercises/29" target="_blank" rel="noopener"><code>exercises/29</code></a>, which has no
+<code>CMakeLists.txt</code>:</p>
+<pre><code>$ (cd exercises/29 &amp;&amp; cmake -S . -B build)
+CMake Error: The source directory &quot;/home/budi/cpp-work/exercises/29&quot; does not appear to contain CMakeLists.txt.
+Specify --help for usage, or press the help button on the CMake GUI.</code></pre>
+<p>CMake says where it looked. Go to the folder that holds the
+<code>CMakeLists.txt</code> and try again.</p>
 <h2 id="problem-2--find-the-bug">Problem 2 — Find the bug</h2>
 <p><strong>How to think about it.</strong> The only test has three
 values that are already in order. The comment promises more: it sorts,
 and it handles an even number of values. Test both promises:</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">})</span> <span class="op">==</span> <span class="dv">2</span><span class="op">);</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">3</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">})</span> <span class="op">==</span> <span class="dv">2</span><span class="op">);</span>     <span class="co">// not sorted</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">4</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">2</span><span class="op">})</span> <span class="op">==</span> <span class="fl">2.5</span><span class="op">);</span>  <span class="co">// an even number</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">7</span><span class="op">})</span> <span class="op">==</span> <span class="dv">7</span><span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">})</span> <span class="op">==</span> <span class="dv">2</span><span class="op">);</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">3</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">})</span> <span class="op">==</span> <span class="dv">2</span><span class="op">);</span>     <span class="co">// not sorted</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">4</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">2</span><span class="op">})</span> <span class="op">==</span> <span class="fl">2.5</span><span class="op">);</span>  <span class="co">// an even number</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">7</span><span class="op">})</span> <span class="op">==</span> <span class="dv">7</span><span class="op">);</span></span></code></pre></div>
 <p>The second and third check fail with the original function. It
-neither sorts nor averages. The repaired version:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;median.h&quot;</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;algorithm&gt;</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstddef&gt;</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> median<span class="op">(</span><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> values<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>ranges::sort<span class="op">(</span>values<span class="op">);</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>size_t middle <span class="op">=</span> values<span class="op">.</span>size<span class="op">()</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>values<span class="op">.</span>size<span class="op">()</span> <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> values<span class="op">[</span>middle<span class="op">];</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">(</span>values<span class="op">[</span>middle <span class="op">-</span> <span class="dv">1</span><span class="op">]</span> <span class="op">+</span> values<span class="op">[</span>middle<span class="op">])</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+neither sorts nor averages. Run against the original
+<code>median.cpp</code>, the new checks report:</p>
+<pre><code>$ cd exercises/29/homework/02-find-the-bug
+$ ctest --test-dir build --output-on-failure
+Test project /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/build
+    Start 1: median
+1/1 Test #1: median ...........................***Failed    0.00 sec
+/home/budi/cpp-work/exercises/29/homework/02-find-the-bug/median_test.cpp:7: check failed
+/home/budi/cpp-work/exercises/29/homework/02-find-the-bug/median_test.cpp:8: check failed
+
+
+0% tests passed, 1 tests failed out of 1
+
+Total Test time (real) =   0.00 sec
+
+The following tests FAILED:
+	  1 - median (Failed)
+Errors while running CTest
+$ cd ../../../..</code></pre>
+<p>Trace the original, which returns the element at position
+<code>size / 2</code> without sorting:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th>Values</th>
+<th><code>size / 2</code></th>
+<th>Returned</th>
+<th>Expected</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>line 6</td>
+<td><code>{1, 2, 3}</code></td>
+<td>1</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>line 7</td>
+<td><code>{3, 1, 2}</code></td>
+<td>1</td>
+<td>1</td>
+<td>2</td>
+</tr>
+<tr>
+<td>line 8</td>
+<td><code>{4, 1, 3, 2}</code></td>
+<td>2</td>
+<td>3</td>
+<td>2.5</td>
+</tr>
+<tr>
+<td>line 9</td>
+<td><code>{7}</code></td>
+<td>0</td>
+<td>7</td>
+<td>7</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first check passes by luck: the values were already sorted and
+odd in number. The repaired version:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;median.h&quot;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;algorithm&gt;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstddef&gt;</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> median<span class="op">(</span><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>ranges::sort<span class="op">(</span>values<span class="op">);</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>size_t middle <span class="op">=</span> values<span class="op">.</span>size<span class="op">()</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>values<span class="op">.</span>size<span class="op">()</span> <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> values<span class="op">[</span>middle<span class="op">];</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">(</span>values<span class="op">[</span>middle <span class="op">-</span> <span class="dv">1</span><span class="op">]</span> <span class="op">+</span> values<span class="op">[</span>middle<span class="op">])</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p><code>values</code> is a parameter by value, so sorting it does not
 change the vector of the caller.</p>
+<p>For <code>{4, 1, 3, 2}</code>, sorting gives
+<code>{1, 2, 3, 4}</code>. <code>middle</code> is 2, the size is even,
+so the result is the average of positions 1 and 2:
+<code>(2 + 3) / 2 = 2.5</code>. 2.5 is exact in a <code>double</code>,
+so the <code>==</code> in the test is safe here, unlike
+<code>0.1 + 0.2</code> in the chapter.</p>
 <p>A test that passes proves only what it checks.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Fixing only the sorting. Then the check for
+<code>{4, 1, 3, 2}</code> still fails, and <code>check</code> names its
+line.</li>
+<li><code>values[middle - 1]</code> for an odd size. The middle element
+of 3 values is at position 1, which is <code>3 / 2</code>, not
+<code>3 / 2 - 1</code>.</li>
+<li><code>(values[middle - 1] + values[middle]) / 2</code> written with
+<code>int</code>s. For <code>double</code>, the division keeps the
+fraction. With whole numbers, the same line would give 2.</li>
+</ul>
 <h2 id="problem-3--test-something-of-yours">Problem 3 — Test something
 of yours</h2>
 <p>Useful checks for <code>is_palindrome</code>: the empty text, one
 letter, an even and an odd length, and a word in which only the middle
 pair differs. For <code>trim</code>: no spaces, spaces only, spaces
 inside the text, and an empty text.</p>
+<p><strong>How to think about it.</strong> The folder has the same shape
+as <a class="src-link" href="../exercises/29/tested/" target="_blank" rel="noopener"><code>exercises/29/tested/</code></a>: a header with the declaration, a
+source file with the body, <code>check.h</code>, a test file with a
+<code>main</code> full of checks, and a <code>CMakeLists.txt</code> with
+<code>add_library</code>, <code>add_executable</code>,
+<code>target_link_libraries</code> and <code>add_test</code>. Copy that
+<code>CMakeLists.txt</code> and change the names.</p>
+<p>Then go through the edges one by one and write down the answer before
+you write the check. For <code>trim</code>, decide: is <code>"  "</code>
+trimmed to <code>""</code>? Is a tab a space? Whatever you decide, a
+check records it.</p>
+<p>A useful exercise: before running the tests, break the function on
+purpose in one way, such as starting a loop at 1 in place of 0, and see
+whether one of your checks notices. If none does, a check is
+missing.</p>
 <h2 id="challenge--test-first">Challenge — Test first</h2>
 <p>Good cases are 1, 4, 9, 14, 40, 90, 400, 1994 (<code>MCMXCIV</code>)
 and 2026. One way to write the function: keep a list of values and
 symbols from large to small, including 900, 400, 90, 40, 9 and 4. While
 the number is at least as large as the value, add the symbol and
 subtract the value.</p>
+<p><strong>How to think about it.</strong> Each case on the list tests
+one rule: 1 the simplest symbol, 4 and 9 the subtraction rule, 14 a
+symbol after a subtraction pair, 40 and 90 the subtraction rule for
+tens, 400 for hundreds, 1994 almost every rule at once, and 2026 a
+normal year.</p>
+<p>Follow the method for 1994, with the list 1000, 900, 500, 400, 100,
+90, 50, 40, 10, 9, 5, 4, 1:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Number left</th>
+<th>Largest value that fits</th>
+<th>Symbol added</th>
+<th>Text so far</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1994</td>
+<td>1000</td>
+<td><code>M</code></td>
+<td><code>M</code></td>
+</tr>
+<tr>
+<td>994</td>
+<td>900</td>
+<td><code>CM</code></td>
+<td><code>MCM</code></td>
+</tr>
+<tr>
+<td>94</td>
+<td>90</td>
+<td><code>XC</code></td>
+<td><code>MCMXC</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td><code>IV</code></td>
+<td><code>MCMXCIV</code></td>
+</tr>
+<tr>
+<td>0</td>
+<td></td>
+<td></td>
+<td>done</td>
+</tr>
+</tbody>
+</table></div>
 <p>For 0 there is no Roman number. Returning an empty text, throwing
 <code>std::invalid_argument</code> and returning a
 <code>std::optional</code> are all defensible. What counts is that a
 test records your decision.</p>
+<p>The same goes for negative numbers and for very large ones. Romans
+had no symbol above <code>M</code> in everyday use, so 4000 would be
+<code>MMMM</code>. You may allow it, or refuse everything above 3999.
+Decide, and write a check.</p>
 
     </article>
     <nav class="pager">

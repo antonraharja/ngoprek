@@ -168,28 +168,169 @@ function, as in Chapter 27.</p>
 itself.</p>
 <p><code>= delete</code> forbids copying. Two copies of a
 <code>Section</code> would print the closing line twice.</p>
+<p>Why is this better than writing the cleanup yourself? Without RAII,
+every way out of a function needs its own cleanup line: each
+<code>return</code>, the end of the function, and every error. Each time
+someone adds a <code>return</code>, they must remember. With RAII the
+cleanup is written once, in the destructor, and the compiler inserts the
+call on every way out.</p>
+<h3 id="a-guard-for-stdcout">A guard for std::cout</h3>
+<p>A resource does not have to be memory. Anything that has to be undone
+counts. <code>std::cout.precision(n)</code> sets how many digits a
+<code>double</code> gets, and the setting stays until someone changes it
+back. A function that changes it for its own output should restore it.
+This guard does:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Decimals <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Decimals<span class="op">(</span><span class="dt">int</span> digits<span class="op">)</span> <span class="op">:</span> <span class="va">old_</span><span class="op">(</span><span class="bu">std::</span>cout<span class="op">.</span>precision<span class="op">(</span>digits<span class="op">))</span> <span class="op">{}</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Decimals<span class="op">()</span> <span class="op">{</span> <span class="bu">std::</span>cout<span class="op">.</span>precision<span class="op">(</span><span class="va">old_</span><span class="op">);</span> <span class="op">}</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    Decimals<span class="op">(</span><span class="at">const</span> Decimals<span class="op">&amp;)</span> <span class="op">=</span> <span class="kw">delete</span><span class="op">;</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    Decimals<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">=(</span><span class="at">const</span> Decimals<span class="op">&amp;)</span> <span class="op">=</span> <span class="kw">delete</span><span class="op">;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>streamsize <span class="va">old_</span><span class="op">;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> print_price<span class="op">(</span><span class="dt">double</span> price<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>    Decimals guard<span class="op">(</span><span class="dv">4</span><span class="op">);</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;price: &quot;</span> <span class="op">&lt;&lt;</span> price <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> pi <span class="op">=</span> <span class="fl">3.14159265</span><span class="op">;</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> pi <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>    print_price<span class="op">(</span><span class="fl">12.3456</span><span class="op">);</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> pi <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>3.14159
+price: 12.35
+3.14159</code></pre>
+<p><code>std::cout.precision(digits)</code> sets the new value and
+returns the old one, which the constructor stores in <code>old_</code>.
+The destructor puts it back. Without the guard, the last line would
+print <code>3.142</code>, because the setting from
+<code>print_price</code> would still be active. The caller would see a
+change it never asked for.</p>
+<p>A class whose only job is to undo something at the end of a block is
+called a <strong>guard</strong>. The homework has one more.</p>
 <h2 id="copying">Copying</h2>
 <p>For normal types, a copy is a second, independent object. Changing
 one does not change the other. The compiler writes the copy for your
 structs and classes by copying each member.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Team <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> members<span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    Team red<span class="op">{</span><span class="st">&quot;Red&quot;</span><span class="op">,</span> <span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">}};</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    Team blue <span class="op">=</span> red<span class="op">;</span>  <span class="co">// a copy of each member</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    blue<span class="op">.</span>name <span class="op">=</span> <span class="st">&quot;Blue&quot;</span><span class="op">;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    blue<span class="op">.</span>members<span class="op">.</span>push_back<span class="op">(</span><span class="st">&quot;Sari&quot;</span><span class="op">);</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> red<span class="op">.</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot;: &quot;</span> <span class="op">&lt;&lt;</span> red<span class="op">.</span>members<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; members</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> blue<span class="op">.</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot;: &quot;</span> <span class="op">&lt;&lt;</span> blue<span class="op">.</span>members<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; members</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span></code></pre></div>
+<pre><code>Red: 2 members
+Blue: 3 members</code></pre>
+<p><code>blue</code> starts as a copy of <code>red</code>: its own
+string with "Red" and its own vector with two names. Then
+<code>blue</code> changes. <code>red</code> is not affected. That works
+because <code>std::string</code> and <code>std::vector</code> know how
+to copy themselves, and the compiler's copy of <code>Team</code> simply
+asks each member to copy itself.</p>
 <p>The function that does it is the <strong>copy constructor</strong>,
 <code>Section(const Section&amp;)</code>, and for an existing object the
-<strong>copy assignment</strong>, <code>operator=</code>.</p>
+<strong>copy assignment</strong>, <code>operator=</code>. Which one runs
+depends on whether the target already exists:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>    Note<span class="op">(</span><span class="at">const</span> Note<span class="op">&amp;</span> other<span class="op">)</span> <span class="op">:</span> <span class="va">text_</span><span class="op">(</span>other<span class="op">.</span><span class="va">text_</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;copy constructor: &quot;</span> <span class="op">&lt;&lt;</span> <span class="va">text_</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    Note<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">=(</span><span class="at">const</span> Note<span class="op">&amp;</span> other<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;copy assignment: &quot;</span> <span class="op">&lt;&lt;</span> <span class="va">text_</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; becomes &quot;</span> <span class="op">&lt;&lt;</span> other<span class="op">.</span><span class="va">text_</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">text_</span> <span class="op">=</span> other<span class="op">.</span><span class="va">text_</span><span class="op">;</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="op">*</span><span class="kw">this</span><span class="op">;</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">text_</span><span class="op">;</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    Note a<span class="op">(</span><span class="st">&quot;buy rice&quot;</span><span class="op">);</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    Note b <span class="op">=</span> a<span class="op">;</span>       <span class="co">// a new object: constructor</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    Note c<span class="op">(</span><span class="st">&quot;call Arif&quot;</span><span class="op">);</span></span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    c <span class="op">=</span> a<span class="op">;</span>            <span class="co">// c exists already: assignment</span></span></code></pre></div>
+<pre><code>copy constructor: buy rice
+copy assignment: call Arif becomes buy rice</code></pre>
+<p><code>Note b = a;</code> looks like an assignment, but <code>b</code>
+is being created, so the constructor runs. <code>c = a;</code> changes
+an object that already exists, so the assignment runs. An assignment has
+more work: it must replace the old contents. The <code>=</code> sign
+alone does not tell you which one; ask whether a new object is being
+made.</p>
+<h3 id="when-the-compilers-copy-is-wrong">When the compiler's copy is
+wrong</h3>
+<p>Copying each member is right when each member copies itself
+correctly. A plain pointer does not. Copying a pointer copies the
+address, not the object it points at. Then two objects point at the same
+memory:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Scores <span class="op">{</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Scores<span class="op">(</span><span class="bu">std::</span>size_t count<span class="op">)</span> <span class="op">:</span> <span class="va">data_</span><span class="op">(</span><span class="kw">new</span> <span class="dt">int</span><span class="op">[</span>count<span class="op">]{}),</span> <span class="va">count_</span><span class="op">(</span>count<span class="op">)</span> <span class="op">{}</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Scores<span class="op">()</span> <span class="op">{</span> <span class="kw">delete</span><span class="op">[]</span> <span class="va">data_</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> set<span class="op">(</span><span class="bu">std::</span>size_t index<span class="op">,</span> <span class="dt">int</span> value<span class="op">)</span> <span class="op">{</span> <span class="va">data_</span><span class="op">[</span>index<span class="op">]</span> <span class="op">=</span> value<span class="op">;</span> <span class="op">}</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> get<span class="op">(</span><span class="bu">std::</span>size_t index<span class="op">)</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">data_</span><span class="op">[</span>index<span class="op">];</span> <span class="op">}</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span><span class="op">*</span> <span class="va">data_</span><span class="op">;</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>size_t <span class="va">count_</span><span class="op">;</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>    Scores today<span class="op">(</span><span class="dv">3</span><span class="op">);</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>    Scores copy <span class="op">=</span> today<span class="op">;</span>  <span class="co">// copies the pointer, not the numbers</span></span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>    copy<span class="op">.</span>set<span class="op">(</span><span class="dv">0</span><span class="op">,</span> <span class="dv">99</span><span class="op">);</span></span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;today[0] is &quot;</span> <span class="op">&lt;&lt;</span> today<span class="op">.</span>get<span class="op">(</span><span class="dv">0</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>endl<span class="op">;</span></span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span>  <span class="co">// both destructors delete the same memory</span></span></code></pre></div>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -o shallow-copy exercises/23/07-shallow-copy.cpp
+$ ./shallow-copy
+today[0] is 99
+free(): double free detected in tcache 2
+Aborted (core dumped)</code></pre>
+<p>Two things went wrong. First, <code>copy.set(0, 99)</code> changed
+<code>today</code> too, because both use the same numbers. Second, at
+the end of <code>main</code> both destructors ran <code>delete[]</code>
+on the same address. Releasing memory twice is undefined behaviour. Here
+the C library noticed and stopped the program with <code>Aborted</code>.
+It does not always notice.</p>
+<p>This kind of copy is called a <strong>shallow</strong> copy: the
+pointer is copied, the data behind it is shared. A <strong>deep</strong>
+copy makes new data for the copy. <code>std::vector</code> and
+<code>std::string</code> make deep copies, and that is one more reason
+to use them in place of a pointer and <code>new[]</code>.</p>
 <h2 id="moving">Moving</h2>
 <p>Copying a vector with a million elements copies a million elements.
 Often the original is not needed afterwards. Then it is enough to hand
 over its memory. That is a <strong>move</strong>:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> names <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="st">&quot;Sari&quot;</span><span class="op">};</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> copy <span class="op">=</span> names<span class="op">;</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after copy: &quot;</span> <span class="op">&lt;&lt;</span> names<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; and &quot;</span> <span class="op">&lt;&lt;</span> copy<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> moved <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>names<span class="op">);</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after move: moved has &quot;</span> <span class="op">&lt;&lt;</span> moved<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>names <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Budi&quot;</span><span class="op">};</span></span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;names was filled again: &quot;</span> <span class="op">&lt;&lt;</span> names<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> names <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="st">&quot;Sari&quot;</span><span class="op">};</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> copy <span class="op">=</span> names<span class="op">;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after copy: &quot;</span> <span class="op">&lt;&lt;</span> names<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; and &quot;</span> <span class="op">&lt;&lt;</span> copy<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> moved <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>names<span class="op">);</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after move: moved has &quot;</span> <span class="op">&lt;&lt;</span> moved<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>names <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Budi&quot;</span><span class="op">};</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;names was filled again: &quot;</span> <span class="op">&lt;&lt;</span> names<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>after copy: 3 and 3
 after move: moved has 3
 names was filled again: 1</code></pre>
@@ -197,9 +338,77 @@ names was filled again: 1</code></pre>
 says: "you may take the contents, I am done with it". What you may do
 with <code>names</code> afterwards: give it a new value, or let it be
 destroyed. Do not rely on what it contains.</p>
+<p>What happens inside? A vector is a small object that holds a pointer
+to its elements on the heap, plus its size and capacity. A copy asks for
+a new piece of heap memory and copies every element into it. A move
+copies only the pointer, size and capacity, and sets those of the old
+vector to empty. The elements themselves stay where they are. That is
+why a move costs the same for 3 elements and for 50 million.</p>
 <p>The difference in time, for 50 million numbers on one computer:</p>
-<pre><code>copy: 58793.1 microseconds
-move: 0.046 microseconds</code></pre>
+<pre><code>copy: 55937.1 microseconds
+move: 0.045 microseconds</code></pre>
+<p>The function that does this is the <strong>move constructor</strong>,
+<code>Name(Name&amp;&amp;)</code>, and the <strong>move
+assignment</strong>, <code>operator=(Name&amp;&amp;)</code>. The
+<code>&amp;&amp;</code> means "a reference to something that may be
+taken apart". You will rarely write these yourself. The standard library
+types have them, and the compiler writes them for your classes by moving
+each member.</p>
+<h3 id="why-temporaries-are-moved-without-asking">Why temporaries are
+moved without asking</h3>
+<p>The compiler moves by itself only when it is sure nobody will look at
+the object again. A temporary, such as the result of a function call,
+has no name, so nobody can. A variable with a name could be used on the
+next line, so the compiler copies it, unless you write
+<code>std::move</code> and promise not to.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>Copy or move?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a named variable, <code>b = a</code></td>
+<td>copy</td>
+</tr>
+<tr>
+<td><code>b = std::move(a)</code></td>
+<td>move</td>
+</tr>
+<tr>
+<td>a temporary, <code>b = make_names()</code></td>
+<td>move, or nothing at all</td>
+</tr>
+<tr>
+<td>a local variable in <code>return result;</code></td>
+<td>move, or nothing at all</td>
+</tr>
+<tr>
+<td><code>std::move</code> of a <code>const</code> object</td>
+<td>copy</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="stdmove-does-not-always-move">std::move does not always
+move</h3>
+<p>The last row of that table surprises people. A move changes the
+source: it takes the contents away. A <code>const</code> object may not
+be changed, so it cannot be moved from. <code>std::move</code> still
+compiles, and the copy constructor runs instead:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>Big normal<span class="op">;</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> Big fixed<span class="op">;</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span>Big<span class="op">&gt;</span> box<span class="op">;</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>box<span class="op">.</span>reserve<span class="op">(</span><span class="dv">2</span><span class="op">);</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>box<span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>normal<span class="op">));</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>box<span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>fixed<span class="op">));</span>  <span class="co">// const cannot be moved from</span></span></code></pre></div>
+<pre><code>move
+copy</code></pre>
+<p>There is no warning. If a move seems to make no difference to the
+speed, check whether the source is <code>const</code>.</p>
 <h2 id="when-to-write-stdmove">When to write std::move</h2>
 <ul>
 <li>To hand a <code>unique_ptr</code> to a new owner.</li>
@@ -209,23 +418,161 @@ move: 0.046 microseconds</code></pre>
 </ul>
 <p>Do <strong>not</strong> write it in <code>return result;</code>. The
 compiler already avoids the copy, and <code>std::move</code> there can
-make it slower.</p>
+make it slower. With <code>-Wall</code>, g++ says so:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> make_names<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> names <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">};</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">std::</span>move<span class="op">(</span>names<span class="op">);</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>exercises/23/09-return-move.cpp: In function ‘std::vector&lt;std::__cxx11::basic_string&lt;char&gt; &gt; make_names()’:
+exercises/23/09-return-move.cpp:13:21: warning: moving a local object in a return statement prevents copy elision [-Wpessimizing-move]
+   13 |     return std::move(names);
+      |            ~~~~~~~~~^~~~~~~
+exercises/23/09-return-move.cpp:13:21: note: remove ‘std::move’ call</code></pre>
+<p><strong>Copy elision</strong> means that the compiler builds the
+result directly in the place where the caller wants it, so there is
+nothing to copy or move. <code>std::move(names)</code> turns the name
+into "something that may be taken apart", which is no longer the plain
+local variable that elision needs. The result is a move where there
+would have been nothing.</p>
 <p>Temporary values are moved automatically. If
 <code>make_names()</code> returns a vector, then
 <code>names = make_names();</code> copies nothing.</p>
+<div class="warn">
+<p>After <code>std::move(x)</code>, treat <code>x</code> as empty. Using
+its value is not undefined behaviour for library types, but the value is
+not specified. With g++ a moved-from vector happens to be empty, and
+another library may differ. Give it a new value before you read it
+again.</p>
+</div>
 <h2 id="the-rule-of-zero">The rule of zero</h2>
 <p>If your class uses members such as <code>std::string</code>,
 <code>std::vector</code> and <code>std::unique_ptr</code>, then copying,
 moving and destroying all work without a line from you. So write
 <strong>none</strong> of these functions. This is called the
 <strong>rule of zero</strong>, and it applies to nearly every class.</p>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Playlist <span class="op">{</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Playlist<span class="op">(</span><span class="bu">std::</span>string name<span class="op">)</span> <span class="op">:</span> <span class="va">name_</span><span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>name<span class="op">))</span> <span class="op">{}</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> add<span class="op">(</span><span class="bu">std::</span>string song<span class="op">)</span> <span class="op">{</span> <span class="va">songs_</span><span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>song<span class="op">));</span> <span class="op">}</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> print<span class="op">()</span> <span class="at">const</span> <span class="op">{</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="va">name_</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;:&quot;</span><span class="op">;</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string<span class="op">&amp;</span> song <span class="op">:</span> <span class="va">songs_</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>            <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> song<span class="op">;</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>        <span class="op">}</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">name_</span><span class="op">;</span></span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> <span class="va">songs_</span><span class="op">;</span></span>
+<span id="cb18-18"><a href="#cb18-18" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb18-19"><a href="#cb18-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-20"><a href="#cb18-20" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb18-21"><a href="#cb18-21" aria-hidden="true" tabindex="-1"></a>    Playlist morning<span class="op">(</span><span class="st">&quot;morning&quot;</span><span class="op">);</span></span>
+<span id="cb18-22"><a href="#cb18-22" aria-hidden="true" tabindex="-1"></a>    morning<span class="op">.</span>add<span class="op">(</span><span class="st">&quot;Bengawan Solo&quot;</span><span class="op">);</span></span>
+<span id="cb18-23"><a href="#cb18-23" aria-hidden="true" tabindex="-1"></a>    morning<span class="op">.</span>add<span class="op">(</span><span class="st">&quot;Kopi Dangdut&quot;</span><span class="op">);</span></span>
+<span id="cb18-24"><a href="#cb18-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-25"><a href="#cb18-25" aria-hidden="true" tabindex="-1"></a>    Playlist copy <span class="op">=</span> morning<span class="op">;</span>  <span class="co">// copy: works, independent</span></span>
+<span id="cb18-26"><a href="#cb18-26" aria-hidden="true" tabindex="-1"></a>    copy<span class="op">.</span>add<span class="op">(</span><span class="st">&quot;Rayuan Pulau Kelapa&quot;</span><span class="op">);</span></span>
+<span id="cb18-27"><a href="#cb18-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-28"><a href="#cb18-28" aria-hidden="true" tabindex="-1"></a>    Playlist moved <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>morning<span class="op">);</span>  <span class="co">// move: works, cheap</span></span>
+<span id="cb18-29"><a href="#cb18-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-30"><a href="#cb18-30" aria-hidden="true" tabindex="-1"></a>    copy<span class="op">.</span>print<span class="op">();</span></span>
+<span id="cb18-31"><a href="#cb18-31" aria-hidden="true" tabindex="-1"></a>    moved<span class="op">.</span>print<span class="op">();</span></span></code></pre></div>
+<pre><code>morning: Bengawan Solo Kopi Dangdut Rayuan Pulau Kelapa
+morning: Bengawan Solo Kopi Dangdut</code></pre>
+<p><code>Playlist</code> has no destructor, no copy constructor and no
+move constructor, and all three work. The copy got its own vector, so
+adding to <code>copy</code> did not change <code>moved</code>. The move
+took over the vector of <code>morning</code> without copying a song.</p>
+<p>For copying, moving and destroying, the compiler writes up to five
+functions for each class:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>Written as</th>
+<th>Runs when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>destructor</td>
+<td><code>~Name()</code></td>
+<td>the object ends</td>
+</tr>
+<tr>
+<td>copy constructor</td>
+<td><code>Name(const Name&amp;)</code></td>
+<td>a new object from an existing one</td>
+</tr>
+<tr>
+<td>copy assignment</td>
+<td><code>Name&amp; operator=(const Name&amp;)</code></td>
+<td>an existing object gets another's value</td>
+</tr>
+<tr>
+<td>move constructor</td>
+<td><code>Name(Name&amp;&amp;)</code></td>
+<td>a new object from a temporary or <code>std::move</code></td>
+</tr>
+<tr>
+<td>move assignment</td>
+<td><code>Name&amp; operator=(Name&amp;&amp;)</code></td>
+<td>the same, for an existing object</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each one it writes does the same to every member. So the class can do
+whatever its members can. With a <code>std::unique_ptr</code> member,
+the class can be moved but not copied, because the member cannot be
+copied. That is usually what you want for a class that owns something
+unique.</p>
 <p>If you do need to write a destructor, also think about copying.
 Either forbid it, as <code>Section</code> does, or write it correctly.
-The compiler's copy is probably wrong in that case.</p>
+The compiler's copy is probably wrong in that case, as
+<code>Scores</code> above showed. The old name for this is the
+<strong>rule of three</strong>: a class that needs a destructor usually
+needs a copy constructor and a copy assignment too. The better fix is to
+not need the destructor, by using a member that cleans up after
+itself.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Your class holds</th>
+<th>What you write</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>only values, strings, containers, smart pointers</td>
+<td>nothing (rule of zero)</td>
+</tr>
+<tr>
+<td>something that must be undone, and copies make no sense</td>
+<td>constructor, destructor, <code>= delete</code> for the copies</td>
+</tr>
+<tr>
+<td>a raw pointer from <code>new</code></td>
+<td>rewrite it with a <code>std::vector</code> or
+<code>std::unique_ptr</code></td>
+</tr>
+</tbody>
+</table></div>
 <div class="try-this">
 <p>In <a class="src-link" href="../exercises/23/01-raii.cpp" target="_blank" rel="noopener"><code>exercises/23/01-raii.cpp</code></a>, add
 <code>Section inner("details");</code> as the second line of
 <code>report</code>. Predict the order of the lines, then run it.</p>
+</div>
+<div class="try-this">
+<p>In <a class="src-link" href="../exercises/23/04-cout-guard.cpp" target="_blank" rel="noopener"><code>exercises/23/04-cout-guard.cpp</code></a>, remove the line
+<code>Decimals guard(4);</code> and put
+<code>std::cout.precision(4);</code> in its place. Run it and compare
+the last line.</p>
 </div>
 <h2 id="homework">Homework</h2>
 <div class="homework">
