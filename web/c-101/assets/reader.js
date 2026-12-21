@@ -8,7 +8,7 @@
  * interface text in <script type="application/json" id="reader-config">.
  *
  * Stored structure:
- *   { "format": "ngoprek-reader", "version": 1,
+ *   { "format": "ngoprek-reader", "version": 1, "owner": name (optional),
  *     "pages": { "<book>/<lang>/<file>.html": {
  *       "title", "bookTitle", "read": ISO date, "bookmark": ISO date,
  *       "note": { "text", "updated": ISO date },
@@ -28,6 +28,7 @@
   var COLORS = ['yellow', 'green', 'blue', 'pink'];
   var CONTEXT = 32;
   var MAX_TEXT = 20000;
+  var MAX_OWNER = 200;
   var MAX_IMPORT_BYTES = 10 * 1024 * 1024;
   var KEY_RE = /^[a-z0-9][a-z0-9-]*\/[a-z]{2,3}(-[a-z0-9]+)?\/[A-Za-z0-9._-]+\.html$/;
   var ID_RE = /^[a-z0-9]{1,32}$/;
@@ -70,6 +71,38 @@
 
   function newId() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+
+  // Toolbar icons, 24x24 stroke paths. On narrow screens the toolbar shows
+  // only the icon; the label stays as aria-label and title.
+  var ICONS = {
+    read: '<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.8 2.8 5.7-5.8"/>',
+    bookmark: '<path d="M6 3.5h12v17l-6-4.2-6 4.2z"/>',
+    note: '<path d="M5 3.5h10l4 4v13H5z"/><path d="M15 3.5v4h4M8.5 12h7M8.5 16h7"/>',
+    library: '<path d="M4 4.5h4v15H4zM10 4.5h4v15h-4z"/><path d="m15.8 5.4 3.9-1 3.2 14.4-3.9 1z"/>'
+  };
+
+  function withIcon(b, icon) {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', 'reader-icon');
+    svg.innerHTML = ICONS[icon];
+    b.textContent = '';
+    b.appendChild(svg);
+    b.appendChild(el('span', 'reader-label'));
+    return b;
+  }
+
+  function setLabel(b, text) {
+    var span = b.querySelector('.reader-label');
+    if (span) {
+      span.textContent = text;
+      b.setAttribute('aria-label', text);
+      b.title = text;
+    } else {
+      b.textContent = text;
+    }
   }
 
   function now() {
@@ -153,6 +186,8 @@
       return null;
     }
     var out = emptyData();
+    var owner = str(d.owner, MAX_OWNER).trim();
+    if (owner) out.owner = owner;
     Object.keys(d.pages).forEach(function (key) {
       if (!KEY_RE.test(key)) {
         logSecurity('rejected page key', key.slice(0, 200));
@@ -200,9 +235,11 @@
     return a < b ? a : b;
   }
 
-  // Adds src to dst. Read and bookmark dates keep the earlier one, a note
-  // keeps the newer one, highlights are joined by id.
+  // Adds src to dst. The owner name is taken only when dst has none. Read
+  // and bookmark dates keep the earlier one, a note keeps the newer one,
+  // highlights are joined by id.
   function merge(dst, src) {
+    if (!dst.owner && src.owner) dst.owner = src.owner;
     Object.keys(src.pages).forEach(function (key) {
       var s = src.pages[key];
       var d = dst.pages[key];
@@ -289,8 +326,14 @@
       if (!notePanel.hidden) noteArea.focus();
     });
     noteBtn.setAttribute('aria-expanded', 'false');
-    var libLink = el('a', 'reader-btn reader-lib', T.library);
+    var libLink = el('a', 'reader-btn reader-lib');
     libLink.href = cfg.library;
+    withIcon(readBtn, 'read');
+    withIcon(bookmarkBtn, 'bookmark');
+    withIcon(noteBtn, 'note');
+    withIcon(libLink, 'library');
+    setLabel(noteBtn, T.note);
+    setLabel(libLink, T.library);
     bar.appendChild(readBtn);
     bar.appendChild(bookmarkBtn);
     bar.appendChild(noteBtn);
@@ -358,10 +401,10 @@
     function renderState() {
       var p = current(load()) || {};
       [readBtn, endReadBtn].forEach(function (b) {
-        b.textContent = p.read ? T.mark_unread : T.mark_read;
+        setLabel(b, p.read ? T.mark_unread : T.mark_read);
         b.setAttribute('aria-pressed', p.read ? 'true' : 'false');
       });
-      bookmarkBtn.textContent = p.bookmark ? T.unbookmark : T.bookmark;
+      setLabel(bookmarkBtn, p.bookmark ? T.unbookmark : T.bookmark);
       bookmarkBtn.setAttribute('aria-pressed', p.bookmark ? 'true' : 'false');
       noteBtn.classList.toggle('has-note', !!p.note);
       if (document.activeElement !== noteArea) {
@@ -776,14 +819,51 @@
       if (f) importFile(f, importMode);
     });
 
+    // Owner name: a label for whose library this is, saved as typed.
+    var ownerBox = el('div', 'reader-owner');
+    var ownerLabel = el('label', null, T.owner_label);
+    ownerLabel.htmlFor = 'reader-owner';
+    var ownerInput = el('input');
+    ownerInput.type = 'text';
+    ownerInput.id = 'reader-owner';
+    ownerInput.maxLength = MAX_OWNER;
+    ownerInput.autocomplete = 'name';
+    ownerInput.placeholder = T.owner_placeholder;
+    var ownerStatus = el('span', 'reader-status');
+    ownerStatus.setAttribute('aria-live', 'polite');
+    ownerBox.appendChild(ownerLabel);
+    ownerBox.appendChild(ownerInput);
+    ownerBox.appendChild(ownerStatus);
+    var ownerTimer = null;
+    function saveOwner() {
+      clearTimeout(ownerTimer);
+      ownerTimer = null;
+      var d = load();
+      var name = ownerInput.value.trim().slice(0, MAX_OWNER);
+      if (name) d.owner = name;
+      else delete d.owner;
+      if (save(d)) ownerStatus.textContent = T.saved;
+    }
+    ownerInput.addEventListener('input', function () {
+      ownerStatus.textContent = '';
+      clearTimeout(ownerTimer);
+      ownerTimer = setTimeout(saveOwner, 500);
+    });
+    ownerInput.addEventListener('blur', function () {
+      if (ownerTimer) saveOwner();
+    });
+
     host.appendChild(el('p', 'reader-intro', T.intro));
+    host.appendChild(ownerBox);
     host.appendChild(tools);
     host.appendChild(status);
     host.appendChild(list);
 
     function exportData() {
       var d = load();
-      var out = { format: FORMAT, version: VERSION, exported: now(), pages: d.pages };
+      var out = { format: FORMAT, version: VERSION, exported: now() };
+      if (d.owner) out.owner = d.owner;
+      out.pages = d.pages;
       var blob = new Blob([JSON.stringify(out, null, 1) + '\n'], { type: 'application/json' });
       var url = URL.createObjectURL(blob);
       var a = el('a');
@@ -885,7 +965,9 @@
     }
 
     function render() {
-      var pages = load().pages;
+      var data = load();
+      var pages = data.pages;
+      if (document.activeElement !== ownerInput) ownerInput.value = data.owner || '';
       list.textContent = '';
       var gs = groups(pages);
       if (!gs.length) {
