@@ -110,7 +110,7 @@ Lalu kesalahan ketiga, di `exercises/29`, yang tidak punya
 
 Output:
 
-    CMake Error: The source directory "/home/budi/cpp-work/exercises/29" does not appear to contain CMakeLists.txt.
+    CMake Error: The source directory "/home/budi/Workspace/cpp/exercises/29" does not appear to contain CMakeLists.txt.
     Specify --help for usage, or press the help button on the CMake GUI.
 
 CMake menyebutkan di mana ia mencari. Pindah ke folder yang berisi
@@ -147,11 +147,11 @@ Output kedua perintah `cmake` tidak ditampilkan:
 
 Output:
 
-    Test project /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/build
+    Test project /home/budi/Workspace/cpp/exercises/29/homework/02-find-the-bug/build
         Start 1: median
     1/1 Test #1: median ...........................***Failed    0.00 sec
-    /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/median_test.cpp:8: check failed
-    /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/median_test.cpp:9: check failed
+    /home/budi/Workspace/cpp/exercises/29/homework/02-find-the-bug/median_test.cpp:8: check failed
+    /home/budi/Workspace/cpp/exercises/29/homework/02-find-the-bug/median_test.cpp:9: check failed
 
 
     0% tests passed, 1 tests failed out of 1
@@ -311,7 +311,7 @@ Test-nya lulus (output dua perintah `cmake` tidak ditampilkan):
 
 Output:
 
-    Test project /home/budi/cpp-work/exercises/29/homework/solutions/04-to-roman/build
+    Test project /home/budi/Workspace/cpp/exercises/29/homework/solutions/04-to-roman/build
         Start 1: roman
     1/1 Test #1: roman ............................   Passed    0.00 sec
 

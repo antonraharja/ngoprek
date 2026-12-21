@@ -11,7 +11,7 @@ int main() {
 }
 ```
 
-Compile dan jalankan dari folder `cpp-work`:
+Compile dan jalankan dari folder `~/Workspace/cpp`:
 
 ```bash
 g++ -std=c++20 -Wall -Wextra -pedantic -o hello exercises/03/01-hello.cpp
@@ -117,7 +117,7 @@ beberapa tekanan tombol.
 ## File milikmu sendiri
 
 Contoh-contohnya adalah file yang datang bersama zip. Program milikmu
-sendiri adalah file baru yang kamu buat. Buat satu di `cpp-work`, di
+sendiri adalah file baru yang kamu buat. Buat satu di `~/Workspace/cpp`, di
 sebelah folder-folder tadi:
 
 ```bash
@@ -315,7 +315,7 @@ perubahan.
 Kalau hal terakhir yang dicetak program tidak diakhiri `\n`, prompt
 terminal muncul di baris yang sama, tepat setelah output-nya, sehingga
 baris terakhir terlihat seperti `Hello, world!` dengan
-`budi@laptop:~/cpp-work$` menempel di ujungnya. Tidak ada yang rusak,
+`budi@laptop:~/Workspace/cpp$` menempel di ujungnya. Tidak ada yang rusak,
 tetapi sulit dibaca. Akhiri setiap baris output dengan `\n`, termasuk
 baris terakhir.
 
