@@ -55,6 +55,10 @@ PDFs are not published. `--pdf` takes an output directory and refuses one inside
 
 `sync` runs `rsync -avz --delete --exclude=/.private/ web/ <target>`, where `<target>` is the first line of `.sync-target` in the repo root (gitignored, not committed; sync stops if it is missing or empty). This publishes to production, including dotfiles (`.htaccess`), and deletes anything in the remote directory not present in `web/`, except `.private/`, which the host manages; do not run without explicit user request.
 
+## Code blocks in books
+
+A code block holds only what the reader types, so it can be copied and run without editing: no `$ `, `(gdb) `, `pbx*CLI> ` or `> ` prompts, no notes in brackets after a command. Shell commands go in a `bash` block. What they print goes in a separate block after a paragraph `Output:`. Lines typed into a program that is already running (gdb, the Asterisk console, a program reading commands) go in a `text` block after `Input:`; for a program session that is one block with every typed line in order, including answers to the program's questions, followed by the screen under `Output:`. An interactive command (an editor, a console, `ssh`) ends its block. The labels are `Output:` and `Input:` in every language.
+
 ## Book layout
 
 - `book.json`: title, language codes, language names, per-language subtitle, optional per-language `keywords` list. No `keywords` entry means no keywords tag; `book.sh add` does not set it.
