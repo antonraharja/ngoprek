@@ -284,10 +284,10 @@ matter are shown:</p>
 <div class="sourceCode" id="cb10"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-pedantic</span> <span class="at">-o</span> add-triangle exercises/25/homework/solutions/03-add-triangle-wrong.cpp</span></code></pre></div>
 <p>Output:</p>
-<pre><code>exercises/25/homework/solutions/03-add-triangle-wrong.cpp:16:20: warning: ‘virtual double Shape::area() const’ was hidden [-Woverl
+<pre><code>exercises/25/homework/solutions/03-add-triangle-wrong.cpp:16:20: warning: ‘virtual double Shape::area() const’ was hidden [-Woverloaded-virtual=]
    16 |     virtual double area() const = 0;
 /usr/include/c++/15/bits/unique_ptr.h:1084:30: error: invalid new-expression of abstract class type ‘Triangle’
-exercises/25/homework/solutions/03-add-triangle-wrong.cpp:20:7: note:   because the following virtual functions are pure within ‘T
+exercises/25/homework/solutions/03-add-triangle-wrong.cpp:20:7: note:   because the following virtual functions are pure within ‘Triangle’:
 exercises/25/homework/solutions/03-add-triangle-wrong.cpp:16:20: note:     ‘virtual double Shape::area() const’
    16 |     virtual double area() const = 0;</code></pre>
 <p>The warning is the cause: the function without <code>const</code>
@@ -325,7 +325,7 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#
 <span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
 <span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a><span class="co">// Plays what would have won the round before.</span></span>
-<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Copycat <span class="op">:</span> <span class="kw">public</span> Player <span class="op">{</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> BeatLast <span class="op">:</span> <span class="kw">public</span> Player <span class="op">{</span></span>
 <span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
 <span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    Move choose<span class="op">()</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="va">next_</span><span class="op">;</span> <span class="op">}</span></span>
 <span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a>    <span class="dt">void</span> see<span class="op">(</span>Move move<span class="op">)</span> <span class="kw">override</span> <span class="op">{</span> <span class="va">next_</span> <span class="op">=</span> winner_against<span class="op">(</span>move<span class="op">);</span> <span class="op">}</span></span>
@@ -339,7 +339,7 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#
 somehow. <code>see</code> has an empty body: most players may ignore it.
 A base class can mix both kinds.</li>
 <li><code>choose</code> is not <code>const</code>. <code>Random</code>
-changes its generator with every call, and <code>Copycat</code> could
+changes its generator with every call, and <code>BeatLast</code> could
 keep a history. A <code>const</code> function would forbid that.</li>
 <li>The generator is a member of <code>Random</code>, created once. A
 new <code>std::mt19937</code> in every call to <code>choose</code> would
@@ -368,15 +368,15 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#
 <pre><code>0 : 1000
 337 : 356</code></pre>
 <p>The first line is <code>AlwaysRock</code> against
-<code>Copycat</code>. Trace the first rounds:</p>
+<code>BeatLast</code>. Trace the first rounds:</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
 <th>Round</th>
 <th><code>AlwaysRock</code></th>
-<th><code>Copycat</code> (<code>next_</code>)</th>
+<th><code>BeatLast</code> (<code>next_</code>)</th>
 <th>Winner</th>
-<th><code>Copycat</code> sees</th>
+<th><code>BeatLast</code> sees</th>
 <th>New <code>next_</code></th>
 </tr>
 </thead>
@@ -385,7 +385,7 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#
 <td>1</td>
 <td>rock</td>
 <td>paper</td>
-<td>Copycat</td>
+<td>BeatLast</td>
 <td>rock</td>
 <td>paper</td>
 </tr>
@@ -393,7 +393,7 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#
 <td>2</td>
 <td>rock</td>
 <td>paper</td>
-<td>Copycat</td>
+<td>BeatLast</td>
 <td>rock</td>
 <td>paper</td>
 </tr>
@@ -401,13 +401,13 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#
 <td>3</td>
 <td>rock</td>
 <td>paper</td>
-<td>Copycat</td>
+<td>BeatLast</td>
 <td>rock</td>
 <td>paper</td>
 </tr>
 </tbody>
 </table></div>
-<p><code>Copycat</code> starts with paper, which happens to beat rock,
+<p><code>BeatLast</code> starts with paper, which happens to beat rock,
 and from then on it always plays what beats the last move. Against a
 player who never changes, that wins every round. If it started with
 scissors, it would lose the first round and win all the others. Against
@@ -423,7 +423,7 @@ line.</p>
 <ul>
 <li>Calling <code>see</code> before both players have chosen. Then
 <code>b</code> would see the move of <code>a</code> before choosing, and
-<code>Copycat</code> could cheat. The loop first takes both moves, then
+<code>BeatLast</code> could cheat. The loop first takes both moves, then
 tells each player the other one.</li>
 <li>Writing <code>play(Player a, Player b, ...)</code>.
 <code>Player</code> is abstract, so this does not compile. If it were

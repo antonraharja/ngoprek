@@ -2,7 +2,7 @@
 // braces give no type. This file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o largest-wrong exercises/26/homework/solutions/01-largest-wrong.cpp
-// Run:     ./largest-wrong
+// Run:     (does not compile)
 
 #include <iostream>
 #include <vector>

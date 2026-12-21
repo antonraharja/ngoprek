@@ -145,8 +145,9 @@ heap.</p>
 <div class="sourceCode" id="cb3"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Player<span class="op">&gt;</span> player <span class="op">=</span> <span class="kw">new</span> Player<span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">};</span></span></code></pre></div>
 <pre><code>exercises/22/homework/solutions/01-no-delete-assign.cpp: In function ‘int main()’:
-exercises/22/homework/solutions/01-no-delete-assign.cpp:17:38: error: conversion from ‘Player*’ to non-scalar ...
-   17 |     std::unique_ptr&lt;Player&gt; player = new Player{&quot;Keiko&quot;};</code></pre>
+exercises/22/homework/solutions/01-no-delete-assign.cpp:17:38: error: conversion from ‘Player*’ to non-scalar type ‘std::unique_ptr&lt;Player&gt;’ requested
+   17 |     std::unique_ptr&lt;Player&gt; player = new Player{&quot;Keiko&quot;};
+      |                                      ^~~~~~~~~~~~~~~~~~~</code></pre>
 <p><code>unique_ptr</code> bisa dibuat dari pointer biasa, tetapi tidak
 dengan <code>=</code>. Library sengaja membuat konversi itu
 <strong>explicit</strong>, supaya pointer biasa tidak pernah dimiliki
@@ -223,9 +224,11 @@ akhir, dan yang diparkir paling akhir adalah yang pertama keluar.</p>
 <div class="sourceCode" id="cb8"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> mine <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Car<span class="op">&gt;(</span><span class="st">&quot;B 77 KO&quot;</span><span class="op">);</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>garage<span class="op">.</span>park<span class="op">(</span>mine<span class="op">);</span></span></code></pre></div>
+<p>Baris-baris pertama pesannya (dipersingkat):</p>
 <pre><code>exercises/22/homework/solutions/02-hand-over-no-move.cpp: In function ‘int main()’:
-exercises/22/homework/solutions/02-hand-over-no-move.cpp:37:16: error: use of deleted function ‘std::unique_pt...
-   37 |     garage.park(mine);</code></pre>
+exercises/22/homework/solutions/02-hand-over-no-move.cpp:37:16: error: use of deleted function ‘std::unique_ptr&lt;_Tp, _Dp&gt;::unique_ptr(const std::unique_ptr&lt;_Tp, _Dp&gt;&amp;) [with _Tp = Car; _Dp = std::default_delete&lt;Car&gt;]’
+   37 |     garage.park(mine);
+      |     ~~~~~~~~~~~^~~~~~</code></pre>
 <p>Parameter <code>park</code> adalah <code>unique_ptr</code> baru.
 Untuk mengisinya dari <code>mine</code>, compiler harus meng-copy
 <code>mine</code>, dan itu dilarang. Di sini error-nya bekerja
@@ -420,16 +423,20 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#
 <span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>        insert<span class="op">(</span>node<span class="op">-&gt;</span>right<span class="op">.</span>get<span class="op">(),</span> value<span class="op">);</span></span>
 <span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span></code></pre></div>
 <pre><code>exercises/22/homework/solutions/04-tree-plain.cpp: In function ‘void insert(Node*, int)’:
-exercises/22/homework/solutions/04-tree-plain.cpp:19:38: error: cannot convert ‘std::__detail::__uni...
+exercises/22/homework/solutions/04-tree-plain.cpp:19:38: error: cannot convert ‘std::__detail::__unique_ptr_t&lt;Node&gt;’ to ‘Node*’ in assignment
    19 |         node = std::make_unique&lt;Node&gt;();
       |                ~~~~~~~~~~~~~~~~~~~~~~^~
-      |                                      |</code></pre>
-<p>Compiler menolak mengubah pemilik menjadi pointer biasa. Bahkan kalau
-dipaksa dengan <code>.release()</code>, gagasannya tetap salah:
-<code>node</code> adalah copy dari pointer milik pemanggil. Mengubah
-copy itu tidak mengisi tempat kosong milik pemanggil, dan akarnya akan
-tetap kosong. Fungsinya harus mengubah <code>unique_ptr</code> milik
-pemanggil, jadi ia butuh reference ke <code>unique_ptr</code> itu.</p>
+      |                                      |
+      |                                      std::__detail::__unique_ptr_t&lt;Node&gt;</code></pre>
+<p><code>std::__detail::__unique_ptr_t&lt;Node&gt;</code> adalah nama
+internal library untuk hasil <code>make_unique</code>, yaitu
+<code>std::unique_ptr&lt;Node&gt;</code>. Compiler menolak mengubah
+pemilik menjadi pointer biasa. Bahkan kalau dipaksa dengan
+<code>.release()</code>, gagasannya tetap salah: <code>node</code>
+adalah copy dari pointer milik pemanggil. Mengubah copy itu tidak
+mengisi tempat kosong milik pemanggil, dan akarnya akan tetap kosong.
+Fungsinya harus mengubah <code>unique_ptr</code> milik pemanggil, jadi
+ia butuh reference ke <code>unique_ptr</code> itu.</p>
 <p><strong>Kesalahan umum.</strong></p>
 <ul>
 <li><code>void insert(std::unique_ptr&lt;Node&gt; node, int value)</code>,

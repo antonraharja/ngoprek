@@ -2,7 +2,9 @@
 
 File solusinya ada di `exercises/13/homework/solutions/`. File yang
 namanya mengandung `both`, `plain-ref`, `copies`, atau `index` adalah
-kesalahan-kesalahan yang dibahas di halaman ini.
+kesalahan-kesalahan yang dibahas di halaman ini. `04-trim-copy.cpp`
+bukan salah satunya: itu jawaban benar kedua untuk Tantangan, yang
+mengembalikan salinan.
 
 ## Soal 1 — Menambah bonus
 
@@ -30,19 +32,17 @@ tepat.
 
 - Memberi `&` pada kedua parameter, supaya aman. Itu tidak lebih aman:
 
-```
-exercises/13/homework/solutions/01-add-bonus-both.cpp: In function ‘int main()’:
-exercises/13/homework/solutions/01-add-bonus-both.cpp:15:22: error: cannot bind non-const lvalue reference of type ‘int&’ to an rvalue of type ‘int’
-   15 |     add_bonus(score, 50);
-      |                      ^~
-exercises/13/homework/solutions/01-add-bonus-both.cpp:9:33: note: initializing argument 2 of ‘void add_bonus(int&, int&)’
-    9 | void add_bonus(int& score, int& bonus) {
-      |                            ~~~~~^~~~~
-```
+      exercises/13/homework/solutions/01-add-bonus-both.cpp: In function ‘int main()’:
+      exercises/13/homework/solutions/01-add-bonus-both.cpp:15:22: error: cannot bind non-const lvalue reference of type ‘int&’ to an rvalue of type ‘int’
+         15 |     add_bonus(score, 50);
+            |                      ^~
+      exercises/13/homework/solutions/01-add-bonus-both.cpp:9:33: note: initializing argument 2 of ‘void add_bonus(int&, int&)’
+          9 | void add_bonus(int& score, int& bonus) {
+            |                            ~~~~~^~~~~
 
-`50` di dalam panggilan adalah angka biasa, sebuah rvalue, dan
-reference biasa membutuhkan variabel. Note-nya menyebut parameter mana
-yang bermasalah: argumen 2, `bonus`.
+  `50` di dalam panggilan adalah angka biasa, sebuah rvalue, dan
+  reference biasa membutuhkan variabel. Note-nya menyebut parameter mana
+  yang bermasalah: argumen 2, `bonus`.
 
 - Memberi `&` hanya pada `bonus`. Itu bisa di-compile kalau kamu juga
   memberikan variabel, tetapi `score` tetap salinan, dan programnya
@@ -92,18 +92,17 @@ secara terpisah.
 **Kesalahan umum.**
 
 - Memakai `std::string&` tanpa `const` untuk menghindari salinan.
-  Akibatnya panggilan dengan teks dalam tanda kutip gagal:
+  Akibatnya panggilan dengan teks dalam tanda kutip gagal
+  (pesannya dipendekkan):
 
-```
-exercises/13/homework/solutions/02-shout-plain-ref.cpp: In function ‘int main()’:
-exercises/13/homework/solutions/02-shout-plain-ref.cpp:16:11: error: cannot bind non-const lvalue reference of type ‘std::string&’ {aka ‘std::__cxx11::basic_string<char>&’} to an rvalue of type ‘std::string’ {aka ‘std::__cxx11::basic_string<char>’}
-   16 |     shout("goal");
-      |           ^~~~~~
-```
+      exercises/13/homework/solutions/02-shout-plain-ref.cpp: In function ‘int main()’:
+      exercises/13/homework/solutions/02-shout-plain-ref.cpp:16:11: error: cannot bind non-const lvalue reference of type ‘std::string&’ {aka ‘std::__cxx11::basic_string<char>&’} to an rvalue of type ‘std::string’ {aka ‘std::__cxx11::basic_string<char>’}
+         16 |     shout("goal");
+            |           ^~~~~~
 
-`"goal"` bukan variabel `std::string`. Compiler harus membuat string
-sementara, dan ia tidak menghubungkan reference biasa ke string
-sementara. Tambahkan `const`, dan panggilan yang sama bekerja.
+  `"goal"` bukan variabel `std::string`. Compiler harus membuat string
+  sementara, dan ia tidak menghubungkan reference biasa ke string
+  sementara. Tambahkan `const`, dan panggilan yang sama bekerja.
 
 - Mengubah `int doubled(int number)` menjadi `const int& number`. Itu
   bekerja, tetapi tidak lebih baik. Sebuah `int` disalin secepat sebuah
@@ -133,21 +132,21 @@ itu pun benar.
 - Menghilangkan `&`. Akibatnya fungsinya mengurutkan salinannya
   sendiri:
 
-```cpp
-void order(int a, int b) {
-    if (a > b) {
-        std::swap(a, b);
-    }
-}
-```
+  ```cpp
+  void order(int a, int b) {
+      if (a > b) {
+          std::swap(a, b);
+      }
+  }
+  ```
 
-    9 4
+      9 4
 
-Kode ini bisa di-compile tanpa warning dan berjalan tanpa error. Di
-dalam fungsi, `a` dan `b` ditukar dengan benar. Lalu salinannya
-dihancurkan, dan `main` tidak pernah melihat hasilnya. Inilah jenis
-kesalahan yang paling sulit ditemukan, karena tidak ada yang mengeluh.
-Selalu jalankan programnya dan periksa output-nya.
+  Kode ini bisa di-compile tanpa warning dan berjalan tanpa error. Di
+  dalam fungsi, `a` dan `b` ditukar dengan benar. Lalu salinannya
+  dihancurkan, dan `main` tidak pernah melihat hasilnya. Inilah jenis
+  kesalahan yang paling sulit ditemukan, karena tidak ada yang mengeluh.
+  Selalu jalankan programnya dan periksa output-nya.
 
 - `order(9, 4)`. Angka biasa bukan variabel, jadi tidak ada yang bisa
   ditukar, dan kodenya tidak bisa di-compile. Pesannya sama, `cannot bind
@@ -203,7 +202,8 @@ Mengembalikan view aman di sini, karena view itu menunjuk ke dalam teks
 milik pemanggil, yang masih ada sesudah panggilan. Kalau pemanggil
 memberikan `std::string` yang segera dihancurkan sesudahnya, pemanggil
 tidak boleh menyimpan view itu. Kalau ragu, kembalikan `std::string`
-saja. Versi ini menghitung posisi dan membuat satu salinan di akhir:
+saja. Versi ini, `exercises/13/homework/solutions/04-trim-copy.cpp`,
+menghitung posisi dan membuat satu salinan di akhir:
 
 ```cpp
 std::string trimmed(std::string_view text) {
@@ -230,32 +230,32 @@ std::string trimmed(std::string_view text) {
   teks yang hanya berisi spasi, view-nya menjadi kosong, dan `text[0]`
   membaca di luarnya:
 
-```cpp
-std::string_view trim(std::string_view text) {
-    while (text[0] == ' ') {
-        text.remove_prefix(1);
-    }
-    while (text[text.size() - 1] == ' ') {
-        text.remove_suffix(1);
-    }
-    return text;
-}
-```
+  ```cpp
+  std::string_view trim(std::string_view text) {
+      while (text[0] == ' ') {
+          text.remove_prefix(1);
+      }
+      while (text[text.size() - 1] == ' ') {
+          text.remove_suffix(1);
+      }
+      return text;
+  }
+  ```
 
-```bash
-./trim
-```
+  ```bash
+  ./trim-index
+  ```
 
-Output:
+  Output:
 
-    /usr/include/c++/15/string_view:260: ... Assertion '__pos < this->_M_len' failed.
-    Aborted (core dumped)
+      /usr/include/c++/15/string_view:260: ... Assertion '__pos < this->_M_len' failed.
+      Aborted (core dumped)
 
-Ini g++ 15, yang memeriksa `[]` pada build yang tidak dioptimasi dan
-menghentikan programnya. g++ 13 dan 14 tidak memeriksa, dan programnya
-membaca apa pun yang ada di memori di sebelah teks itu. `starts_with`
-dan `ends_with` mengembalikan `false` untuk view kosong, jadi solusinya
-tidak butuh tes tambahan.
+  Ini g++ 15, yang memeriksa `[]` pada build yang tidak dioptimasi dan
+  menghentikan programnya. g++ 13 dan 14 tidak memeriksa, dan programnya
+  membaca apa pun yang ada di memori di sebelah teks itu. `starts_with`
+  dan `ends_with` mengembalikan `false` untuk view kosong, jadi solusinya
+  tidak butuh tes tambahan.
 
 - Memakai `std::string` dan `erase(0, 1)` di dalam loop. Itu bekerja,
   tetapi setiap `erase` menggeser semua karakter yang tersisa satu

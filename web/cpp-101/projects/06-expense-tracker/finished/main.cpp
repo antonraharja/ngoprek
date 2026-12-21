@@ -5,12 +5,16 @@
 
 #include "ledger.h"
 
+#include <charconv>
+#include <cstddef>
 #include <filesystem>
 #include <format>
 #include <fstream>
 #include <iostream>
+#include <optional>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <vector>
 
 const std::string data_path = "expenses.txt";
@@ -58,7 +62,8 @@ void add(const std::vector<std::string>& arguments) {
         expense.note = arguments[4];
     }
     if (from_line(to_line(expense)) != expense) {
-        throw std::runtime_error("the category must not be empty or contain | or a line break");
+        throw std::runtime_error("the category must not be empty or contain | or a line break, "
+                                 "and the note must not contain a line break");
     }
 
     Ledger ledger = load_file();
@@ -84,13 +89,24 @@ void summary() {
     std::cout << std::format("{:<12}{:>10}\n", "total", ledger.total());
 }
 
+// The number of an expense as list shows it: a whole number above 0.
+std::optional<std::size_t> parse_position(std::string_view text) {
+    std::size_t value = 0;
+    const char* end = text.data() + text.size();
+    auto [stopped, error] = std::from_chars(text.data(), end, value);
+    if (error != std::errc{} || stopped != end || value == 0) {
+        return std::nullopt;
+    }
+    return value;
+}
+
 void remove(const std::vector<std::string>& arguments) {
-    auto number = arguments.size() == 2 ? parse_amount(arguments[1]) : std::nullopt;
+    auto number = arguments.size() == 2 ? parse_position(arguments[1]) : std::nullopt;
     if (!number) {
         throw std::runtime_error("remove needs the number of an expense");
     }
     Ledger ledger = load_file();
-    if (!ledger.remove(static_cast<std::size_t>(*number))) {
+    if (!ledger.remove(*number)) {
         throw std::runtime_error("there is no expense " + arguments[1]);
     }
     save_file(ledger);

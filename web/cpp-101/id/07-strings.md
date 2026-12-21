@@ -21,6 +21,8 @@ ini terasa berat. PR-nya tidak memerlukan keduanya.
 
 ## Menggabung, mengukur, mengindeks
 
+Dari `exercises/07/01-strings.cpp`:
+
 ```cpp
 std::string first = "Keiko";
 std::string last = "Tanaka";
@@ -106,22 +108,12 @@ teks, seperti ditunjukkan di bawah.
 Dari `exercises/07/05-text-plus-number.cpp`:
 
 ```cpp
-// Chapter 07 example: "Level " + 5 compiles, but does not add a
-// number to the text, on purpose.
-//
-// Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o text-plus-number exercises/07/05-text-plus-number.cpp
-// Run:     ./text-plus-number
+std::cout << "[" << "Level " + 5 << "]\n";
+std::cout << "[" << "Level " + std::to_string(5) << "]\n";
 
-#include <iostream>
-#include <string>
-
-int main() {
-    std::cout << "[" << "Level " + 5 << "]\n";
-    std::cout << "[" << "Level " + std::to_string(5) << "]\n";
-
-    std::string label = "Level ";
-    label += std::to_string(5);
-    std::cout << "[" << label << "]\n";
+std::string label = "Level ";
+label += std::to_string(5);
+std::cout << "[" << label << "]\n";
 ```
 
     [ ]
@@ -182,6 +174,8 @@ ternyata salah, cetak kedua string di antara `[` dan `]`: spasi yang
 tersembunyi jadi terlihat.
 
 ## Mencari dan memotong
+
+Dari `exercises/07/02-search-and-cut.cpp`:
 
 ```cpp
 std::string email = "budi@example.com";
@@ -265,7 +259,9 @@ std::cout << "npos: " << std::string::npos << "\n";
 Tipe posisi itu adalah `std::size_t`, tipe bilangan bulat yang tidak
 bisa negatif. Bab 10 menjelaskannya lebih lanjut. Contoh-contoh di sini
 menyimpan posisi dengan `auto`, jadi posisi itu mendapat tipe ini tanpa
-perlu ditulis.
+perlu ditulis. Jangan simpan posisi di `int`: `npos` tidak muat dan
+menjadi -1, dan membandingkan `int` itu dengan `std::string::npos`
+memberi warning tentang signedness yang berbeda.
 
 *Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* `npos`
 yang tidak diperiksa sering menyebabkan hasil yang aneh, bukan error
@@ -273,6 +269,8 @@ yang jelas. `npos + 1` berputar menjadi 0, jadi di contoh email tanpa
 `@`, `email.substr(at + 1)` akan menyalin seluruh string.
 
 ### Mengubah string di tempatnya
+
+Dari `exercises/07/08-change-text.cpp`:
 
 ```cpp
 std::string text = "Hello world";
@@ -317,7 +315,8 @@ atau cetak. g++ 15 memberi warning untuk baris seperti itu dengan
 
 ## Teks dan angka
 
-Teks `"42"` dan angka `42` adalah dua hal yang berbeda:
+Teks `"42"` dan angka `42` adalah dua hal yang berbeda. Dari
+`exercises/07/03-numbers-and-text.cpp`:
 
 ```cpp
 std::string typed = "42";

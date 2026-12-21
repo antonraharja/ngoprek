@@ -15,7 +15,7 @@ long long hanoi_moves(int disks) {
 
 int main() {
     for (int disks = 1; disks <= 5; ++disks) {
-        std::cout << "disks " << disks << ": " << hanoi_moves(disks) << " moves\n";
+        std::cout << "disks: " << disks << ", moves: " << hanoi_moves(disks) << "\n";
     }
     return 0;
 }

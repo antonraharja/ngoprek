@@ -117,16 +117,17 @@ const std::string* longest(const std::vector<std::string>& words) {
     rice
 
 Kode ini ter-compile tanpa warning, dan dengan g++ 15 ia mencetak kata
-yang salah. Dengan g++ 13 ia mencetak hal lain lagi. `word` adalah copy
+yang salah. Dengan g++ 13 hasilnya berubah setiap kali program
+dijalankan: kadang `rice`, kadang baris yang tampak kosong berisi byte sisa. `word` adalah copy
 yang hidup selama satu putaran loop. Ketiga copy dibuat di tempat yang
 sama, jadi `best` menyimpan alamat yang sama di setiap putaran. Mulai
 putaran kedua, `best->size()` adalah ukuran copy yang sedang berjalan,
 dan sebuah kata tidak pernah lebih panjang daripada dirinya sendiri. Di
 akhir, `best` menunjuk ke tempat copy terakhir, `rice`, dulu berada.
 Copy itu sudah dihancurkan, jadi ini undefined behaviour. Byte apa yang
-tersisa di tempat itu bergantung pada compiler dan library-nya, itulah
-sebabnya g++ 13 dan 15 mencetak hal yang berbeda. Keduanya juga bisa
-saja crash.
+tersisa di tempat itu bergantung pada compiler, library-nya dan
+saat program dijalankan, itulah sebabnya output-nya tidak sama di semua tempat.
+Program ini juga bisa saja crash.
 
 **Kesalahan umum.**
 

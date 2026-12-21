@@ -497,8 +497,8 @@ bintang dulu, lalu 3, 2, 1. Ubah satu baris `for` saja.
 
 ::: try-this
 Ubah `exercises/11/02-grid.cpp` supaya mencetak tabel lengkap dari
-1 x 1 sampai 10 x 10. Lebar `{:>4}` berapa yang dibutuhkan sekarang,
-dan kenapa?
+1 x 1 sampai 10 x 10. Apakah `{:>4}` masih cukup lebar untuk nilai
+terbesarnya, 100? Kenapa?
 :::
 
 ## PR
@@ -526,7 +526,7 @@ Buka `exercises/11/homework/02-chessboard.cpp`. Cetak papan 8 kali 8:
 
 Buka `exercises/11/homework/03-primes.cpp`. Cetak semua bilangan prima
 sampai 50. Bilangan prima adalah bilangan mulai dari 2 yang hanya bisa
-dibagi 1 dan dirinya sendiri.
+dibagi habis, tanpa sisa, oleh 1 dan dirinya sendiri.
 
 ### Tantangan — Statistik dadu
 

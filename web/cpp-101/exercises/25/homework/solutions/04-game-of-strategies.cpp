@@ -42,7 +42,7 @@ private:
 };
 
 // Plays what would have won the round before.
-class Copycat : public Player {
+class BeatLast : public Player {
 public:
     Move choose() override { return next_; }
     void see(Move move) override { next_ = winner_against(move); }
@@ -71,8 +71,8 @@ void play(Player& a, Player& b, int rounds) {
 int main() {
     AlwaysRock rock;
     Random random;
-    Copycat copycat;
-    play(rock, copycat, 1000);
-    play(random, copycat, 1000);
+    BeatLast beat_last;
+    play(rock, beat_last, 1000);
+    play(random, beat_last, 1000);
     return 0;
 }

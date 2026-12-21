@@ -15,7 +15,7 @@ program yang dibuat.
 Pesan itu menyebut sebuah baris dan mengatakan apa yang salah di
 situ. Cari karakter yang kurang atau berlebih di baris itu.
 
-Pesan-pesan pertamanya:
+Pesan pertamanya:
 
     exercises/04/homework/01-fix-one.cpp:10:18: warning: missing terminating " character
        10 |     std::cout << "Level 1\n;
@@ -101,7 +101,9 @@ ditambah satu note dan satu warning:
 
 Setelah perbaikan pertama, yaitu `;` yang kurang, file-nya menjadi
 `exercises/04/homework/solutions/02-fix-three-after-1.cpp`, dan pesan
-pertamanya tentang `cout`:
+pertamanya tentang `cout`. Daftar di bawah ini dipersingkat sampai
+pesan itu saja; sesudahnya g++ masih mencetak note tentang `<iostream>`,
+error kurung kurawal, dan warning label:
 
     exercises/04/homework/solutions/02-fix-three-after-1.cpp: In function ‘int main()’:
     exercises/04/homework/solutions/02-fix-three-after-1.cpp:12:9: error: ‘cout’ was not declared in this scope; did you mean ‘std::cout’?
@@ -238,7 +240,7 @@ penyebab yang sama: `return` dan `}` tidak boleh ada di luar fungsi.
 
 `exercises/04/homework/solutions/04-break-it-capital-main.cpp`:
 
-    /usr/bin/x86_64-linux-gnu-ld.bfd: /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/Scrt1.o...
+    /usr/bin/x86_64-linux-gnu-ld.bfd: /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/Scrt1.o: in function `_start':
     (.text+0x1b): undefined reference to `main'
     collect2: error: ld returned 1 exit status
 
@@ -265,6 +267,10 @@ linker, yaitu `ld`, gagal.
        10 |     cout << "All systems go.\n";
           |     ^~~~
           |     std::cout
+    In file included from exercises/04/homework/solutions/04-break-it-no-std.cpp:7:
+    /usr/include/c++/15/iostream:65:18: note: ‘std::cout’ declared here
+       65 |   extern ostream cout;          ///< Linked to standard output
+          |                  ^~~~
 
 `'cout' was not declared in this scope`, dengan saran untuk menulis
 `std::cout`. `#include`-nya masih ada, jadi `std::cout` ada. Yang

@@ -3,7 +3,7 @@
 // compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o is-even-print exercises/12/homework/solutions/01-is-even-print.cpp
-// Run:     ./is-even-print
+// Run:     (does not compile)
 
 #include <iostream>
 

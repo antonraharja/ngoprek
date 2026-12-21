@@ -220,6 +220,9 @@ The test calls it with known input and compares the result with the
 answer you worked out yourself:
 
 ```cpp
+#include "check.h"
+#include "text.h"
+
 #include <string>
 #include <vector>
 
@@ -278,7 +281,7 @@ broken.
 The exit status of the test program says whether all went well. CMake
 brings a tool, **CTest**, that looks at it:
 
-```cpp
+```cmake
 add_library(text text.cpp)
 
 enable_testing()
@@ -576,8 +579,9 @@ folder with a header, a source file, a test and a `CMakeLists.txt`.
 
 Write tests for a function `std::string to_roman(int number)`, which
 turns 4 into `IV` and 2026 into `MMXXVI`. Decide what should happen with
-0. Only then write the function. There is no solution code for problems 3
-and 4: your tests are the judge.
+0. Only then write the function. There is no solution code for problem
+3: your tests are the judge. For the Challenge, the solutions page shows
+one possible answer.
 :::
 
 Stuck or finished? Open the

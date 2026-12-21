@@ -66,13 +66,17 @@ cd ../../../../..
   between your source files.
 - Running `cmake -S . -B build` in the wrong folder.
 
-Here is the first mistake, in the homework folder, with
-`add_executable(temperature main.cpp)`:
+Here is the first mistake. Say the `CMakeLists.txt` you wrote in the
+homework folder is the one above, but with
+`add_executable(temperature main.cpp)`. Configure and build:
 
 ```bash
 cd exercises/29/homework/01-cmake
+cmake -S . -B build
 cmake --build build
 ```
+
+The build fails (the output of the first command is left out):
 
 Output:
 
@@ -240,8 +244,8 @@ to small, including 900, 400, 90, 40, 9 and 4. While the number is at
 least as large as the value, add the symbol and subtract the value.
 
 **How to think about it.** Each case on the list tests one rule: 1 the
-simplest symbol, 4 and 9 the subtraction rule, 14 a symbol after a
-subtraction pair, 40 and 90 the subtraction rule for tens, 400 for
+simplest symbol, 4 and 9 the subtraction rule, 14 a subtraction pair after a
+symbol, 40 and 90 the subtraction rule for tens, 400 for
 hundreds, 1994 almost every rule at once, and 2026 a normal year.
 
 Follow the method for 1994, with the list 1000, 900, 500, 400, 100, 90,
@@ -262,3 +266,54 @@ defensible. What counts is that a test records your decision.
 The same goes for negative numbers and for very large ones. Romans had
 no symbol above `M` in everyday use, so 4000 would be `MMMM`. You may
 allow it, or refuse everything above 3999. Decide, and write a check.
+
+One possible answer is in `exercises/29/homework/solutions/04-to-roman/`.
+Look at it only after your own tests run. It refuses 0, negative
+numbers and everything above 3999 with `std::invalid_argument`, and
+tests that with `refuses`, the pattern from `exercises/29/test-first/`.
+The checks, one or more for each rule above:
+
+```cpp
+int main() {
+    check(to_roman(1) == "I");  // the simplest symbol
+    check(to_roman(4) == "IV");  // subtraction
+    check(to_roman(9) == "IX");
+    check(to_roman(14) == "XIV");  // X, then a subtraction pair
+    check(to_roman(40) == "XL");  // tens
+    check(to_roman(90) == "XC");
+    check(to_roman(400) == "CD");  // hundreds
+    check(to_roman(1994) == "MCMXCIV");  // almost every rule
+    check(to_roman(2026) == "MMXXVI");  // a normal year
+    check(to_roman(3999) == "MMMCMXCIX");  // the largest
+    check(refuses(0));  // wrong input
+    check(refuses(-5));
+    check(refuses(4000));
+    return failures == 0 ? 0 : 1;
+}
+```
+
+```bash
+cd exercises/29/homework/solutions/04-to-roman
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+The test passes (the output of the two `cmake` commands is left out):
+
+Output:
+
+    Test project /home/budi/cpp-work/exercises/29/homework/solutions/04-to-roman/build
+        Start 1: roman
+    1/1 Test #1: roman ............................   Passed    0.00 sec
+
+    100% tests passed, 0 tests failed out of 1
+
+    Total Test time (real) =   0.00 sec
+
+```bash
+cd ../../../../..
+```
+
+If your tests decide differently for 0 or 4000, they are not wrong.
+They record another decision.

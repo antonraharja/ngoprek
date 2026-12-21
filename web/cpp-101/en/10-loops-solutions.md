@@ -133,6 +133,10 @@ balance. That is compound interest. Each month adds a bit more than
 estimate like this is a good check on the final answer.
 
 ```cpp
+constexpr double goal = 2'000'000;
+constexpr double deposit = 150'000;
+constexpr double monthly_rate = 0.01;
+
 double balance = 500'000;
 int months = 0;
 while (balance < goal) {
@@ -238,6 +242,13 @@ Output:
 
 It climbs to 9232 before it comes down.
 
+Some starts climb much higher. 113383 goes above 2,147,483,647, the
+`int` limit from Chapter 6, so `3 * number + 1` overflows. C++ does not
+define what happens then. On this machine the number turned negative
+and the loop never ended; Ctrl + C stops it. For starts that large, make
+`number` and `highest` a `std::int64_t` from `<cstdint>`. Then 113383
+gives `247 steps, highest 2482111348`.
+
 **A wrong attempt: two ifs.** With `if` and a second `if` in place of
 `else`, both may run in the same round. This version stops after 15
 steps, because otherwise it would never end:
@@ -269,5 +280,7 @@ second `if` makes 1 into 4. The loop never sees 1, so `number != 1` is never fal
   the second `if` sees the *new* value and may change it again.
 - Starting `highest` at 0 works here, but only because all values are
   positive. Starting at the first value always works.
-- Counting the steps before the loop starts, or after printing the 1.
-  The check: 1 itself takes 0 steps, 2 takes 1.
+- Counting one step too many, by starting `steps` at 1 or adding one
+  after the loop for the printed 1. A step is one change of the number.
+  Test the smallest starts: 1 takes 0 steps, 2 takes 1 (2 becomes 1),
+  and 6 takes 8, as in the trace.

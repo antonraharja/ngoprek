@@ -221,6 +221,14 @@ itu penting.</li>
 ke member <code>owner_</code>, jadi pemanggilnya bisa membaca nama itu
 tanpa salinan, tetapi tidak bisa mengubahnya lewat hasil tersebut. Itu
 aman di sini karena namanya hidup selama rekeningnya hidup.</li>
+<li><code>Account account("Keiko");</code> memberikan nilai di dalam
+kurung ke constructor. Kurung kurawal,
+<code>Account account{"Keiko"};</code>, melakukan hal yang sama di sini.
+Buku ini memakai kurung biasa untuk constructor dan kurung kurawal untuk
+struct yang diisi member demi member, seperti di Bab 17. Kedua bentuk
+itu bisa berbeda: <code>std::vector&lt;int&gt; a(3);</code> berisi tiga
+angka nol, <code>std::vector&lt;int&gt; b{3};</code> berisi satu elemen,
+yaitu 3.</li>
 </ul>
 <p>Satu-satunya cara mengubah saldo adalah <code>deposit</code> dan
 <code>withdraw</code>, dan keduanya memeriksa jumlahnya. Jadi saldonya
@@ -238,15 +246,19 @@ terminal.</p>
 <pre><code>exercises/18/02-private-error.cpp: In function ‘int main()’:
 exercises/18/02-private-error.cpp:18:13: error: ‘int Counter::value_’ is private within this context
    18 |     counter.value_ = 1000;
-      |             ^~~~~~</code></pre>
+      |             ^~~~~~
+exercises/18/02-private-error.cpp:12:9: note: declared private here
+   12 |     int value_ = 0;
+      |         ^~~~~~</code></pre>
 <p>Pesannya mengatakan bahwa <code>value_</code> bersifat private
 "within this context" (di dalam konteks ini). Konteksnya adalah
 <code>main</code>, yang disebut di baris pertama, dan <code>main</code>
-bukan bagian dari class itu. Compiler memeriksa aturan ini saat
-meng-compile. Member private tidak memakan biaya apa pun saat program
-berjalan; programnya sama cepatnya dengan struct. Perlindungan ini hanya
-untuk orang yang menulis dan membaca kodenya, karena dari sanalah bug
-berasal.</p>
+bukan bagian dari class itu. <code>note:</code> menunjukkan baris tempat
+<code>value_</code> dideklarasikan, di bagian <code>private:</code>.
+Compiler memeriksa aturan ini saat meng-compile. Member private tidak
+memakan biaya apa pun saat program berjalan; programnya sama cepatnya
+dengan struct. Perlindungan ini hanya untuk orang yang menulis dan
+membaca kodenya, karena dari sanalah bug berasal.</p>
 <div class="note">
 <p><code>private</code> berkaitan dengan nama di dalam kode, bukan
 dengan keamanan. Ia mencegah programmer memakai sebuah member secara
@@ -294,6 +306,9 @@ akan membuang <code>const</code>-nya. Compiler tidak bisa tahu bahwa
 <code>value</code> hanya membaca, karena hal itu tidak dijanjikan. Jadi
 compiler menolak.</li>
 <li><code>note:</code> menunjuk ke fungsi yang perlu diperbaiki.</li>
+<li><code>[-fpermissive]</code> di bagian akhir menyebut opsi g++ yang
+akan mengubah error ini menjadi warning. Jangan menambahkannya. Perbaiki
+kodenya.</li>
 </ul>
 <p>Menambahkan <code>const</code> setelah <code>value()</code>
 memperbaikinya. Di dalam member function <code>const</code>, compiler
@@ -451,6 +466,18 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#
 yang membawa angka apa pun ke dalam rentang. Member function juga bisa
 private: ia menjadi pembantu bagi class-nya, dan kode di luar tidak bisa
 memanggilnya.</p>
+<p>Constructor memanggil <code>set</code>, padahal <code>set</code> baru
+muncul lebih bawah di dalam class. Di dalam class hal itu boleh:
+compiler membaca seluruh class sebelum meng-compile isi member
+function-nya. Di luar class, seperti di Bab 12, sebuah fungsi harus
+dideklarasikan sebelum baris yang memanggilnya.</p>
+<p>Parameter constructor bernama <code>hours</code> dan
+<code>minutes</code>, sama dengan member function <code>hours()</code>
+dan <code>minutes()</code>. Di dalam constructor, nama itu berarti
+parameternya, dan member function dengan nama yang sama tertutup di
+sana. Hal itu boleh, dan constructor tidak membutuhkan member function
+itu. Hal yang sama berlaku untuk parameter <code>minutes</code> milik
+<code>add_minutes</code>.</p>
 <p>Perhitungan di <code>set</code> juga menangani angka di bawah 0. Di
 C++, <code>%</code> dari bilangan negatif bernilai negatif atau 0, jadi
 satu <code>%</code> tidak cukup. Langkah-langkah untuk baris
@@ -505,6 +532,12 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#
 <span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>mt19937 <span class="va">generator_</span><span class="op">{</span><span class="bu">std::</span>random_device<span class="op">{}()};</span></span>
 <span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>uniform_int_distribution<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> <span class="va">distribution_</span><span class="op">;</span></span>
 <span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p><code>std::random_device{}()</code> adalah seed dari Bab 11 dalam
+satu ekspresi. <code>std::random_device{}</code> membuat
+<code>random_device</code> sementara tanpa nama, dan <code>()</code>
+setelahnya meminta satu angka darinya. Generator-nya mulai dari angka
+itu. Object sementara itu langsung dihapus setelahnya; ia hanya
+dibutuhkan sekali.</p>
 <p>Bandingkan dengan Bab 11. Semua bagian dari
 <code>&lt;random&gt;</code> ada di dalam, dan pemakainya hanya melihat
 <code>die.roll()</code>. Kalau nanti kamu mengubah cara angkanya dibuat,
@@ -570,8 +603,8 @@ pemakainya: menyetor dan menarik, bukan mengisi.</p>
 <p>Tidak semuanya butuh class. Fungsi dan struct juga merupakan
 rancangan yang baik.</p>
 <div class="try-this">
-<p>Tambahkan member function
-<code>transfer_to(Account&amp; other, int amount)</code> ke
+<p>Di <a class="src-link" href="../exercises/18/01-account.cpp" target="_blank" rel="noopener"><code>exercises/18/01-account.cpp</code></a>, tambahkan member
+function <code>transfer_to(Account&amp; other, int amount)</code> ke
 <code>Account</code>. Gunakan <code>withdraw</code> dan
 <code>deposit</code>, dan kembalikan apakah transfernya berhasil.</p>
 </div>
@@ -597,7 +630,9 @@ luar rentang itu menjadi batas yang terdekat.</p>
 <code>Playlist</code> dengan <code>add(song)</code>,
 <code>current()</code>, dan <code>next()</code>. Setelah lagu terakhir
 kembali ke lagu pertama. Playlist kosong tidak boleh membuat program
-crash.</p>
+crash: pada playlist kosong, <code>current()</code> mengembalikan teks
+<code>(empty)</code>, dan <code>next()</code> tidak melakukan
+apa-apa.</p>
 <h3 id="tantangan--papan-tic-tac-toe">Tantangan — Papan tic-tac-toe</h3>
 <p>Buka <a class="src-link" href="../exercises/18/homework/04-tic-tac-toe.cpp" target="_blank" rel="noopener"><code>exercises/18/homework/04-tic-tac-toe.cpp</code></a>. Tulis
 class <code>Board</code> dengan <code>place(row, column, mark)</code>,

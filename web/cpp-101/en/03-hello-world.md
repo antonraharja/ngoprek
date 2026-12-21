@@ -310,7 +310,8 @@ is hard to read. End every line of output with `\n`, the last
 one too.
 
 ::: note
-Code found online often ends lines with `std::endl` instead of `\n`:
+Code found online often ends lines with `std::endl` instead of `\n`,
+as in `exercises/03/08-endl.cpp`:
 
 ```cpp
 #include <iostream>
@@ -321,6 +322,8 @@ int main() {
     return 0;
 }
 ```
+
+Output:
 
     With a newline character
     With std::endl
@@ -356,6 +359,7 @@ output. `"\""` is a string with one character in it, a double quote.
 
 When text has many backslashes or quotes, use a **raw string**:
 `R"(...)"`. Everything between the parentheses is kept as typed.
+`exercises/03/03-escapes.cpp` uses all of them:
 
 ```cpp
 std::cout << "She said \"run\".\n";
@@ -399,7 +403,9 @@ the top of the file takes up the lines before it.
        10 |     std::cout << "C:\Games\new\n";
           |                  ^~~~~~~~~~~~~~~~
 
-The program still compiles. It prints:
+The program still compiles. Run it with `./unknown-escape`.
+
+Output:
 
     C:Games
     ew
@@ -466,7 +472,7 @@ std::cout << "Go\n";  // It can also follow code.
 ```
 
 A good comment says *why*, not *what*. `// print Go` above that line adds
-nothing. `// the judge waits for this word` does.
+nothing. `// the race starts when the players see this word` does.
 
 Comments are also useful while you test. Putting `//` in front of a
 line, called **commenting it out**, removes it from the program without
@@ -495,7 +501,9 @@ main(
 ;return 0;}
 ```
 
-It compiles without a warning and prints the same line:
+It compiles without a warning and prints the same line.
+
+Output:
 
     Hello, world!
 

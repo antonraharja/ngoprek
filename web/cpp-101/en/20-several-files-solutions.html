@@ -215,9 +215,27 @@ overloads. The one in the header has no definition. Make the parameter
 in <code>area.cpp</code> a <code>double</code>.</p>
 <p>The message shows the parameter types for exactly this reason. Read
 them too, not only the name.</p>
-<p>You can ask each object file what it has and what it needs.
-<code>nm</code> lists the names in an object file, and <code>-C</code>
-shows them as C++ names:</p>
+<p>Why did <code>area.cpp</code> compile without a complaint? It
+includes <code>area.h</code>, so the compiler saw both lines. But two
+functions with the same name and different parameters are allowed: they
+are overloads, as in Chapter 12. The compiler had no reason to think
+that one was meant to be the other. Only the linker, which sees all the
+files, notices that one is missing.</p>
+<p><strong>Common mistakes.</strong></p>
+<ul>
+<li>Changing the header to <code>int radius</code> in place of fixing
+the source file. It links, but <code>circle_area(2.5)</code> then
+calculates with 2.</li>
+<li>Reading only the function name in the message, and looking for a
+missing file. The file is there. The parameter type is the clue.</li>
+</ul>
+<h3 id="looking-inside-the-object-files">Looking inside the object
+files</h3>
+<p><em>Detail; you can skip this section on a first reading.</em></p>
+<p>You can ask each object file what it has and what it needs. Run these
+commands before you fix <code>area.cpp</code>. <code>nm</code> lists the
+names in an object file, and <code>-C</code> shows them as C++
+names:</p>
 <div class="sourceCode" id="cb8"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-c</span> area.cpp main.cpp</span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nm</span> <span class="at">-C</span> area.o</span></code></pre></div>
@@ -233,20 +251,6 @@ here": <code>main.o</code> needs a <code>circle_area(double)</code>. The
 two names do not match, so the linker cannot connect them. The number in
 front of the <code>T</code> is the position in the object file; it does
 not matter here.</p>
-<p>Why did <code>area.cpp</code> compile without a complaint? It
-includes <code>area.h</code>, so the compiler saw both lines. But two
-functions with the same name and different parameters are allowed: they
-are overloads, as in Chapter 12. The compiler had no reason to think
-that one was meant to be the other. Only the linker, which sees all the
-files, notices that one is missing.</p>
-<p><strong>Common mistakes.</strong></p>
-<ul>
-<li>Changing the header to <code>int radius</code> in place of fixing
-the source file. It links, but <code>circle_area(2.5)</code> then
-calculates with 2.</li>
-<li>Reading only the function name in the message, and looking for a
-missing file. The file is there. The parameter type is the clue.</li>
-</ul>
 <h2 id="problem-3--class-in-two-files">Problem 3 — Class in two
 files</h2>
 <p><strong>How to think about it.</strong> In the header, replace each

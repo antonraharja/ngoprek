@@ -2,7 +2,7 @@
 // This file does not link, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o break-it-capital-main exercises/04/homework/solutions/04-break-it-capital-main.cpp
-// Run:     ./break-it-capital-main
+// Run:     (does not link)
 
 #include <iostream>
 

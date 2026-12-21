@@ -2,7 +2,7 @@
 // This file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o fix-three-after-1 exercises/04/homework/solutions/02-fix-three-after-1.cpp
-// Run:     ./fix-three-after-1
+// Run:     (does not compile)
 
 #include <iostream>
 

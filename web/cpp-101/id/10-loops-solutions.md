@@ -138,6 +138,10 @@ sekitar sepuluh bulan. Perkiraan kasar seperti ini adalah cara yang
 baik untuk memeriksa jawaban akhirnya.
 
 ```cpp
+constexpr double goal = 2'000'000;
+constexpr double deposit = 150'000;
+constexpr double monthly_rate = 0.01;
+
 double balance = 500'000;
 int months = 0;
 while (balance < goal) {
@@ -248,6 +252,14 @@ Output:
 
 Nilainya naik sampai 9232 sebelum turun.
 
+Ada awal yang naik jauh lebih tinggi. 113383 melewati 2.147.483.647,
+batas `int` dari Bab 6, jadi `3 * number + 1` mengalami overflow. C++
+tidak mendefinisikan apa yang terjadi kalau begitu. Di mesin ini
+bilangannya menjadi negatif dan loop-nya tidak pernah berakhir; Ctrl + C
+menghentikannya. Untuk awal sebesar itu, jadikan `number` dan `highest`
+bertipe `std::int64_t` dari `<cstdint>`. Dengan begitu 113383 memberi
+`247 steps, highest 2482111348`.
+
 **Percobaan yang salah: dua if.** Dengan `if` dan `if` kedua sebagai
 ganti `else`, keduanya bisa berjalan di putaran yang sama. Versi ini
 berhenti sesudah 15 langkah, karena kalau tidak, ia tidak akan pernah
@@ -282,5 +294,8 @@ mengubah 1 menjadi 4. Loop-nya tidak pernah melihat 1, jadi
   `if` kedua melihat nilai yang *baru* dan bisa mengubahnya lagi.
 - Memulai `highest` dari 0 bekerja di sini, tetapi hanya karena semua
   nilainya positif. Memulai dari nilai pertama selalu bekerja.
-- Menghitung langkahnya sebelum loop dimulai, atau sesudah mencetak 1.
-  Cara memeriksanya: 1 sendiri butuh 0 langkah, 2 butuh 1.
+- Menghitung satu langkah terlalu banyak, dengan memulai `steps` dari 1
+  atau menambah satu sesudah loop untuk angka 1 yang dicetak. Satu
+  langkah adalah satu kali perubahan bilangan. Uji awal yang paling
+  kecil: 1 butuh 0 langkah, 2 butuh 1 (2 menjadi 1), dan 6 butuh 8,
+  seperti di trace.

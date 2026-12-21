@@ -10,7 +10,7 @@
 struct Tracker {
     Tracker() = default;
     Tracker(const Tracker&) { std::cout << "copy\n"; }
-    Tracker(Tracker&&) noexcept { std::cout << "move\n"; }
+    Tracker(Tracker&&) noexcept { std::cout << "move\n"; }  // noexcept: cannot fail
 };
 
 void by_value(Tracker) {}

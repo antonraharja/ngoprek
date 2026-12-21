@@ -82,6 +82,10 @@ Output:
     Unknown command: list
     > quit
 
+In the starter, `main` still reads the name and the score of `add`
+itself. Moving that into the function for `add`, so that `main` only
+reads the command, is part of the work.
+
 Try `finished.cpp` only after your own version works, or when you are
 stuck on one step. Compare the two afterwards: there is more than one
 good solution.
@@ -95,7 +99,10 @@ a list of scores, and you look students up by name:
 using GradeBook = std::map<std::string, std::vector<double>>;
 ```
 
-`using` gives a long type a short name.
+This `using` line is a **type alias**: it gives a long type a short
+name, and from then on `GradeBook` means
+`std::map<std::string, std::vector<double>>`. It has nothing to do with
+`using namespace std;` from Chapter 3, which this book avoids.
 
 Why these containers, and not others?
 

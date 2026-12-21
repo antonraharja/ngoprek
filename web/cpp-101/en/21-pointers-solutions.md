@@ -116,16 +116,17 @@ const std::string* longest(const std::vector<std::string>& words) {
     rice
 
 It compiles without a warning, and with g++ 15 it prints the wrong
-word. With g++ 13 it prints something else. `word` is
+word. With g++ 13 the result changes between runs: sometimes `rice`,
+sometimes an empty-looking line of leftover bytes. `word` is
 a copy that lives for one round of the loop. All three copies are made
 in the same place, so `best` holds the same address in every round.
 From the second round on, `best->size()` is the size of the current
 copy, and a word is never longer than itself. At the end `best`
 points at the place where the last copy, `rice`, used to be. That
 copy has already been destroyed, so this is undefined behaviour.
-Which bytes are left in that place depends on the compiler and its
-library, which is why g++ 13 and 15 print different things. Either
-could also crash.
+Which bytes are left in that place depends on the compiler, its
+library and the run, which is why the output is not the same
+everywhere. The program could also crash.
 
 **Common mistakes.**
 

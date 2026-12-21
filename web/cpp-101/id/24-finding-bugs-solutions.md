@@ -4,17 +4,18 @@ File solusinya ada di `exercises/24/homework/solutions/`.
 
 ## Soal 1 — Grid
 
-Dengan g++ 13 dan 14, AddressSanitizer menyebut baris yang berisi
-`widths[i]`. Dengan g++ 15 dan yang lebih baru, library-nya menghentikan
-program lebih dulu. Dalam kasus itu, `bt` di gdb menampilkan daftar
-fungsi yang sedang berjalan, dan baris untuk `main` adalah baris yang
-berisi `widths[i]`.
-
 **Cara memikirkannya.** Program hanya mencetak sebagian grid lalu
 berhenti. Apa pun bentuk pesannya, pertanyaannya sama: baris mana di
 `main` yang sedang berjalan? gdb menjawabnya dengan `bt`. Di daftar yang
 dicetaknya, lewati frame dari library C dan dari `stl_vector.h`, lalu
-cari yang pertama menyebut file-mu. Dengan g++ 15:
+cari yang pertama menyebut file-mu.
+
+Dengan g++ 13 dan 14, AddressSanitizer menyebut baris yang berisi
+`widths[i]`. Dengan g++ 15 dan yang lebih baru, library-nya menghentikan
+program lebih dulu, dan pesannya hanya menyebut `stl_vector.h`. Dalam
+kasus itu, `bt` di gdb menampilkan daftar fungsi yang sedang berjalan,
+dan baris untuk `main` adalah baris yang berisi `widths[i]`. Dengan
+g++ 15:
 
 ```bash
 g++ -std=c++20 -g -fsanitize=address,undefined -o grid exercises/24/homework/01-grid.cpp
@@ -23,14 +24,14 @@ gdb -q -batch -ex run -ex bt ./grid 2>&1 | grep '^#'
 
 Output:
 
-    #0  __pthread_kill_implementation (threadid=<optimized out>, signo=6, no_tid=0) at ./npt
-    #1  __pthread_kill_internal (threadid=<optimized out>, signo=6) at ./nptl/pthread_kill.c
-    #2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthrea
-    #3  __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
-    #4  __GI_abort () at ./stdlib/abort.c:77
-    #5  std::__glibcxx_assert_fail(char const*, int, char const*, char const*) () from /usr/
-    #6  std::vector<int, std::allocator<int> >::operator[] (this=0x7bfff48f0040, __n=3) at /
-    #7  main () at exercises/24/homework/01-grid.cpp:14
+    #0  __pthread_kill_implementation (threadid=<optimized out>, signo=6, no_tid=0) at ./nptl/pthread_kill.c:44
+    #1  __pthread_kill_internal (threadid=<optimized out>, signo=6) at ./nptl/pthread_kill.c:89
+    #2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthread_kill.c:100
+    #3  0x00007ffff6845b7e in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+    #4  0x00007ffff68288ec in __GI_abort () at ./stdlib/abort.c:77
+    #5  0x00007ffff74ae716 in std::__glibcxx_assert_fail(char const*, int, char const*, char const*) () from /usr/lib/x86_64-linux-gnu/libstdc++.so.6
+    #6  0x000055555555fec8 in std::vector<int, std::allocator<int> >::operator[] (this=0x7bfff48f0040, __n=3) at /usr/include/c++/15/bits/stl_vector.h:1263
+    #7  0x000055555555d697 in main () at exercises/24/homework/01-grid.cpp:14
 
 `#6` adalah `operator[]` dengan `__n=3`: ada yang meminta posisi 3.
 `#7` adalah baris 14 di file PR, `widths[i]`, dan vector-nya punya tiga

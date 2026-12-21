@@ -27,10 +27,11 @@ has to say it, exactly once.
 | speed of getting room | very fast | slower, the library must search |
 | who cleans up | automatic | you, or an object that owns it |
 
-You have used the heap all along without seeing it. A `std::vector` or
-`std::string` keeps a small part of itself on the stack, and its
-elements or characters on the heap. When the vector ends, it releases
-them. This chapter shows how to do the same for a single object.
+You have used the heap all along without seeing it. A `std::vector`
+keeps a small part of itself on the stack, and its elements on the
+heap. A `std::string` does the same with a long text; a short one fits
+inside the string object itself (Chapter 5). When the vector or string
+ends, it releases that memory. This chapter shows how to do the same for a single object.
 
 ## The old way, and why not
 
@@ -279,7 +280,8 @@ std::cout << robots.size() << " robots left\n";
 `push_back(std::make_unique<Robot>(name))` needs no `std::move`: the
 result of `make_unique` is a temporary, and temporaries are moved
 automatically. `erase` destroys the element, and with it `R2`. The
-others go at the end of `main`, in the order of the vector.
+others go at the end of `main`. With g++ they go in the order of the
+vector, front to back; the standard does not fix this order.
 
 The loop has to use a reference. Without `&` it copies each element,
 and a `unique_ptr` cannot be copied:
@@ -289,9 +291,12 @@ for (auto number : numbers) {
     std::cout << *number << "\n";
 ```
 
+The first lines of the message (shortened):
+
     exercises/22/08-loop-copy-error.cpp: In function ‘int main()’:
-    exercises/22/08-loop-copy-error.cpp:14:24: error: use of deleted function ‘std::unique_ptr<_Tp, _Dp>::unique_p...
+    exercises/22/08-loop-copy-error.cpp:14:24: error: use of deleted function ‘std::unique_ptr<_Tp, _Dp>::unique_ptr(const std::unique_ptr<_Tp, _Dp>&) [with _Tp = int; _Dp = std::default_delete<int>]’
        14 |     for (auto number : numbers) {
+          |                        ^~~~~~~
 
 The message names the line of the loop and the deleted copy, the same
 as before. `for (const auto& number : numbers)` fixes it.
@@ -367,8 +372,10 @@ The second loop only reads, so it walks with a plain `const Node*` from
 `head.get()`, following each `next.get()` until it reaches `nullptr`.
 
 When `head` is destroyed, it destroys the first node, which destroys the
-next, and so on. In real programs use a `std::vector`, which is faster
-for almost everything. The list is here because the same idea gives you
+next, and so on. Each node is destroyed inside the destructor of the
+node before it, so a list of a few hundred thousand nodes can use up
+the small stack and crash. In real programs use a `std::vector`, which
+is faster for almost everything. The list is here because the same idea gives you
 trees, as in the challenge.
 
 ## std::shared_ptr
@@ -384,7 +391,6 @@ std::cout << "owners: " << picture.use_count() << "\n";
     std::cout << "owners: " << picture.use_count() << "\n";
 }
 std::cout << "owners: " << picture.use_count() << "\n";
-return 0;
 ```
 
     owners: 1
@@ -403,7 +409,7 @@ that own each other never end at all:
 ```cpp
 struct Person {
     std::string name;
-    std::shared_ptr<Person> friend_of;
+    std::shared_ptr<Person> best_friend;
 
     explicit Person(std::string person_name) : name(std::move(person_name)) {}
     ~Person() { std::cout << "goodbye " << name << "\n"; }
@@ -413,15 +419,15 @@ int main() {
     {
         auto keiko = std::make_shared<Person>("Keiko");
         auto arif = std::make_shared<Person>("Arif");
-        keiko->friend_of = arif;
+        keiko->best_friend = arif;
         std::cout << "Arif has " << arif.use_count() << " owners\n";
     }
     std::cout << "after the first block\n";
     {
         auto sari = std::make_shared<Person>("Sari");
         auto budi = std::make_shared<Person>("Budi");
-        sari->friend_of = budi;
-        budi->friend_of = sari;  // now they own each other
+        sari->best_friend = budi;
+        budi->best_friend = sari;  // now they own each other
         std::cout << "Sari has " << sari.use_count() << " owners\n";
     }
     std::cout << "after the second block\n";

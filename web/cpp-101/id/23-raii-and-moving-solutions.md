@@ -87,7 +87,8 @@ object, dibuat oleh default constructor, yang tidak mencetak apa pun.
 sama lain. Blok-blok di `main` jadi menunjukkan struktur output-nya.
 
 `depth` adalah variabel global, jadi setiap `Indent` mengubah variabel
-yang sama. Setiap `Indent` menambah 1 saat dimulai dan mengurangi 1 saat
+yang sama. Bab 12 menyarankan untuk tidak memakai variabel global yang
+bisa diubah; file awalnya memakai satu agar soal ini tetap pendek. Setiap `Indent` menambah 1 saat dimulai dan mengurangi 1 saat
 berakhir. Jadi kedalaman di baris mana pun sama dengan jumlah object
 `Indent` yang hidup pada saat itu.
 
@@ -227,8 +228,11 @@ itu.
 **Cara memikirkannya.** Cara paling sederhana untuk membatalkan adalah
 mengingat keadaan sebelumnya. Sebelum setiap perubahan, simpan salinan
 teksnya. Undo mengambil kembali salinan yang terakhir. Yang terakhir
-masuk, pertama keluar: itulah **stack**, dan vector dengan `push_back`
-dan `pop_back` adalah stack.
+masuk, pertama keluar: itulah **stack**, tumpukan yang selalu diambil
+dari bagian paling atas, dan vector dengan `push_back` dan `pop_back`
+adalah stack. Namanya sama dengan stack memori di Bab 22, yang bekerja
+dengan cara yang sama, tetapi di sini stack itu daftar yang kamu buat
+sendiri.
 
 ```cpp
 class Editor {

@@ -1,6 +1,6 @@
 # 03. Halo, Dunia — Solusi PR
 
-File solusinya ada di `exercises/03/homework/solutions/`. Beberapa soal
+File solusinya ada di `exercises/03/homework/solutions/`. Setiap soal
 juga punya file yang namanya diakhiri `-wrong.cpp`: percobaan salah yang
 umum, supaya kamu bisa meng-compile-nya dan melihat hasilnya sendiri.
 
@@ -87,9 +87,12 @@ int main() {
           |                                     ^~~~~
           |                                     ;
 
-Di sini baca error terakhir lebih dulu, karena error itu menunjukkan
-apa yang terjadi. Tanda kutip setelah `smooth,` tidak di-escape, jadi
-tanda kutip itu mengakhiri string. Compiler lalu melihat kata `said` di
+Keempat pesan menunjuk ke baris 11, jadi semuanya berasal dari satu
+kesalahan di baris itu. Mulailah dari pesan pertama, seperti kata Bab 4,
+tetapi di sini pesan itu hanya menunjukkan akibatnya: `\` dari `\n`
+berada di luar string. Pesan terakhir menunjukkan penyebabnya. Tanda
+kutip setelah `smooth,` tidak di-escape, jadi tanda kutip itu
+mengakhiri string. Compiler lalu melihat kata `said` di
 luar string mana pun, seolah-olah kode, dan mengharapkan `;` sebelumnya.
 Dua pesan tentang "terminating " character" berasal dari akhir baris,
 tempat tanda kutip sebelum `;` sekarang memulai string baru yang tidak

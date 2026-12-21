@@ -215,6 +215,20 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="
 10</code></pre>
 <p>Header tidak di-compile sendiri. Header hanya pernah dibaca sebagai
 bagian dari file <code>.cpp</code> yang menyertakannya.</p>
+<div class="warn">
+<p>Tombol play dari extension VS Code (Bab 2) hanya meng-compile file
+yang sedang terbuka. Untuk program yang terdiri dari beberapa file,
+hasilnya <code>undefined reference</code>: <code>main.cpp</code>
+di-compile, <code>temperature.cpp</code> tidak. Compile di terminal, dan
+sebutkan setiap file <code>.cpp</code>.</p>
+<p>Jangan mengakalinya dengan <code>#include "temperature.cpp"</code> di
+<code>main.cpp</code>. Cara itu bisa di-build selama tidak ada file lain
+yang meng-include <code>temperature.cpp</code> dan file itu tidak pernah
+di-compile sendiri. Begitu itu terjadi, fungsi-fungsinya ada dua kali,
+dan linker melaporkan <code>multiple definition</code>, seperti yang
+ditunjukkan di "Mengapa tidak ada badan fungsi di header" di bawah.
+Include header, jangan pernah file <code>.cpp</code>.</p>
+</div>
 <h2 id="yang-terjadi-saat-kamu-meng-compile">Yang terjadi saat kamu
 meng-compile</h2>
 <p>Sebuah <code>#include</code> menyalin teks header ke dalam file.
@@ -228,11 +242,16 @@ pemanggilannya.</li>
 program. Sekarang setiap fungsi yang dipanggil harus benar-benar ada,
 satu kali.</li>
 </ol>
+<h3 id="melihat-teks-yang-disalin">Melihat teks yang disalin</h3>
+<p><em>Detail; bagian ini boleh kamu lewati pada bacaan
+pertama.</em></p>
 <p>Kamu bisa melihat proses penyalinan itu. <code>g++ -E</code> berhenti
 setelah mengolah baris-baris <code>#</code> dan mencetak apa yang akan
 dibaca oleh compiler yang sebenarnya. Untuk
 <code>temperature.cpp</code>, dengan baris yang diawali <code>#</code>
-disaring keluar:</p>
+disaring keluar oleh <code>grep -v '^#'</code> (g++ menambahkan baris
+seperti itu untuk mencatat asal setiap bagian), dan setiap deretan baris
+kosong diringkas menjadi satu oleh <code>cat -s</code>:</p>
 <div class="sourceCode" id="cb6"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-E</span> temperature.cpp <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-v</span> <span class="st">&#39;^#&#39;</span> <span class="kw">|</span> <span class="fu">cat</span> <span class="at">-s</span></span></code></pre></div>
 <p>Output:</p>
@@ -260,6 +279,8 @@ begitu juga <code>#pragma once</code>, yang merupakan instruksi untuk
 langkah ini. Untuk file yang menyertakan <code>&lt;iostream&gt;</code>,
 perintah yang sama mencetak puluhan ribu baris, dan itulah sebabnya
 meng-compile program kecil pun butuh sedikit waktu.</p>
+<h3 id="satu-langkah-demi-satu-langkah">Satu langkah demi satu
+langkah</h3>
 <p>Kedua tugas itu juga bisa dijalankan satu per satu. <code>-c</code>
 berarti "hanya compile, jangan link". Opsi ini menulis sebuah
 <strong>object file</strong>, <code>.o</code>, berisi kode mesin dari

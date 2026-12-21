@@ -12,10 +12,11 @@ database, komponen sistem operasi, robotika, dan perangkat lunak ilmiah.
 C++ juga sering menjadi bahasa pertama di perkuliahan ilmu komputer.
 
 Bahasa ini sudah ada sejak tahun 1980-an dan sudah banyak berubah. Buku
-ini mengajarkan **C++ modern** dengan standar **C++20**. Kamu akan
-memakai `std::string`, `std::vector`, dan smart pointer sejak awal setiap
-topik. Teknik yang lebih lama, seperti array gaya C dan `new`/`delete`
-manual, hanya disebut supaya kamu mengenalinya di kode lama.
+ini mengajarkan **C++ modern** dengan standar **C++20**. Sejak awal
+setiap topik kamu memakai alat-alat siap pakai yang disediakan C++,
+misalnya tipe untuk teks dan untuk daftar nilai, yang mengurus memorinya
+sendiri. Teknik yang lebih lama, yang menyerahkan pekerjaan itu kepada
+programmer, hanya disebut supaya kamu mengenalinya di kode lama.
 
 Di akhir buku kamu bisa menulis program command-line kecil dalam C++:
 terbagi menjadi beberapa file, membaca dan menyimpan data, menangani
@@ -66,9 +67,10 @@ yang berbeda, dan hanya yang kedua yang membuatmu bisa membangun sesuatu.
   kamu baca lagi. Kotak Coba ini tidak punya halaman jawaban: output
   program yang sudah diubah itulah jawabannya. Kotak di Bab 1, yang
   dikerjakan di kertas, dijawab di akhir halaman solusinya.
-- **Ketik kodemu sendiri, jangan menyalinnya.** Mengetik membuatmu
+- **Ketik kode C++ sendiri, jangan menyalinnya.** Mengetik membuatmu
   memperhatikan setiap titik koma dan kurung kurawal, dan di situlah
-  sebagian besar kesalahan awal terjadi.
+  sebagian besar kesalahan awal terjadi. Perintah terminal adalah
+  pengecualiannya: salin dan tempel saja, seperti yang ditunjukkan Bab 2.
 - **Coba PR-nya sebelum melihat solusi.** Mulai Bab 3, setiap soal punya
   file awal di folder `homework/` bab itu. Kalau kamu macet, baca hanya
   bagian "Cara memikirkannya" di solusinya, lalu coba lagi sebelum

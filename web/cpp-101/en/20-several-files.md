@@ -110,6 +110,20 @@ Output:
 Headers are not compiled on their own. They are only ever read as part
 of a `.cpp` file that includes them.
 
+::: warn
+The play button of the VS Code extension (Chapter 2) compiles only the
+file that is open. For a program in several files, that ends in
+`undefined reference`: `main.cpp` was compiled, `temperature.cpp` was
+not. Compile in the terminal, and name every `.cpp` file.
+
+Do not work around it with `#include "temperature.cpp"` in `main.cpp`.
+That builds as long as no other file includes `temperature.cpp` and it
+is never compiled on its own. Once it is, its functions exist twice,
+and the linker reports a `multiple definition`, as shown in "Why no
+function bodies in a header" below. Include headers, never `.cpp`
+files.
+:::
+
 ## What happens when you compile
 
 An `#include` copies the text of the header into the file. Then g++ does
@@ -121,9 +135,15 @@ two separate jobs:
 2. **Link.** The pieces are joined into one program. Now every function
    that is called must really exist, once.
 
+### Seeing the copied text
+
+*Detail; you can skip this section on a first reading.*
+
 You can see the copying. `g++ -E` stops after handling the `#`
 lines and prints what the compiler proper will read. For
-`temperature.cpp`, with the lines that start with `#` filtered out:
+`temperature.cpp`, with the lines that start with `#` filtered out by
+`grep -v '^#'` (g++ adds such lines to say where each part came from),
+and each run of empty lines squeezed into one by `cat -s`:
 
 ```bash
 g++ -std=c++20 -E temperature.cpp | grep -v '^#' | cat -s
@@ -155,6 +175,8 @@ The first block is the text of `temperature.h`, pasted in place of the
 was an instruction for this step. For a file that includes
 `<iostream>`, the same command prints tens of thousands of lines, which
 is why compiling even a small program takes a moment.
+
+### One step at a time
 
 The two jobs can also be run one at a time. `-c` means "compile only,
 do not link". It writes an **object file**, `.o`, with the machine code

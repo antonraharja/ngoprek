@@ -2,7 +2,7 @@
 // file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o no-equals exercises/19/04-no-equals.cpp
-// Run:     ./no-equals
+// Run:     (does not compile)
 
 struct Point {
     int x = 0;

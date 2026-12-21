@@ -86,10 +86,13 @@ int main() {
             for (const std::string& item : player.bag) {
                 std::cout << item << "\n";
             }
-            std::cout << player.bag.size() << " items\n";
+            std::cout << player.bag.size() << (player.bag.size() == 1 ? " item\n" : " items\n");
         } else {
             std::cout << "I do not understand \"" << command << "\".\n";
         }
+    }
+    if (!std::cin) {
+        std::cout << "\n";  // Ctrl + D: end the "> " line
     }
     if (player.here == &vault) {
         std::cout << "You win.\n";

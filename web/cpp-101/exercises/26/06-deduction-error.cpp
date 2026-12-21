@@ -2,7 +2,7 @@
 // compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o deduction-error exercises/26/06-deduction-error.cpp
-// Run:     ./deduction-error
+// Run:     (does not compile)
 
 #include <iostream>
 

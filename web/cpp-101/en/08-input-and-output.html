@@ -202,7 +202,7 @@ always shows up in time.</p>
 <code>std::cin &gt;&gt; year</code>, the newline from pressing Enter is
 still waiting. A <code>getline</code> right after it finds that newline
 at once and returns an empty string. <code>std::ws</code> skips the
-waiting white space:</p>
+waiting white space. From <a class="src-link" href="../exercises/08/02-getline.cpp" target="_blank" rel="noopener"><code>exercises/08/02-getline.cpp</code></a>:</p>
 <div class="sourceCode" id="cb9"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> year <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string title<span class="op">;</span></span>
@@ -304,7 +304,8 @@ needed.</p>
 <h2 id="formatting-with-stdformat">Formatting with std::format</h2>
 <p>Joining many pieces with <code>&lt;&lt;</code> gets hard to read.
 <code>std::format</code> builds a string from a pattern. Each
-<code>{}</code> is filled with the next value:</p>
+<code>{}</code> is filled with the next value. From
+<a class="src-link" href="../exercises/08/03-format.cpp" target="_blank" rel="noopener"><code>exercises/08/03-format.cpp</code></a>:</p>
 <div class="sourceCode" id="cb12"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string item <span class="op">=</span> <span class="st">&quot;Noodles&quot;</span><span class="op">;</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
@@ -363,21 +364,24 @@ value:</p>
 </tbody>
 </table></div>
 <p>The parts after the colon always come in the same order: the fill
-character, the alignment, the width, then a dot and the precision, and
-last the type letter such as <code>f</code>. Each part is optional. Read
-<code>{:-&gt;10.2f}</code> as "fill with <code>-</code>, align right, 10
-wide, 2 decimals, fixed-point".</p>
+character, the alignment, the sign (<code>{:+}</code>, shown below), a
+<code>0</code> to fill with zeros, the width, then a dot and the
+precision, and last the type letter such as <code>f</code>. Each part is
+optional. Read <code>{:-&gt;10.2f}</code> as "fill with <code>-</code>,
+align right, 10 wide, 2 decimals, fixed-point".</p>
 <p>The decimals are rounded, not cut off: <code>{:.2f}</code> shows
 37.456 as <code>37.46</code>, and 37.5 as <code>37.50</code>. The stored
 value does not change. Only the text is rounded. This is usually the
 right place to round: keep the full value for calculations, and round
 only what the reader sees.</p>
 <p><code>std::format</code> needs <code>#include &lt;format&gt;</code>.
-The compiler checks the pattern against the values. A wrong one is a
+The compiler checks the pattern against the values. That is why the
+pattern must be written in the code as quoted text: a pattern stored in
+a <code>std::string</code> variable does not compile. A wrong one is a
 compile error, although a long and confusing one. If you get pages of
 errors that mention <code>format</code>, check your braces first.</p>
 <p>For example, <a class="src-link" href="../exercises/08/08-format-error.cpp" target="_blank" rel="noopener"><code>exercises/08/08-format-error.cpp</code></a> has three
-<code>{}</code> but only two values:</p>
+<code>{}</code> but only two values (shortened):</p>
 <pre><code>exercises/08/08-format-error.cpp: In function ‘int main()’:
 exercises/08/08-format-error.cpp:11:30: error: call to consteval function ‘std::basic_format_string&lt;...
    11 |     std::cout &lt;&lt; std::format(&quot;{} x {} = {}\n&quot;, 3, 12.5);
@@ -389,20 +393,22 @@ exercises/08/08-format-error.cpp:11:30:   in ‘constexpr’ expansion of ‘std
 /usr/include/c++/15/format:4537:28:   in ‘constexpr’ expansion of ‘((std::__format::_Scanner&lt;char&gt;*)...
 /usr/include/c++/15/format:313:56: error: call to non-‘constexpr’ function ‘void std::__format::__in...
   313 |             __format::__invalid_arg_id_in_format_string();</code></pre>
-<p>The long lines are cut off here. Most of this is about the inside of
-the library, and two lines matter. The first error names your line, 11,
-and points at the pattern. In full it ends with "is not a constant
-expression", which is how g++ reports that the check of the pattern
-failed. Further down, the name of a function in the library says what
-was wrong: <code>invalid_arg_id_in_format_string</code>, a brace that
-refers to a value that does not exist. The exact text differs between
-g++ versions, but the first error always points at your pattern.</p>
+<p>The long lines are cut off at <code>...</code>. Most of this is about
+the inside of the library, and two lines matter. The first error names
+your line, 11, and points at the pattern. In full it ends with "is not a
+constant expression", which is how g++ reports that the check of the
+pattern failed. Further down, the name of a function in the library says
+what was wrong: <code>invalid_arg_id_in_format_string</code>, a brace
+that refers to a value that does not exist. The exact text differs
+between g++ versions, but the first error always points at your
+pattern.</p>
 <div class="note">
 <p>C++23 adds <code>std::println("{}", x)</code>, which formats and
 prints in one step. In C++20 you write
 <code>std::cout &lt;&lt; std::format(...)</code>.</p>
 </div>
 <h3 id="more-from-stdformat">More from std::format</h3>
+<p>From <a class="src-link" href="../exercises/08/07-format-more.cpp" target="_blank" rel="noopener"><code>exercises/08/07-format-more.cpp</code></a>:</p>
 <div class="sourceCode" id="cb15"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string line <span class="op">=</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st"> scored </span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="dv">42</span><span class="op">);</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> line <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
@@ -438,7 +444,8 @@ possible, so 2.50 becomes <code>2.5</code>.</li>
 first build a piece of text, then put that whole piece into a column.
 The project at the end of this part needs exactly that.</p>
 <h2 id="tables">Tables</h2>
-<p>Use the same widths on each line and the columns line up:</p>
+<p>Use the same widths on each line and the columns line up. From
+<a class="src-link" href="../exercises/08/04-table.cpp" target="_blank" rel="noopener"><code>exercises/08/04-table.cpp</code></a>:</p>
 <div class="sourceCode" id="cb17"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;10}{:&gt;5}{:&gt;10}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Item&quot;</span><span class="op">,</span> <span class="st">&quot;Qty&quot;</span><span class="op">,</span> <span class="st">&quot;Price&quot;</span><span class="op">);</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;10}{:&gt;5}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Noodles&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="fl">12.5</span><span class="op">);</span></span>

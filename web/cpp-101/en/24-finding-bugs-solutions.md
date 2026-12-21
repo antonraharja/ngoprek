@@ -4,16 +4,17 @@ The solution files are in `exercises/24/homework/solutions/`.
 
 ## Problem 1 — Grid
 
-With g++ 13 and 14, AddressSanitizer names the line with `widths[i]`. With
-g++ 15 and later, the library stops the program first. Then `bt` in gdb
-lists the functions that were running, and the line of `main` is the one
-with `widths[i]`.
-
 **How to think about it.** The program prints only part of the grid and
 then stops. Whatever the message looks like, the question is the same:
 which line of `main` was running? gdb answers it with `bt`. In the list
 it prints, skip the frames from the C library and from
-`stl_vector.h`, and find the first one with your file. With g++ 15:
+`stl_vector.h`, and find the first one with your file.
+
+With g++ 13 and 14, AddressSanitizer names the line with `widths[i]`. With
+g++ 15 and later, the library stops the program first, and its message
+names only `stl_vector.h`. Then `bt` in gdb lists the functions that
+were running, and the line of `main` is the one with `widths[i]`. With
+g++ 15:
 
 ```bash
 g++ -std=c++20 -g -fsanitize=address,undefined -o grid exercises/24/homework/01-grid.cpp
@@ -22,14 +23,14 @@ gdb -q -batch -ex run -ex bt ./grid 2>&1 | grep '^#'
 
 Output:
 
-    #0  __pthread_kill_implementation (threadid=<optimized out>, signo=6, no_tid=0) at ./npt
-    #1  __pthread_kill_internal (threadid=<optimized out>, signo=6) at ./nptl/pthread_kill.c
-    #2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthrea
-    #3  __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
-    #4  __GI_abort () at ./stdlib/abort.c:77
-    #5  std::__glibcxx_assert_fail(char const*, int, char const*, char const*) () from /usr/
-    #6  std::vector<int, std::allocator<int> >::operator[] (this=0x7bfff48f0040, __n=3) at /
-    #7  main () at exercises/24/homework/01-grid.cpp:14
+    #0  __pthread_kill_implementation (threadid=<optimized out>, signo=6, no_tid=0) at ./nptl/pthread_kill.c:44
+    #1  __pthread_kill_internal (threadid=<optimized out>, signo=6) at ./nptl/pthread_kill.c:89
+    #2  __GI___pthread_kill (threadid=<optimized out>, signo=signo@entry=6) at ./nptl/pthread_kill.c:100
+    #3  0x00007ffff6845b7e in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+    #4  0x00007ffff68288ec in __GI_abort () at ./stdlib/abort.c:77
+    #5  0x00007ffff74ae716 in std::__glibcxx_assert_fail(char const*, int, char const*, char const*) () from /usr/lib/x86_64-linux-gnu/libstdc++.so.6
+    #6  0x000055555555fec8 in std::vector<int, std::allocator<int> >::operator[] (this=0x7bfff48f0040, __n=3) at /usr/include/c++/15/bits/stl_vector.h:1263
+    #7  0x000055555555d697 in main () at exercises/24/homework/01-grid.cpp:14
 
 `#6` is `operator[]` with `__n=3`: someone asked for position 3. `#7` is
 line 14 of the homework file, `widths[i]`, and the vector has three

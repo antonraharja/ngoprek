@@ -2,7 +2,7 @@
 // on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o const-error exercises/05/04-const-error.cpp
-// Run:     ./const-error
+// Run:     (does not compile)
 
 #include <iostream>
 

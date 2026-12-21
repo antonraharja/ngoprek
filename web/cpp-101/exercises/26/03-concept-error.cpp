@@ -2,7 +2,7 @@
 // compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o concept-error exercises/26/03-concept-error.cpp
-// Run:     ./concept-error
+// Run:     (does not compile)
 
 #include <concepts>
 #include <string>
@@ -14,7 +14,7 @@ concept Number = std::integral<T> || std::floating_point<T>;
 template <Number T>
 T sum(const std::vector<T>& values) {
     T total = 0;
-    for (T value : values) {
+    for (const T& value : values) {
         total += value;
     }
     return total;

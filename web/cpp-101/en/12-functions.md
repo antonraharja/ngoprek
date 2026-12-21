@@ -244,7 +244,7 @@ happens then is undefined behaviour. With g++ 15 the program stops at
 that point:
 
 ```bash
-./sign
+./missing-return
 ```
 
 Output:
@@ -255,7 +255,20 @@ Not even `1 -1` appears, although `sign(5)` and `sign(-3)` worked. The
 output was still waiting in a buffer when the program died. Another
 compiler, or the same one with other options, may instead print a
 random number. Neither is something you want, so treat this warning as
-an error.
+an error. g++ can do that for you: with `-Werror`, every warning becomes
+an error, and no program is built.
+
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -Werror -o missing-return exercises/12/06-missing-return.cpp
+```
+
+Output:
+
+    exercises/12/06-missing-return.cpp: In function ‘int sign(int)’:
+    exercises/12/06-missing-return.cpp:16:1: error: control reaches end of non-void function [-Werror=return-type]
+       16 | }
+          | ^
+    cc1plus: all warnings being treated as errors
 
 ## Order in the file
 
@@ -461,6 +474,12 @@ both return the "larger" of two things, in the sense that fits the
 type. A function with the same name that does something different would
 only confuse the reader.
 
+Arguments fill the parameters from left to right: the first argument
+goes into the first parameter, the second into the second. When the
+call has fewer arguments than the function has parameters, the
+parameters at the end that got nothing take their defaults. In
+`cheer("Arif")`, `"Arif"` fills `name`, and `times` takes 2.
+
 Default arguments must come last. `cheer(int times = 2, const
 std::string& name)` is not allowed, because in the call `cheer("Arif")`
 the compiler could not know which parameter the text is for. Once one
@@ -485,13 +504,15 @@ compiler turns it into the `int` 9, and the decimals are lost. The
 usual warning options say nothing. `-Wconversion` does:
 
 ```bash
-g++ -std=c++20 -Wall -Wextra -pedantic -Wconversion -o surprise exercises/12/11-overload-surprise.cpp
+g++ -std=c++20 -Wall -Wextra -pedantic -Wconversion -o overload-surprise exercises/12/11-overload-surprise.cpp
 ```
 
 Output:
 
     exercises/12/11-overload-surprise.cpp: In function ‘int main()’:
     exercises/12/11-overload-surprise.cpp:15:28: warning: conversion from ‘double’ to ‘int’ changes value from ‘9.6999999999999993e+0’ to ‘9’ [-Wfloat-conversion]
+       15 |     std::cout << larger(4, 9.7) << "\n";
+          |                            ^~~
 
 The fix is to pass values of the right type, or to add an overload for
 `double`.
@@ -609,7 +630,8 @@ Add a function `perimeter(width, height)` to
 :::
 
 ::: try-this
-In `exercises/12/12-factorial.cpp`, call `factorial(6, 0)`. How many
+In `exercises/12/12-factorial.cpp`, call `factorial(6, 0)`, and change
+the label `"4! = "` to `"6! = "` so that the last line matches. How many
 lines does the trace have? Then change the stopping test to `n == 0`
 and run `factorial(4, 0)` again. Which calls are added, and does the
 result change?

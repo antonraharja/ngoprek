@@ -190,9 +190,10 @@ tests one requirement:
 | `n` after a game | the program ends |
 | Ctrl + D at any question | the program ends without looping |
 
-The first line shows a small flaw in `finished.cpp`: it prints
-`Correct, in 1 guesses.` Fixing that is a good use of the conditional
-operator from Chapter 9.
+The first line shows a small flaw that `finished.cpp` leaves in on
+purpose: it prints `Correct, in 1 guesses.` Fix it in your own version,
+with the conditional operator from Chapter 9, so that it prints
+`1 guess`.
 
 ## Think about it
 

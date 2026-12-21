@@ -272,14 +272,14 @@ std::cout << "one die from 2 to 12: " << 100 * sevens / throws << "%\n";
 
 Salah satu percobaan mencetak:
 
-    one die from 2 to 12: 8%
+    one die from 2 to 12: 9%
 
 Dua kesalahan sekaligus. Pertama, satu bilangan dari 2 sampai 12
 membuat setiap jumlah punya peluang yang sama, 1 dari 11, sekitar 9.1%.
 Dua dadu sungguhan menghasilkan 7 dengan 6 cara, tetapi 2 hanya dengan
 satu cara (1+1), jadi 7 jauh lebih sering muncul. Kedua,
 `100 * sevens / throws` hanya berisi `int`, jadi pembagiannya membuang
-desimalnya.
+desimalnya, dan sekitar 9.1 tercetak sebagai 9.
 
 **Kesalahan umum.**
 

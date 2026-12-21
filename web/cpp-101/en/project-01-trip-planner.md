@@ -119,7 +119,9 @@ exactly as you typed them. Also try a destination with a space, such as
 Calculate the time in minutes as a `double`, round it with
 `std::round`, and convert it to an `int` with `static_cast`. Then split
 it with `/` and `%`, as in the homework of Chapter 6. Print hours and
-minutes on one line, still without formatting.
+minutes on one line, still without formatting. `std::round` is in
+`<cmath>`, which the starter does not include yet: add
+`#include <cmath>` at the top.
 
 **Test:** the example must give 6 and 9. Also try trips whose time you
 know without a calculator: 120 km at 60 km/h is exactly 2 hours, so 2

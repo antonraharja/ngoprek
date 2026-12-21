@@ -45,12 +45,10 @@ dicetak sebagai `false`, bukan `0`.
 - `char seat = "C";`. Tanda kutip ganda membuat string. `char` butuh tanda
   kutip tunggal. Dari `exercises/05/14-char-quotes-error.cpp`:
 
-```
-exercises/05/14-char-quotes-error.cpp: In function ‘int main()’:
-exercises/05/14-char-quotes-error.cpp:10:17: error: invalid conversion from ‘const char*’ to ‘char’ [-fpermissive]
-   10 |     char seat = "C";
-      |                 ^~~
-```
+      exercises/05/14-char-quotes-error.cpp: In function ‘int main()’:
+      exercises/05/14-char-quotes-error.cpp:10:17: error: invalid conversion from ‘const char*’ to ‘char’ [-fpermissive]
+         10 |     char seat = "C";
+            |                 ^~~
 
   `"C"` adalah teks dalam tanda kutip, yang tipe dasarnya `const char*`,
   seperti di contoh `auto` di bab ini. `char` menyimpan satu kode

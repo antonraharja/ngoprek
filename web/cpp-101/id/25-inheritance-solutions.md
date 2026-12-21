@@ -167,10 +167,10 @@ g++ -std=c++20 -Wall -Wextra -pedantic -o add-triangle exercises/25/homework/sol
 
 Output:
 
-    exercises/25/homework/solutions/03-add-triangle-wrong.cpp:16:20: warning: ‘virtual double Shape::area() const’ was hidden [-Woverl
+    exercises/25/homework/solutions/03-add-triangle-wrong.cpp:16:20: warning: ‘virtual double Shape::area() const’ was hidden [-Woverloaded-virtual=]
        16 |     virtual double area() const = 0;
     /usr/include/c++/15/bits/unique_ptr.h:1084:30: error: invalid new-expression of abstract class type ‘Triangle’
-    exercises/25/homework/solutions/03-add-triangle-wrong.cpp:20:7: note:   because the following virtual functions are pure within ‘T
+    exercises/25/homework/solutions/03-add-triangle-wrong.cpp:20:7: note:   because the following virtual functions are pure within ‘Triangle’:
     exercises/25/homework/solutions/03-add-triangle-wrong.cpp:16:20: note:     ‘virtual double Shape::area() const’
        16 |     virtual double area() const = 0;
 
@@ -211,7 +211,7 @@ private:
 };
 
 // Plays what would have won the round before.
-class Copycat : public Player {
+class BeatLast : public Player {
 public:
     Move choose() override { return next_; }
     void see(Move move) override { next_ = winner_against(move); }
@@ -227,7 +227,7 @@ Beberapa pilihan dalam desain ini:
   suatu cara. `see` punya badan fungsi kosong: kebanyakan pemain boleh
   mengabaikannya. Sebuah base class boleh mencampur kedua jenis itu.
 - `choose` tidak `const`. `Random` mengubah generator-nya di setiap
-  panggilan, dan `Copycat` bisa saja menyimpan riwayat. Fungsi `const`
+  panggilan, dan `BeatLast` bisa saja menyimpan riwayat. Fungsi `const`
   akan melarang hal itu.
 - Generator-nya adalah member `Random`, dibuat sekali saja.
   `std::mt19937` baru di setiap panggilan `choose` akan lebih mahal dan
@@ -259,16 +259,16 @@ Salah satu hasil jalannya:
     0 : 1000
     337 : 356
 
-Baris pertama adalah `AlwaysRock` melawan `Copycat`. Telusuri beberapa
+Baris pertama adalah `AlwaysRock` melawan `BeatLast`. Telusuri beberapa
 ronde pertama:
 
-| Ronde | `AlwaysRock` | `Copycat` (`next_`) | Pemenang | `Copycat` melihat | `next_` baru |
+| Ronde | `AlwaysRock` | `BeatLast` (`next_`) | Pemenang | `BeatLast` melihat | `next_` baru |
 |---|---|---|---|---|---|
-| 1 | batu | kertas | Copycat | batu | kertas |
-| 2 | batu | kertas | Copycat | batu | kertas |
-| 3 | batu | kertas | Copycat | batu | kertas |
+| 1 | batu | kertas | BeatLast | batu | kertas |
+| 2 | batu | kertas | BeatLast | batu | kertas |
+| 3 | batu | kertas | BeatLast | batu | kertas |
 
-`Copycat` mulai dengan kertas, yang kebetulan mengalahkan batu, dan sejak
+`BeatLast` mulai dengan kertas, yang kebetulan mengalahkan batu, dan sejak
 itu ia selalu memainkan langkah yang mengalahkan langkah terakhir
 lawannya. Melawan pemain yang tidak pernah berganti langkah, cara itu
 memenangkan setiap ronde. Kalau ia mulai dengan gunting, ia akan kalah
@@ -286,7 +286,7 @@ line.
 **Kesalahan umum.**
 
 - Memanggil `see` sebelum kedua pemain memilih. Akibatnya `b` akan
-  melihat langkah `a` sebelum memilih, dan `Copycat` bisa curang. Loop-nya
+  melihat langkah `a` sebelum memilih, dan `BeatLast` bisa curang. Loop-nya
   lebih dulu mengambil kedua langkah, baru kemudian memberi tahu
   masing-masing pemain langkah lawannya.
 - Menulis `play(Player a, Player b, ...)`. `Player` abstract, jadi ini

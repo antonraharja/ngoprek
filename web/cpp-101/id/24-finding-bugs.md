@@ -88,19 +88,17 @@ g++ bisa memasang pemeriksaan ke dalam program. Tambahkan opsi ini:
 - `-g` menambahkan nomor baris ke pesannya.
 
 ```bash
-g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o moved exercises/24/01-use-after-free.cpp
-./moved 2>&1 | head -5
+g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o use-after-free exercises/24/01-use-after-free.cpp
+./use-after-free 2>&1 | head -5
 ```
 
 Output:
 
-```text
-=================================================================
-==4711==ERROR: AddressSanitizer: heap-use-after-free on address 0x75f2309e0010 at pc 0x5
-READ of size 4 at 0x75f2309e0010 thread T0
-    #0 0x5581c0de in main exercises/24/01-use-after-free.cpp:13
-    #1 0x5581c0de in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
-```
+    =================================================================
+    ==4711==ERROR: AddressSanitizer: heap-use-after-free on address 0x779e541e0010 at pc 0x5f2922c847d0 bp 0x7fffd7b908c0 sp 0x7fffd7b908b0
+    READ of size 4 at 0x779e541e0010 thread T0
+        #0 0x5f2922c847cf in main exercises/24/01-use-after-free.cpp:13
+        #1 0x7b7e54e2a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59
 
 Laporannya panjang. Baca seperti membaca error compiler, dari atas:
 
@@ -116,16 +114,16 @@ di dalam `push_back`. Laporan itu punya tiga daftar fungsi, dan setiap
 daftar punya satu baris di file-mu. Kalau disaring ke baris-baris itu:
 
 ```bash
-./moved 2>&1 | grep -E "^freed|^previously|in main "
+./use-after-free 2>&1 | grep -E "^freed|^previously|in main "
 ```
 
 Output:
 
-        #0 0x5581c0de in main exercises/24/01-use-after-free.cpp:13
+        #0 0x5ccd3120e7cf in main exercises/24/01-use-after-free.cpp:13
     freed by thread T0 here:
-        #9 0x5581c0de in main exercises/24/01-use-after-free.cpp:12
+        #9 0x5ccd3120e67d in main exercises/24/01-use-after-free.cpp:12
     previously allocated by thread T0 here:
-        #7 0x5581c0de in main exercises/24/01-use-after-free.cpp:10
+        #7 0x5ccd3120e5ac in main exercises/24/01-use-after-free.cpp:10
 
 Itulah seluruh cerita bug-nya dalam tiga baris. Baris 10 membuat vector
 dan memorinya. Baris 12, `push_back`, mengembalikan memori itu saat
@@ -154,13 +152,13 @@ Sanitizer juga menangkap dangling pointer dari bagian sebelumnya, saat
 program berjalan, tanpa bergantung pada warning:
 
 ```bash
-g++ -std=c++20 -g -fsanitize=address,undefined -o dangling exercises/24/06-dangling-scope.cpp
-./dangling 2>&1 | grep -E "ERROR|'number'"
+g++ -std=c++20 -g -fsanitize=address,undefined -o dangling-scope exercises/24/06-dangling-scope.cpp
+./dangling-scope 2>&1 | grep -E "ERROR|'number'"
 ```
 
 Output:
 
-    ==4711==ERROR: AddressSanitizer: stack-use-after-scope on address 0x6c6d236f0020 at pc 0
+    ==4711==ERROR: AddressSanitizer: stack-use-after-scope on address 0x75c99cef0020 at pc 0x5b42fc6484ec bp 0x7fff9f93cc40 sp 0x7fff9f93cc30
         [32, 36) 'number' (line 12) <== Memory access at offset 32 is inside this variable
 
 `stack-use-after-scope` adalah versi stack dari masalah ini: variabel
@@ -198,7 +196,9 @@ yang kamu lihat bergantung pada compiler-nya:
 - **g++ 15 dan yang lebih baru** memeriksa `[]` di dalam library kalau
   kamu meng-compile tanpa optimisasi. Program berhenti dengan
   `Assertion '__n < this->size()' failed`. Pesannya menyebut sebuah file
-  library, bukan barismu.
+  library, bukan barismu. Ini juga terjadi dengan sanitizer: pemeriksaan
+  library menghentikan program sebelum AddressSanitizer melihat
+  pembacaan itu.
 - **g++ 13 dan 14** tidak memeriksa, jadi program mencetak sesuatu.
   Dengan sanitizer, program berhenti dengan `heap-buffer-overflow`.
 
@@ -405,6 +405,7 @@ echo 'set debuginfod enabled off' >> ~/.gdbinit
 | `print x` | `p` | menampilkan sebuah nilai |
 | `backtrace` | `bt` | fungsi mana memanggil fungsi mana |
 | `continue` | `c` | jalan terus sampai perhentian berikutnya |
+| `finish` | `fin` | jalan sampai akhir fungsi saat ini, lalu tampilkan nilai yang dikembalikannya |
 | `quit` | `q` | keluar |
 
 Menekan Enter di baris kosong mengulang perintah terakhir, sehingga kamu

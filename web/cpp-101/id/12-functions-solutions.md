@@ -58,26 +58,26 @@ kurungnya seperti pada solusi.
 - Mencetak di dalam fungsi. Akibatnya hasilnya tidak bisa dipakai di
   dalam `if`:
 
-```cpp
-void is_even(int number) {
-    std::cout << (number % 2 == 0) << "\n";
-}
+  ```cpp
+  void is_even(int number) {
+      std::cout << (number % 2 == 0) << "\n";
+  }
 
-int main() {
-    if (is_even(4)) {
-        std::cout << "4 is even\n";
-    }
-```
+  int main() {
+      if (is_even(4)) {
+          std::cout << "4 is even\n";
+      }
+  ```
 
-    exercises/12/homework/solutions/01-is-even-print.cpp: In function ‘int main()’:
-    exercises/12/homework/solutions/01-is-even-print.cpp:15:16: error: could not convert ‘is_even(4)’ from ‘void’ to ‘bool’
-       15 |     if (is_even(4)) {
-          |         ~~~~~~~^~~
-          |                |
-          |                void
+      exercises/12/homework/solutions/01-is-even-print.cpp: In function ‘int main()’:
+      exercises/12/homework/solutions/01-is-even-print.cpp:15:16: error: could not convert ‘is_even(4)’ from ‘void’ to ‘bool’
+         15 |     if (is_even(4)) {
+            |         ~~~~~~~^~~
+            |                |
+            |                void
 
-Compiler membutuhkan `bool` untuk `if` dan menemukan `void`, panggilan
-yang tidak punya nilai.
+  Compiler membutuhkan `bool` untuk `if` dan menemukan `void`, panggilan
+  yang tidak punya nilai.
 
 - `number % 2 == 1` untuk bilangan ganjil. Untuk bilangan negatif, `%`
   memberi sisa bagi negatif, jadi `-3 % 2` adalah `-1`, bukan `1`.
@@ -199,25 +199,25 @@ jawabannya `true`. Teks kosong juga begitu. Keduanya benar.
 - `return true` di dalam loop setelah pasangan sama yang pertama.
   Akibatnya `lexal` lolos, karena huruf pertama dan terakhirnya sama:
 
-```cpp
-bool is_palindrome(const std::string& text) {
-    for (std::size_t i = 0; i < text.size() / 2; ++i) {
-        if (text[i] != text[text.size() - 1 - i]) {
-            return false;
-        }
-        return true;
-    }
-    return true;
-}
-```
+  ```cpp
+  bool is_palindrome(const std::string& text) {
+      for (std::size_t i = 0; i < text.size() / 2; ++i) {
+          if (text[i] != text[text.size() - 1 - i]) {
+              return false;
+          }
+          return true;
+      }
+      return true;
+  }
+  ```
 
-    level: true
-    lexal: true
+      level: true
+      lexal: true
 
-Loop tidak pernah sampai ke `i` = 1, tempat `e` dan `a` berbeda.
-Kembalikan lebih awal hanya untuk jawaban yang sudah pasti. Satu
-pasangan yang tidak sama membuktikan "tidak". Satu pasangan yang sama
-tidak membuktikan apa-apa.
+  Loop tidak pernah sampai ke `i` = 1, tempat `e` dan `a` berbeda.
+  Kembalikan lebih awal hanya untuk jawaban yang sudah pasti. Satu
+  pasangan yang tidak sama membuktikan "tidak". Satu pasangan yang sama
+  tidak membuktikan apa-apa.
 
 - `text[text.size() - i]`. Untuk `i` = 0, itu satu posisi melewati
   akhir.
@@ -285,11 +285,11 @@ long long hanoi_moves(int disks) {
 }
 ```
 
-    disks 1: 1 moves
-    disks 2: 3 moves
-    disks 3: 7 moves
-    disks 4: 15 moves
-    disks 5: 31 moves
+    disks: 1, moves: 1
+    disks: 2, moves: 3
+    disks: 3, moves: 7
+    disks: 4, moves: 15
+    disks: 5, moves: 31
 
 Jumlah langkah untuk `n` cakram adalah 2 pangkat `n`, dikurangi satu.
 Sebuah `int` hanya bisa menampung jumlah itu sampai 31 cakram, jadi
@@ -305,25 +305,26 @@ untuk setiap langkah.
 - Lupa kasus penghentinya. g++ menyadari bahwa fungsinya tidak akan
   pernah bisa berhenti:
 
-```
-exercises/12/homework/solutions/04-hanoi-no-stop.cpp: In function ‘void hanoi(int, char, char, char)’:
-exercises/12/homework/solutions/04-hanoi-no-stop.cpp:10:6: warning: infinite recursion detected [-Winfinite-recursion]
-   10 | void hanoi(int disks, char from, char to, char spare) {
-      |      ^~~~~
-```
+      exercises/12/homework/solutions/04-hanoi-no-stop.cpp: In function ‘void hanoi(int, char, char, char)’:
+      exercises/12/homework/solutions/04-hanoi-no-stop.cpp:10:6: warning: infinite recursion detected [-Winfinite-recursion]
+         10 | void hanoi(int disks, char from, char to, char spare) {
+            |      ^~~~~
+      exercises/12/homework/solutions/04-hanoi-no-stop.cpp:11:10: note: recursive call
+         11 |     hanoi(disks - 1, from, spare, to);
+            |     ~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-```bash
-./hanoi
-```
+  ```bash
+  ./hanoi-no-stop
+  ```
 
-Output:
+  Output:
 
-    Segmentation fault (core dumped)
+      Segmentation fault (core dumped)
 
-Fungsinya memanggil dirinya sendiri sampai memori untuk panggilan habis,
-dan program crash dengan `Segmentation fault`. Tidak ada yang dicetak,
-karena `std::cout` pertama datang sesudah panggilan rekursif pertama,
-yang tidak pernah kembali.
+  Fungsinya memanggil dirinya sendiri sampai memori untuk panggilan habis,
+  dan program crash dengan `Segmentation fault`. Tidak ada yang dicetak,
+  karena `std::cout` pertama datang sesudah panggilan rekursif pertama,
+  yang tidak pernah kembali.
 
 - Menukar peran tiang dengan urutan yang salah. Programnya lalu tetap
   mencetak langkah, tetapi langkah-langkah itu menaruh cakram besar di

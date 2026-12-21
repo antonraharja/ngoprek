@@ -39,8 +39,9 @@ std::unique_ptr<Player> player = new Player{"Keiko"};
 ```
 
     exercises/22/homework/solutions/01-no-delete-assign.cpp: In function ‘int main()’:
-    exercises/22/homework/solutions/01-no-delete-assign.cpp:17:38: error: conversion from ‘Player*’ to non-scalar ...
+    exercises/22/homework/solutions/01-no-delete-assign.cpp:17:38: error: conversion from ‘Player*’ to non-scalar type ‘std::unique_ptr<Player>’ requested
        17 |     std::unique_ptr<Player> player = new Player{"Keiko"};
+          |                                      ^~~~~~~~~~~~~~~~~~~
 
 `unique_ptr` bisa dibuat dari pointer biasa, tetapi tidak dengan `=`.
 Library sengaja membuat konversi itu **explicit**, supaya pointer biasa
@@ -128,9 +129,12 @@ auto mine = std::make_unique<Car>("B 77 KO");
 garage.park(mine);
 ```
 
+Baris-baris pertama pesannya (dipersingkat):
+
     exercises/22/homework/solutions/02-hand-over-no-move.cpp: In function ‘int main()’:
-    exercises/22/homework/solutions/02-hand-over-no-move.cpp:37:16: error: use of deleted function ‘std::unique_pt...
+    exercises/22/homework/solutions/02-hand-over-no-move.cpp:37:16: error: use of deleted function ‘std::unique_ptr<_Tp, _Dp>::unique_ptr(const std::unique_ptr<_Tp, _Dp>&) [with _Tp = Car; _Dp = std::default_delete<Car>]’
        37 |     garage.park(mine);
+          |     ~~~~~~~~~~~^~~~~~
 
 Parameter `park` adalah `unique_ptr` baru. Untuk mengisinya dari `mine`,
 compiler harus meng-copy `mine`, dan itu dilarang. Di sini error-nya
@@ -285,12 +289,15 @@ void insert(Node* node, int value) {
 ```
 
     exercises/22/homework/solutions/04-tree-plain.cpp: In function ‘void insert(Node*, int)’:
-    exercises/22/homework/solutions/04-tree-plain.cpp:19:38: error: cannot convert ‘std::__detail::__uni...
+    exercises/22/homework/solutions/04-tree-plain.cpp:19:38: error: cannot convert ‘std::__detail::__unique_ptr_t<Node>’ to ‘Node*’ in assignment
        19 |         node = std::make_unique<Node>();
           |                ~~~~~~~~~~~~~~~~~~~~~~^~
           |                                      |
+          |                                      std::__detail::__unique_ptr_t<Node>
 
-Compiler menolak mengubah pemilik menjadi pointer biasa. Bahkan kalau
+`std::__detail::__unique_ptr_t<Node>` adalah nama internal library
+untuk hasil `make_unique`, yaitu `std::unique_ptr<Node>`. Compiler
+menolak mengubah pemilik menjadi pointer biasa. Bahkan kalau
 dipaksa dengan `.release()`, gagasannya tetap salah: `node` adalah copy
 dari pointer milik pemanggil. Mengubah copy itu tidak mengisi tempat
 kosong milik pemanggil, dan akarnya akan tetap kosong. Fungsinya harus

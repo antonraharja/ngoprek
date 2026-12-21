@@ -38,8 +38,9 @@ std::unique_ptr<Player> player = new Player{"Keiko"};
 ```
 
     exercises/22/homework/solutions/01-no-delete-assign.cpp: In function ‘int main()’:
-    exercises/22/homework/solutions/01-no-delete-assign.cpp:17:38: error: conversion from ‘Player*’ to non-scalar ...
+    exercises/22/homework/solutions/01-no-delete-assign.cpp:17:38: error: conversion from ‘Player*’ to non-scalar type ‘std::unique_ptr<Player>’ requested
        17 |     std::unique_ptr<Player> player = new Player{"Keiko"};
+          |                                      ^~~~~~~~~~~~~~~~~~~
 
 A `unique_ptr` can be made from a plain pointer, but not with `=`. The
 library makes that conversion **explicit** on purpose, so that a plain
@@ -122,9 +123,12 @@ auto mine = std::make_unique<Car>("B 77 KO");
 garage.park(mine);
 ```
 
+The first lines of the message (shortened):
+
     exercises/22/homework/solutions/02-hand-over-no-move.cpp: In function ‘int main()’:
-    exercises/22/homework/solutions/02-hand-over-no-move.cpp:37:16: error: use of deleted function ‘std::unique_pt...
+    exercises/22/homework/solutions/02-hand-over-no-move.cpp:37:16: error: use of deleted function ‘std::unique_ptr<_Tp, _Dp>::unique_ptr(const std::unique_ptr<_Tp, _Dp>&) [with _Tp = Car; _Dp = std::default_delete<Car>]’
        37 |     garage.park(mine);
+          |     ~~~~~~~~~~~^~~~~~
 
 The parameter of `park` is a new `unique_ptr`. To fill it from `mine`,
 the compiler would have to copy `mine`, and that is forbidden. This is
@@ -275,12 +279,15 @@ void insert(Node* node, int value) {
 ```
 
     exercises/22/homework/solutions/04-tree-plain.cpp: In function ‘void insert(Node*, int)’:
-    exercises/22/homework/solutions/04-tree-plain.cpp:19:38: error: cannot convert ‘std::__detail::__uni...
+    exercises/22/homework/solutions/04-tree-plain.cpp:19:38: error: cannot convert ‘std::__detail::__unique_ptr_t<Node>’ to ‘Node*’ in assignment
        19 |         node = std::make_unique<Node>();
           |                ~~~~~~~~~~~~~~~~~~~~~~^~
           |                                      |
+          |                                      std::__detail::__unique_ptr_t<Node>
 
-The compiler refuses to turn an owner into a plain pointer. Even with a
+`std::__detail::__unique_ptr_t<Node>` is the library's internal name
+for what `make_unique` returns, a `std::unique_ptr<Node>`. The compiler
+refuses to turn an owner into a plain pointer. Even with a
 `.release()` to force it, the idea is wrong: `node` is a copy of the
 caller's pointer. Changing the copy does not fill the caller's empty
 place, and the root would stay empty. The function must change the

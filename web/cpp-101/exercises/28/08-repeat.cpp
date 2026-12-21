@@ -23,12 +23,12 @@ std::optional<int> parse_int(std::string_view text) {
 int main(int argc, char* argv[]) {
     const std::vector<std::string> arguments(argv + 1, argv + argc);
     if (arguments.size() != 2) {
-        std::cerr << "usage: repeat COUNT TEXT\n";
+        std::cerr << "usage: " << argv[0] << " COUNT TEXT\n";
         return 1;
     }
     std::optional<int> count = parse_int(arguments[0]);
     if (!count || *count < 1) {
-        std::cerr << "repeat: COUNT must be a whole number above 0, not " << arguments[0] << "\n";
+        std::cerr << argv[0] << ": COUNT must be a whole number above 0, not " << arguments[0] << "\n";
         return 1;
     }
     for (int i = 0; i < *count; ++i) {

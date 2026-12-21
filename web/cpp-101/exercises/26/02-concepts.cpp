@@ -13,7 +13,7 @@ concept Number = std::integral<T> || std::floating_point<T>;
 template <Number T>
 T sum(const std::vector<T>& values) {
     T total = 0;
-    for (T value : values) {
+    for (const T& value : values) {
         total += value;
     }
     return total;

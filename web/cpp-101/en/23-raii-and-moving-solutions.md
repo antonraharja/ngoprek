@@ -83,6 +83,8 @@ which prints nothing.
 opposite. The blocks in `main` then show the structure of the output.
 
 `depth` is a global variable, so every `Indent` changes the same one.
+Chapter 12 advises against changeable globals; the starter file uses
+one to keep the exercise short.
 Each `Indent` adds 1 when it starts and takes 1 away when it ends. So
 the depth at any line is the number of `Indent` objects alive at that
 moment.
@@ -219,8 +221,10 @@ same memory, and both destructors would release it. The chapter's
 
 **How to think about it.** The simplest way to undo is to remember how
 it was. Before each change, save a copy of the text. Undo takes the
-last one back. Last in, first out: that is a **stack**, and a vector
-with `push_back` and `pop_back` is one.
+last one back. Last in, first out: that is a **stack**, a pile where you
+always take the top item first, and a vector with `push_back` and
+`pop_back` is one. It has the same name as the memory stack of Chapter
+22, which works the same way, but here it is a list you make yourself.
 
 ```cpp
 class Editor {

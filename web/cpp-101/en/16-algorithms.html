@@ -161,6 +161,10 @@ highest: 95
 95 appears 2 times
 sum: 408
 found 88</code></pre>
+<p><code>find</code> returns an iterator, not a number.
+<code>*found</code> and <code>scores.end()</code> are explained in
+"Iterators in one minute" below; for now, read the <code>if</code> as
+"if 88 was found, print it".</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -200,7 +204,10 @@ found 88</code></pre>
 which take the whole container. Older code uses the versions without
 <code>ranges</code>, which want both ends:
 <code>std::sort(v.begin(), v.end())</code>. They do the same job. This
-book uses the <code>ranges</code> versions wherever they exist.</p>
+book uses the <code>ranges</code> versions wherever they exist.
+<code>std::accumulate</code> has no <code>ranges</code> version in
+C++20, so it is the one algorithm in this chapter that still takes both
+ends.</p>
 <p>"In place" means that <code>sort</code> changes the vector you give
 it. There is no sorted copy; the original order is gone. If you still
 need it, copy the vector first and sort the copy.</p>
@@ -368,10 +375,9 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#
 2 names left</code></pre>
 <p><code>[limit]</code> copies the variable into the lambda.
 <code>[&amp;limit]</code> would give it a reference, so it could change
-the original. A lambda can be stored in an <code>auto</code> variable
-and used several times.</p>
+the original.</p>
 <p>A lambda only sees the variables it captures. Forget the capture, and
-the compiler says so:</p>
+the compiler says so. The first lines of the message (shortened):</p>
 <div class="sourceCode" id="cb16"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> limit <span class="op">=</span> <span class="dv">5</span><span class="op">;</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> above <span class="op">=</span> <span class="op">[](</span><span class="dt">int</span> n<span class="op">)</span> <span class="op">{</span> <span class="cf">return</span> n <span class="op">&gt;</span> limit<span class="op">;</span> <span class="op">};</span></span></code></pre></div>
@@ -380,7 +386,11 @@ exercises/16/09-not-captured.cpp:14:41: error: ‘limit’ is not captured
    14 |     auto above = [](int n) { return n &gt; limit; };
       |                                         ^~~~~
 exercises/16/09-not-captured.cpp:14:19: note: the lambda has no capture-default
-   14 |     auto above = [](int n) { return n &gt; limit; };</code></pre>
+   14 |     auto above = [](int n) { return n &gt; limit; };
+      |                   ^
+exercises/16/09-not-captured.cpp:13:9: note: ‘int limit’ declared here
+   13 |     int limit = 5;
+      |         ^~~~~</code></pre>
 <p><em>Detail; you can skip this paragraph on a first reading.</em> The
 note says the lambda has no "capture-default". That is <code>[=]</code>,
 which copies every variable the body uses, or <code>[&amp;]</code>,
@@ -624,8 +634,10 @@ alphabetically from Z to A.</p>
 <div class="try-this">
 <p>In <a class="src-link" href="../exercises/16/08-captures.cpp" target="_blank" rel="noopener"><code>exercises/16/08-captures.cpp</code></a>, change
 <code>[limit]</code> to <code>[&amp;limit]</code> and run it again. Why
-is the count different? Then sort a vector of 50 numbers and see how
-many comparisons are made.</p>
+is the count different? Then sort 50 numbers instead of five: start with
+an empty <code>numbers</code>, fill it with a loop that calls
+<code>numbers.push_back(50 - i)</code> for <code>i</code> from 0 to 49,
+and see how many comparisons are made.</p>
 </div>
 <h2 id="homework">Homework</h2>
 <div class="homework">

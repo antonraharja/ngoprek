@@ -176,7 +176,8 @@ punya `list`.
 `std::format` dan lebar yang tetap, seperti di sesi di atas. Cetak nilai
 setiap baris sebagai jumlah × harga. Biarkan totalnya 0 dulu. Uji bahwa
 kolom-kolomnya tetap lurus dengan nama yang panjang dan harga yang
-besar.
+besar. Setelah `list` berjalan, hapus baris di akhir `main.cpp` yang
+mencetak jumlah barang; program yang sudah jadi tidak mencetaknya.
 
 **Tahap 3: `add` untuk nama yang sudah ada, dan urutannya.** Kalau
 namanya sudah ada, naikkan jumlahnya dan pasang harga yang baru. Jaga
@@ -255,15 +256,19 @@ Output:
 
     Hasilnya adalah iterator. Kalau sama dengan `items_.end()`, barang
     itu tidak ada. Kalau tidak, `item->quantity` mengakses sebuah member.
-    Tanda panah itu singkatan dari `(*item).quantity`.
+    Tanda panah itu singkatan dari `(*item).quantity`, dengan `*` pada
+    iterator dari Bab 16. Bab 21 memakai `->` lagi, dengan pointer.
 - `items_.erase(item)` menghapus elemen yang ditunjuk iterator itu.
 - Tulis dan uji `add` dan `list` dulu, baru `remove`.
 - Periksa input untuk `remove` sebelum kamu memakai iterator-nya.
   Dengan nama yang tidak dikenal, `item` sama dengan `items_.end()`, dan
   `item->quantity` akan membaca melewati ujung vector.
-- Saat `add` mengurutkan vector-nya, iterator apa pun ke dalamnya bisa
-  menunjuk ke barang lain setelahnya. Selesaikan semua pekerjaan dengan
-  iterator sebelum mengurutkan, atau cari barangnya lagi.
+- `push_back` di `add` bisa memindahkan semua elemen ke memori baru.
+  Iterator dari sebelumnya lalu tidak valid lagi, dan memakainya adalah
+  undefined behaviour. Pengurutan membuat iterator tetap valid, tetapi
+  memindahkan barang-barangnya, jadi iterator lama bisa menunjuk ke
+  barang lain. Selesaikan semua pekerjaan dengan iterator sebelum kamu
+  mengubah vector-nya, atau cari barangnya lagi.
 - `std::cin >> name >> quantity >> price` bernilai `false` kalau salah
   satu dari ketiganya gagal. Pakai sebagai kondisi sebuah `if`, seperti
   di Bab 10.

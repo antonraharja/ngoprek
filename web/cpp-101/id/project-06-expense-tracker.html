@@ -432,6 +432,15 @@ test-nya. Pemeriksaan itu meminta angka di atas 0, tanpa apa pun lagi di
 teksnya. <code>parse_int</code> dari Bab 27 sudah melakukan hampir semua
 ini. Ada dua perbedaan: tipenya <code>long long</code>, dan 0 serta
 bilangan negatif ditolak.</p>
+<p><code>expense.cpp</code> versi jadi menulis bagian pembacaan angka
+satu kali saja, sebagai template <code>parse_number&lt;T&gt;</code>, dan
+memakainya untuk jumlah uang dan untuk tiga bagian tanggal. Tipenya
+ditulis di panggilan, <code>parse_number&lt;long long&gt;(text)</code>,
+seperti <code>larger&lt;double&gt;</code> di Bab 26, karena
+<code>T</code> tidak bisa ditebak dari sebuah teks. Template itu ada di
+dalam <code>namespace { ... }</code>, sebuah <strong>unnamed
+namespace</strong>: isinya hanya bisa dipakai di file itu, jadi tidak
+bisa bentrok dengan fungsi bernama sama di file lain.</p>
 <p>Selesai kalau: daftar kegagalan tidak lagi memuat baris 10 sampai
 14.</p>
 <h3 id="tahap-2-tanggal">Tahap 2: tanggal</h3>
@@ -493,6 +502,12 @@ dengan <code>from_line</code>, dan melempar
 <code>std::runtime_error</code> untuk baris pertama yang tidak valid.
 Pesannya harus memuat <code>line</code> dan nomornya, dihitung mulai
 dari 1, karena test-nya mencari <code>line 2</code>.</p>
+<p>Test untuk <code>save</code> menulis ke
+<code>std::ostringstream</code>, versi output dari
+<code>std::istringstream</code> dari Bab 28. Cara kerjanya seperti
+<code>std::cout</code>, tetapi teksnya disimpan, dan
+<code>out.str()</code> mengembalikannya sebagai string, yang
+dibandingkan test-nya dengan baris yang diharapkan.</p>
 <p>Putuskan apa yang dilakukan terhadap baris kosong, misalnya baris
 yang ditinggalkan editor di akhir file. Versi jadinya melewatinya. Apa
 pun keputusanmu, nomor baris tetap harus menghitungnya, kalau tidak
@@ -613,6 +628,19 @@ melampauinya.</li>
 crash tidak pernah merusak datamu.</li>
 </ul>
 <p>Tulis sebuah test sebelum mengerjakan setiap ide.</p>
+<p>Untuk tanggal hari ini: <code>system_clock::now()</code> adalah waktu
+sekarang, <code>std::chrono::floor&lt;std::chrono::days&gt;</code>
+memotongnya menjadi hari, dan <code>year_month_day</code> yang dibuat
+dari situ dicetak oleh <code>std::format</code> sebagai
+<code>YYYY-MM-DD</code>. Dijalankan pada 21 Desember 2026:</p>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="kw">auto</span> now <span class="op">=</span> <span class="bu">std::</span>chrono::system_clock::now<span class="op">();</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="bu">std::</span>chrono::year_month_day today<span class="op">{</span><span class="bu">std::</span>chrono::floor<span class="op">&lt;</span><span class="bu">std::</span>chrono::days<span class="op">&gt;(</span>now<span class="op">)};</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> today<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>2026-12-21</code></pre>
+<p>Jam itu menghitung dalam UTC. Waktu Indonesia 7 sampai 9 jam lebih
+cepat dari UTC, jadi pada jam-jam pertama setelah tengah malam hasilnya
+masih tanggal hari sebelumnya.</p>
 <p>Untuk ide terakhir: saat ini, <code>save</code> mengosongkan
 <code>expenses.txt</code> lalu menulisnya lagi. Kalau program terhenti
 di tengah jalan, misalnya karena listrik padam, file-nya tertinggal

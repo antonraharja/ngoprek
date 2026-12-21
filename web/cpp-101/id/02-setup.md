@@ -15,8 +15,8 @@ Ketiga alat itu punya tugas masing-masing:
 | Editor | tempat kamu menulis dan mengubah source code | VS Code |
 | Terminal | tempat kamu mengetik perintah: compile, jalankan, pindah folder | bash, di dalam Ubuntu |
 
-Banyak tutorial memakai satu program besar, yaitu IDE, yang
-menyembunyikan compiler dan terminal di balik tombol-tombol. Buku ini
+Banyak tutorial memakai satu program besar, yaitu IDE (integrated development
+environment), yang menyembunyikan compiler dan terminal di balik tombol-tombol. Buku ini
 membiarkan keduanya terlihat. Kamu melihat perintah persis yang
 meng-compile programmu dan setiap pesan yang dicetak compiler, dan itu
 membuat error jauh lebih mudah dipahami.
@@ -70,7 +70,7 @@ dipakai masing-masing, ketik ini di PowerShell:
 
     wsl -l -v
 
-Kolom `VERSION` untuk Ubuntu harus berisi `2`. Ada dua perintah lagi
+Kolom `VERSION` untuk Ubuntu harus berisi `2`. Ada tiga perintah lagi
 yang berguna di PowerShell kalau ada yang tidak beres:
 
 | Perintah | Kegunaan |
@@ -97,7 +97,10 @@ tetap bisa saling menjangkau:
   di address bar. Folder home Linux-mu adalah
   `\\wsl$\Ubuntu\home\budi`, dengan nama Linux-mu sendiri. File
   Explorer mungkin juga menampilkan entri **Linux** di panel kirinya
-  yang menuju ke tempat yang sama.
+  yang menuju ke tempat yang sama. Kalau `wsl -l -v` menampilkan Ubuntu
+  dengan nama lain, misalnya `Ubuntu-24.04`, pakai nama itu di path-nya.
+  Windows versi baru juga menerima `\\wsl.localhost\` sebagai ganti
+  `\\wsl$\`.
 
 Pekerjaanmu disimpan di file Linux, seperti yang dijelaskan langkah 4.
 Windows bisa menjangkaunya, tetapi lambat, begitu juga Linux yang
@@ -107,7 +110,9 @@ dan salin ke sisi lain saat kamu membutuhkannya.
 ## 2. Pasang alat-alatnya
 
 Di buku ini, perintah ada di blok yang bisa kamu salin dan tempel apa
-adanya. Yang dicetak terminal sebagai balasan ada di bawah **Output:**.
+adanya. Hanya perintah yang disalin: kode C++ yang kamu tulis sendiri
+lebih baik diketik, seperti dijelaskan di [halaman awal](index.md).
+Yang dicetak terminal sebagai balasan ada di bawah **Output:**.
 Yang kamu ketik ke program yang sudah berjalan, misalnya gdb, ada di
 bawah **Input:**.
 
@@ -150,12 +155,14 @@ Paket-paketnya:
 | `cmake` | alat build untuk program yang lebih besar | Bab 29 |
 | `unzip` | membuka file `.zip` | bab ini |
 
+::: note
 Di sistem Linux lain nama paketnya berbeda:
 
 | Sistem | Perintah |
 |---|---|
 | Fedora | `sudo dnf install gcc-c++ libasan libubsan make gdb cmake unzip` |
 | Arch Linux | `sudo pacman -S base-devel gdb cmake unzip` |
+:::
 
 ### Periksa versinya
 
@@ -214,8 +221,11 @@ Output:
 Versi rilis mana pun mulai 24.04 sudah cukup. Untuk 22.04, lihat
 peringatan di atas.
 
-Alat-alat lain punya opsi `--version` yang sama. Menambahkan `| head -1`
-hanya menampilkan baris pertama dari apa yang dicetak sebuah perintah:
+::: note
+gdb dibutuhkan mulai Bab 24 dan CMake mulai Bab 29. Kamu bisa
+memeriksanya sekarang atau nanti saat sampai di sana. Keduanya punya
+opsi `--version` yang sama. Menambahkan `| head -1` hanya menampilkan
+baris pertama dari apa yang dicetak sebuah perintah:
 
 ```bash
 gdb --version | head -1
@@ -232,6 +242,7 @@ cmake --version | head -1
 Output:
 
     cmake version 4.2.3
+:::
 
 ### Kalau perintahnya tidak ada
 
@@ -314,9 +325,12 @@ adalah **Ctrl + Shift + C** dan menempel adalah **Ctrl + Shift + V**.
 Simpan semua pekerjaan untuk buku ini di satu folder:
 
 ```bash
-mkdir ~/cpp-work
+mkdir -p ~/cpp-work
 cd ~/cpp-work
 ```
+
+`-p` membuat `mkdir` tidak mengeluh kalau foldernya sudah ada, jadi
+kedua baris ini aman dijalankan lagi.
 
 Mulai setiap sesi dengan `cd ~/cpp-work`. Periksa di mana kamu berada
 dengan `pwd`:
@@ -384,7 +398,8 @@ Kalau pojok itu tidak menampilkan **WSL: Ubuntu**, VS Code membuka
 folder itu sebagai folder Windows. Tutup, lalu buka lagi dengan
 `code .` dari jendela Ubuntu.
 
-Buka terminal di dalam VS Code dengan **Ctrl + backtick** (tombol di bawah
+Buka terminal di dalam VS Code lewat menu **Terminal > New Terminal**,
+atau dengan **Ctrl + backtick** (di kebanyakan keyboard, tombol di bawah
 `Esc`). Terminal itu dimulai di `cpp-work`. Sekarang kamu bisa mengedit
 file di bagian atas jendela dan meng-compile-nya di bagian bawah.
 
@@ -435,7 +450,8 @@ Output:
 
     exercises  projects
 
-- `exercises/NN/` berisi contoh untuk bab NN. Di dalamnya, `homework/`
+- `exercises` punya satu folder per bab, dinamai dengan nomornya:
+  contoh Bab 3 ada di `exercises/03`. Di dalam masing-masing, `homework/`
   punya file awal untuk setiap soal dan `homework/solutions/` berisi
   jawabannya.
 - `projects/` berisi proyek di akhir setiap bagian.

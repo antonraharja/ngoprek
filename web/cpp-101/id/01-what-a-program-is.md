@@ -81,8 +81,9 @@ sampai kamu keluar. Setiap putaran adalah input, kerja, output.
 Sebagian input dan output tidak diketik atau dilihat oleh manusia.
 Program bisa membaca file yang ditulis program lain, atau menyimpan
 file yang nanti dibaca program lain. Program-program pertama di buku
-ini mencetak teks di jendela terminal, dan mulai Bagian 2 program itu
-juga membaca apa yang kamu ketik.
+ini mencetak teks di **terminal**, jendela tempat kamu mengetik perintah
+(Bab 2 menyiapkannya), dan mulai Bagian 2 program itu juga membaca apa
+yang kamu ketik.
 
 ::: try-this
 Pilih satu aplikasi di HP-mu. Tuliskan input, kerja, dan output-nya.
@@ -216,6 +217,10 @@ Setelah baris pertama `total` berisi 0, setelah baris kedua berisi 5,
 dan setelah baris ketiga berisi 2. Satu nama menyimpan satu nilai pada
 satu waktu. Menyimpan nilai baru menggantikan nilai lama, dan nilai
 lama itu hilang.
+
+Baca `=` sebagai "simpan", bukan "sama dengan". `total = 2` adalah
+perintah: taruh 2 di `total`. Baris itu tidak menyatakan bahwa `total`
+dan 2 tadinya sama.
 
 Nama-nama inilah yang membuat penelusuran bisa dilakukan, seperti yang
 ditunjukkan bagian berikutnya. Di C++ nilai bernama ini disebut
@@ -363,7 +368,7 @@ interpreter-nya.
 | | Di-compile (C++) | Diinterpretasi (Python) |
 |---|---|---|
 | Sebelum dijalankan | compile source menjadi program | tidak ada |
-| Pelanggaran aturan ditemukan | saat compile, sebelum dijalankan | saat program sampai di baris itu |
+| Pelanggaran aturan ditemukan | saat compile, sebelum dijalankan | sebagian saat mulai, sisanya saat program sampai di baris itu |
 | Yang dibagikan | file program | source file |
 | Kecepatan | cepat, pekerjaan menerjemahkan sudah selesai | biasanya lebih lambat |
 
@@ -376,7 +381,7 @@ mesin.
 
 C++ didefinisikan oleh sebuah dokumen yang disebut **standar**. Sejak
 C++11 versi baru terbit setiap tiga tahun, dan angkanya adalah tahunnya:
-C++11, C++14, C++17, C++20, C++23. Versi yang lebih baru menambah fitur
+C++11, C++14, C++17, C++20, C++23, dan yang terbaru, C++26. Versi yang lebih baru menambah fitur
 dan mempertahankan hampir semua yang lama. Buku ini memakai C++20.
 
 Bahasanya lebih tua daripada standarnya. Bjarne Stroustrup memulainya

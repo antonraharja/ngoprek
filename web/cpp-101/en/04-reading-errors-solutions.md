@@ -14,7 +14,7 @@ so no program is made.
 names a line and says what is wrong on it. Look at that line for a
 character that is missing or extra.
 
-The first messages are:
+The first message is:
 
     exercises/04/homework/01-fix-one.cpp:10:18: warning: missing terminating " character
        10 |     std::cout << "Level 1\n;
@@ -99,7 +99,9 @@ note and a warning:
 
 After the first fix, the missing `;`, the file is
 `exercises/04/homework/solutions/02-fix-three-after-1.cpp`, and the
-first message is about `cout`:
+first message is about `cout`. The list below is shortened to that
+message; g++ still prints the note about `<iostream>`, the brace error
+and the label warning after it:
 
     exercises/04/homework/solutions/02-fix-three-after-1.cpp: In function ‘int main()’:
     exercises/04/homework/solutions/02-fix-three-after-1.cpp:12:9: error: ‘cout’ was not declared in this scope; did you mean ‘std::cout’?
@@ -229,7 +231,7 @@ function.
 
 `exercises/04/homework/solutions/04-break-it-capital-main.cpp`:
 
-    /usr/bin/x86_64-linux-gnu-ld.bfd: /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/Scrt1.o...
+    /usr/bin/x86_64-linux-gnu-ld.bfd: /usr/lib/gcc/x86_64-linux-gnu/15/../../../x86_64-linux-gnu/Scrt1.o: in function `_start':
     (.text+0x1b): undefined reference to `main'
     collect2: error: ld returned 1 exit status
 
@@ -255,6 +257,10 @@ returned 1 exit status` only says that the linker, `ld`, failed.
        10 |     cout << "All systems go.\n";
           |     ^~~~
           |     std::cout
+    In file included from exercises/04/homework/solutions/04-break-it-no-std.cpp:7:
+    /usr/include/c++/15/iostream:65:18: note: ‘std::cout’ declared here
+       65 |   extern ostream cout;          ///< Linked to standard output
+          |                  ^~~~
 
 `'cout' was not declared in this scope`, with a suggestion to write
 `std::cout`. The `#include` is still there, so `std::cout` exists. Only

@@ -2,7 +2,7 @@
 // folder does not link, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o multiple main.cpp report.cpp
-// Run:     ./multiple
+// Run:     (does not link)
 
 #include "helpers.h"
 #include "report.h"

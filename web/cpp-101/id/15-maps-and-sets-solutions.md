@@ -62,41 +62,41 @@ lalu menemukan sekelompok kesalahan untukmu.
 - Menguji dengan `[]`. Kelihatannya masuk akal, dan output-nya bahkan
   benar:
 
-```cpp
-while (std::cin >> word) {
-    if (dictionary[word] != "") {
-        std::cout << word << " = " << dictionary[word] << "\n";
-    } else {
-        std::cout << word << " is not in the dictionary\n";
-    }
-}
-std::cout << dictionary.size() << " entries now\n";
-```
+  ```cpp
+  while (std::cin >> word) {
+      if (dictionary[word] != "") {
+          std::cout << word << " = " << dictionary[word] << "\n";
+      } else {
+          std::cout << word << " is not in the dictionary\n";
+      }
+  }
+  std::cout << dictionary.size() << " entries now\n";
+  ```
 
-Ketik kata-katanya dalam satu baris, lalu tekan Ctrl + D di baris
-kosong.
+  Ketik kata-katanya dalam satu baris, lalu tekan Ctrl + D di baris
+  kosong.
 
-Input:
+  Input:
 
-```text
-cat dog fish water
-```
+  ```text
+  cat dog fish water
+  ```
 
-Output:
+  Output:
 
-    cat dog fish water
-    cat = kucing
-    dog is not in the dictionary
-    fish is not in the dictionary
-    water = air
-    5 entries now
+      cat dog fish water
+      cat = kucing
+      dog is not in the dictionary
+      fish is not in the dictionary
+      water = air
+      5 entries now
 
-Map-nya mulai dengan tiga entri dan berakhir dengan lima. `dog` dan
-`fish` ditambahkan dengan terjemahan kosong oleh tes itu sendiri. Di
-program kecil, kamu tidak akan menyadarinya. Di program yang berjalan
-lama, map-nya bertambah besar dengan setiap kata yang tidak dikenal.
-Dan lain kali seseorang mencari `dog`, map-nya mengatakan kata itu ada,
-dengan nilai kosong.
+  Map-nya mulai dengan tiga entri dan berakhir dengan lima. `dog` dan
+  `fish` ditambahkan dengan terjemahan kosong oleh tes itu sendiri. Di
+  program kecil, kamu tidak akan menyadarinya. Di program yang berjalan
+  lama, map-nya bertambah besar dengan setiap kata yang tidak dikenal.
+  Dan lain kali seseorang mencari `dog`, map-nya mengatakan kata itu ada,
+  dengan nilai kosong.
 
 - Memanggil `at` tanpa `contains`. Kata tidak dikenal yang pertama
   menghentikan programnya dengan `std::out_of_range`, seperti yang
@@ -150,33 +150,33 @@ yang akan dihitung.
 
 - Lupa melewati spasi:
 
-Input:
+  Input:
 
-```text
-cat dog fish water
-```
+  ```text
+  cat dog fish water
+  ```
 
-Output:
+  Output:
 
-    cat dog fish water
-     : ***
-    a: **
-    c: *
-    d: *
-    e: *
-    f: *
-    g: *
-    h: *
-    i: *
-    o: *
-    r: *
-    s: *
-    t: **
-    w: *
+      cat dog fish water
+       : ***
+      a: **
+      c: *
+      d: *
+      e: *
+      f: *
+      g: *
+      h: *
+      i: *
+      o: *
+      r: *
+      s: *
+      t: **
+      w: *
 
-Baris pertama output-nya terlihat kosong, tetapi itu spasinya: tiga
-spasi di input, tiga bintang. Spasi punya kode yang lebih kecil dari
-setiap huruf, jadi spasi diurutkan paling depan.
+  Baris pertama output-nya terlihat kosong, tetapi itu spasinya: tiga
+  spasi di input, tiga bintang. Spasi punya kode yang lebih kecil dari
+  setiap huruf, jadi spasi diurutkan paling depan.
 
 - Mengira `A` dan `a` dihitung bersama. Keduanya karakter berbeda
   dengan kode berbeda, dan masing-masing mendapat entrinya sendiri,
@@ -233,6 +233,13 @@ for (const std::string& word : words) {
     std::ranges::sort(key);
     groups[key].push_back(word);
 }
+
+for (const auto& [key, group] : groups) {
+    for (const std::string& word : group) {
+        std::cout << word << " ";
+    }
+    std::cout << "\n";
+}
 ```
 
     apple
@@ -264,21 +271,19 @@ bagian.
 **Kesalahan umum.**
 
 - Mengurutkan `word` itu sendiri. Itu reference `const`, jadi tidak bisa
-  di-compile:
+  di-compile (pesannya dipendekkan):
 
-```
-exercises/15/homework/solutions/04-anagrams-sort-word.cpp: In function ‘int main()’:
-exercises/15/homework/solutions/04-anagrams-sort-word.cpp:16:26: error: no match for call to ‘(const std::ranges::__sort_fn) (const std::string&)’
-   16 |         std::ranges::sort(word);
-      |         ~~~~~~~~~~~~~~~~~^~~~~~
-```
+      exercises/15/homework/solutions/04-anagrams-sort-word.cpp: In function ‘int main()’:
+      exercises/15/homework/solutions/04-anagrams-sort-word.cpp:16:26: error: no match for call to ‘(const std::ranges::__sort_fn) (const std::string&)’
+         16 |         std::ranges::sort(word);
+            |         ~~~~~~~~~~~~~~~~~^~~~~~
 
-Pesannya tidak menyebut `const` secara terang-terangan, tetapi tipe di
-dalam kurungnya menyebutnya: `const std::string&`. `sort` butuh string
-yang boleh diubahnya. Urutkan salinannya, seperti yang dilakukan
-solusi dengan `std::string key = word;`. Bahkan tanpa `const`,
-mengurutkan `word` tetap salah, karena kata-kata aslinya lalu hilang
-dan programnya akan mencetak `eilnst`, bukan `listen`.
+  Pesannya tidak menyebut `const` secara terang-terangan, tetapi tipe di
+  dalam kurungnya menyebutnya: `const std::string&`. `sort` butuh string
+  yang boleh diubahnya. Urutkan salinannya, seperti yang dilakukan
+  solusi dengan `std::string key = word;`. Bahkan tanpa `const`,
+  mengurutkan `word` tetap salah, karena kata-kata aslinya lalu hilang
+  dan programnya akan mencetak `eilnst`, bukan `listen`.
 
 - Memakai `std::set` sebagai nilainya. Kata-katanya lalu terurut di
   dalam setiap kelompok, dan kata yang muncul dua kali di input hanya

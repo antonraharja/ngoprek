@@ -219,14 +219,14 @@ pelanggaran aturan lainnya.</li>
 <li><code>-g</code> menambahkan nomor baris ke pesannya.</li>
 </ul>
 <div class="sourceCode" id="cb5"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-pedantic</span> <span class="at">-g</span> <span class="at">-fsanitize</span><span class="op">=</span>address,undefined <span class="at">-o</span> moved exercises/24/01-use-after-free.cpp</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./moved</span> <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">|</span> <span class="fu">head</span> <span class="at">-5</span></span></code></pre></div>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-pedantic</span> <span class="at">-g</span> <span class="at">-fsanitize</span><span class="op">=</span>address,undefined <span class="at">-o</span> use-after-free exercises/24/01-use-after-free.cpp</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./use-after-free</span> <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">|</span> <span class="fu">head</span> <span class="at">-5</span></span></code></pre></div>
 <p>Output:</p>
-<pre class="text"><code>=================================================================
-==4711==ERROR: AddressSanitizer: heap-use-after-free on address 0x75f2309e0010 at pc 0x5
-READ of size 4 at 0x75f2309e0010 thread T0
-    #0 0x5581c0de in main exercises/24/01-use-after-free.cpp:13
-    #1 0x5581c0de in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59</code></pre>
+<pre><code>=================================================================
+==4711==ERROR: AddressSanitizer: heap-use-after-free on address 0x779e541e0010 at pc 0x5f2922c847d0 bp 0x7fffd7b908c0 sp 0x7fffd7b908b0
+READ of size 4 at 0x779e541e0010 thread T0
+    #0 0x5f2922c847cf in main exercises/24/01-use-after-free.cpp:13
+    #1 0x7b7e54e2a600 in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59</code></pre>
 <p>Laporannya panjang. Baca seperti membaca error compiler, dari
 atas:</p>
 <ol type="1">
@@ -244,13 +244,13 @@ dilepaskan: di dalam <code>push_back</code>. Laporan itu punya tiga
 daftar fungsi, dan setiap daftar punya satu baris di file-mu. Kalau
 disaring ke baris-baris itu:</p>
 <div class="sourceCode" id="cb7"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./moved</span> <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">&quot;^freed|^previously|in main &quot;</span></span></code></pre></div>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./use-after-free</span> <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">&quot;^freed|^previously|in main &quot;</span></span></code></pre></div>
 <p>Output:</p>
-<pre><code>    #0 0x5581c0de in main exercises/24/01-use-after-free.cpp:13
+<pre><code>    #0 0x5ccd3120e7cf in main exercises/24/01-use-after-free.cpp:13
 freed by thread T0 here:
-    #9 0x5581c0de in main exercises/24/01-use-after-free.cpp:12
+    #9 0x5ccd3120e67d in main exercises/24/01-use-after-free.cpp:12
 previously allocated by thread T0 here:
-    #7 0x5581c0de in main exercises/24/01-use-after-free.cpp:10</code></pre>
+    #7 0x5ccd3120e5ac in main exercises/24/01-use-after-free.cpp:10</code></pre>
 <p>Itulah seluruh cerita bug-nya dalam tiga baris. Baris 10 membuat
 vector dan memorinya. Baris 12, <code>push_back</code>, mengembalikan
 memori itu saat memindahkan elemen-elemennya. Baris 13 membaca dari
@@ -274,10 +274,10 @@ jangan sertakan di versi yang kamu berikan ke orang lain.</p>
 <p>Sanitizer juga menangkap dangling pointer dari bagian sebelumnya,
 saat program berjalan, tanpa bergantung pada warning:</p>
 <div class="sourceCode" id="cb9"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-g</span> <span class="at">-fsanitize</span><span class="op">=</span>address,undefined <span class="at">-o</span> dangling exercises/24/06-dangling-scope.cpp</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./dangling</span> <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">&quot;ERROR|&#39;number&#39;&quot;</span></span></code></pre></div>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-g</span> <span class="at">-fsanitize</span><span class="op">=</span>address,undefined <span class="at">-o</span> dangling-scope exercises/24/06-dangling-scope.cpp</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./dangling-scope</span> <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">&quot;ERROR|&#39;number&#39;&quot;</span></span></code></pre></div>
 <p>Output:</p>
-<pre><code>==4711==ERROR: AddressSanitizer: stack-use-after-scope on address 0x6c6d236f0020 at pc 0
+<pre><code>==4711==ERROR: AddressSanitizer: stack-use-after-scope on address 0x75c99cef0020 at pc 0x5b42fc6484ec bp 0x7fff9f93cc40 sp 0x7fff9f93cc30
     [32, 36) &#39;number&#39; (line 12) &lt;== Memory access at offset 32 is inside this variable</code></pre>
 <p><code>stack-use-after-scope</code> adalah versi stack dari masalah
 ini: variabel lokal yang bloknya sudah berakhir. Baris kedua menyebutkan
@@ -308,7 +308,9 @@ compiler-nya:</p>
 <code>[]</code> di dalam library kalau kamu meng-compile tanpa
 optimisasi. Program berhenti dengan
 <code>Assertion '__n &lt; this-&gt;size()' failed</code>. Pesannya
-menyebut sebuah file library, bukan barismu.</li>
+menyebut sebuah file library, bukan barismu. Ini juga terjadi dengan
+sanitizer: pemeriksaan library menghentikan program sebelum
+AddressSanitizer melihat pembacaan itu.</li>
 <li><strong>g++ 13 dan 14</strong> tidak memeriksa, jadi program
 mencetak sesuatu. Dengan sanitizer, program berhenti dengan
 <code>heap-buffer-overflow</code>.</li>
@@ -477,6 +479,12 @@ sebuah baris</td>
 <td><code>continue</code></td>
 <td><code>c</code></td>
 <td>jalan terus sampai perhentian berikutnya</td>
+</tr>
+<tr>
+<td><code>finish</code></td>
+<td><code>fin</code></td>
+<td>jalan sampai akhir fungsi saat ini, lalu tampilkan nilai yang
+dikembalikannya</td>
 </tr>
 <tr>
 <td><code>quit</code></td>

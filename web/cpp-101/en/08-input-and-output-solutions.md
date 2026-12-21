@@ -26,7 +26,9 @@ std::cout << "Perimeter: " << 2 * (width + height) << "\n";
 ```
 
 Both variables start at 0, as Chapter 5 recommends, even though `>>`
-will overwrite them. If a read fails, the variable has a known value
+will overwrite them. A failed `>>` stores 0 by itself, so the starting
+value only matters when `std::cin` has already failed before this read.
+Then `>>` does nothing at all, and the variable keeps its starting value
 instead of garbage.
 
 **A wrong attempt.** The same program with `int` sizes, from

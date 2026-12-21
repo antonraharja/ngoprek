@@ -46,8 +46,6 @@ std::cout << first[0] + last[0] << "\n";
 
 **Kesalahan umum.**
 
-- `year % 100` memberikan angka 9, sehingga nama penggunanya berakhir
-  dengan `9`, bukan `09`. Angka tidak punya nol di depan. Teks punya.
 - `first[0] + last` memang bekerja, karena `char` bisa ditambahkan ke
   string. `first[0] + last[0]` tidak. Itu menjumlahkan dua `char`
   sebagai angka.

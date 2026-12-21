@@ -381,6 +381,17 @@ that memory would leak. The C++ standard calls this undefined behaviour,
 so it is not even certain that the output stays this harmless. One word
 in the base class prevents it: `virtual ~Monster() = default;`.
 
+::: note
+Two more rules for class families. A virtual function called in a
+constructor or a destructor does not reach the derived version. While
+the `Monster` part is being made, the `Dragon` part does not exist yet,
+and while the `Monster` part is destroyed, the `Dragon` part is already
+gone. So the call runs the `Monster` version. And a class marked
+`final`, as in `class Dragon final : public Monster`, cannot be used as
+a base class. A class that tries `: public Dragon` gets the error
+"cannot derive from ‘final’ base".
+:::
+
 ## Inheritance or a member?
 
 Use inheritance for "is a": a circle *is a* shape. Use a member for "has

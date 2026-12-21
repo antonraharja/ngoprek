@@ -7,6 +7,8 @@
 #include <iostream>
 #include <string>
 
+// A changeable global variable, which Chapter 12 advises against. It
+// keeps this exercise short: every Indent changes the same depth.
 int depth = 0;
 
 void line(const std::string& text) {

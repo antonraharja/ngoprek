@@ -211,6 +211,19 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="
 10</code></pre>
 <p>Headers are not compiled on their own. They are only ever read as
 part of a <code>.cpp</code> file that includes them.</p>
+<div class="warn">
+<p>The play button of the VS Code extension (Chapter 2) compiles only
+the file that is open. For a program in several files, that ends in
+<code>undefined reference</code>: <code>main.cpp</code> was compiled,
+<code>temperature.cpp</code> was not. Compile in the terminal, and name
+every <code>.cpp</code> file.</p>
+<p>Do not work around it with <code>#include "temperature.cpp"</code> in
+<code>main.cpp</code>. That builds as long as no other file includes
+<code>temperature.cpp</code> and it is never compiled on its own. Once
+it is, its functions exist twice, and the linker reports a
+<code>multiple definition</code>, as shown in "Why no function bodies in
+a header" below. Include headers, never <code>.cpp</code> files.</p>
+</div>
 <h2 id="what-happens-when-you-compile">What happens when you
 compile</h2>
 <p>An <code>#include</code> copies the text of the header into the file.
@@ -222,10 +235,14 @@ knows the declarations, and that is enough to check the calls.</li>
 <li><strong>Link.</strong> The pieces are joined into one program. Now
 every function that is called must really exist, once.</li>
 </ol>
+<h3 id="seeing-the-copied-text">Seeing the copied text</h3>
+<p><em>Detail; you can skip this section on a first reading.</em></p>
 <p>You can see the copying. <code>g++ -E</code> stops after handling the
 <code>#</code> lines and prints what the compiler proper will read. For
 <code>temperature.cpp</code>, with the lines that start with
-<code>#</code> filtered out:</p>
+<code>#</code> filtered out by <code>grep -v '^#'</code> (g++ adds such
+lines to say where each part came from), and each run of empty lines
+squeezed into one by <code>cat -s</code>:</p>
 <div class="sourceCode" id="cb6"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-E</span> temperature.cpp <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-v</span> <span class="st">&#39;^#&#39;</span> <span class="kw">|</span> <span class="fu">cat</span> <span class="at">-s</span></span></code></pre></div>
 <p>Output:</p>
@@ -253,6 +270,7 @@ is <code>#pragma once</code>, which was an instruction for this step.
 For a file that includes <code>&lt;iostream&gt;</code>, the same command
 prints tens of thousands of lines, which is why compiling even a small
 program takes a moment.</p>
+<h3 id="one-step-at-a-time">One step at a time</h3>
 <p>The two jobs can also be run one at a time. <code>-c</code> means
 "compile only, do not link". It writes an <strong>object file</strong>,
 <code>.o</code>, with the machine code of one source file:</p>

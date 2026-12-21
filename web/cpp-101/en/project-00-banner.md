@@ -96,7 +96,14 @@ keeps its length. Each letter you add takes the place of one space.
 
 To centre a word, subtract its length from the inside width and split
 the remaining spaces between the two sides. With an inside width of 30
-and a 10-letter word, that is 10 spaces on each side.
+and a 10-letter word, that is 10 spaces on each side. When the number
+left over is odd, one side gets one space more. Pick a side, for
+example the right, and use it for every line.
+
+Use plain characters, the ones on an English keyboard. A letter such
+as `é` or a line-drawing character such as `─` takes more than one byte
+in the file, and some versions of the `awk` check below count bytes, so
+such a line looks longer than it is.
 
 **Test:** the same edge check as in stage 2, on every line.
 
@@ -173,8 +180,9 @@ line is the one to fix, and the difference says by how many characters.
   first and do not change it halfway, or every line needs counting
   again.
 - **Plain strings with escape sequences.** They are what this part
-  taught, and they make you count escape sequences carefully. The raw
-  string idea under "Ideas to extend it" is the comparison.
+  taught, and they make you count escape sequences carefully. The first
+  idea under "Ideas to extend it" builds the banner with a raw string
+  instead, so you can compare the two ways.
 
 ## Hints
 

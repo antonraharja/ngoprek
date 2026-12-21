@@ -112,7 +112,9 @@ question would be "at most 12". This is the same kind of decision as
 
 - Writing the Monday rule as the "otherwise" of the age rule. Then a
   child never gets the Monday discount.
-- Subtracting before halving, which gives a child 17500 on Monday.
+- Putting the Monday rule before the age rule. `price = 20000` then
+  replaces the reduced price, so a child pays 20000 on Monday instead
+  of 15000.
 - Writing `price = 35000` for Mondays instead of subtracting. That is
   right for adults and wrong for children, who would pay 35000.
 

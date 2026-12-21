@@ -169,11 +169,15 @@ file yang dihasilkan tercampur dengan source file-mu.</li>
 <li>Menjalankan <code>cmake -S . -B build</code> di folder yang
 salah.</li>
 </ul>
-<p>Berikut kesalahan pertama, di folder PR, dengan
-<code>add_executable(temperature main.cpp)</code>:</p>
+<p>Berikut kesalahan pertama. Misalkan <code>CMakeLists.txt</code> yang
+kamu tulis di folder PR sama dengan yang di atas, tetapi dengan
+<code>add_executable(temperature main.cpp)</code>. Lakukan configure dan
+build:</p>
 <div class="sourceCode" id="cb7"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exercises/29/homework/01-cmake</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> build</span></code></pre></div>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-S</span> . <span class="at">-B</span> build</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> build</span></code></pre></div>
+<p>Build-nya gagal (output perintah pertama tidak ditampilkan):</p>
 <p>Output:</p>
 <pre><code>[ 50%] Building CXX object CMakeFiles/temperature.dir/main.cpp.o
 [100%] Linking CXX executable temperature
@@ -350,9 +354,9 @@ simpan daftar nilai dan simbol dari besar ke kecil, termasuk 900, 400,
 tambahkan simbolnya dan kurangkan nilainya.</p>
 <p><strong>Cara memikirkannya.</strong> Setiap kasus di daftar itu
 menguji satu aturan: 1 simbol yang paling sederhana, 4 dan 9 aturan
-pengurangan, 14 simbol setelah pasangan pengurangan, 40 dan 90 aturan
-pengurangan untuk puluhan, 400 untuk ratusan, 1994 hampir semua aturan
-sekaligus, dan 2026 tahun biasa.</p>
+pengurangan, 14 pasangan pengurangan setelah sebuah simbol, 40 dan 90
+aturan pengurangan untuk puluhan, 400 untuk ratusan, 1994 hampir semua
+aturan sekaligus, dan 2026 tahun biasa.</p>
 <p>Ikuti caranya untuk 1994, dengan daftar 1000, 900, 500, 400, 100, 90,
 50, 40, 10, 9, 5, 4, 1:</p>
 <div class="table-wrap"><table>
@@ -406,6 +410,49 @@ besar. Orang Romawi tidak punya simbol di atas <code>M</code> untuk
 pemakaian sehari-hari, jadi 4000 akan menjadi <code>MMMM</code>. Kamu
 boleh mengizinkannya, atau menolak semua yang di atas 3999. Putuskan,
 lalu tulis pemeriksaannya.</p>
+<p>Salah satu jawaban yang mungkin ada di
+<a class="src-link" href="../exercises/29/homework/solutions/04-to-roman/" target="_blank" rel="noopener"><code>exercises/29/homework/solutions/04-to-roman/</code></a>. Lihat setelah
+test buatanmu sendiri berjalan. Jawaban itu menolak 0, bilangan negatif,
+dan semua yang di atas 3999 dengan <code>std::invalid_argument</code>,
+dan mengujinya dengan <code>refuses</code>, pola dari
+<a class="src-link" href="../exercises/29/test-first/" target="_blank" rel="noopener"><code>exercises/29/test-first/</code></a>. Pemeriksaannya, satu atau lebih
+untuk setiap aturan di atas:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;I&quot;</span><span class="op">);</span>  <span class="co">// the simplest symbol</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">4</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;IV&quot;</span><span class="op">);</span>  <span class="co">// subtraction</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">9</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;IX&quot;</span><span class="op">);</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">14</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;XIV&quot;</span><span class="op">);</span>  <span class="co">// X, then a subtraction pair</span></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">40</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;XL&quot;</span><span class="op">);</span>  <span class="co">// tens</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">90</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;XC&quot;</span><span class="op">);</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">400</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;CD&quot;</span><span class="op">);</span>  <span class="co">// hundreds</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">1994</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;MCMXCIV&quot;</span><span class="op">);</span>  <span class="co">// almost every rule</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">2026</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;MMXXVI&quot;</span><span class="op">);</span>  <span class="co">// a normal year</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">3999</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;MMMCMXCIX&quot;</span><span class="op">);</span>  <span class="co">// the largest</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>refuses<span class="op">(</span><span class="dv">0</span><span class="op">));</span>  <span class="co">// wrong input</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>refuses<span class="op">(-</span><span class="dv">5</span><span class="op">));</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>refuses<span class="op">(</span><span class="dv">4000</span><span class="op">));</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> failures <span class="op">==</span> <span class="dv">0</span> <span class="op">?</span> <span class="dv">0</span> <span class="op">:</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exercises/29/homework/solutions/04-to-roman</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-S</span> . <span class="at">-B</span> build</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> build</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ctest</span> <span class="at">--test-dir</span> build <span class="at">--output-on-failure</span></span></code></pre></div>
+<p>Test-nya lulus (output dua perintah <code>cmake</code> tidak
+ditampilkan):</p>
+<p>Output:</p>
+<pre><code>Test project /home/budi/cpp-work/exercises/29/homework/solutions/04-to-roman/build
+    Start 1: roman
+1/1 Test #1: roman ............................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.00 sec</code></pre>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../../../../..</span></code></pre></div>
+<p>Kalau test buatanmu memutuskan lain untuk 0 atau 4000, test itu tidak
+salah. Test itu mencatat keputusan yang lain.</p>
 
     </article>
     <nav class="pager">

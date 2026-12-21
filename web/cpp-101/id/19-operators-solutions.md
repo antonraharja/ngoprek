@@ -51,8 +51,8 @@ Tidak ada operator untuk uang kali uang, karena itu tidak punya arti.
 Dengan tidak mendefinisikannya, kesalahan itu menjadi error compile.
 
 Parameternya `Money` sebagai nilai, bukan `const Money&`. Sebuah `Money`
-adalah satu `long long`, sekecil `int`, jadi menyalinnya tidak memakan
-biaya. Kedua bentuk itu benar.
+adalah satu `long long`, 8 byte, sama besarnya dengan `double`, jadi
+menyalinnya tidak memakan biaya. Kedua bentuk itu benar.
 
 `price * 3 + delivery` memakai prioritas biasa: pertama `price * 3`,
 yaitu 3750 sen, lalu `+ delivery`, yang menghasilkan 4055, dicetak
@@ -128,19 +128,19 @@ urutan yang sama dengan mengurutkan tanggalnya.
   akan muncul sebelum 9 Maret. Dari
   `exercises/19/10-date-day-first.cpp`, dengan tiga tanggal yang sama:
 
-```cpp
-struct Date {
-    int day = 1;  // wrong: the day decides first
-    int month = 1;
-    int year = 0;
+  ```cpp
+  struct Date {
+      int day = 1;  // wrong: the day decides first
+      int month = 1;
+      int year = 0;
 
-    auto operator<=>(const Date&) const = default;
-};
-```
+      auto operator<=>(const Date&) const = default;
+  };
+  ```
 
-    2026-11-02
-    2026-03-09
-    2025-12-31
+      2026-11-02
+      2026-03-09
+      2025-12-31
 
   Tanggal 2 terurut sebelum tanggal 9, dan tanggal 9 sebelum tanggal 31,
   apa pun bulan dan tahunnya. Kodenya bisa di-compile dan terlihat
@@ -280,8 +280,8 @@ kali:
 | `Fraction(2, -3)` | 1 | ya | −1 | −2/3 |
 | `Fraction(1 * -2, 2 * 3)` | 2 | tidak | 2 | −1/3 |
 
-`std::gcd` selalu menghasilkan angka positif, bahkan untuk argumen
-negatif. Membuat pembaginya negatif kalau penyebutnya negatif akan
+`std::gcd` tidak pernah menghasilkan angka negatif, bahkan untuk
+argumen negatif. Membuat pembaginya negatif kalau penyebutnya negatif akan
 memindahkan tandanya ke pembilang. Jadi −1/3 dan 1/−3 sama-sama menjadi
 −1/3, dan `==` menganggap keduanya sama.
 

@@ -2,7 +2,7 @@
 // on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o const-map exercises/15/06-const-map.cpp
-// Run:     ./const-map
+// Run:     (does not compile)
 
 #include <iostream>
 #include <map>

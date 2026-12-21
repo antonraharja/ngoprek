@@ -205,8 +205,8 @@ menunggu input. Jadi pertanyaannya selalu muncul tepat waktu.</p>
 Setelah <code>std::cin &gt;&gt; year</code>, baris baru dari tombol
 Enter masih menunggu. Sebuah <code>getline</code> tepat sesudahnya
 langsung menemukan baris baru itu dan mengembalikan string kosong.
-<code>std::ws</code> melewati spasi dan baris baru yang masih
-menunggu:</p>
+<code>std::ws</code> melewati spasi dan baris baru yang masih menunggu.
+Dari <a class="src-link" href="../exercises/08/02-getline.cpp" target="_blank" rel="noopener"><code>exercises/08/02-getline.cpp</code></a>:</p>
 <div class="sourceCode" id="cb9"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> year <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string title<span class="op">;</span></span>
@@ -311,7 +311,8 @@ hal itu tidak pernah dibutuhkan.</p>
 <h2 id="memformat-dengan-stdformat">Memformat dengan std::format</h2>
 <p>Menggabung banyak potongan dengan <code>&lt;&lt;</code> jadi sulit
 dibaca. <code>std::format</code> membuat string dari sebuah pola. Setiap
-<code>{}</code> diisi dengan nilai berikutnya:</p>
+<code>{}</code> diisi dengan nilai berikutnya. Dari
+<a class="src-link" href="../exercises/08/03-format.cpp" target="_blank" rel="noopener"><code>exercises/08/03-format.cpp</code></a>:</p>
 <div class="sourceCode" id="cb12"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string item <span class="op">=</span> <span class="st">&quot;Noodles&quot;</span><span class="op">;</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> count <span class="op">=</span> <span class="dv">3</span><span class="op">;</span></span>
@@ -370,10 +371,12 @@ nilainya ditampilkan:</p>
 </tbody>
 </table></div>
 <p>Bagian-bagian setelah titik dua selalu datang dalam urutan yang sama:
-karakter pengisi, perataan, lebar, lalu titik dan presisi, dan terakhir
-huruf tipe seperti <code>f</code>. Setiap bagian boleh tidak ditulis.
-Baca <code>{:-&gt;10.2f}</code> sebagai "isi dengan <code>-</code>, rata
-kanan, lebar 10, 2 desimal, fixed-point (jumlah desimal tetap)".</p>
+karakter pengisi, perataan, tanda (<code>{:+}</code>, dibahas di bawah),
+sebuah <code>0</code> untuk mengisi dengan nol, lebar, lalu titik dan
+presisi, dan terakhir huruf tipe seperti <code>f</code>. Setiap bagian
+boleh tidak ditulis. Baca <code>{:-&gt;10.2f}</code> sebagai "isi dengan
+<code>-</code>, rata kanan, lebar 10, 2 desimal, fixed-point (jumlah
+desimal tetap)".</p>
 <p>Desimalnya dibulatkan, bukan dipotong: <code>{:.2f}</code>
 menampilkan 37.456 sebagai <code>37.46</code>, dan 37.5 sebagai
 <code>37.50</code>. Nilai yang tersimpan tidak berubah. Hanya teksnya
@@ -382,12 +385,14 @@ simpan nilai lengkapnya untuk perhitungan, dan bulatkan hanya yang
 dilihat pembaca.</p>
 <p><code>std::format</code> membutuhkan
 <code>#include &lt;format&gt;</code>. Compiler mencocokkan polanya
-dengan nilai-nilainya. Pola yang salah menjadi error saat compile,
-walaupun pesannya panjang dan membingungkan. Kalau kamu mendapat error
-berhalaman-halaman yang menyebut <code>format</code>, periksa dulu
-kurung kurawalmu.</p>
+dengan nilai-nilainya. Karena itulah polanya harus ditulis di kode
+sebagai teks berkutip: pola yang disimpan di variabel
+<code>std::string</code> tidak bisa di-compile. Pola yang salah menjadi
+error saat compile, walaupun pesannya panjang dan membingungkan. Kalau
+kamu mendapat error berhalaman-halaman yang menyebut
+<code>format</code>, periksa dulu kurung kurawalmu.</p>
 <p>Sebagai contoh, <a class="src-link" href="../exercises/08/08-format-error.cpp" target="_blank" rel="noopener"><code>exercises/08/08-format-error.cpp</code></a> punya
-tiga <code>{}</code> tetapi hanya dua nilai:</p>
+tiga <code>{}</code> tetapi hanya dua nilai (dipersingkat):</p>
 <pre><code>exercises/08/08-format-error.cpp: In function ‘int main()’:
 exercises/08/08-format-error.cpp:11:30: error: call to consteval function ‘std::basic_format_string&lt;...
    11 |     std::cout &lt;&lt; std::format(&quot;{} x {} = {}\n&quot;, 3, 12.5);
@@ -399,12 +404,12 @@ exercises/08/08-format-error.cpp:11:30:   in ‘constexpr’ expansion of ‘std
 /usr/include/c++/15/format:4537:28:   in ‘constexpr’ expansion of ‘((std::__format::_Scanner&lt;char&gt;*)...
 /usr/include/c++/15/format:313:56: error: call to non-‘constexpr’ function ‘void std::__format::__in...
   313 |             __format::__invalid_arg_id_in_format_string();</code></pre>
-<p>Baris-baris yang panjang dipotong di sini. Sebagian besar isinya
-tentang bagian dalam library, dan ada dua baris yang penting. Error
-pertama menyebut barismu, 11, dan menunjuk ke polanya. Lengkapnya, baris
-itu diakhiri dengan "is not a constant expression", yang merupakan cara
-g++ melaporkan bahwa pemeriksaan polanya gagal. Lebih ke bawah, nama
-sebuah fungsi di library menyebut apa yang salah:
+<p>Baris-baris yang panjang dipotong di <code>...</code>. Sebagian besar
+isinya tentang bagian dalam library, dan ada dua baris yang penting.
+Error pertama menyebut barismu, 11, dan menunjuk ke polanya. Lengkapnya,
+baris itu diakhiri dengan "is not a constant expression", yang merupakan
+cara g++ melaporkan bahwa pemeriksaan polanya gagal. Lebih ke bawah,
+nama sebuah fungsi di library menyebut apa yang salah:
 <code>invalid_arg_id_in_format_string</code>, kurung kurawal yang
 merujuk ke nilai yang tidak ada. Teks persisnya berbeda antara versi
 g++, tetapi error pertama selalu menunjuk ke polamu.</p>
@@ -414,6 +419,7 @@ dan mencetak dalam satu langkah. Di C++20 kamu menulis
 <code>std::cout &lt;&lt; std::format(...)</code>.</p>
 </div>
 <h3 id="lebih-jauh-dengan-stdformat">Lebih jauh dengan std::format</h3>
+<p>Dari <a class="src-link" href="../exercises/08/07-format-more.cpp" target="_blank" rel="noopener"><code>exercises/08/07-format-more.cpp</code></a>:</p>
 <div class="sourceCode" id="cb15"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>string line <span class="op">=</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st"> scored </span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="dv">42</span><span class="op">);</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> line <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
@@ -451,7 +457,8 @@ langkah: pertama buat sepotong teks, lalu masukkan seluruh potongan itu
 ke dalam sebuah kolom. Proyek di akhir bagian ini membutuhkan persis
 itu.</p>
 <h2 id="tabel">Tabel</h2>
-<p>Pakai lebar yang sama di setiap baris, dan kolomnya akan sejajar:</p>
+<p>Pakai lebar yang sama di setiap baris, dan kolomnya akan sejajar.
+Dari <a class="src-link" href="../exercises/08/04-table.cpp" target="_blank" rel="noopener"><code>exercises/08/04-table.cpp</code></a>:</p>
 <div class="sourceCode" id="cb17"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;10}{:&gt;5}{:&gt;10}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Item&quot;</span><span class="op">,</span> <span class="st">&quot;Qty&quot;</span><span class="op">,</span> <span class="st">&quot;Price&quot;</span><span class="op">);</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{:&lt;10}{:&gt;5}{:&gt;10.2f}\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="st">&quot;Noodles&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="fl">12.5</span><span class="op">);</span></span>

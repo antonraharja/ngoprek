@@ -235,6 +235,12 @@ with maps in Chapter 15: `auto [low, high, average]` takes the struct
 apart into three new variables, in the order of the members. The names
 in the brackets are yours to choose. Only the order matters.
 
+The second call also passes `{5, 3, 9}` where a vector is expected. The
+compiler creates a temporary vector from the braces, as it does for
+`std::vector<int> scores = {72, 95, 64, 88};`. The temporary exists
+until the end of the statement, which is long enough, because the result is
+copied out before that.
+
 Without a struct, you would need three functions that each loop over
 the values, or reference parameters that the function fills in. The
 struct is shorter, and the call shows clearly what comes out.

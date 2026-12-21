@@ -150,8 +150,10 @@ and `30.0`, or use constants of the right type, as the solution does.
 
 **How to think about it.** The class needs the songs and the position of
 the current one. The rule is that the position is always valid. Wrap
-around with `%`. The empty list is the special case in both functions,
-because `% 0` would crash.
+around with `%`. The empty list is the special case in both functions.
+In `next`, `% 0` would crash. In `current`, `songs_[0]` would read an
+element that does not exist, so it returns `(empty)`, as the problem
+asks.
 
 ```cpp
 class Playlist {

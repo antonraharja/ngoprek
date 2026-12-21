@@ -270,8 +270,10 @@ exercises/19/04-no-equals.cpp:15:14: error: no match for ‘operator==’ (opera
 operator", the compiler has looked for a function with that name and
 those parameter types, and found none.</p>
 <p>For the order, there is <code>operator&lt;=&gt;</code>, nicknamed the
-<strong>spaceship operator</strong>. One line gives you all six
-comparisons:</p>
+<strong>spaceship operator</strong>. With <code>= default</code>, one
+line gives you all six comparisons: <code>&lt;</code>,
+<code>&lt;=</code>, <code>&gt;</code> and <code>&gt;=</code>, and also
+<code>==</code> and <code>!=</code>:</p>
 <div class="sourceCode" id="cb9"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Version <span class="op">{</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> major_number <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
@@ -295,6 +297,10 @@ true</code></pre>
 written</strong>. The first difference decides. So put the most
 important member first. It is new in C++20 and needs
 <code>#include &lt;compare&gt;</code>.</p>
+<p>The return type is written <code>auto</code>: the compiler works it
+out, as it does for a variable declared with <code>auto</code>. The type
+is a comparison result, which "<code>a &lt;=&gt; b</code> itself" below
+shows.</p>
 <p>How it decides between 1.2.5 and 1.10.0:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -361,7 +367,10 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#
 <pre><code>less: true, equal: false, greater: false</code></pre>
 <p>You rarely write <code>&lt;=&gt;</code> yourself. The compiler uses
 it to answer <code>a &lt; b</code>, <code>a &gt;= b</code> and the rest.
-You define it once and get the other four.</p>
+You define it once and get <code>&lt;</code>, <code>&lt;=</code>,
+<code>&gt;</code> and <code>&gt;=</code> from it. A defaulted
+<code>&lt;=&gt;</code> also gives <code>==</code> and <code>!=</code>,
+so <code>Version</code> needs no <code>operator==</code> of its own.</p>
 <h2 id="sets-and-maps-of-your-own-type">Sets and maps of your own
 type</h2>
 <p>With an order, your type can be sorted, and it can be the key of a
@@ -397,7 +406,9 @@ true</code></pre>
 braces, just as <code>{"Emma", 474}</code> created a
 <code>Book</code>.</p>
 <p>Without <code>&lt;=&gt;</code>, the map cannot work, and the error is
-long. From <a class="src-link" href="../exercises/19/07-no-order.cpp" target="_blank" rel="noopener"><code>exercises/19/07-no-order.cpp</code></a>:</p>
+long. From <a class="src-link" href="../exercises/19/07-no-order.cpp" target="_blank" rel="noopener"><code>exercises/19/07-no-order.cpp</code></a> (shortened: lines
+that end in <code>...</code> are cut, and the notes after the error are
+left out):</p>
 <pre><code>In file included from /usr/include/c++/15/bits/stl_tree.h:67,
                  from /usr/include/c++/15/map:64,
                  from exercises/19/07-no-order.cpp:7:
@@ -459,6 +470,8 @@ struct, with the output first.</p>
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ostream <span class="kw">operator</span><span class="op">&lt;&lt;(</span><span class="bu">std::</span>ostream out<span class="op">,</span> <span class="at">const</span> Point<span class="op">&amp;</span> point<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out <span class="op">&lt;&lt;</span> <span class="st">&quot;(&quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>x <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>y <span class="op">&lt;&lt;</span> <span class="st">&quot;)&quot;</span><span class="op">;</span></span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>The first lines of the message (shortened: the line that ends in
+<code>...</code> is cut, and the notes after it are left out):</p>
 <pre><code>exercises/19/08-ostream-copy.cpp: In function ‘std::ostream operator&lt;&lt;(std::ostream, const Point&amp;)’:
 exercises/19/08-ostream-copy.cpp:15:53: error: use of deleted function ‘std::basic_ostream&lt;_CharT, _Traits&gt;::b...</code></pre>
 <p>A "deleted function" is one that the type forbids.
@@ -521,15 +534,17 @@ function with a name is better.</p>
 belong with it. A type with <code>+</code> should have <code>+=</code>.
 A type with <code>==</code> gets <code>!=</code> for free. A type with
 <code>&lt;=&gt;</code> gets all four of <code>&lt;</code>,
-<code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>.</p>
+<code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, and a
+defaulted <code>&lt;=&gt;</code> gives <code>==</code> and
+<code>!=</code> as well.</p>
 <p>An operator should also behave like the built-in one. <code>+</code>
 should not change its arguments, and <code>==</code> should give the
 same answer when you swap the two sides. Readers rely on that without
 checking.</p>
 <div class="try-this">
-<p>Add <code>operator-</code> for <code>Point</code>, and print the
-distance in x and y between <code>target</code> and
-<code>player</code>.</p>
+<p>In <a class="src-link" href="../exercises/19/01-point.cpp" target="_blank" rel="noopener"><code>exercises/19/01-point.cpp</code></a>, add <code>operator-</code>
+for <code>Point</code>, and print the distance in x and y between
+<code>target</code> and <code>player</code>.</p>
 </div>
 <div class="try-this">
 <p>In <a class="src-link" href="../exercises/19/06-map-key.cpp" target="_blank" rel="noopener"><code>exercises/19/06-map-key.cpp</code></a>, swap the order of
@@ -561,10 +576,12 @@ visit, including the first?</p>
 <h3 id="challenge--fraction">Challenge — Fraction</h3>
 <p>Open <a class="src-link" href="../exercises/19/homework/04-fraction.cpp" target="_blank" rel="noopener"><code>exercises/19/homework/04-fraction.cpp</code></a>. Write a
 class <code>Fraction</code> that always stays reduced:
-<code>Fraction(2, 4)</code> equals <code>Fraction(1, 2)</code>. Define
-<code>+</code>, <code>*</code>, <code>==</code> and
-<code>&lt;&lt;</code>. <code>std::gcd(a, b)</code> from
-<code>&lt;numeric&gt;</code> gives the greatest common divisor.</p>
+<code>Fraction(2, 4)</code> equals <code>Fraction(1, 2)</code>. Keep the
+sign in the top number, so that the bottom is always positive:
+<code>Fraction(1, -2)</code> is stored as −1/2 and equals
+<code>Fraction(-1, 2)</code>. Define <code>+</code>, <code>*</code>,
+<code>==</code> and <code>&lt;&lt;</code>. <code>std::gcd(a, b)</code>
+from <code>&lt;numeric&gt;</code> gives the greatest common divisor.</p>
 </div>
 <p>Stuck or finished? Open the <a
 href="19-operators-solutions.html">homework solutions page</a>.</p>

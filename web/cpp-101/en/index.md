@@ -12,11 +12,11 @@ system components, robotics and scientific software. It is also a common
 first language in computer science courses.
 
 The language has existed since the 1980s and has changed a lot. This
-book teaches **modern C++**, using the **C++20** standard. You will use
-`std::string`, `std::vector` and smart pointers from the start of each
-topic. Older techniques, such as C-style arrays and manual
-`new`/`delete`, are mentioned only so you can recognise them in older
-code.
+book teaches **modern C++**, using the **C++20** standard. From the
+start of each topic you use the ready-made tools that C++ comes with,
+such as its types for text and for lists of values, which look after
+their own memory. Older techniques, which leave that work to the
+programmer, are mentioned only so you can recognise them in older code.
 
 By the end you can write a small command-line tool in C++: split into
 several files, reading and saving data, handling bad input, built with
@@ -65,9 +65,10 @@ only the second one lets you build things.
   prediction shows you what to read again. Try this boxes have no answer
   page: the output of the changed program is the answer. The paper ones
   in Chapter 1 are answered at the end of its solutions page.
-- **Type your own code instead of copying it.** Typing makes you notice
-  every semicolon and brace, and those are where most early mistakes
-  are.
+- **Type C++ code yourself instead of copying it.** Typing makes you
+  notice every semicolon and brace, and those are where most early
+  mistakes are. Terminal commands are the exception: copy and paste
+  them, as Chapter 2 shows.
 - **Try the homework before the solutions.** From Chapter 3 on, each
   problem has a starter file in the chapter's `homework/` folder. When
   you are stuck, read only the "How to think about it" part of the

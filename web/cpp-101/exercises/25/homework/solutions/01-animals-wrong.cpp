@@ -2,7 +2,7 @@
 // public is missing. This file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o animals-wrong exercises/25/homework/solutions/01-animals-wrong.cpp
-// Run:     ./animals-wrong
+// Run:     (does not compile)
 
 #include <iostream>
 #include <memory>

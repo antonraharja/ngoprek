@@ -113,6 +113,13 @@ Yang baru:
   ke member `owner_`, jadi pemanggilnya bisa membaca nama itu tanpa
   salinan, tetapi tidak bisa mengubahnya lewat hasil tersebut. Itu aman
   di sini karena namanya hidup selama rekeningnya hidup.
+- `Account account("Keiko");` memberikan nilai di dalam kurung ke
+  constructor. Kurung kurawal, `Account account{"Keiko"};`, melakukan
+  hal yang sama di sini. Buku ini memakai kurung biasa untuk constructor
+  dan kurung kurawal untuk struct yang diisi member demi member, seperti
+  di Bab 17. Kedua bentuk itu bisa berbeda: `std::vector<int> a(3);`
+  berisi tiga angka nol, `std::vector<int> b{3};` berisi satu elemen,
+  yaitu 3.
 
 Satu-satunya cara mengubah saldo adalah `deposit` dan `withdraw`, dan
 keduanya memeriksa jumlahnya. Jadi saldonya tidak pernah bisa negatif.
@@ -132,12 +139,16 @@ Melanggar aturannya tidak akan lolos compile. Dari
     exercises/18/02-private-error.cpp:18:13: error: ‘int Counter::value_’ is private within this context
        18 |     counter.value_ = 1000;
           |             ^~~~~~
+    exercises/18/02-private-error.cpp:12:9: note: declared private here
+       12 |     int value_ = 0;
+          |         ^~~~~~
 
 Pesannya mengatakan bahwa `value_` bersifat private "within this
 context" (di dalam konteks ini). Konteksnya adalah `main`, yang disebut
-di baris pertama, dan `main` bukan bagian dari class itu. Compiler
-memeriksa aturan ini saat meng-compile. Member private tidak memakan
-biaya apa pun saat program berjalan; programnya sama cepatnya dengan
+di baris pertama, dan `main` bukan bagian dari class itu. `note:`
+menunjukkan baris tempat `value_` dideklarasikan, di bagian
+`private:`. Compiler memeriksa aturan ini saat meng-compile. Member
+private tidak memakan biaya apa pun saat program berjalan; programnya sama cepatnya dengan
 struct. Perlindungan ini hanya untuk orang yang menulis dan membaca
 kodenya, karena dari sanalah bug berasal.
 
@@ -193,6 +204,8 @@ Pesan ini perlu sedikit diterjemahkan:
   `const`-nya. Compiler tidak bisa tahu bahwa `value` hanya membaca,
   karena hal itu tidak dijanjikan. Jadi compiler menolak.
 - `note:` menunjuk ke fungsi yang perlu diperbaiki.
+- `[-fpermissive]` di bagian akhir menyebut opsi g++ yang akan mengubah
+  error ini menjadi warning. Jangan menambahkannya. Perbaiki kodenya.
 
 Menambahkan `const` setelah `value()` memperbaikinya. Di dalam member
 function `const`, compiler memeriksa janji itu: `++value_;` di sana akan
@@ -372,6 +385,19 @@ angka apa pun ke dalam rentang. Member function juga bisa private: ia
 menjadi pembantu bagi class-nya, dan kode di luar tidak bisa
 memanggilnya.
 
+Constructor memanggil `set`, padahal `set` baru muncul lebih bawah di
+dalam class. Di dalam class hal itu boleh: compiler membaca seluruh
+class sebelum meng-compile isi member function-nya. Di luar class,
+seperti di Bab 12, sebuah fungsi harus dideklarasikan sebelum baris yang
+memanggilnya.
+
+Parameter constructor bernama `hours` dan `minutes`, sama dengan member
+function `hours()` dan `minutes()`. Di dalam constructor, nama itu
+berarti parameternya, dan member function dengan nama yang sama
+tertutup di sana. Hal itu boleh, dan constructor tidak membutuhkan
+member function itu. Hal yang sama berlaku untuk parameter `minutes`
+milik `add_minutes`.
+
 Perhitungan di `set` juga menangani angka di bawah 0. Di C++, `%` dari
 bilangan negatif bernilai negatif atau 0, jadi satu `%` tidak cukup.
 Langkah-langkah untuk baris `-8 hours`:
@@ -412,6 +438,12 @@ private:
     std::uniform_int_distribution<int> distribution_;
 };
 ```
+
+`std::random_device{}()` adalah seed dari Bab 11 dalam satu ekspresi.
+`std::random_device{}` membuat `random_device` sementara tanpa nama, dan
+`()` setelahnya meminta satu angka darinya. Generator-nya mulai dari
+angka itu. Object sementara itu langsung dihapus setelahnya; ia hanya
+dibutuhkan sekali.
 
 Bandingkan dengan Bab 11. Semua bagian dari `<random>` ada di dalam, dan
 pemakainya hanya melihat `die.roll()`. Kalau nanti kamu mengubah cara
@@ -459,8 +491,8 @@ Tidak semuanya butuh class. Fungsi dan struct juga merupakan rancangan
 yang baik.
 
 ::: try-this
-Tambahkan member function `transfer_to(Account& other, int amount)` ke
-`Account`. Gunakan `withdraw` dan `deposit`, dan kembalikan apakah
+Di `exercises/18/01-account.cpp`, tambahkan member function
+`transfer_to(Account& other, int amount)` ke `Account`. Gunakan `withdraw` dan `deposit`, dan kembalikan apakah
 transfernya berhasil.
 :::
 
@@ -491,7 +523,8 @@ menjadi batas yang terdekat.
 Buka `exercises/18/homework/03-playlist.cpp`. Tulis class `Playlist`
 dengan `add(song)`, `current()`, dan `next()`. Setelah lagu terakhir
 kembali ke lagu pertama. Playlist kosong tidak boleh membuat program
-crash.
+crash: pada playlist kosong, `current()` mengembalikan teks `(empty)`,
+dan `next()` tidak melakukan apa-apa.
 
 ### Tantangan — Papan tic-tac-toe
 

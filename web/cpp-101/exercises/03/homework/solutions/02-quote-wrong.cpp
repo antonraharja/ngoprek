@@ -3,7 +3,7 @@
 // purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o quote-wrong exercises/03/homework/solutions/02-quote-wrong.cpp
-// Run:     ./quote-wrong
+// Run:     (does not compile)
 
 #include <iostream>
 

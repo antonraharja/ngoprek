@@ -6,6 +6,9 @@ pointer dan kepemilikan.
 
 ## Apa yang harus dibuat
 
+`describe` mencetak baris kosong sebelum setiap ruangan, untuk
+memisahkannya dari perintah sebelumnya. Blok di bawah ini tidak
+menampilkan baris kosong pertama di layar.
 
 Input:
 
@@ -43,7 +46,7 @@ Output:
     You take the key.
     > bag
     key
-    1 items
+    1 item
     > go west
 
     Kitchen
@@ -98,7 +101,6 @@ g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o advent
 
 Starter-nya bisa di-compile dan dijalankan. Ia menampilkan ruangan
 pertama dan mengenal satu perintah:
-
 
 Input:
 
@@ -231,7 +233,9 @@ saat pemain sampai di tujuan.
 
 Uji: coba pintu yang terkunci tanpa kunci, lalu ambil kuncinya dan coba
 lagi. Uji juga `quit` dan Ctrl + D di prompt. Keduanya harus mengakhiri
-game dengan rapi, tanpa pesan sanitizer.
+game dengan rapi, tanpa pesan sanitizer. Ctrl + D mengakhiri input tanpa
+newline, jadi setelah loop, cetak satu newline kalau `std::cin` gagal.
+Kalau tidak, prompt shell akan muncul di baris `> `.
 
 ## Petunjuk
 
@@ -255,7 +259,7 @@ game dengan rapi, tanpa pesan sanitizer.
 | sebuah `go` crash dengan segmentation fault, atau sanitizer melaporkan `SEGV` | sebuah pintu keluar menuju `nullptr`: `connect` belum lengkap, atau `[]` dipakai untuk mencari |
 | `describe` menampilkan pintu keluar yang tidak pernah kamu buat | pencarian dengan `exits[direction]` menambahkannya |
 | pintu hanya bekerja satu arah | `connect` hanya menyimpan satu dari kedua pointer |
-| `heap-use-after-free` di awal | ruangan disimpan di `std::vector<Room>`, atau reference ke ruangan diambil sebelum ruangan lain ditambahkan |
+| `heap-use-after-free` di awal | ruangan disimpan di `std::vector<Room>`: reference ke ruangan yang diambil sebelum ruangan lain ditambahkan menjadi dangling begitu vector-nya membesar |
 
 ## Ide pengembangan
 

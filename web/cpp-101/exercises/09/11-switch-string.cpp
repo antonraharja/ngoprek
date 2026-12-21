@@ -2,7 +2,7 @@
 // file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o switch-string exercises/09/11-switch-string.cpp
-// Run:     ./switch-string
+// Run:     (does not compile)
 
 #include <iostream>
 #include <string>

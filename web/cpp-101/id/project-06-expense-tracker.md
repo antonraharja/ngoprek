@@ -321,6 +321,15 @@ Pemeriksaan itu meminta angka di atas 0, tanpa apa pun lagi di teksnya.
 `parse_int` dari Bab 27 sudah melakukan hampir semua ini. Ada dua
 perbedaan: tipenya `long long`, dan 0 serta bilangan negatif ditolak.
 
+`expense.cpp` versi jadi menulis bagian pembacaan angka satu kali saja,
+sebagai template `parse_number<T>`, dan memakainya untuk jumlah uang dan
+untuk tiga bagian tanggal. Tipenya ditulis di panggilan,
+`parse_number<long long>(text)`, seperti `larger<double>` di Bab 26,
+karena `T` tidak bisa ditebak dari sebuah teks. Template itu ada di
+dalam `namespace { ... }`, sebuah **unnamed namespace**: isinya hanya
+bisa dipakai di file itu, jadi tidak bisa bentrok dengan fungsi bernama
+sama di file lain.
+
 Selesai kalau: daftar kegagalan tidak lagi memuat baris 10 sampai 14.
 
 ### Tahap 2: tanggal
@@ -392,6 +401,11 @@ baris, membuat setiap pengeluaran dengan `from_line`, dan melempar
 `std::runtime_error` untuk baris pertama yang tidak valid. Pesannya
 harus memuat `line` dan nomornya, dihitung mulai dari 1, karena test-nya
 mencari `line 2`.
+
+Test untuk `save` menulis ke `std::ostringstream`, versi output dari
+`std::istringstream` dari Bab 28. Cara kerjanya seperti `std::cout`,
+tetapi teksnya disimpan, dan `out.str()` mengembalikannya sebagai
+string, yang dibandingkan test-nya dengan baris yang diharapkan.
 
 Putuskan apa yang dilakukan terhadap baris kosong, misalnya baris yang
 ditinggalkan editor di akhir file. Versi jadinya melewatinya. Apa pun
@@ -482,6 +496,23 @@ Beberapa detail di balik petunjuk-petunjuk ini:
   tidak pernah merusak datamu.
 
 Tulis sebuah test sebelum mengerjakan setiap ide.
+
+Untuk tanggal hari ini: `system_clock::now()` adalah waktu sekarang,
+`std::chrono::floor<std::chrono::days>` memotongnya menjadi hari, dan
+`year_month_day` yang dibuat dari situ dicetak oleh `std::format` sebagai
+`YYYY-MM-DD`. Dijalankan pada 21 Desember 2026:
+
+```cpp
+const auto now = std::chrono::system_clock::now();
+const std::chrono::year_month_day today{std::chrono::floor<std::chrono::days>(now)};
+std::cout << std::format("{}", today) << "\n";
+```
+
+    2026-12-21
+
+Jam itu menghitung dalam UTC. Waktu Indonesia 7 sampai 9 jam lebih
+cepat dari UTC, jadi pada jam-jam pertama setelah tengah malam hasilnya
+masih tanggal hari sebelumnya.
 
 Untuk ide terakhir: saat ini, `save` mengosongkan `expenses.txt` lalu
 menulisnya lagi. Kalau program terhenti di tengah jalan, misalnya karena

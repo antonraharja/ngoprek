@@ -45,12 +45,10 @@ prints as `false` instead of `0`.
 - `char seat = "C";`. Double quotes make a string. A `char` needs single
   quotes. From `exercises/05/14-char-quotes-error.cpp`:
 
-```
-exercises/05/14-char-quotes-error.cpp: In function ‘int main()’:
-exercises/05/14-char-quotes-error.cpp:10:17: error: invalid conversion from ‘const char*’ to ‘char’ [-fpermissive]
-   10 |     char seat = "C";
-      |                 ^~~
-```
+      exercises/05/14-char-quotes-error.cpp: In function ‘int main()’:
+      exercises/05/14-char-quotes-error.cpp:10:17: error: invalid conversion from ‘const char*’ to ‘char’ [-fpermissive]
+         10 |     char seat = "C";
+            |                 ^~~
 
   `"C"` is quoted text, whose basic type is `const char*`, as in the
   `auto` example of the chapter. A `char` holds one character code, and

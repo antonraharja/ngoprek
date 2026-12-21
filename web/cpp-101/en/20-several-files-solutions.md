@@ -115,8 +115,27 @@ The one in the header has no definition. Make the parameter in
 The message shows the parameter types for exactly this reason. Read them
 too, not only the name.
 
-You can ask each object file what it has and what it needs. `nm` lists
-the names in an object file, and `-C` shows them as C++ names:
+Why did `area.cpp` compile without a complaint? It includes `area.h`,
+so the compiler saw both lines. But two functions with the same name
+and different parameters are allowed: they are overloads, as in
+Chapter 12. The compiler had no reason to think that one was meant to
+be the other. Only the linker, which sees all the files, notices that
+one is missing.
+
+**Common mistakes.**
+
+- Changing the header to `int radius` in place of fixing the source
+  file. It links, but `circle_area(2.5)` then calculates with 2.
+- Reading only the function name in the message, and looking for a
+  missing file. The file is there. The parameter type is the clue.
+
+### Looking inside the object files
+
+*Detail; you can skip this section on a first reading.*
+
+You can ask each object file what it has and what it needs. Run these
+commands before you fix `area.cpp`. `nm` lists the names in an object
+file, and `-C` shows them as C++ names:
 
 ```bash
 g++ -std=c++20 -c area.cpp main.cpp
@@ -140,20 +159,6 @@ Output:
 names do not match, so the linker cannot connect them. The number in
 front of the `T` is the position in the object file; it does not
 matter here.
-
-Why did `area.cpp` compile without a complaint? It includes `area.h`,
-so the compiler saw both lines. But two functions with the same name
-and different parameters are allowed: they are overloads, as in
-Chapter 12. The compiler had no reason to think that one was meant to
-be the other. Only the linker, which sees all the files, notices that
-one is missing.
-
-**Common mistakes.**
-
-- Changing the header to `int radius` in place of fixing the source
-  file. It links, but `circle_area(2.5)` then calculates with 2.
-- Reading only the function name in the message, and looking for a
-  missing file. The file is there. The parameter type is the clue.
 
 ## Problem 3 — Class in two files
 

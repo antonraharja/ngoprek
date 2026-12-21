@@ -2,7 +2,7 @@
 // quotes. This file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o case-double-quotes exercises/09/19-case-double-quotes.cpp
-// Run:     ./case-double-quotes
+// Run:     (does not compile)
 
 #include <iostream>
 

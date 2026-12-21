@@ -276,8 +276,10 @@ untuk <code>Day + 1</code> di Bab 17. Setiap kali kamu melihat "no match
 for operator", compiler sudah mencari fungsi dengan nama itu dan tipe
 parameter itu, dan tidak menemukannya.</p>
 <p>Untuk urutan, ada <code>operator&lt;=&gt;</code>, yang dijuluki
-<strong>spaceship operator</strong>. Satu baris memberimu keenam
-perbandingan sekaligus:</p>
+<strong>spaceship operator</strong>. Dengan <code>= default</code>, satu
+baris memberimu keenam perbandingan sekaligus: <code>&lt;</code>,
+<code>&lt;=</code>, <code>&gt;</code>, dan <code>&gt;=</code>, juga
+<code>==</code> dan <code>!=</code>:</p>
 <div class="sourceCode" id="cb9"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Version <span class="op">{</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">int</span> major_number <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
@@ -301,6 +303,10 @@ true</code></pre>
 penulisannya</strong>. Perbedaan pertama yang menentukan. Jadi taruh
 member yang paling penting di urutan pertama. Operator ini baru ada di
 C++20 dan membutuhkan <code>#include &lt;compare&gt;</code>.</p>
+<p>Tipe kembaliannya ditulis <code>auto</code>: compiler yang
+menentukannya, sama seperti untuk variabel yang dideklarasikan dengan
+<code>auto</code>. Tipenya adalah hasil perbandingan, yang ditunjukkan
+oleh "<code>a &lt;=&gt; b</code> sendiri" di bawah.</p>
 <p>Begini cara ia memutuskan antara 1.2.5 dan 1.10.0:</p>
 <div class="table-wrap"><table>
 <thead>
@@ -369,8 +375,11 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#
 <pre><code>less: true, equal: false, greater: false</code></pre>
 <p>Kamu jarang menulis <code>&lt;=&gt;</code> sendiri. Compiler
 memakainya untuk menjawab <code>a &lt; b</code>, <code>a &gt;= b</code>,
-dan yang lainnya. Kamu mendefinisikannya sekali dan mendapat empat
-perbandingan lainnya.</p>
+dan yang lainnya. Kamu mendefinisikannya sekali dan mendapat
+<code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, dan
+<code>&gt;=</code> darinya. <code>&lt;=&gt;</code> yang di-default juga
+memberi <code>==</code> dan <code>!=</code>, jadi <code>Version</code>
+tidak butuh <code>operator==</code> sendiri.</p>
 <h2 id="set-dan-map-dari-tipemu-sendiri">Set dan map dari tipemu
 sendiri</h2>
 <p>Dengan adanya urutan, tipemu bisa diurutkan, dan bisa menjadi key
@@ -407,7 +416,9 @@ lalu <code>y</code>, karena itulah urutan member-nya.
 kurawal itu, sama seperti <code>{"Emma", 474}</code> membuat sebuah
 <code>Book</code>.</p>
 <p>Tanpa <code>&lt;=&gt;</code>, map tidak bisa bekerja, dan error-nya
-panjang. Dari <a class="src-link" href="../exercises/19/07-no-order.cpp" target="_blank" rel="noopener"><code>exercises/19/07-no-order.cpp</code></a>:</p>
+panjang. Dari <a class="src-link" href="../exercises/19/07-no-order.cpp" target="_blank" rel="noopener"><code>exercises/19/07-no-order.cpp</code></a> (dipersingkat:
+baris yang berakhir dengan <code>...</code> dipotong, dan note setelah
+error-nya dihilangkan):</p>
 <pre><code>In file included from /usr/include/c++/15/bits/stl_tree.h:67,
                  from /usr/include/c++/15/map:64,
                  from exercises/19/07-no-order.cpp:7:
@@ -470,6 +481,8 @@ luar struct, dengan output di urutan pertama.</p>
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>ostream <span class="kw">operator</span><span class="op">&lt;&lt;(</span><span class="bu">std::</span>ostream out<span class="op">,</span> <span class="at">const</span> Point<span class="op">&amp;</span> point<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out <span class="op">&lt;&lt;</span> <span class="st">&quot;(&quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>x <span class="op">&lt;&lt;</span> <span class="st">&quot;, &quot;</span> <span class="op">&lt;&lt;</span> point<span class="op">.</span>y <span class="op">&lt;&lt;</span> <span class="st">&quot;)&quot;</span><span class="op">;</span></span>
 <span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Baris-baris pertama pesannya (dipersingkat: baris yang berakhir
+dengan <code>...</code> dipotong, dan note setelahnya dihilangkan):</p>
 <pre><code>exercises/19/08-ostream-copy.cpp: In function ‘std::ostream operator&lt;&lt;(std::ostream, const Point&amp;)’:
 exercises/19/08-ostream-copy.cpp:15:53: error: use of deleted function ‘std::basic_ostream&lt;_CharT, _Traits&gt;::b...</code></pre>
 <p>"Deleted function" adalah fungsi yang dilarang oleh tipenya.
@@ -535,15 +548,17 @@ definisikan juga yang lain yang sekeluarga dengannya. Tipe dengan
 <code>+</code> sebaiknya punya <code>+=</code>. Tipe dengan
 <code>==</code> mendapat <code>!=</code> secara gratis. Tipe dengan
 <code>&lt;=&gt;</code> mendapat keempat operator <code>&lt;</code>,
-<code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>.</p>
+<code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, dan
+<code>&lt;=&gt;</code> yang di-default juga memberi <code>==</code> dan
+<code>!=</code>.</p>
 <p>Operator juga sebaiknya berperilaku seperti operator bawaan.
 <code>+</code> tidak boleh mengubah argumennya, dan <code>==</code>
 harus memberi jawaban yang sama kalau kedua sisinya ditukar. Pembaca
 mengandalkan hal itu tanpa memeriksanya.</p>
 <div class="try-this">
-<p>Tambahkan <code>operator-</code> untuk <code>Point</code>, dan cetak
-jarak dalam x dan y antara <code>target</code> dan
-<code>player</code>.</p>
+<p>Di <a class="src-link" href="../exercises/19/01-point.cpp" target="_blank" rel="noopener"><code>exercises/19/01-point.cpp</code></a>, tambahkan
+<code>operator-</code> untuk <code>Point</code>, dan cetak jarak dalam x
+dan y antara <code>target</code> dan <code>player</code>.</p>
 </div>
 <div class="try-this">
 <p>Di <a class="src-link" href="../exercises/19/06-map-key.cpp" target="_blank" rel="noopener"><code>exercises/19/06-map-key.cpp</code></a>, tukar urutan
@@ -577,9 +592,12 @@ berbeda yang dikunjunginya, termasuk yang pertama?</p>
 <p>Buka <a class="src-link" href="../exercises/19/homework/04-fraction.cpp" target="_blank" rel="noopener"><code>exercises/19/homework/04-fraction.cpp</code></a>. Tulis class
 <code>Fraction</code> yang selalu dalam bentuk paling sederhana:
 <code>Fraction(2, 4)</code> sama dengan <code>Fraction(1, 2)</code>.
-Definisikan <code>+</code>, <code>*</code>, <code>==</code>, dan
-<code>&lt;&lt;</code>. <code>std::gcd(a, b)</code> dari
-<code>&lt;numeric&gt;</code> memberikan faktor persekutuan terbesar.</p>
+Simpan tanda negatifnya di angka atas, supaya angka bawahnya selalu
+positif: <code>Fraction(1, -2)</code> disimpan sebagai −1/2 dan sama
+dengan <code>Fraction(-1, 2)</code>. Definisikan <code>+</code>,
+<code>*</code>, <code>==</code>, dan <code>&lt;&lt;</code>.
+<code>std::gcd(a, b)</code> dari <code>&lt;numeric&gt;</code> memberikan
+faktor persekutuan terbesar.</p>
 </div>
 <p>Macet atau sudah selesai? Buka <a
 href="19-operators-solutions.html">halaman solusi PR</a>.</p>

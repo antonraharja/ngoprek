@@ -422,6 +422,15 @@ tests. They ask for a number above 0, with nothing else in the text. The
 <code>parse_int</code> of Chapter 27 does nearly all of this. Two
 differences: the type is <code>long long</code>, and 0 and negative
 numbers are refused.</p>
+<p>The finished <code>expense.cpp</code> writes the reading part once,
+as a template <code>parse_number&lt;T&gt;</code>, and uses it for the
+amount and for the three parts of a date. It names the type in the call,
+<code>parse_number&lt;long long&gt;(text)</code>, as
+<code>larger&lt;double&gt;</code> does in Chapter 26, because
+<code>T</code> cannot be deduced from a text. The template is inside
+<code>namespace { ... }</code>, an <strong>unnamed namespace</strong>:
+what is in it can only be used in that one file, so it cannot clash with
+a function of the same name in another file.</p>
 <p>Done when: the failures no longer include lines 10 to 14.</p>
 <h3 id="stage-2-dates">Stage 2: dates</h3>
 <p>A date must have the form <code>YYYY-MM-DD</code>, with the dashes at
@@ -476,6 +485,12 @@ reads line by line, builds each expense with <code>from_line</code>, and
 throws <code>std::runtime_error</code> for the first line that is not
 valid. The message must contain <code>line</code> and the number,
 counted from 1, because the test looks for <code>line 2</code>.</p>
+<p>The test for <code>save</code> writes into a
+<code>std::ostringstream</code>, the output version of
+<code>std::istringstream</code> from Chapter 28. It works like
+<code>std::cout</code>, but keeps the text, and <code>out.str()</code>
+returns it as a string, which the test compares with the expected
+lines.</p>
 <p>Decide what to do with an empty line, such as one left at the end by
 an editor. The finished version skips it. Whatever you decide, the line
 numbers must still count it, or the message would point at the wrong
@@ -592,6 +607,19 @@ it in <code>add</code> keeps the file valid.</li>
 a crash never destroys your data.</li>
 </ul>
 <p>Write a test before each one.</p>
+<p>For today's date: <code>system_clock::now()</code> is the current
+time, <code>std::chrono::floor&lt;std::chrono::days&gt;</code> cuts it
+to the day, and a <code>year_month_day</code> made from that is printed
+by <code>std::format</code> as <code>YYYY-MM-DD</code>. Run on 21
+December 2026:</p>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="kw">auto</span> now <span class="op">=</span> <span class="bu">std::</span>chrono::system_clock::now<span class="op">();</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="at">const</span> <span class="bu">std::</span>chrono::year_month_day today<span class="op">{</span><span class="bu">std::</span>chrono::floor<span class="op">&lt;</span><span class="bu">std::</span>chrono::days<span class="op">&gt;(</span>now<span class="op">)};</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="bu">std::</span>format<span class="op">(</span><span class="st">&quot;</span><span class="sc">{}</span><span class="st">&quot;</span><span class="op">,</span> today<span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>2026-12-21</code></pre>
+<p>The clock counts in UTC. Indonesia is 7 to 9 hours ahead of UTC, so
+in the first hours after midnight this is still the date of the day
+before.</p>
 <p>For the last idea: today, <code>save</code> empties
 <code>expenses.txt</code> and then writes it again. If the program is
 stopped halfway, for example by a power failure, the file is left half

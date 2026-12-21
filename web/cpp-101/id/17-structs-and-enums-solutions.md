@@ -131,14 +131,12 @@ warning kalau ada hari yang terlewat.
   dengan sendirinya, dan itu mencegah kesalahan seperti menjumlahkan dua
   hari. Ini error-nya, dari `exercises/17/14-enum-arithmetic.cpp`:
 
-```
-exercises/17/14-enum-arithmetic.cpp: In function ‘Day next_day(Day)’:
-exercises/17/14-enum-arithmetic.cpp:10:16: error: no match for ‘operator+’ (operand types are ‘Day’ and ‘int’)
-   10 |     return day + 1;
-      |            ~~~ ^ ~
-      |            |     |
-      |            Day   int
-```
+      exercises/17/14-enum-arithmetic.cpp: In function ‘Day next_day(Day)’:
+      exercises/17/14-enum-arithmetic.cpp:10:16: error: no match for ‘operator+’ (operand types are ‘Day’ and ‘int’)
+         10 |     return day + 1;
+            |            ~~~ ^ ~
+            |            |     |
+            |            Day   int
 
 - Mengonversi ke `int` tetapi lupa mengonversi balik. `int` juga tidak
   berubah menjadi `Day` dengan sendirinya, jadi

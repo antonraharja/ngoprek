@@ -6,6 +6,9 @@ pointers and ownership.
 
 ## What to build
 
+`describe` prints an empty line before each room, to separate it from
+the command before. The blocks below leave out the empty first line of
+the screen.
 
 Input:
 
@@ -43,7 +46,7 @@ Output:
     You take the key.
     > bag
     key
-    1 items
+    1 item
     > go west
 
     Kitchen
@@ -97,7 +100,6 @@ g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o advent
 
 The starter compiles and runs. It shows the first room and knows one
 command:
-
 
 Input:
 
@@ -223,7 +225,9 @@ lacks the key. The main loop ends when the player reaches the goal.
 
 Test: try the locked door without the key, then fetch the key and try
 again. Also test `quit` and Ctrl + D at the prompt. Both must end the
-game cleanly, without a sanitizer message.
+game cleanly, without a sanitizer message. Ctrl + D ends the input
+without a newline, so after the loop print one if `std::cin` has
+failed. Otherwise the shell prompt appears on the `> ` line.
 
 ## Hints
 
@@ -246,7 +250,7 @@ game cleanly, without a sanitizer message.
 | a `go` crashes with a segmentation fault, or the sanitizer reports a `SEGV` | an exit leads to `nullptr`: `connect` is incomplete, or `[]` was used for a lookup |
 | `describe` lists an exit you never made | a lookup with `exits[direction]` added it |
 | a door works one way only | `connect` stores only one of the two pointers |
-| `heap-use-after-free` at the start | rooms kept in a `std::vector<Room>`, or a room reference taken before more rooms were added |
+| `heap-use-after-free` at the start | rooms kept in a `std::vector<Room>`: a room reference taken before more rooms were added dangles once the vector grows |
 
 ## Ideas to extend it
 

@@ -242,19 +242,24 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#c
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;coffee: &quot;</span> <span class="op">&lt;&lt;</span> stock<span class="op">.</span>at<span class="op">(</span><span class="st">&quot;coffee&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>tea: 4
 terminate called after throwing an instance of &#39;std::out_of_range&#39;
-  what():  map::at</code></pre>
+  what():  map::at
+Aborted (core dumped)</code></pre>
 <p>Pesannya punya bentuk yang sama seperti untuk vector di Bab 14. Bab
 27 menunjukkan cara menangkapnya. Biasanya kamu menghindarinya dengan
 <code>contains</code> sebelum <code>at</code>, seperti yang dilakukan
 <a class="src-link" href="../exercises/15/01-map.cpp" target="_blank" rel="noopener"><code>exercises/15/01-map.cpp</code></a>.</p>
 <p>Pada map yang <code>const</code>, <code>[]</code> sama sekali tidak
-tersedia, karena ia bisa mengubah map-nya:</p>
+tersedia, karena ia bisa mengubah map-nya. Baris-baris pertama dari
+pesannya (dipendekkan):</p>
 <pre><code>exercises/15/06-const-map.cpp: In function ‘int main()’:
 exercises/15/06-const-map.cpp:13:29: error: passing ‘const std::map&lt;std::__cxx11::basic_string&lt;char&gt;, int&gt;’ as ‘this’ argument discards qualifiers [-fpermissive]
-   13 |     std::cout &lt;&lt; stock[&quot;tea&quot;] &lt;&lt; &quot;\n&quot;;</code></pre>
+   13 |     std::cout &lt;&lt; stock[&quot;tea&quot;] &lt;&lt; &quot;\n&quot;;
+      |                             ^</code></pre>
 <p>"Discards qualifiers" artinya: kode itu ingin memanggil sesuatu yang
-bisa mengubah map pada map yang <code>const</code>. Map yang kamu
-berikan ke sebuah fungsi sebagai
+bisa mengubah map pada map yang <code>const</code>. Argumen
+<code>this</code> adalah map tempat <code>[]</code> dipakai, di sini
+<code>stock</code>; Bab 18 menunjukkan dari mana nama itu berasal. Map
+yang kamu berikan ke sebuah fungsi sebagai
 <code>const std::map&lt;...&gt;&amp;</code> dilindungi dengan cara yang
 sama. Itu alasan yang bagus untuk memberikan map sebagai reference
 <code>const</code> kalau fungsinya hanya membaca.</p>
@@ -355,7 +360,9 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#
 <span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>Keiko scored 88
 low 2, high 9</code></pre>
-<p><code>return {low, high};</code> membangun pair dari kedua nilai itu.
+<p><code>for (int n : {b, c})</code> berjalan sekali untuk setiap nilai
+di dalam kurung kurawal, seperti di Bab 12.
+<code>return {low, high};</code> membangun pair dari kedua nilai itu.
 <code>auto [low, high] = ...</code> sekali lagi adalah structured
 binding: ia membuat dua variabel dari kedua bagian pair. Sintaksnya sama
 dengan di loop atas map, tempat
@@ -407,6 +414,12 @@ Budi joined
 <code>std::pair</code>, dengan member <code>first</code> dan
 <code>second</code>. <code>second</code> bernilai <code>true</code>
 kalau nilainya baru.</p>
+<p>Kurung kurawal di loop itu berisi teks berkutip, bukan
+<code>std::string</code>. Di setiap putaran, sebuah
+<code>std::string</code> baru dibuat dari teks itu untuk
+<code>name</code>, jadi tidak ada yang dihemat dengan <code>&amp;</code>
+di sini. Untuk vector berisi string, pakai
+<code>const std::string&amp;</code> seperti di Bab 14.</p>
 <p>Set juga terurut, dan tidak pernah menyimpan satu nilai dua kali.
 Membuat set dari sebuah vector membuang duplikatnya dan mengurutkan
 dalam satu langkah:</p>
@@ -429,10 +442,12 @@ rolled a 6: true
 rolled a 3: false
 3 different faces left</code></pre>
 <p><code>std::set&lt;int&gt; faces(rolls.begin(), rolls.end());</code>
-membuat set dari semua elemen vector itu. Tujuh lemparan dadu
-menghasilkan empat sisi yang berbeda. <code>contains</code>,
-<code>erase</code>, dan <code>size</code> bekerja seperti pada map,
-dengan nilai sebagai pengganti key.</p>
+membuat set dari semua elemen vector itu. <code>rolls.begin()</code>
+menandai elemen pertama dan <code>rolls.end()</code> tempat sesudah
+elemen terakhir; Bab 16 menjelaskan penanda-penanda ini, yang disebut
+iterator. Tujuh lemparan dadu menghasilkan empat sisi yang berbeda.
+<code>contains</code>, <code>erase</code>, dan <code>size</code> bekerja
+seperti pada map, dengan nilai sebagai pengganti key.</p>
 <p>Urutan vector aslinya hilang. Kalau kamu perlu menyimpan
 nilai-nilainya sesuai urutan kemunculan pertamanya, seperti pada soal
 "Tanpa duplikat" di Bab 14, pakai set hanya untuk mengingat apa yang
@@ -463,7 +478,8 @@ sudah terlihat, dan vector untuk hasilnya.</p>
 <p>Ada juga <code>std::unordered_map</code> dan
 <code>std::unordered_set</code>. Cara memakainya sama dan biasanya lebih
 cepat untuk entri yang banyak, tetapi urutan loop-nya tidak bisa
-ditebak. Mulailah dengan <code>std::map</code>.</p>
+ditebak. Dari kedua jenis map itu, mulailah dengan
+<code>std::map</code>.</p>
 <div class="sourceCode" id="cb21"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> sorted<span class="op">;</span></span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>unordered_map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> unsorted<span class="op">;</span></span>
@@ -486,7 +502,8 @@ banana kiwi mango apple pear</code></pre>
 cara library menyimpan entri-entrinya di dalam. Urutan itu bisa berbeda
 antar-compiler, dan bisa berubah kalau kamu menambahkan satu buah lagi.
 Program tidak boleh bergantung padanya.</p>
-<p>Kalau kamu ragu, mulailah dengan vector.</p>
+<p>Kalau kamu ragu container mana yang kamu perlukan, mulailah dengan
+vector.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -563,8 +580,10 @@ adalah kata-kata yang tersusun dari huruf yang sama, seperti
 <code>listen</code> dan <code>silent</code>. Cetak setiap kelompok di
 barisnya sendiri. Petunjuk: huruf-huruf dari dua anagram menjadi sama
 setelah diurutkan. <code>std::ranges::sort(text)</code> dari
-<code>&lt;algorithm&gt;</code> mengurutkan huruf-huruf sebuah
-string.</p>
+<code>&lt;algorithm&gt;</code> mengurutkan huruf-huruf string
+<code>text</code>; file awalnya sudah meng-include
+<code>&lt;algorithm&gt;</code>. Bab 16 menjelaskan pengurutan, tetapi
+satu panggilan ini saja yang kamu perlukan di sini.</p>
 </div>
 <p>Macet atau sudah selesai? Buka <a
 href="15-maps-and-sets-solutions.html">halaman solusi PR</a>.</p>

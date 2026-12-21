@@ -1,4 +1,5 @@
-// Chapter 23 example: a guard that always restores the state.
+// Chapter 23 example: RAII, a destructor that prints the closing tag on
+// every way out of the function.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o raii exercises/23/01-raii.cpp
 // Run:     ./raii

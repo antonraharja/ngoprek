@@ -218,6 +218,13 @@ account. "const member functions" below explains why that matters.</li>
 caller can read the name without a copy but cannot change it through the
 result. That is safe here because the name lives as long as the
 account.</li>
+<li><code>Account account("Keiko");</code> passes the value in
+parentheses to the constructor. Braces,
+<code>Account account{"Keiko"};</code>, do the same here. This book uses
+parentheses for a constructor and braces for a struct filled member by
+member, as in Chapter 17. The two forms can differ:
+<code>std::vector&lt;int&gt; a(3);</code> holds three zeros,
+<code>std::vector&lt;int&gt; b{3};</code> holds one element, 3.</li>
 </ul>
 <p>The only ways to change the balance are <code>deposit</code> and
 <code>withdraw</code>, and both check the amount. So the balance can
@@ -234,14 +241,18 @@ without a terminal.</p>
 <pre><code>exercises/18/02-private-error.cpp: In function ‘int main()’:
 exercises/18/02-private-error.cpp:18:13: error: ‘int Counter::value_’ is private within this context
    18 |     counter.value_ = 1000;
-      |             ^~~~~~</code></pre>
+      |             ^~~~~~
+exercises/18/02-private-error.cpp:12:9: note: declared private here
+   12 |     int value_ = 0;
+      |         ^~~~~~</code></pre>
 <p>The message says that <code>value_</code> is private "within this
 context". The context is <code>main</code>, named on the first line, and
-<code>main</code> is not part of the class. The compiler checks this
-rule while compiling. A private member costs nothing at run time; the
-program is exactly as fast as with a struct. The protection is only for
-the people who write and read the code, which is where the bugs come
-from.</p>
+<code>main</code> is not part of the class. The <code>note:</code> shows
+the line where <code>value_</code> was declared, in the
+<code>private:</code> part. The compiler checks this rule while
+compiling. A private member costs nothing at run time; the program is
+exactly as fast as with a struct. The protection is only for the people
+who write and read the code, which is where the bugs come from.</p>
 <div class="note">
 <p><code>private</code> is about names in the code, not about security.
 It stops a programmer from using a member by accident. It does not hide
@@ -291,6 +302,8 @@ that <code>value</code> only reads, because it was not promised. So it
 refuses.</li>
 <li>The <code>note:</code> points at the function that needs the
 fix.</li>
+<li><code>[-fpermissive]</code> at the end names a g++ option that would
+turn this error into a warning. Do not add it. Fix the code.</li>
 </ul>
 <p>Adding <code>const</code> after <code>value()</code> fixes it. Inside
 a <code>const</code> member function, the compiler checks the promise:
@@ -442,6 +455,18 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#
 <code>set</code>, which brings any number into the range. A member
 function can be private too: it is a helper for the class, and code
 outside cannot call it.</p>
+<p>The constructor calls <code>set</code>, although <code>set</code>
+comes further down in the class. Inside a class that is allowed: the
+compiler reads the whole class before it compiles the bodies of the
+member functions. Outside a class, as in Chapter 12, a function must be
+declared before the line that calls it.</p>
+<p>The parameters of the constructor are named <code>hours</code> and
+<code>minutes</code>, like the member functions <code>hours()</code> and
+<code>minutes()</code>. Inside the constructor, the names mean the
+parameters, and the member functions with the same names are hidden
+there. That is allowed, and the constructor does not need the member
+functions. The same holds for the parameter <code>minutes</code> of
+<code>add_minutes</code>.</p>
 <p>The calculation in <code>set</code> handles numbers below 0 as well.
 In C++, <code>%</code> of a negative number is negative or 0, so one
 <code>%</code> is not enough. The steps for the <code>-8 hours</code>
@@ -496,6 +521,11 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#
 <span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>mt19937 <span class="va">generator_</span><span class="op">{</span><span class="bu">std::</span>random_device<span class="op">{}()};</span></span>
 <span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>uniform_int_distribution<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> <span class="va">distribution_</span><span class="op">;</span></span>
 <span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<p><code>std::random_device{}()</code> is the seed of Chapter 11 in one
+expression. <code>std::random_device{}</code> creates a temporary
+<code>random_device</code> without a name, and the <code>()</code> after
+it asks it for one number. The generator starts from that number. The
+temporary is destroyed right after that; it is only needed once.</p>
 <p>Compare this with Chapter 11. All the parts of
 <code>&lt;random&gt;</code> are inside, and the user only sees
 <code>die.roll()</code>. If you later change how the numbers are made,
@@ -558,7 +588,7 @@ set.</p>
 <p>Not everything needs a class. Functions and structs are a good design
 too.</p>
 <div class="try-this">
-<p>Add a member function
+<p>In <a class="src-link" href="../exercises/18/01-account.cpp" target="_blank" rel="noopener"><code>exercises/18/01-account.cpp</code></a>, add a member function
 <code>transfer_to(Account&amp; other, int amount)</code> to
 <code>Account</code>. Use <code>withdraw</code> and
 <code>deposit</code>, and return whether it worked.</p>
@@ -584,7 +614,9 @@ value outside that range becomes the nearest limit.</p>
 <p>Open <a class="src-link" href="../exercises/18/homework/03-playlist.cpp" target="_blank" rel="noopener"><code>exercises/18/homework/03-playlist.cpp</code></a>. Write a
 class <code>Playlist</code> with <code>add(song)</code>,
 <code>current()</code> and <code>next()</code>. After the last song
-comes the first. An empty playlist must not crash.</p>
+comes the first. An empty playlist must not crash: there,
+<code>current()</code> returns the text <code>(empty)</code>, and
+<code>next()</code> does nothing.</p>
 <h3 id="challenge--tic-tac-toe-board">Challenge — Tic-tac-toe board</h3>
 <p>Open <a class="src-link" href="../exercises/18/homework/04-tic-tac-toe.cpp" target="_blank" rel="noopener"><code>exercises/18/homework/04-tic-tac-toe.cpp</code></a>. Write a
 class <code>Board</code> with <code>place(row, column, mark)</code>,

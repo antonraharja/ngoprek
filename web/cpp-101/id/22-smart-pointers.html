@@ -169,11 +169,12 @@ tepat satu kali.</p>
 </tbody>
 </table></div>
 <p>Selama ini kamu sudah memakai heap tanpa melihatnya.
-<code>std::vector</code> atau <code>std::string</code> menyimpan
-sebagian kecil dirinya di stack, dan elemen-elemen atau
-karakter-karakternya di heap. Saat vector itu berakhir, ia melepaskan
-semuanya. Bab ini menunjukkan cara melakukan hal yang sama untuk satu
-object.</p>
+<code>std::vector</code> menyimpan sebagian kecil dirinya di stack, dan
+elemen-elemennya di heap. <code>std::string</code> melakukan hal yang
+sama untuk teks yang panjang; teks yang pendek muat di dalam object
+string itu sendiri (Bab 5). Saat vector atau string itu berakhir, ia
+melepaskan memori tersebut. Bab ini menunjukkan cara melakukan hal yang
+sama untuk satu object.</p>
 <h2 id="cara-lama-dan-alasan-tidak-memakainya">Cara lama, dan alasan
 tidak memakainya</h2>
 <div class="sourceCode" id="cb1"><pre
@@ -428,17 +429,20 @@ scrap R3</code></pre>
 memerlukan <code>std::move</code>: hasil <code>make_unique</code> adalah
 object sementara, dan object sementara di-move secara otomatis.
 <code>erase</code> menghancurkan elemennya, dan bersamanya
-<code>R2</code>. Yang lain pergi di akhir <code>main</code>, sesuai
-urutan di vector.</p>
+<code>R2</code>. Yang lain pergi di akhir <code>main</code>. Dengan g++
+mereka pergi sesuai urutan di vector, dari depan ke belakang; standard
+tidak menetapkan urutan ini.</p>
 <p>Loop-nya harus memakai reference. Tanpa <code>&amp;</code>, loop itu
 meng-copy setiap elemen, padahal <code>unique_ptr</code> tidak bisa
 di-copy:</p>
 <div class="sourceCode" id="cb14"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="kw">auto</span> number <span class="op">:</span> numbers<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="op">*</span>number <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p>Baris-baris pertama pesannya (dipersingkat):</p>
 <pre><code>exercises/22/08-loop-copy-error.cpp: In function ‘int main()’:
-exercises/22/08-loop-copy-error.cpp:14:24: error: use of deleted function ‘std::unique_ptr&lt;_Tp, _Dp&gt;::unique_p...
-   14 |     for (auto number : numbers) {</code></pre>
+exercises/22/08-loop-copy-error.cpp:14:24: error: use of deleted function ‘std::unique_ptr&lt;_Tp, _Dp&gt;::unique_ptr(const std::unique_ptr&lt;_Tp, _Dp&gt;&amp;) [with _Tp = int; _Dp = std::default_delete&lt;int&gt;]’
+   14 |     for (auto number : numbers) {
+      |                        ^~~~~~~</code></pre>
 <p>Pesannya menyebutkan baris loop dan copy yang di-delete, sama seperti
 sebelumnya. <code>for (const auto&amp; number : numbers)</code>
 memperbaikinya.</p>
@@ -542,10 +546,12 @@ terbalik. Tiga baris dalam satu putaran:</p>
 <code>const Node*</code> biasa dari <code>head.get()</code>, mengikuti
 setiap <code>next.get()</code> sampai bertemu <code>nullptr</code>.</p>
 <p>Saat <code>head</code> dihancurkan, ia menghancurkan node pertama,
-yang menghancurkan node berikutnya, dan seterusnya. Dalam program
-sungguhan, pakai <code>std::vector</code>, yang lebih cepat untuk hampir
-semua hal. List ini dibahas karena gagasan yang sama bisa dipakai untuk
-membuat tree, seperti di bagian tantangan.</p>
+yang menghancurkan node berikutnya, dan seterusnya. Setiap node
+dihancurkan di dalam destructor node sebelumnya, jadi list dengan
+beberapa ratus ribu node bisa menghabiskan stack yang kecil itu dan
+crash. Dalam program sungguhan, pakai <code>std::vector</code>, yang
+lebih cepat untuk hampir semua hal. List ini dibahas karena gagasan yang
+sama bisa dipakai untuk membuat tree, seperti di bagian tantangan.</p>
 <h2 id="stdshared_ptr">std::shared_ptr</h2>
 <p>Kadang sebuah object punya beberapa pemilik, dan harus tetap hidup
 selama masih ada salah satunya. <code>std::shared_ptr</code> menghitung
@@ -557,8 +563,7 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb19-1"><a href="#
 <span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;&gt;</span> sprites<span class="op">(</span><span class="dv">3</span><span class="op">,</span> picture<span class="op">);</span></span>
 <span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;owners: &quot;</span> <span class="op">&lt;&lt;</span> picture<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
 <span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;owners: &quot;</span> <span class="op">&lt;&lt;</span> picture<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span></code></pre></div>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;owners: &quot;</span> <span class="op">&lt;&lt;</span> picture<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>owners: 1
 owners: 4
 owners: 1</code></pre>
@@ -575,7 +580,7 @@ berakhir:</p>
 <div class="sourceCode" id="cb21"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Person <span class="op">{</span></span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">;</span></span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>shared_ptr<span class="op">&lt;</span>Person<span class="op">&gt;</span> friend_of<span class="op">;</span></span>
+<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>shared_ptr<span class="op">&lt;</span>Person<span class="op">&gt;</span> best_friend<span class="op">;</span></span>
 <span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Person<span class="op">(</span><span class="bu">std::</span>string person_name<span class="op">)</span> <span class="op">:</span> name<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>person_name<span class="op">))</span> <span class="op">{}</span></span>
 <span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Person<span class="op">()</span> <span class="op">{</span> <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;goodbye &quot;</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="op">}</span></span>
@@ -585,15 +590,15 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#
 <span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
 <span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>        <span class="kw">auto</span> keiko <span class="op">=</span> <span class="bu">std::</span>make_shared<span class="op">&lt;</span>Person<span class="op">&gt;(</span><span class="st">&quot;Keiko&quot;</span><span class="op">);</span></span>
 <span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a>        <span class="kw">auto</span> arif <span class="op">=</span> <span class="bu">std::</span>make_shared<span class="op">&lt;</span>Person<span class="op">&gt;(</span><span class="st">&quot;Arif&quot;</span><span class="op">);</span></span>
-<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>        keiko<span class="op">-&gt;</span>friend_of <span class="op">=</span> arif<span class="op">;</span></span>
+<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a>        keiko<span class="op">-&gt;</span>best_friend <span class="op">=</span> arif<span class="op">;</span></span>
 <span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Arif has &quot;</span> <span class="op">&lt;&lt;</span> arif<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; owners</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
 <span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after the first block</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
 <span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>    <span class="op">{</span></span>
 <span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>        <span class="kw">auto</span> sari <span class="op">=</span> <span class="bu">std::</span>make_shared<span class="op">&lt;</span>Person<span class="op">&gt;(</span><span class="st">&quot;Sari&quot;</span><span class="op">);</span></span>
 <span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a>        <span class="kw">auto</span> budi <span class="op">=</span> <span class="bu">std::</span>make_shared<span class="op">&lt;</span>Person<span class="op">&gt;(</span><span class="st">&quot;Budi&quot;</span><span class="op">);</span></span>
-<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>        sari<span class="op">-&gt;</span>friend_of <span class="op">=</span> budi<span class="op">;</span></span>
-<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>        budi<span class="op">-&gt;</span>friend_of <span class="op">=</span> sari<span class="op">;</span>  <span class="co">// now they own each other</span></span>
+<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>        sari<span class="op">-&gt;</span>best_friend <span class="op">=</span> budi<span class="op">;</span></span>
+<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>        budi<span class="op">-&gt;</span>best_friend <span class="op">=</span> sari<span class="op">;</span>  <span class="co">// now they own each other</span></span>
 <span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;Sari has &quot;</span> <span class="op">&lt;&lt;</span> sari<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; owners</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
 <span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after the second block</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>

@@ -398,6 +398,17 @@ undefined behaviour, jadi bahkan tidak pasti output-nya tetap
 sepolos ini. Satu kata di base class mencegahnya:
 `virtual ~Monster() = default;`.
 
+::: note
+Dua aturan lagi untuk keluarga class. Fungsi virtual yang dipanggil di
+constructor atau destructor tidak sampai ke versi class turunan. Selama
+bagian `Monster` sedang dibuat, bagian `Dragon` belum ada, dan selama
+bagian `Monster` dihancurkan, bagian `Dragon` sudah tidak ada. Jadi
+panggilan itu menjalankan versi `Monster`. Lalu class yang diberi
+`final`, seperti `class Dragon final : public Monster`, tidak bisa
+dipakai sebagai base class. Class yang mencoba `: public Dragon`
+mendapat error "cannot derive from ‘final’ base".
+:::
+
 ## Pewarisan atau member?
 
 Pakai pewarisan untuk "adalah": lingkaran *adalah* sebuah bentuk. Pakai

@@ -169,7 +169,8 @@ compiler sudah mencari fungsi dengan nama itu dan tipe parameter itu,
 dan tidak menemukannya.
 
 Untuk urutan, ada `operator<=>`, yang dijuluki **spaceship operator**.
-Satu baris memberimu keenam perbandingan sekaligus:
+Dengan `= default`, satu baris memberimu keenam perbandingan sekaligus:
+`<`, `<=`, `>`, dan `>=`, juga `==` dan `!=`:
 
 ```cpp
 struct Version {
@@ -199,6 +200,11 @@ Operator ini membandingkan member **sesuai urutan penulisannya**.
 Perbedaan pertama yang menentukan. Jadi taruh member yang paling penting
 di urutan pertama. Operator ini baru ada di C++20 dan membutuhkan
 `#include <compare>`.
+
+Tipe kembaliannya ditulis `auto`: compiler yang menentukannya, sama
+seperti untuk variabel yang dideklarasikan dengan `auto`. Tipenya
+adalah hasil perbandingan, yang ditunjukkan oleh "`a <=> b` sendiri" di
+bawah.
 
 Begini cara ia memutuskan antara 1.2.5 dan 1.10.0:
 
@@ -251,8 +257,9 @@ std::cout << "less: " << (result < 0) << ", equal: " << (result == 0)
 
 Kamu jarang menulis
 `<=>` sendiri. Compiler memakainya untuk menjawab `a < b`, `a >= b`, dan
-yang lainnya. Kamu mendefinisikannya sekali dan mendapat empat
-perbandingan lainnya.
+yang lainnya. Kamu mendefinisikannya sekali dan mendapat `<`, `<=`,
+`>`, dan `>=` darinya. `<=>` yang di-default juga memberi `==` dan `!=`,
+jadi `Version` tidak butuh `operator==` sendiri.
 
 ## Set dan map dari tipemu sendiri
 
@@ -292,7 +299,8 @@ karena itulah urutan member-nya. `pieces[{4, 0}]` membuat `Point` dari
 kurung kurawal itu, sama seperti `{"Emma", 474}` membuat sebuah `Book`.
 
 Tanpa `<=>`, map tidak bisa bekerja, dan error-nya panjang. Dari
-`exercises/19/07-no-order.cpp`:
+`exercises/19/07-no-order.cpp` (dipersingkat: baris yang berakhir
+dengan `...` dipotong, dan note setelah error-nya dihilangkan):
 
     In file included from /usr/include/c++/15/bits/stl_tree.h:67,
                      from /usr/include/c++/15/map:64,
@@ -362,6 +370,9 @@ std::ostream operator<<(std::ostream out, const Point& point) {
 }
 ```
 
+Baris-baris pertama pesannya (dipersingkat: baris yang berakhir dengan
+`...` dipotong, dan note setelahnya dihilangkan):
+
     exercises/19/08-ostream-copy.cpp: In function ‘std::ostream operator<<(std::ostream, const Point&)’:
     exercises/19/08-ostream-copy.cpp:15:53: error: use of deleted function ‘std::basic_ostream<_CharT, _Traits>::b...
 
@@ -400,7 +411,8 @@ Dalam kasus itu, fungsi yang punya nama lebih baik.
 Kalau kamu mendefinisikan satu operator dari sebuah keluarga,
 definisikan juga yang lain yang sekeluarga dengannya. Tipe dengan `+`
 sebaiknya punya `+=`. Tipe dengan `==` mendapat `!=` secara gratis. Tipe
-dengan `<=>` mendapat keempat operator `<`, `<=`, `>`, `>=`.
+dengan `<=>` mendapat keempat operator `<`, `<=`, `>`, `>=`, dan `<=>`
+yang di-default juga memberi `==` dan `!=`.
 
 Operator juga sebaiknya berperilaku seperti operator bawaan. `+` tidak
 boleh mengubah argumennya, dan `==` harus memberi jawaban yang sama
@@ -408,8 +420,8 @@ kalau kedua sisinya ditukar. Pembaca mengandalkan hal itu tanpa
 memeriksanya.
 
 ::: try-this
-Tambahkan `operator-` untuk `Point`, dan cetak jarak dalam x dan y antara
-`target` dan `player`.
+Di `exercises/19/01-point.cpp`, tambahkan `operator-` untuk `Point`, dan
+cetak jarak dalam x dan y antara `target` dan `player`.
 :::
 
 ::: try-this
@@ -448,7 +460,9 @@ berbeda yang dikunjunginya, termasuk yang pertama?
 
 Buka `exercises/19/homework/04-fraction.cpp`. Tulis class `Fraction` yang
 selalu dalam bentuk paling sederhana: `Fraction(2, 4)` sama dengan
-`Fraction(1, 2)`. Definisikan `+`, `*`, `==`, dan `<<`.
+`Fraction(1, 2)`. Simpan tanda negatifnya di angka atas, supaya angka
+bawahnya selalu positif: `Fraction(1, -2)` disimpan sebagai −1/2 dan
+sama dengan `Fraction(-1, 2)`. Definisikan `+`, `*`, `==`, dan `<<`.
 `std::gcd(a, b)` dari `<numeric>` memberikan faktor persekutuan terbesar.
 :::
 

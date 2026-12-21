@@ -51,26 +51,26 @@ sebuah pesan.
 
 - Memulai keduanya dari 0:
 
-```cpp
-int highest = 0;
-int lowest = 0;
-for (int score : scores) {
-    if (score > highest) {
-        highest = score;
-    }
-    if (score < lowest) {
-        lowest = score;
-    }
-}
-```
+  ```cpp
+  int highest = 0;
+  int lowest = 0;
+  for (int score : scores) {
+      if (score > highest) {
+          highest = score;
+      }
+      if (score < lowest) {
+          lowest = score;
+      }
+  }
+  ```
 
-    highest 95, lowest 0
+      highest 95, lowest 0
 
-Nilai tertingginya benar karena kebetulan, karena semua skor di atas 0.
-Tidak ada skor di bawah 0, jadi `lowest` tidak pernah berubah, dan 0
-dicetak padahal tidak ada yang mendapat skor 0. Dengan nilai negatif,
-misalnya suhu di musim dingin, nilai tertingginya pun akan salah. Nilai
-awal yang tidak ada di data bisa berakhir di jawabannya.
+  Nilai tertingginya benar karena kebetulan, karena semua skor di atas 0.
+  Tidak ada skor di bawah 0, jadi `lowest` tidak pernah berubah, dan 0
+  dicetak padahal tidak ada yang mendapat skor 0. Dengan nilai negatif,
+  misalnya suhu di musim dingin, nilai tertingginya pun akan salah. Nilai
+  awal yang tidak ada di data bisa berakhir di jawabannya.
 
 - `else if` untuk pengujian kedua. Di sini itu berhasil, karena nilai
   tertinggi yang baru tidak mungkin sekaligus menjadi nilai terendah yang
@@ -188,25 +188,25 @@ melihat setiap elemen hanya kalau nilainya tidak ada.
 
 - Hanya membandingkan dengan nilai terakhir yang ditambahkan:
 
-```cpp
-std::vector<int> without_duplicates(const std::vector<int>& numbers) {
-    std::vector<int> result;
-    for (int number : numbers) {
-        if (result.empty() || result.back() != number) {
-            result.push_back(number);
-        }
-    }
-    return result;
-}
-```
+  ```cpp
+  std::vector<int> without_duplicates(const std::vector<int>& numbers) {
+      std::vector<int> result;
+      for (int number : numbers) {
+          if (result.empty() || result.back() != number) {
+              result.push_back(number);
+          }
+      }
+      return result;
+  }
+  ```
 
-    4 7 4 1 7 9
+      4 7 4 1 7 9
 
-Cara itu hanya membuang duplikat yang bersebelahan, seperti dua angka 7
-di akhir. Angka 4 yang kedua dan angka 7 yang kedua datang sesudah
-angka yang berbeda, jadi tetap ada. Versi ini akan bekerja pada vector
-yang sudah diurutkan, tempat nilai-nilai yang sama bersebelahan. Bab 16
-menunjukkan cara mengurutkan.
+  Cara itu hanya membuang duplikat yang bersebelahan, seperti dua angka 7
+  di akhir. Angka 4 yang kedua dan angka 7 yang kedua datang sesudah
+  angka yang berbeda, jadi tetap ada. Versi ini akan bekerja pada vector
+  yang sudah diurutkan, tempat nilai-nilai yang sama bersebelahan. Bab 16
+  menunjukkan cara mengurutkan.
 
 - Menghapus elemen dari vector selagi range-based `for` menelusurinya.
   Itu undefined behaviour. Buat vector baru.
@@ -266,33 +266,33 @@ dilewati oleh `inside`.
 - Tidak menguji sama sekali. Bagian tengah lapangan bekerja, tetapi
   tepinya tidak:
 
-```cpp
-int count_mines(const std::vector<std::string>& field, int row, int column) {
-    int count = 0;
-    for (int r = row - 1; r <= row + 1; ++r) {
-        for (int c = column - 1; c <= column + 1; ++c) {
-            if (field[r][c] == '*') {
-                ++count;
-            }
-        }
-    }
-    return count;
-}
-```
+  ```cpp
+  int count_mines(const std::vector<std::string>& field, int row, int column) {
+      int count = 0;
+      for (int r = row - 1; r <= row + 1; ++r) {
+          for (int c = column - 1; c <= column + 1; ++c) {
+              if (field[r][c] == '*') {
+                  ++count;
+              }
+          }
+      }
+      return count;
+  }
+  ```
 
-```bash
-./no-check
-```
+  ```bash
+  ./life-no-check
+  ```
 
-Output:
+  Output:
 
-    /usr/include/c++/15/bits/stl_vector.h:1282: ... Assertion '__n < this->size()' failed.
-    Aborted (core dumped)
+      /usr/include/c++/15/bits/stl_vector.h:1282: ... Assertion '__n < this->size()' failed.
+      Aborted (core dumped)
 
-`count_mines(field, 0, 1)` membaca baris -1. `int` -1 diubah menjadi
-tipe posisi yang unsigned dan menjadi angka yang sangat besar. g++ 15
-memeriksa `[]` pada build yang tidak dioptimasi dan berhenti. g++ 13
-dan 14 tidak memeriksa, dan programnya membaca apa pun yang ada di
-memori di sana. Bahkan angka 2 untuk panggilan pertama, yang benar,
-ikut hilang: angka itu masih menunggu di buffer output ketika
-programnya berhenti.
+  `count_mines(field, 0, 1)` membaca baris -1. `int` -1 diubah menjadi
+  tipe posisi yang unsigned dan menjadi angka yang sangat besar. g++ 15
+  memeriksa `[]` pada build yang tidak dioptimasi dan berhenti. g++ 13
+  dan 14 tidak memeriksa, dan programnya membaca apa pun yang ada di
+  memori di sana. Bahkan angka 2 untuk panggilan pertama, yang benar,
+  ikut hilang: angka itu masih menunggu di buffer output ketika
+  programnya berhenti.

@@ -312,6 +312,14 @@ ask for a number above 0, with nothing else in the text. The
 `parse_int` of Chapter 27 does nearly all of this. Two differences: the
 type is `long long`, and 0 and negative numbers are refused.
 
+The finished `expense.cpp` writes the reading part once, as a template
+`parse_number<T>`, and uses it for the amount and for the three parts
+of a date. It names the type in the call, `parse_number<long long>(text)`,
+as `larger<double>` does in Chapter 26, because `T` cannot be deduced
+from a text. The template is inside `namespace { ... }`, an **unnamed
+namespace**: what is in it can only be used in that one file, so it
+cannot clash with a function of the same name in another file.
+
 Done when: the failures no longer include lines 10 to 14.
 
 ### Stage 2: dates
@@ -379,6 +387,11 @@ Done when: `test_ledger` is silent.
 each expense with `from_line`, and throws `std::runtime_error` for the
 first line that is not valid. The message must contain `line` and the
 number, counted from 1, because the test looks for `line 2`.
+
+The test for `save` writes into a `std::ostringstream`, the output
+version of `std::istringstream` from Chapter 28. It works like
+`std::cout`, but keeps the text, and `out.str()` returns it as a
+string, which the test compares with the expected lines.
 
 Decide what to do with an empty line, such as one left at the end by
 an editor. The finished version skips it. Whatever you decide, the
@@ -466,6 +479,23 @@ Some details behind these hints:
   crash never destroys your data.
 
 Write a test before each one.
+
+For today's date: `system_clock::now()` is the current time,
+`std::chrono::floor<std::chrono::days>` cuts it to the day, and a
+`year_month_day` made from that is printed by `std::format` as
+`YYYY-MM-DD`. Run on 21 December 2026:
+
+```cpp
+const auto now = std::chrono::system_clock::now();
+const std::chrono::year_month_day today{std::chrono::floor<std::chrono::days>(now)};
+std::cout << std::format("{}", today) << "\n";
+```
+
+    2026-12-21
+
+The clock counts in UTC. Indonesia is 7 to 9 hours ahead of UTC, so
+in the first hours after midnight this is still the date of the day
+before.
 
 For the last idea: today, `save` empties `expenses.txt` and then writes
 it again. If the program is stopped halfway, for example by a power

@@ -67,6 +67,12 @@ Versi g++ milikmu mungkin memakai kata-kata yang sedikit berbeda atau
 mencetak lebih banyak catatan di bawahnya. Yang kamu butuhkan adalah file,
 baris, dan kalimat pertamanya.
 
+Tanda kutip di sekitar nama bergantung pada pengaturan bahasa
+terminalnya. Di sistem yang diatur untuk UTF-8, seperti Ubuntu, g++
+mencetak tanda kutip miring, ‘cuot’; di sistem lain ia mencetak tanda
+kutip biasa, 'cuot'. Teks dan tabel di buku ini memakai tanda kutip
+biasa.
+
 ::: try-this
 Compile `exercises/04/02-misspelled.cpp` sendiri, pergi ke baris yang
 disebutnya, perbaiki katanya, lalu compile lagi.
@@ -120,6 +126,18 @@ dicetak compiler sebelum kamu menjalankan apa pun.
 
 `exercises/04/04-warning.cpp` membuat nilai bernama `lives` dan tidak
 pernah memakainya:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int lives = 3;
+    std::cout << "Lives: 3\n";
+    return 0;
+}
+```
+
+g++ memberi warning:
 
     exercises/04/04-warning.cpp: In function ‘int main()’:
     exercises/04/04-warning.cpp:9:9: warning: unused variable ‘lives’ [-Wunused-variable]
@@ -270,6 +288,15 @@ pasangan kurung kurawal saat kursor berada di sebelahnya.
 ## Include yang kurang
 
 `exercises/04/03-missing-include.cpp` tidak punya `#include <iostream>`:
+
+```cpp
+int main() {
+    std::cout << "Ready.\n";
+    return 0;
+}
+```
+
+Compiler berkata:
 
     exercises/04/03-missing-include.cpp: In function ‘int main()’:
     exercises/04/03-missing-include.cpp:8:10: error: ‘cout’ is not a member of ‘std’

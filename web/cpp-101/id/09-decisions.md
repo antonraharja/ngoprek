@@ -17,6 +17,8 @@ setiap jalan.
 
 ## if, else if, else
 
+Dari `exercises/09/01-ticket.cpp`:
+
 ```cpp
 if (age < 0) {
     std::cout << "That is not an age.\n";
@@ -102,7 +104,8 @@ angka.
 Selalu tulis kurung kurawalnya, bahkan untuk satu pernyataan saja. Tanpa
 kurung kurawal, hanya pernyataan pertama yang menjadi bagian dari `if`,
 apa pun kesan yang diberikan indentasinya. Compiler tidak membaca
-indentasi. Berikut program yang indentasinya menipu:
+indentasi. Berikut program yang indentasinya menipu, dari
+`exercises/09/06-misleading-indent.cpp`:
 
 ```cpp
 if (age < 12)
@@ -124,9 +127,13 @@ indentasinya tidak cocok dengan apa yang dilakukan kode:
     exercises/09/06-misleading-indent.cpp:12:5: warning: this ‘if’ clause does not guard... [-Wmisleading-indentation]
        12 |     if (age < 12)
           |     ^~
+    exercises/09/06-misleading-indent.cpp:14:9: note: ...this statement, but the latter is misleadingly indented as if it were guarded by the ‘if’
+       14 |         std::cout << "Children must come with a parent.\n";
+          |         ^~~
 
-"does not guard" artinya baris di bawahnya tidak dilindungi oleh `if`,
-walaupun kelihatannya begitu. Dengan kurung kurawal, tidak ada keraguan
+Warning dan catatannya dibaca sebagai satu kalimat: `if` itu "does not
+guard" (tidak menjaga) pernyataan di baris 14. Baris itu tidak
+dilindungi oleh `if`, walaupun indentasinya bilang begitu. Dengan kurung kurawal, tidak ada keraguan
 di mana bloknya berakhir, dan menambah baris belakangan tidak bisa
 merusaknya.
 
@@ -221,6 +228,8 @@ dan C++ tetap mempertahankannya. Jadi `if (count)` berarti
 menyatakan maksudmu.
 
 ## Menggabung kondisi
+
+Dari `exercises/09/02-logic.cpp`:
 
 ```cpp
 int age = 15;
@@ -493,7 +502,7 @@ Output:
 Lompatannya menuju `case 'w'`, lalu semua yang ada di bawahnya
 dijalankan. Ini disebut **fall-through**. Ini hanya berguna kalau
 beberapa case tidak punya kode sendiri, seperti `'a'` di atas.
-`-Wextra` menyalakan warning untuk jenis yang lain:
+`-Wextra` menyalakan warning untuk jenis yang lain (dipersingkat):
 
     exercises/09/10-fallthrough.cpp: In function ‘int main()’:
     exercises/09/10-fallthrough.cpp:16:22: warning: this statement may fall through [-Wimplicit-fallthrough=]
@@ -538,6 +547,7 @@ case 2:
           |          ^
     exercises/09/12-case-variable.cpp:14:13: note:   crosses initialization of ‘int bonus’
        14 |         int bonus = 10;
+          |             ^~~~~
 
 Error-nya menunjuk `case 2`, dan catatan di bawahnya menjelaskan
 alasannya: lompatan ke label itu melewati baris yang memberi nilai awal
@@ -604,8 +614,8 @@ seperti di baris kedua. Tanpa tanda kurung, C++ mengerjakan `<<`
 sebelum `?`, dan barisnya tidak bisa di-compile atau tidak berarti
 seperti yang kamu mau.
 
-Pakai hanya untuk pilihan yang kecil. Kedua nilainya sebaiknya bertipe
-sama, dan tidak ada yang melakukan apa pun selain menjadi nilai. Kalau
+Pakai hanya untuk pilihan yang kecil. Kedua nilainya sebaiknya sejenis,
+misalnya dua angka atau dua teks, dan tidak ada yang melakukan apa pun selain menjadi nilai. Kalau
 ada yang harus dikerjakan selain memilih nilai, tulis `if`.
 
 ::: try-this
@@ -644,15 +654,16 @@ pengecualian: tahun itu kabisat hanya kalau juga bisa dibagi 400. Uji
 
 Buka `exercises/09/homework/03-calculator.cpp`. Program ini membaca
 sesuatu seperti `7 / 2`. Cetak hasilnya untuk `+`, `-`, `*`, dan `/`.
-Tangani pembagian dengan nol dan operasi yang tidak dikenal.
+Tangani pembagian dengan nol dan operasi yang tidak dikenal. Pakai
+`switch` pada operasinya.
 
 ### Tantangan — Baris tic-tac-toe
 
 Buka `exercises/09/homework/04-tic-tac-toe-line.cpp`. Program ini
 membaca satu baris papan, misalnya `X.X`. Cetak `X wins` atau `O wins`
 untuk tiga tanda yang sama, `still open` kalau masih ada `.`, dan
-`nobody` untuk selain itu. Tolak input yang bukan tiga karakter `X`,
-`O`, atau `.`.
+`nobody` untuk selain itu. Untuk input yang bukan tiga karakter `X`,
+`O`, atau `.`, cetak `not a valid line`.
 
 `line.find_first_not_of("XO.")` mencari karakter pertama yang bukan
 salah satu dari ketiganya.

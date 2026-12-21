@@ -61,7 +61,8 @@ int lives = 3;
 Read it from left to right: "create an `int` named `lives`, and put 3
 in it". From this line on, the name `lives` means that place in memory.
 The variable exists until the closing `}` of the block it was created
-in. Here that is the end of `main`.
+in. A **block** is the code between a `{` and its matching `}`. Here
+that is the end of `main`.
 
 These five types cover most of the book:
 
@@ -89,17 +90,19 @@ send it once, near the top.
 `sizeof` tells how many bytes a type takes. From
 `exercises/05/05-sizes.cpp`:
 
-    int:         4 bytes
-    double:      8 bytes
-    bool:        1 bytes
-    char:        1 bytes
-    std::string: 32 bytes
+    Size in bytes
+    int:         4
+    double:      8
+    bool:        1
+    char:        1
+    std::string: 32
 
 These are the sizes on the systems this book uses: Linux on a 64-bit
 processor, with g++. The standard only sets minimums, so other systems
 may differ. Two things are worth noticing:
 
-- An `int` has 4 bytes, which is 32 bits. That limits how large it can
+- A **bit** is a single 0 or 1, and a byte is 8 bits. An `int` has 4
+  bytes, which is 32 bits. That limits how large it can
   get. Chapter 6 shows the largest value and what happens past it.
 - A `std::string` is always 32 bytes here, whether it holds one letter
   or a whole book. The variable itself only keeps track of the text.
@@ -202,6 +205,11 @@ The fix is to remove `int`, which turns the line into an assignment.
 
 ```cpp
 int score;       // no starting value: its content is unpredictable
+```
+
+Write this instead:
+
+```cpp
 int score = 0;   // good
 ```
 
@@ -232,6 +240,8 @@ A `std::string` without a starting value is safe. It starts empty.
 
 ### Three ways to write the starting value
 
+From `exercises/05/10-braces.cpp`:
+
 ```cpp
 int a = 3;
 int b{3};
@@ -258,32 +268,36 @@ never leave the variable uninitialised.
 
 ## Values that do not change
 
+From `exercises/05/02-const-and-auto.cpp`:
+
 ```cpp
-// Chapter 05 example: const, constexpr and auto.
-//
-// Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o const-and-auto exercises/05/02-const-and-auto.cpp
-// Run:     ./const-and-auto
+constexpr int seconds_per_minute = 60;
+const std::string title = "Space Run";
+auto minutes = 3;
+auto price = 2.5;
 
-#include <iostream>
-#include <string>
-
-int main() {
-    constexpr int seconds_per_minute = 60;
-    const std::string title = "Space Run";
-    auto minutes = 3;
-    auto price = 2.5;
-
-    std::cout << title << "\n";
-    std::cout << minutes * seconds_per_minute << " seconds\n";
-    std::cout << "price " << price << "\n";
+std::cout << title << "\n";
+std::cout << minutes * seconds_per_minute << " seconds\n";
+std::cout << "price " << price << "\n";
 ```
+
+Output:
+
+    Space Run
+    180 seconds
+    price 2.5
 
 - `const` means the variable cannot be changed after it is created.
 - `constexpr` also requires that the value is known while compiling. Use
   it for fixed numbers such as 60 or the size of a board.
 
-Trying to change one is an error, which is the point. From
-`exercises/05/04-const-error.cpp`:
+Trying to change one is an error, which is the point.
+`exercises/05/04-const-error.cpp` tries it:
+
+```cpp
+const int max_lives = 5;
+max_lives = 6;
+```
 
     exercises/05/04-const-error.cpp: In function ‘int main()’:
     exercises/05/04-const-error.cpp:11:15: error: assignment of read-only variable ‘max_lives’
@@ -301,7 +315,7 @@ the value it was given at the start.
 The difference between the two is **when** the value is known. A
 `constexpr` value must be worked out by the compiler, so it can only be
 built from literal values and other `constexpr` values. A `const` value
-may come from anything, also from a value that is only known while the
+may come from anything, even from a value that is only known while the
 program runs, such as something the user types. Chapter 8 reads such
 values. Here a `constexpr` is calculated from an ordinary variable, from
 `exercises/05/11-constexpr-error.cpp`:
@@ -466,8 +480,10 @@ still compile, and why?
 ### Problem 1 — Pick the type
 
 Open `exercises/05/homework/01-pick-the-type.cpp`. Create one variable
-for each item in the list, with a fitting type and name, and print
-them.
+for each of these, with a fitting type and name: a city name, a
+temperature such as 31.5, the number of students in a class, whether it
+is raining, and a seat letter. Print each one on its own line with a
+label.
 
 ### Problem 2 — Swap
 

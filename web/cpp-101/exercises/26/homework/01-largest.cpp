@@ -18,6 +18,8 @@ int largest(const std::vector<int>& values) {
 }
 
 int main() {
+    // Once largest is a template, write std::vector<int>{4, 9, 2} here:
+    // a template cannot find T from bare braces.
     std::cout << largest({4, 9, 2}) << "\n";
     // TODO: try doubles and strings.
     return 0;

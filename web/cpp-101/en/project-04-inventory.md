@@ -168,7 +168,9 @@ end of the starter, `2 items`, shows that it worked before you have a
 **Stage 2: `list`.** Print a header and one line per item, with
 `std::format` and fixed widths, as in the session above. Print the
 value of each line as quantity × price. Leave the total at 0 for now.
-Test that the columns line up with a long name and a large price.
+Test that the columns line up with a long name and a large price. Once
+`list` works, delete the line at the end of `main.cpp` that prints the
+number of items; the finished program does not print it.
 
 **Stage 3: `add` for known names and the order.** If the name exists,
 raise its quantity and set the new price. Keep the vector sorted by
@@ -245,15 +247,18 @@ Output:
 
     The result is an iterator. If it is `items_.end()`, there is no such
     item. Otherwise `item->quantity` reaches a member. The arrow is
-    short for `(*item).quantity`.
+    short for `(*item).quantity`, with the `*` on an iterator from
+    Chapter 16. Chapter 21 uses `->` again, with pointers.
 - `items_.erase(item)` removes the element the iterator points at.
 - Write and test `add` and `list` first, then `remove`.
 - Check the input to `remove` before you use the iterator. With an
   unknown name, `item` is `items_.end()`, and `item->quantity` would read
   past the end of the vector.
-- When `add` sorts the vector, any iterator into it may point at a
-  different item afterwards. Finish all work with the iterator before
-  sorting, or find the item again.
+- `push_back` in `add` may move all the elements to new memory. An
+  iterator from before it is then invalid, and using it is undefined
+  behaviour. Sorting keeps iterators valid, but moves the items, so an
+  old iterator may point at a different item. Finish all work with the
+  iterator before you change the vector, or find the item again.
 - `std::cin >> name >> quantity >> price` is `false` when any of the
   three fails. Use it as the condition of an `if`, as in Chapter 10.
 

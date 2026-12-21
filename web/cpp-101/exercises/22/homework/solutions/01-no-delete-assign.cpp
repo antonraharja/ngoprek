@@ -2,7 +2,7 @@
 // attempt: = new. This file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o no-delete-assign exercises/22/homework/solutions/01-no-delete-assign.cpp
-// Run:     ./no-delete-assign
+// Run:     (does not compile)
 
 #include <iostream>
 #include <memory>

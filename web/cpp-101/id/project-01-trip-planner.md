@@ -119,7 +119,8 @@ dengan `>>`.
 Hitung waktu dalam menit sebagai `double`, bulatkan dengan `std::round`,
 lalu konversikan ke `int` dengan `static_cast`. Kemudian pecah dengan
 `/` dan `%`, seperti di PR Bab 6. Cetak jam dan menit dalam satu baris,
-masih tanpa format.
+masih tanpa format. `std::round` ada di `<cmath>`, yang belum
+di-include oleh starter: tambahkan `#include <cmath>` di bagian atas.
 
 **Uji:** contohnya harus menghasilkan 6 dan 9. Coba juga perjalanan yang
 waktunya kamu ketahui tanpa kalkulator: 120 km dengan 60 km/jam tepat 2

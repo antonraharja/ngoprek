@@ -219,15 +219,22 @@ int main() {
 }
 ```
 
+The first lines of the message (shortened):
+
     exercises/13/07-const-promise.cpp: In function ‘void shout(const std::string&)’:
-    exercises/13/07-const-promise.cpp:10:10: error: no match for ‘operator+=’ (operand types are ‘const std::strin...
+    exercises/13/07-const-promise.cpp:10:10: error: no match for ‘operator+=’ (operand types are ‘const std::string’ {aka ‘const std::__cxx11::basic_string<char>’} and ‘const char [2]’)
+       10 |     text += "!";
+          |     ~~~~~^~~~~~
+    exercises/13/07-const-promise.cpp:10:10: note: there are 5 candidates
 
 The message is long, because `std::string` has a long real name. Look
 for the important words: the operand types are `const std::string` and
-a piece of text. There is no `+=` for a `const` string, because `+=`
-changes it. The lines that follow the first error list the `+=`
-functions that do exist and explain why each one does not fit. You can
-usually stop reading after the first two lines.
+`const char [2]`. The second is the quoted text `"!"`: two characters,
+the `!` and the invisible end marker of Chapter 7. There is no `+=` for
+a `const` string, because `+=` changes it. The lines that follow the
+first error list the `+=` functions that do exist and explain why each
+one does not fit. You can usually stop reading after the first two
+lines.
 
 This is the most useful kind of compiler error. The mistake is found
 when you build the program, not by a user weeks later, and the message
@@ -238,7 +245,7 @@ points to the exact line.
 | Parameter | Use it for |
 |---|---|
 | `int x` | small values: `int`, `double`, `bool`, `char` |
-| `const std::string& x` | reading strings, vectors and your own types |
+| `const std::string& x` | reading strings; later also vectors (Chapter 14) and your own types (Chapter 17) |
 | `std::string& x` | changing the caller's variable |
 
 Why not pass everything as a `const` reference? For small values, a
@@ -283,8 +290,9 @@ to know that `b` changes. And only `with_bonus` can be used with a plain
 number, as for `c`, or in the middle of a calculation.
 
 Use a non-`const` reference when changing the caller's variable is the
-whole point of the function, as in `swap` or `order`, or when the
-object is large and you change only a small part of it.
+whole point of the function, as in `swap`, or in `order` from Problem 3
+of the homework, or when the object is large and you change only a small
+part of it.
 
 ## std::string_view
 
@@ -380,6 +388,7 @@ const std::string& broken() {
           |            ^~~~
     exercises/13/09-dangling.cpp:11:17: note: declared here
        11 |     std::string text = "hello";
+          |                 ^~~~
 
 `text` is destroyed when the function ends, so the reference points to
 nothing. This is a **dangling reference**, and using it is undefined

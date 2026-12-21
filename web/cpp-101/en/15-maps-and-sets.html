@@ -241,21 +241,27 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#c
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;coffee: &quot;</span> <span class="op">&lt;&lt;</span> stock<span class="op">.</span>at<span class="op">(</span><span class="st">&quot;coffee&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
 <pre><code>tea: 4
 terminate called after throwing an instance of &#39;std::out_of_range&#39;
-  what():  map::at</code></pre>
+  what():  map::at
+Aborted (core dumped)</code></pre>
 <p>The message has the same form as for a vector in Chapter 14. Chapter
 27 shows how to catch it. Usually you avoid it with
 <code>contains</code> before <code>at</code>, as
 <a class="src-link" href="../exercises/15/01-map.cpp" target="_blank" rel="noopener"><code>exercises/15/01-map.cpp</code></a> does.</p>
 <p>On a <code>const</code> map, <code>[]</code> is not available at all,
-because it might change the map:</p>
+because it might change the map. The first lines of the message
+(shortened):</p>
 <pre><code>exercises/15/06-const-map.cpp: In function ‘int main()’:
 exercises/15/06-const-map.cpp:13:29: error: passing ‘const std::map&lt;std::__cxx11::basic_string&lt;char&gt;, int&gt;’ as ‘this’ argument discards qualifiers [-fpermissive]
-   13 |     std::cout &lt;&lt; stock[&quot;tea&quot;] &lt;&lt; &quot;\n&quot;;</code></pre>
+   13 |     std::cout &lt;&lt; stock[&quot;tea&quot;] &lt;&lt; &quot;\n&quot;;
+      |                             ^</code></pre>
 <p>"Discards qualifiers" means: the code wants to call something that
-may change the map on a map that is <code>const</code>. A map you pass
-to a function as <code>const std::map&lt;...&gt;&amp;</code> is
-protected in the same way. That is a good reason to pass maps by
-<code>const</code> reference when the function only reads.</p>
+may change the map on a map that is <code>const</code>. The
+<code>this</code> argument is the map that <code>[]</code> is used on,
+here <code>stock</code>; Chapter 18 shows where the name comes from. A
+map you pass to a function as
+<code>const std::map&lt;...&gt;&amp;</code> is protected in the same
+way. That is a good reason to pass maps by <code>const</code> reference
+when the function only reads.</p>
 <h2 id="counting-with-a-map">Counting with a map</h2>
 <p>Here that behaviour is useful. A missing <code>int</code> value
 starts at 0, so one line counts everything:</p>
@@ -354,10 +360,11 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#
 <span id="cb13-22"><a href="#cb13-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <pre><code>Keiko scored 88
 low 2, high 9</code></pre>
-<p><code>return {low, high};</code> builds the pair from the two values.
-<code>auto [low, high] = ...</code> is a structured binding again: it
-creates two variables from the two parts of the pair. It is the same
-syntax as in the loop over a map, where
+<p><code>for (int n : {b, c})</code> runs once for each value in the
+braces, as in Chapter 12. <code>return {low, high};</code> builds the
+pair from the two values. <code>auto [low, high] = ...</code> is a
+structured binding again: it creates two variables from the two parts of
+the pair. It is the same syntax as in the loop over a map, where
 <code>const auto&amp; [name, number]</code> takes each entry apart.</p>
 <p>In the loop, <code>const auto&amp;</code> matters for the same reason
 as in Chapter 14: without the <code>&amp;</code>, each entry would be
@@ -404,6 +411,11 @@ Budi joined
 <p><code>insert</code> returns two values in a <code>std::pair</code>,
 with members <code>first</code> and <code>second</code>.
 <code>second</code> is <code>true</code> if the value was new.</p>
+<p>The braces in the loop hold quoted texts, not
+<code>std::string</code>s. In each round, a new <code>std::string</code>
+is made from the text for <code>name</code>, so there is nothing to save
+with a <code>&amp;</code> here. For a vector of strings, use
+<code>const std::string&amp;</code> as in Chapter 14.</p>
 <p>A set is also sorted, and it never holds a value twice. Building a
 set from a vector removes the duplicates and sorts in one step:</p>
 <div class="sourceCode" id="cb19"><pre
@@ -425,9 +437,12 @@ rolled a 6: true
 rolled a 3: false
 3 different faces left</code></pre>
 <p><code>std::set&lt;int&gt; faces(rolls.begin(), rolls.end());</code>
-creates the set from all elements of the vector. Seven rolls give four
-different faces. <code>contains</code>, <code>erase</code> and
-<code>size</code> work as for a map, with a value in place of a key.</p>
+creates the set from all elements of the vector.
+<code>rolls.begin()</code> marks the first element and
+<code>rolls.end()</code> the place after the last; Chapter 16 explains
+these markers, called iterators. Seven rolls give four different faces.
+<code>contains</code>, <code>erase</code> and <code>size</code> work as
+for a map, with a value in place of a key.</p>
 <p>The order of the original vector is lost. If you need to keep the
 values in the order of their first appearance, as in the "No duplicates"
 problem of Chapter 14, use a set only to remember what was seen, and a
@@ -458,7 +473,8 @@ vector for the result.</p>
 <p>There are also <code>std::unordered_map</code> and
 <code>std::unordered_set</code>. They are used in the same way and are
 usually faster with many entries, but the order of the loop is
-unpredictable. Start with <code>std::map</code>.</p>
+unpredictable. Of the two kinds of map, start with
+<code>std::map</code>.</p>
 <div class="sourceCode" id="cb21"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> sorted<span class="op">;</span></span>
 <span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>unordered_map<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">,</span> <span class="dt">int</span><span class="op">&gt;</span> unsorted<span class="op">;</span></span>
@@ -481,7 +497,8 @@ banana kiwi mango apple pear</code></pre>
 on how the library stores the entries inside. It may differ between
 compilers, and it may change when you add one more fruit. A program must
 not rely on it.</p>
-<p>When you are not sure, start with a vector.</p>
+<p>When you are not sure which container you need, start with a
+vector.</p>
 <div class="table-wrap"><table>
 <thead>
 <tr>
@@ -558,7 +575,9 @@ words made of the same letters, such as <code>listen</code> and
 <code>silent</code>. Print each group on its own line. Hint: the letters
 of two anagrams are equal once they are sorted.
 <code>std::ranges::sort(text)</code> from <code>&lt;algorithm&gt;</code>
-sorts the letters of a string.</p>
+sorts the letters of a string <code>text</code>; the starter file
+already includes <code>&lt;algorithm&gt;</code>. Chapter 16 explains
+sorting, but this one call is all you need here.</p>
 </div>
 <p>Stuck or finished? Open the <a
 href="15-maps-and-sets-solutions.html">homework solutions page</a>.</p>

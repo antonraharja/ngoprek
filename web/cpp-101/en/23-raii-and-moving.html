@@ -220,9 +220,8 @@ returns the old one, which the constructor stores in <code>old_</code>.
 The destructor puts it back. With 4 digits, 12.3456 becomes
 <code>12.35</code>: two digits before the point and two after. The
 default is 6, which gives <code>3.14159</code>. Without the guard, the
-last line would print <code>3.142</code>, because the setting from
-<code>print_price</code> would still be active. The caller would see a
-change it never asked for.</p>
+setting from <code>print_price</code> would still be active after it
+returns. The caller would see a change it never asked for.</p>
 <p>A class whose only job is to undo something at the end of a block is
 called a <strong>guard</strong>. The homework has one more.</p>
 <h2 id="copying">Copying</h2>
@@ -335,7 +334,10 @@ Aborted (core dumped)</code></pre>
 the end of <code>main</code> both destructors ran <code>delete[]</code>
 on the same address. Releasing memory twice is undefined behaviour. Here
 the C library noticed and stopped the program with <code>Aborted</code>.
-It does not always notice.</p>
+It does not always notice. In the message, <code>free()</code> is the C
+library function that gives memory back, and <code>tcache</code> is the
+name of one of its internal lists of free memory. You only need the
+words <code>double free</code>: the same memory was released twice.</p>
 <p>This kind of copy is called a <strong>shallow</strong> copy: the
 pointer is copied, the data behind it is shared. A <strong>deep</strong>
 copy makes new data for the copy. <code>std::vector</code> and
@@ -434,7 +436,7 @@ compiles, and the copy constructor runs instead:</p>
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Big <span class="op">{</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    Big<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
 <span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>    Big<span class="op">(</span><span class="at">const</span> Big<span class="op">&amp;)</span> <span class="op">{</span> <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;copy</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    Big<span class="op">(</span>Big<span class="op">&amp;&amp;)</span> <span class="kw">noexcept</span> <span class="op">{</span> <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;move</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>    Big<span class="op">(</span>Big<span class="op">&amp;&amp;)</span> <span class="kw">noexcept</span> <span class="op">{</span> <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;move</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="op">}</span>  <span class="co">// noexcept: cannot fail</span></span>
 <span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
 <span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
@@ -442,7 +444,7 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#
 <span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> Big fixed<span class="op">;</span></span>
 <span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span>Big<span class="op">&gt;</span> box<span class="op">;</span></span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    box<span class="op">.</span>reserve<span class="op">(</span><span class="dv">2</span><span class="op">);</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>    box<span class="op">.</span>reserve<span class="op">(</span><span class="dv">2</span><span class="op">);</span>  <span class="co">// room for two, so the vector does not grow in between</span></span>
 <span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>    box<span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>normal<span class="op">));</span></span>
 <span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>    box<span class="op">.</span>push_back<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>fixed<span class="op">));</span>  <span class="co">// const cannot be moved from</span></span></code></pre></div>
 <pre><code>move
@@ -450,7 +452,10 @@ copy</code></pre>
 <p><code>Big</code> prints which of its two constructors runs.
 <code>noexcept</code> promises that the move cannot fail. When a vector
 grows, it moves its elements only if their move has that promise, and
-copies them otherwise. The whole program is
+copies them otherwise. <code>box.reserve(2)</code> makes room for two
+elements in advance (Chapter 21). Without it, the second
+<code>push_back</code> would make the vector grow and move the first
+element, and print one more <code>move</code>. The whole program is
 <a class="src-link" href="../exercises/23/08-const-move.cpp" target="_blank" rel="noopener"><code>exercises/23/08-const-move.cpp</code></a>. There is no warning. If a
 move seems to make no difference to the speed, check whether the source
 is <code>const</code>.</p>
@@ -474,6 +479,9 @@ exercises/23/09-return-move.cpp:13:21: warning: moving a local object in a retur
    13 |     return std::move(names);
       |            ~~~~~~~~~^~~~~~~
 exercises/23/09-return-move.cpp:13:21: note: remove ‘std::move’ call</code></pre>
+<p><code>std::vector&lt;std::__cxx11::basic_string&lt;char&gt; &gt;</code>
+in the first line is <code>std::vector&lt;std::string&gt;</code>,
+written with the library's full name for <code>std::string</code>.</p>
 <p><em>Detail; you can skip this paragraph on a first reading.</em>
 <strong>Copy elision</strong> means that the compiler builds the result
 directly in the place where the caller wants it, so there is nothing to
@@ -646,8 +654,10 @@ class manages its memory by hand and cannot be copied. Rewrite it with a
 <h3 id="challenge--undo">Challenge — Undo</h3>
 <p>Open <a class="src-link" href="../exercises/23/homework/04-undo.cpp" target="_blank" rel="noopener"><code>exercises/23/homework/04-undo.cpp</code></a>. Write a class
 <code>Editor</code> with <code>type(text)</code>, which adds text at the
-end, <code>undo()</code>, which takes back the last change, and
-<code>text()</code>. Any number of undos must work.</p>
+end, <code>undo()</code>, which takes back the last change and returns
+<code>false</code> if there is nothing left to undo, and
+<code>text()</code>, which returns the current text. Any number of undos
+must work.</p>
 </div>
 <p>Stuck or finished? Open the <a
 href="23-raii-and-moving-solutions.html">homework solutions

@@ -155,8 +155,10 @@ tipe yang tepat, seperti di solusi ini.
 
 **Cara memikirkannya.** Class ini butuh daftar lagu dan posisi lagu yang
 sekarang. Aturannya, posisi itu selalu valid. Putar kembali ke awal
-dengan `%`. Daftar kosong adalah kasus khusus di kedua fungsi, karena
-`% 0` akan membuat program crash.
+dengan `%`. Daftar kosong adalah kasus khusus di kedua fungsi. Di
+`next`, `% 0` akan membuat program crash. Di `current`, `songs_[0]`
+akan membaca elemen yang tidak ada, jadi fungsi itu mengembalikan
+`(empty)`, sesuai permintaan soal.
 
 ```cpp
 class Playlist {

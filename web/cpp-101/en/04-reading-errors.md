@@ -67,6 +67,11 @@ Your version of g++ may word a message slightly differently or print
 more notes below it. The file, line and first sentence are what you
 need.
 
+The quotes around names depend on the terminal's language settings. On
+a system set up for UTF-8, as Ubuntu is, g++ prints curly quotes,
+‘cuot’; on others it prints plain ones, 'cuot'. The text and tables in
+this book use plain quotes.
+
 ::: try-this
 Compile `exercises/04/02-misspelled.cpp` yourself, go to the line it
 names, fix the word, and compile again.
@@ -119,6 +124,18 @@ before you run anything.
 
 `exercises/04/04-warning.cpp` creates a value called `lives` and never
 uses it:
+
+```cpp
+#include <iostream>
+
+int main() {
+    int lives = 3;
+    std::cout << "Lives: 3\n";
+    return 0;
+}
+```
+
+g++ warns:
 
     exercises/04/04-warning.cpp: In function ‘int main()’:
     exercises/04/04-warning.cpp:9:9: warning: unused variable ‘lives’ [-Wunused-variable]
@@ -265,6 +282,15 @@ the cursor is next to one.
 ## A missing include
 
 `exercises/04/03-missing-include.cpp` has no `#include <iostream>`:
+
+```cpp
+int main() {
+    std::cout << "Ready.\n";
+    return 0;
+}
+```
+
+The compiler says:
 
     exercises/04/03-missing-include.cpp: In function ‘int main()’:
     exercises/04/03-missing-include.cpp:8:10: error: ‘cout’ is not a member of ‘std’

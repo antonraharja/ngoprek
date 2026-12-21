@@ -15,7 +15,8 @@ The three tools have separate jobs:
 | Editor | where you write and change the source code | VS Code |
 | Terminal | where you type commands: compile, run, move between folders | bash, inside Ubuntu |
 
-Many tutorials use one large program, an IDE, that hides the compiler
+Many tutorials use one large program, an IDE (integrated development environment), that
+hides the compiler
 and the terminal behind buttons. This book keeps them visible. You see
 the exact command that compiles your program and every message the
 compiler prints, and that makes errors much easier to understand.
@@ -66,7 +67,7 @@ uses, type this in PowerShell:
 
     wsl -l -v
 
-The `VERSION` column must say `2` for Ubuntu. Two more commands are
+The `VERSION` column must say `2` for Ubuntu. Three more commands are
 useful in PowerShell when something goes wrong:
 
 | Command | What it does |
@@ -94,7 +95,9 @@ still reach each other:
   `\\wsl$\Ubuntu` in the address bar. Your Linux home folder is
   `\\wsl$\Ubuntu\home\budi`, with your own Linux name. File Explorer
   may also show a **Linux** entry in its left pane that leads to the
-  same place.
+  same place. If `wsl -l -v` lists Ubuntu under another name, such as
+  `Ubuntu-24.04`, use that name in the path. Newer versions of Windows
+  also accept `\\wsl.localhost\` in place of `\\wsl$\`.
 
 Your work belongs in the Linux files, as step 4 explains. Windows can
 reach them, but it is slower, and so is Linux reaching the Windows
@@ -104,7 +107,9 @@ need to.
 ## 2. Install the tools
 
 In this book, commands are in blocks that you can copy and paste as they
-are. What the terminal prints back follows under **Output:**. What you
+are. Commands are the one thing to copy: C++ code that you write
+yourself is better typed, as the [start page](index.md) explains.
+What the terminal prints back follows under **Output:**. What you
 type into a program that is already running, such as gdb, is under
 **Input:**.
 
@@ -145,12 +150,14 @@ The packages:
 | `cmake` | a build tool for larger programs | Chapter 29 |
 | `unzip` | unpacks `.zip` files | this chapter |
 
+::: note
 On other Linux systems the package names differ:
 
 | System | Command |
 |---|---|
 | Fedora | `sudo dnf install gcc-c++ libasan libubsan make gdb cmake unzip` |
 | Arch Linux | `sudo pacman -S base-devel gdb cmake unzip` |
+:::
 
 ### Check the versions
 
@@ -207,8 +214,10 @@ Output:
 
 Any release from 24.04 on is fine. For 22.04, see the warning above.
 
-The other tools have the same `--version` option. Adding `| head -1`
-shows only the first line of what a command prints:
+::: note
+gdb is needed from Chapter 24 and CMake from Chapter 29. You can check
+them now or when you get there. They have the same `--version` option.
+Adding `| head -1` shows only the first line of what a command prints:
 
 ```bash
 gdb --version | head -1
@@ -225,6 +234,7 @@ cmake --version | head -1
 Output:
 
     cmake version 4.2.3
+:::
 
 ### When a command is missing
 
@@ -304,9 +314,12 @@ is **Ctrl + Shift + V**.
 Keep all the work for this book in one folder:
 
 ```bash
-mkdir ~/cpp-work
+mkdir -p ~/cpp-work
 cd ~/cpp-work
 ```
+
+`-p` tells `mkdir` not to complain when the folder already exists, so
+the two lines are safe to run again.
 
 Start every session with `cd ~/cpp-work`. Check where you are with
 `pwd`:
@@ -372,8 +385,9 @@ If the corner does not show **WSL: Ubuntu**, VS Code opened the folder
 as a Windows folder. Close it and open it again with `code .` from the
 Ubuntu window.
 
-Open the terminal inside VS Code with **Ctrl + backtick** (the
-key under `Esc`). It starts in `cpp-work`. You can now edit a file in
+Open the terminal inside VS Code with **Terminal > New Terminal** in
+the menu, or with **Ctrl + backtick** (on most keyboards the key under
+`Esc`). It starts in `cpp-work`. You can now edit a file in
 the top part of the window and compile it in the bottom part.
 
 ::: warn
@@ -421,7 +435,8 @@ Output:
 
     exercises  projects
 
-- `exercises/NN/` holds the examples of chapter NN. Inside it,
+- `exercises` has one folder per chapter, named by its number: the
+  examples of Chapter 3 are in `exercises/03`. Inside each one,
   `homework/` has a starter file for each problem and
   `homework/solutions/` has the answers.
 - `projects/` holds the project at the end of each part.

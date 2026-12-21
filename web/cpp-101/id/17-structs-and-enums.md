@@ -245,6 +245,13 @@ binding**, yang sudah kamu temui bersama map di Bab 15:
 baru, sesuai urutan member-nya. Nama di dalam kurung siku bebas kamu
 pilih. Yang penting hanya urutannya.
 
+Pemanggilan kedua juga memberikan `{5, 3, 9}` di tempat yang
+seharusnya diisi vector. Compiler membuat vector sementara dari kurung
+kurawal itu, sama seperti pada
+`std::vector<int> scores = {72, 95, 64, 88};`. Vector sementara itu ada
+sampai akhir statement, dan itu cukup, karena hasilnya sudah disalin keluar
+sebelumnya.
+
 Tanpa struct, kamu butuh tiga fungsi yang masing-masing menjalankan loop
 atas nilai-nilainya, atau parameter reference yang diisi oleh fungsi
 itu. Struct lebih singkat, dan pemanggilannya jelas menunjukkan apa yang

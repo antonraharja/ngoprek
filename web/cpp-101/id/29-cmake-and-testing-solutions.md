@@ -67,13 +67,17 @@ bekerja.
   tercampur dengan source file-mu.
 - Menjalankan `cmake -S . -B build` di folder yang salah.
 
-Berikut kesalahan pertama, di folder PR, dengan
-`add_executable(temperature main.cpp)`:
+Berikut kesalahan pertama. Misalkan `CMakeLists.txt` yang kamu tulis
+di folder PR sama dengan yang di atas, tetapi dengan
+`add_executable(temperature main.cpp)`. Lakukan configure dan build:
 
 ```bash
 cd exercises/29/homework/01-cmake
+cmake -S . -B build
 cmake --build build
 ```
+
+Build-nya gagal (output perintah pertama tidak ditampilkan):
 
 Output:
 
@@ -244,8 +248,8 @@ paling tidak sebesar nilai itu, tambahkan simbolnya dan kurangkan
 nilainya.
 
 **Cara memikirkannya.** Setiap kasus di daftar itu menguji satu aturan:
-1 simbol yang paling sederhana, 4 dan 9 aturan pengurangan, 14 simbol
-setelah pasangan pengurangan, 40 dan 90 aturan pengurangan untuk
+1 simbol yang paling sederhana, 4 dan 9 aturan pengurangan, 14 pasangan
+pengurangan setelah sebuah simbol, 40 dan 90 aturan pengurangan untuk
 puluhan, 400 untuk ratusan, 1994 hampir semua aturan sekaligus, dan 2026
 tahun biasa.
 
@@ -269,3 +273,55 @@ besar. Orang Romawi tidak punya simbol di atas `M` untuk pemakaian
 sehari-hari, jadi 4000 akan menjadi `MMMM`. Kamu boleh mengizinkannya,
 atau menolak semua yang di atas 3999. Putuskan, lalu tulis
 pemeriksaannya.
+
+Salah satu jawaban yang mungkin ada di
+`exercises/29/homework/solutions/04-to-roman/`. Lihat setelah test
+buatanmu sendiri berjalan. Jawaban itu menolak 0, bilangan negatif, dan
+semua yang di atas 3999 dengan `std::invalid_argument`, dan mengujinya
+dengan `refuses`, pola dari `exercises/29/test-first/`. Pemeriksaannya,
+satu atau lebih untuk setiap aturan di atas:
+
+```cpp
+int main() {
+    check(to_roman(1) == "I");  // the simplest symbol
+    check(to_roman(4) == "IV");  // subtraction
+    check(to_roman(9) == "IX");
+    check(to_roman(14) == "XIV");  // X, then a subtraction pair
+    check(to_roman(40) == "XL");  // tens
+    check(to_roman(90) == "XC");
+    check(to_roman(400) == "CD");  // hundreds
+    check(to_roman(1994) == "MCMXCIV");  // almost every rule
+    check(to_roman(2026) == "MMXXVI");  // a normal year
+    check(to_roman(3999) == "MMMCMXCIX");  // the largest
+    check(refuses(0));  // wrong input
+    check(refuses(-5));
+    check(refuses(4000));
+    return failures == 0 ? 0 : 1;
+}
+```
+
+```bash
+cd exercises/29/homework/solutions/04-to-roman
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+Test-nya lulus (output dua perintah `cmake` tidak ditampilkan):
+
+Output:
+
+    Test project /home/budi/cpp-work/exercises/29/homework/solutions/04-to-roman/build
+        Start 1: roman
+    1/1 Test #1: roman ............................   Passed    0.00 sec
+
+    100% tests passed, 0 tests failed out of 1
+
+    Total Test time (real) =   0.00 sec
+
+```bash
+cd ../../../../..
+```
+
+Kalau test buatanmu memutuskan lain untuk 0 atau 4000, test itu tidak
+salah. Test itu mencatat keputusan yang lain.

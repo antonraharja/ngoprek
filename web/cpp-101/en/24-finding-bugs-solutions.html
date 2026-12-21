@@ -119,29 +119,30 @@ solutions</h1>
 <p>The solution files are in
 <a class="src-link" href="../exercises/24/homework/solutions/" target="_blank" rel="noopener"><code>exercises/24/homework/solutions/</code></a>.</p>
 <h2 id="problem-1--grid">Problem 1 — Grid</h2>
-<p>With g++ 13 and 14, AddressSanitizer names the line with
-<code>widths[i]</code>. With g++ 15 and later, the library stops the
-program first. Then <code>bt</code> in gdb lists the functions that were
-running, and the line of <code>main</code> is the one with
-<code>widths[i]</code>.</p>
 <p><strong>How to think about it.</strong> The program prints only part
 of the grid and then stops. Whatever the message looks like, the
 question is the same: which line of <code>main</code> was running? gdb
 answers it with <code>bt</code>. In the list it prints, skip the frames
 from the C library and from <code>stl_vector.h</code>, and find the
-first one with your file. With g++ 15:</p>
+first one with your file.</p>
+<p>With g++ 13 and 14, AddressSanitizer names the line with
+<code>widths[i]</code>. With g++ 15 and later, the library stops the
+program first, and its message names only <code>stl_vector.h</code>.
+Then <code>bt</code> in gdb lists the functions that were running, and
+the line of <code>main</code> is the one with <code>widths[i]</code>.
+With g++ 15:</p>
 <div class="sourceCode" id="cb1"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-g</span> <span class="at">-fsanitize</span><span class="op">=</span>address,undefined <span class="at">-o</span> grid exercises/24/homework/01-grid.cpp</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">gdb</span> <span class="at">-q</span> <span class="at">-batch</span> <span class="at">-ex</span> run <span class="at">-ex</span> bt ./grid <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="st">&#39;^#&#39;</span></span></code></pre></div>
 <p>Output:</p>
-<pre><code>#0  __pthread_kill_implementation (threadid=&lt;optimized out&gt;, signo=6, no_tid=0) at ./npt
-#1  __pthread_kill_internal (threadid=&lt;optimized out&gt;, signo=6) at ./nptl/pthread_kill.c
-#2  __GI___pthread_kill (threadid=&lt;optimized out&gt;, signo=signo@entry=6) at ./nptl/pthrea
-#3  __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
-#4  __GI_abort () at ./stdlib/abort.c:77
-#5  std::__glibcxx_assert_fail(char const*, int, char const*, char const*) () from /usr/
-#6  std::vector&lt;int, std::allocator&lt;int&gt; &gt;::operator[] (this=0x7bfff48f0040, __n=3) at /
-#7  main () at exercises/24/homework/01-grid.cpp:14</code></pre>
+<pre><code>#0  __pthread_kill_implementation (threadid=&lt;optimized out&gt;, signo=6, no_tid=0) at ./nptl/pthread_kill.c:44
+#1  __pthread_kill_internal (threadid=&lt;optimized out&gt;, signo=6) at ./nptl/pthread_kill.c:89
+#2  __GI___pthread_kill (threadid=&lt;optimized out&gt;, signo=signo@entry=6) at ./nptl/pthread_kill.c:100
+#3  0x00007ffff6845b7e in __GI_raise (sig=sig@entry=6) at ../sysdeps/posix/raise.c:26
+#4  0x00007ffff68288ec in __GI_abort () at ./stdlib/abort.c:77
+#5  0x00007ffff74ae716 in std::__glibcxx_assert_fail(char const*, int, char const*, char const*) () from /usr/lib/x86_64-linux-gnu/libstdc++.so.6
+#6  0x000055555555fec8 in std::vector&lt;int, std::allocator&lt;int&gt; &gt;::operator[] (this=0x7bfff48f0040, __n=3) at /usr/include/c++/15/bits/stl_vector.h:1263
+#7  0x000055555555d697 in main () at exercises/24/homework/01-grid.cpp:14</code></pre>
 <p><code>#6</code> is <code>operator[]</code> with <code>__n=3</code>:
 someone asked for position 3. <code>#7</code> is line 14 of the homework
 file, <code>widths[i]</code>, and the vector has three elements, at

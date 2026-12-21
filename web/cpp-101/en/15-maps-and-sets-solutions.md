@@ -61,39 +61,39 @@ mistakes for you.
 - Testing with `[]`. It looks reasonable, and the output is even
   correct:
 
-```cpp
-while (std::cin >> word) {
-    if (dictionary[word] != "") {
-        std::cout << word << " = " << dictionary[word] << "\n";
-    } else {
-        std::cout << word << " is not in the dictionary\n";
-    }
-}
-std::cout << dictionary.size() << " entries now\n";
-```
+  ```cpp
+  while (std::cin >> word) {
+      if (dictionary[word] != "") {
+          std::cout << word << " = " << dictionary[word] << "\n";
+      } else {
+          std::cout << word << " is not in the dictionary\n";
+      }
+  }
+  std::cout << dictionary.size() << " entries now\n";
+  ```
 
-Type the words on one line, then press Ctrl + D on an empty line.
+  Type the words on one line, then press Ctrl + D on an empty line.
 
-Input:
+  Input:
 
-```text
-cat dog fish water
-```
+  ```text
+  cat dog fish water
+  ```
 
-Output:
+  Output:
 
-    cat dog fish water
-    cat = kucing
-    dog is not in the dictionary
-    fish is not in the dictionary
-    water = air
-    5 entries now
+      cat dog fish water
+      cat = kucing
+      dog is not in the dictionary
+      fish is not in the dictionary
+      water = air
+      5 entries now
 
-The map started with three entries and ends with five. `dog` and `fish`
-were added with an empty translation by the test itself. In a small
-program, you would not notice. In a program that runs for a long time,
-the map grows with every unknown word. And the next time someone looks
-up `dog`, the map says it is there, with an empty value.
+  The map started with three entries and ends with five. `dog` and `fish`
+  were added with an empty translation by the test itself. In a small
+  program, you would not notice. In a program that runs for a long time,
+  the map grows with every unknown word. And the next time someone looks
+  up `dog`, the map says it is there, with an empty value.
 
 - Calling `at` without `contains`. The first unknown word stops the
   program with `std::out_of_range`, as `exercises/15/05-at-missing.cpp`
@@ -148,33 +148,33 @@ would be counted.
 
 - Forgetting to skip the spaces:
 
-Input:
+  Input:
 
-```text
-cat dog fish water
-```
+  ```text
+  cat dog fish water
+  ```
 
-Output:
+  Output:
 
-    cat dog fish water
-     : ***
-    a: **
-    c: *
-    d: *
-    e: *
-    f: *
-    g: *
-    h: *
-    i: *
-    o: *
-    r: *
-    s: *
-    t: **
-    w: *
+      cat dog fish water
+       : ***
+      a: **
+      c: *
+      d: *
+      e: *
+      f: *
+      g: *
+      h: *
+      i: *
+      o: *
+      r: *
+      s: *
+      t: **
+      w: *
 
-The first line of output looks empty, but it is the space: three spaces
-in the input, three stars. The space has a smaller code than every
-letter, so it is sorted first.
+  The first line of output looks empty, but it is the space: three spaces
+  in the input, three stars. The space has a smaller code than every
+  letter, so it is sorted first.
 
 - Expecting `A` and `a` to be counted together. They are different
   characters with different codes, and each gets its own entry, with
@@ -230,6 +230,13 @@ for (const std::string& word : words) {
     std::ranges::sort(key);
     groups[key].push_back(word);
 }
+
+for (const auto& [key, group] : groups) {
+    for (const std::string& word : group) {
+        std::cout << word << " ";
+    }
+    std::cout << "\n";
+}
 ```
 
     apple
@@ -261,21 +268,19 @@ each part.
 **Common mistakes.**
 
 - Sorting `word` itself. It is a `const` reference, so that does not
-  compile:
+  compile (message shortened):
 
-```
-exercises/15/homework/solutions/04-anagrams-sort-word.cpp: In function ‘int main()’:
-exercises/15/homework/solutions/04-anagrams-sort-word.cpp:16:26: error: no match for call to ‘(const std::ranges::__sort_fn) (const std::string&)’
-   16 |         std::ranges::sort(word);
-      |         ~~~~~~~~~~~~~~~~~^~~~~~
-```
+      exercises/15/homework/solutions/04-anagrams-sort-word.cpp: In function ‘int main()’:
+      exercises/15/homework/solutions/04-anagrams-sort-word.cpp:16:26: error: no match for call to ‘(const std::ranges::__sort_fn) (const std::string&)’
+         16 |         std::ranges::sort(word);
+            |         ~~~~~~~~~~~~~~~~~^~~~~~
 
-The message does not say `const` in plain words, but the type in the
-brackets does: `const std::string&`. `sort` needs a string it may
-change. Sort a copy, as the solution does with `std::string key =
-word;`. Even without `const`, sorting `word` would be wrong, because
-then the original words would be lost and the program would print
-`eilnst` instead of `listen`.
+  The message does not say `const` in plain words, but the type in the
+  brackets does: `const std::string&`. `sort` needs a string it may
+  change. Sort a copy, as the solution does with `std::string key =
+  word;`. Even without `const`, sorting `word` would be wrong, because
+  then the original words would be lost and the program would print
+  `eilnst` instead of `listen`.
 
 - Using a `std::set` as the value. The words would then be sorted
   inside each group, and a word that appears twice in the input would

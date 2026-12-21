@@ -39,9 +39,11 @@ int main() {
     double cost = litres * price_per_litre;
     double share = cost / people;
 
+    std::string time_text = std::format("{} h {:02} min", hours, minutes);
+
     std::cout << std::format("\nTrip to {}\n", destination);
     std::cout << std::format("{:-<30}\n", "");
-    std::cout << std::format("{:<16}{:>14}\n", "Driving time", std::format("{} h {:02} min", hours, minutes));
+    std::cout << std::format("{:<16}{:>14}\n", "Driving time", time_text);
     std::cout << std::format("{:<16}{:>14.1f}\n", "Fuel (litres)", litres);
     std::cout << std::format("{:<16}{:>14.0f}\n", "Fuel cost", cost);
     std::cout << std::format("{:<16}{:>14.0f}\n", "Per person", share);

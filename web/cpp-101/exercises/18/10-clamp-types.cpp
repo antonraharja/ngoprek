@@ -2,7 +2,7 @@
 // compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o clamp-types exercises/18/10-clamp-types.cpp
-// Run:     ./clamp-types
+// Run:     (does not compile)
 
 #include <algorithm>
 #include <iostream>

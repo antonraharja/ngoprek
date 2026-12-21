@@ -2,7 +2,7 @@
 // capture. This file does not compile, on purpose.
 //
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o not-captured exercises/16/09-not-captured.cpp
-// Run:     ./not-captured
+// Run:     (does not compile)
 
 #include <algorithm>
 #include <iostream>

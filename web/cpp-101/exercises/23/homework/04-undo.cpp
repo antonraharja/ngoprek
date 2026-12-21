@@ -7,7 +7,8 @@
 #include <string>
 #include <vector>
 
-// TODO: a class Editor with type(text), undo() and text().
+// TODO: a class Editor with type(text), undo() and text(). undo()
+// returns false if there is nothing left to undo.
 
 int main() {
     std::cout << "TODO\n";
