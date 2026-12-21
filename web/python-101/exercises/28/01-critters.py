@@ -23,5 +23,5 @@ critters = [
 for c in critters:
     c.play()
 
-# Try this: add a second loop below that makes each critter play again.
-# Then count how many critters are tired and print the count.
+# Try this: add a second loop below that makes each critter play again,
+# and watch the energies drop.

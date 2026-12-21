@@ -1,4 +1,4 @@
-// Homework 31, challenge: A clear start error.
+// Homework 40, challenge: A clear start error.
 //
 // When the server cannot start, it should print these two lines and then the
 // error itself:

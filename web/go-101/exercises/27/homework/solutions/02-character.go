@@ -34,16 +34,22 @@ func (c *character) report() {
 	fmt.Printf("%s: %d / %d HP (alive: %v)\n", c.name, c.hp, c.maxHP, c.isAlive())
 }
 
+func (c *character) attack(target *character, amount int) {
+	fmt.Printf("%s hits %s for %d.\n", c.name, target.name, amount)
+	target.takeDamage(amount)
+}
+
 func main() {
 	keiko := newCharacter("Keiko", 100)
-	keiko.report()
+	ogre := newCharacter("Ogre", 60)
 
-	keiko.takeDamage(30)
-	keiko.report()
+	for keiko.isAlive() && ogre.isAlive() {
+		keiko.attack(ogre, 25)
+		if ogre.isAlive() {
+			ogre.attack(keiko, 15)
+		}
+	}
 
-	keiko.takeDamage(80)
-	keiko.report()
-
-	keiko.heal(20)
-	keiko.report()
+	keiko.report() // Keiko: 70 / 100 HP (alive: true)
+	ogre.report()  // Ogre: 0 / 60 HP (alive: false)
 }

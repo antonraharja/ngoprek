@@ -1,4 +1,4 @@
-// Homework 39, problem 3: A countdown you can stop.
+// Homework 39a, problem 2: A countdown you can stop.
 //
 // Count down from 5 to 1, one number per second, then print "Liftoff!" Use a
 // time.NewTicker for the beat. If the user presses Ctrl+C during the

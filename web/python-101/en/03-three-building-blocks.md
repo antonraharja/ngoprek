@@ -43,8 +43,8 @@ E d done
 
 You used sequence in the brush-your-teeth flowchart in Chapter 2.
 It is the simplest pattern and the easiest to write. It is also the
-only pattern in this book's first code project, the ASCII Name Banner
-in Part 2. **ASCII** is the basic set of characters on a keyboard:
+only pattern in this book's first code project, the Name Banner in
+Part 2, an ASCII art banner. **ASCII** is the basic set of characters on a keyboard:
 letters, digits, and symbols such as `+`, `-` and `|`. **ASCII art**
 is a picture drawn with those characters. The banner is nothing but a
 long sequence of `print` calls, one line of the picture each.
@@ -102,6 +102,8 @@ else:
     open_it()
 ```
 
+Names followed by `()`, like `find_the_key()`, are steps defined
+somewhere else (functions, Chapter 21); read them as plain English.
 Same shape: question on top, two paths, joined at the end.
 
 ## 3. Repetition
@@ -112,11 +114,11 @@ a step you have already passed.
 
 ```flowchart
 N start oval 0 1 Start
-N setc action 1 1 Set count to 0
-N q decision 2 1 Is count 10?
+N setc action 1 1 Set counter to 0
+N q decision 2 1 Is counter 10?
 N done oval 2 2 Done
 N push action 3 1 Do one push-up
-N addc action 4 1 Add 1 to count
+N addc action 4 1 Add 1 to counter
 E start setc
 E setc q
 E q done label=yes
@@ -127,10 +129,10 @@ E addc q route=back
 
 Every loop has the same parts:
 
-- a **starting condition** (count is 0),
-- a **question** (is count 10?),
+- a **starting condition** (counter is 0),
+- a **question** (is counter 10?),
 - the **work done each round** (do a push-up),
-- something that **moves toward the stop** (add 1 to count).
+- something that **moves toward the stop** (add 1 to counter).
 
 If a loop is missing the *moves toward the stop* part, it never
 ends. That is a bug called an **infinite loop**, and it is the most
@@ -163,7 +165,7 @@ sequences holding decisions, decisions holding loops, loops holding
 other loops. The Number Guessing Game from Part 4 has all three:
 
 - The whole program is a **sequence**: pick a number, then play,
-  then announce the winner.
+  then say how many guesses it took.
 - The *play* part is a **loop**: ask for guesses until one is
   correct.
 - Each round of the loop has a **decision**: was the guess too
@@ -172,7 +174,8 @@ other loops. The Number Guessing Game from Part 4 has all three:
 Once you can spot the three patterns, you can read any program by
 asking, at each line, *which one is this?*. Most lines are sequence.
 A line with `if` is the top of a decision. A line with `while` or
-`for` is the top of a loop. That is most of programming.
+`for` is the top of a loop (`while` is Python's other loop word,
+Chapter 18). That is most of programming.
 
 ::: try-this
 On paper, sketch a one-page flowchart for *play one round of rock,
@@ -200,7 +203,7 @@ the main one. (Some use more than one — name the most important.)
 
 ### Problem 2 — Sequence only
 
-Draw a flowchart for *make a piece of toast* using **only** sequence
+Draw a flowchart for *make a bowl of cereal* using **only** sequence
 (no diamonds, no loops). Five to seven boxes.
 
 ### Problem 3 — Sequence and decision

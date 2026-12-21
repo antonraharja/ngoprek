@@ -1,4 +1,5 @@
 # Homework 28, problem 2 -- solution.
+# Adds up every hero's hp with a loop.
 # Run with: python exercises/28/homework/solutions/02-total-hp.py
 
 # A small Hero class (provided).

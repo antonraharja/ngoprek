@@ -1,13 +1,15 @@
 # Final project: Expense Tracker
 
 This is the last project of the book. It is one program that keeps track of what you spend. It
-runs as a web server with a page for people and a JSON API for programs, and the same `.exe` is
-also a command-line client that talks to that API. Nothing in it is new. It uses the rules in a
+runs as a web server with a page for people and a JSON API for programs, and the same program file is
+also a command-line client that talks to that API. Almost nothing in it is new: only three
+small library functions are, and the Hints below show each one. It uses the rules in a
 type from Chapter 30, files from Chapter 31, subcommands and flags from Chapter 32, wrapped errors
 from Chapter 33, tests from Chapter 34, dates from Chapter 35, a mutex from Chapter 38, Ctrl+C from
-Chapter 39, forms and templates from Chapters 42 and 43, saving from Chapter 44, and all of Part 10:
-the API from Chapter 45, the client from Chapter 46, logging, settings and shipping from Chapter 47,
-and the folder layout from Chapter 48.
+Chapter 39a, forms and templates from Chapters 42 and 43, saving from Chapter 44, and all of Part 10:
+the API from Chapter 45a, the client from Chapter 46a, logging and settings from Chapter 47, the server
+that stops cleanly from Chapter 47a, shipping from Chapter 47b, and the folder layout from
+Chapters 48 and 48a.
 
 ## What to build
 
@@ -48,20 +50,90 @@ The rules:
 - A mistake in what the user sent gets status 400, an unknown ID gets 404, and a failed save gets
   500. The API always replies to an error with `{"error": "..."}`.
 
-From a real run, with the server running in one terminal, here is the other terminal:
+From a real run, with the server running in one terminal, here is the other terminal.
+The program (`expenses.exe` on Windows, `expenses` on Ubuntu) is built as in Ship it, below.
+With `go run`, type `go run ./cmd/expenses` in place of `.\expenses.exe` or `./expenses`.
 
-    .\expenses.exe add -date 2026-11-03 -category food -note lunch 12.50
+Windows:
+
+```bash
+.\expenses.exe add -date 2026-11-03 -category food -note lunch 12.50
+```
+
+Ubuntu:
+
+```bash
+./expenses add -date 2026-11-03 -category food -note lunch 12.50
+```
+
+Output:
+
     Added expense 1: 2026-11-03 food 12.50 lunch
-    .\expenses.exe add -date 2026-11-04 -category transport 5
+
+Windows:
+
+```bash
+.\expenses.exe add -date 2026-11-04 -category transport 5
+```
+
+Ubuntu:
+
+```bash
+./expenses add -date 2026-11-04 -category transport 5
+```
+
+Output:
+
     Added expense 2: 2026-11-04 transport 5.00
-    .\expenses.exe add -date 2026-10-30 -category Food 8
+
+Windows:
+
+```bash
+.\expenses.exe add -date 2026-10-30 -category Food 8
+```
+
+Ubuntu:
+
+```bash
+./expenses add -date 2026-10-30 -category Food 8
+```
+
+Output:
+
     Added expense 3: 2026-10-30 food 8.00
-    .\expenses.exe add -date 2026-11-10 -category rent -note "November rent" 500
+
+Windows:
+
+```bash
+.\expenses.exe add -date 2026-11-10 -category rent -note "November rent" 500
+```
+
+Ubuntu:
+
+```bash
+./expenses add -date 2026-11-10 -category rent -note "November rent" 500
+```
+
+Output:
+
     Added expense 4: 2026-11-10 rent 500.00 November rent
 
 `list` shows them by date, oldest first:
 
-    .\expenses.exe list
+Windows:
+
+```bash
+.\expenses.exe list
+```
+
+Ubuntu:
+
+```bash
+./expenses list
+```
+
+Output:
+
       ID  DATE        CATEGORY          AMOUNT  NOTE
        3  2026-10-30  food                8.00
        1  2026-11-03  food               12.50  lunch
@@ -70,7 +142,20 @@ From a real run, with the server running in one terminal, here is the other term
 
 `report` adds them up. Categories come largest first, and months oldest first:
 
-    .\expenses.exe report
+Windows:
+
+```bash
+.\expenses.exe report
+```
+
+Ubuntu:
+
+```bash
+./expenses report
+```
+
+Output:
+
     4 expenses in total
 
     By category
@@ -86,7 +171,20 @@ From a real run, with the server running in one terminal, here is the other term
 
 With `-month`, both `list` and `report` look at one month only:
 
-    .\expenses.exe report -month 2026-11
+Windows:
+
+```bash
+.\expenses.exe report -month 2026-11
+```
+
+Ubuntu:
+
+```bash
+./expenses report -month 2026-11
+```
+
+Output:
+
     3 expenses in 2026-11
 
     By category
@@ -102,18 +200,86 @@ With `-month`, both `list` and `report` look at one month only:
 Deleting, and the errors. Each error goes to stderr, starts with `expenses:`, and ends the program
 with exit code 1:
 
-    .\expenses.exe delete 2
+Windows:
+
+```bash
+.\expenses.exe delete 2
+```
+
+Ubuntu:
+
+```bash
+./expenses delete 2
+```
+
+Output:
+
     Deleted expense 2.
-    .\expenses.exe delete 2
+
+Windows:
+
+```bash
+.\expenses.exe delete 2
+```
+
+Ubuntu:
+
+```bash
+./expenses delete 2
+```
+
+Output:
+
     expenses: delete expense 2: the server replied 404: no expense has the id 2
-    .\expenses.exe add -category food lots
+
+Windows:
+
+```bash
+.\expenses.exe add -category food lots
+```
+
+Ubuntu:
+
+```bash
+./expenses add -category food lots
+```
+
+Output:
+
     expenses: the amount "lots" must be a number like 12.50
-    .\expenses.exe list -month november
+
+Windows:
+
+```bash
+.\expenses.exe list -month november
+```
+
+Ubuntu:
+
+```bash
+./expenses list -month november
+```
+
+Output:
+
     expenses: list expenses: the server replied 400: the month "november" must be written like 2026-11
 
-The same data from the API, with `curl.exe`:
+The same data from the API, with curl:
 
-    curl.exe http://localhost:8080/api/expenses/1
+Windows:
+
+```bash
+curl.exe http://localhost:8080/api/expenses/1
+```
+
+Ubuntu:
+
+```bash
+curl http://localhost:8080/api/expenses/1
+```
+
+Output:
+
     {
       "id": 1,
       "date": "2026-11-03",
@@ -122,7 +288,20 @@ The same data from the API, with `curl.exe`:
       "cents": 1250
     }
 
-    curl.exe -i http://localhost:8080/api/expenses/99
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/api/expenses/99
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/api/expenses/99
+```
+
+Output:
+
     HTTP/1.1 404 Not Found
     Content-Type: application/json
 
@@ -130,7 +309,7 @@ The same data from the API, with `curl.exe`:
       "error": "no expense has the id 99"
     }
 
-`curl.exe -i` also prints the headers `Date` and `Content-Length`, which are left out here. Open
+`curl -i` also prints the headers `Date` and `Content-Length`, which are left out here. Open
 `http://localhost:8080` in a browser to see the same expenses as a page, with a form to add one, a
 **Delete** button on each row, and the version at the bottom.
 
@@ -171,21 +350,29 @@ imported by code in this module, which is what Chapter 48 uses `internal` for.
 To work on the starter, go into its folder. The program is in `./cmd/expenses`, so that is what
 `go run` gets. `go test ./...` runs the tests of every package in the module:
 
-    cd projects/09-expense-tracker/starter
-    go run ./cmd/expenses serve
-    go test ./...
+```bash
+cd projects/09-expense-tracker/starter
+go run ./cmd/expenses serve
+go test ./...
+```
 
 To run the finished version and its tests:
 
-    cd projects/09-expense-tracker/finished
-    go test ./...
-    go run ./cmd/expenses serve
+```bash
+cd projects/09-expense-tracker/finished
+go test ./...
+go run ./cmd/expenses serve
+```
 
-To go back up to `go-work` afterwards:
+To go back up to your `Go` folder afterwards:
 
-    cd ../../..
+```bash
+cd ../../..
+```
 
-The finished tests pass. The times will be different for you:
+In the finished folder, `go test ./...` passes. The times will be different for you.
+
+Output:
 
     ok  	expenses/cmd/expenses	0.041s
     ok  	expenses/internal/expense	0.003s
@@ -248,7 +435,7 @@ Run `go test ./internal/expense` until it says `ok`.
 
 ### The file: `internal/store`
 
-`File` is the guestbook's store from Part 9, grown a little. It keeps `next_id` in the file next
+`File` is the notes store from Chapter 48, grown a little. It keeps `next_id` in the file next
 to the expenses, which is how an ID is never used twice. `Open`, `List` and `save` are written. The
 TODOs are `Get`, `Add` and `Delete`. Each one locks the mutex first, as `List` does. `Add` and
 `Delete` build the new data, save it, and keep it only if saving worked, as in Chapter 44. An
@@ -258,7 +445,8 @@ Run `go test ./internal/store`.
 
 ### The web: `internal/web`
 
-`web` does not import `store`'s type. It says what it needs from a store with an interface:
+`web` does not import `store`'s type. It says what it needs from a store with an interface,
+as in Chapter 48a:
 
 ```go
 type Store interface {
@@ -290,9 +478,12 @@ no package-level variables: `New` gets the store, the logger and the version, an
 	return a.logRequests(mux)
 ```
 
-`web.go` has the helpers from Chapter 45: `writeJSON`, `writeError`, `readJSON` (one JSON object,
-no unknown fields, at most 4096 bytes) and `readID`. The template is embedded, as in Chapter 47,
-so the `.exe` needs no other files. `pages.go`, the page side, is finished. In `api.go`,
+`logRequests` is the wrapper from "Wrapping a handler" in Chapter 47a, written as a method so
+that it can use `a.logger`, with the same `statusRecorder` to log the status.
+
+`web.go` has the helpers from Chapter 45a: `writeJSON`, `writeError`, `readJSON` (one JSON object,
+no unknown fields, at most 4096 bytes) and `readID`. The template is embedded, as in Chapter 47b,
+so the program file needs no other files. `pages.go`, the page side, is finished. In `api.go`,
 `handleList` and `handleGet` are written. The TODOs are `handleCreate`, `handleDelete` and
 `handleReport`.
 
@@ -300,7 +491,7 @@ Run `go test ./internal/web`.
 
 ### The program: `cmd/expenses`
 
-`main` sets up Ctrl+C, as in Chapter 39, and calls `run`. `run` picks the command, and returns
+`main` sets up Ctrl+C, as in Chapter 39a, and calls `run`. `run` picks the command, and returns
 every error instead of printing it, so `main` is the one place that prints an error and exits:
 
 ```go
@@ -338,9 +529,9 @@ Because `run` takes its arguments and an `io.Writer`, `main_test.go` can call it
 against a real server started with `httptest.NewServer`, and read what it printed.
 
 Each command has its own `flag.FlagSet`, as in Chapter 32, so `list` has `-month` and `add` has
-`-category`. `serve.go` is the server from Chapter 47: `slog`, flags with environment variables as
+`-category`. `serve.go` is the server from Chapters 47 and 47a: `slog`, flags with environment variables as
 their defaults, time limits, and a clean stop on Ctrl+C. It is finished. `client.go` is the client
-from Chapter 46, with `do` and `List` written. The TODOs are `Add`, `Delete` and `Report` in
+from Chapter 46a, with `do` and `List` written. The TODOs are `Add`, `Delete` and `Report` in
 `client.go`, and `runReport` and `runDelete` in `commands.go`. `runAdd` and `runList` are finished,
 so copy their shape.
 
@@ -360,57 +551,191 @@ Run `go test ./...` once more. When all four lines say `ok`, the program is done
   would fail now and then.
 - `InMonth` and `toSums` start from an empty slice, `[]Expense{}`, not `nil`. Encoded to JSON, an
   empty slice is `[]` and a nil slice is `null`, and a client should not have to handle both.
-- In `handleCreate`, find the too-large body with `errors.As`, as in Chapter 45. It is the only
+- In `handleCreate`, find the too-large body with `errors.As`, as in Chapter 45a. It is the only
   error from `readJSON` that is not the client's bad JSON.
 - The client checks an expense with `expense.New` before it sends it, so a typing mistake gets a
   quick answer even with no server. The server checks again, because any program can call the API.
 - `Expense` has `omitempty` on its ID. A new expense has ID 0, so the client sends no `id` field,
   and the server's strict decoding does not refuse it.
 
+### Three library functions you have not used yet
+
+The TODO comments name three functions that no chapter used. Each one is small.
+
+**`strings.Cut(text, sep)`** splits `text` at the first `sep`, and returns three results: the
+part before, the part after, and whether `sep` was found at all. `ParseAmount` uses it to split
+an amount at the dot:
+
+```go
+before, after, found := strings.Cut("12.5", ".")
+fmt.Printf("%q %q %v\n", before, after, found)
+
+before, after, found = strings.Cut("12", ".")
+fmt.Printf("%q %q %v\n", before, after, found)
+```
+
+Output:
+
+    "12" "5" true
+    "12" "" false
+
+**`strconv.ParseInt(text, base, bitSize)`** is `strconv.Atoi` for an `int64`. The base is 10
+for ordinary decimal digits, and the bit size 64 says the result must fit in an `int64`:
+
+```go
+n, err := strconv.ParseInt("1250", 10, 64)
+fmt.Println(n, err)
+
+n, err = strconv.ParseInt("12a", 10, 64)
+fmt.Println(n, err)
+```
+
+Output:
+
+    1250 <nil>
+    0 strconv.ParseInt: parsing "12a": invalid syntax
+
+**`slices.IndexFunc(list, f)`** calls `f` on each element in turn, and returns the index of
+the first one for which `f` returns `true`, or -1 when none does. The store's `Delete`
+uses it to find the expense with an ID. `f` is often a function with no name, as in Chapter 36:
+
+```go
+words := []string{"rice", "tea", "soap"}
+i := slices.IndexFunc(words, func(w string) bool {
+	return strings.HasPrefix(w, "t")
+})
+fmt.Println(i)
+
+i = slices.IndexFunc(words, func(w string) bool {
+	return strings.HasPrefix(w, "x")
+})
+fmt.Println(i)
+```
+
+Output:
+
+    1
+    -1
+
 ## Ship it
 
-Build the program with a version number, as in Chapter 47. From the `finished` folder (or your
+Build the program with a version number, as in Chapter 47b. From the `finished` folder (or your
 starter, once it passes):
 
-    go build -ldflags "-X main.version=1.0.0" -o expenses.exe ./cmd/expenses
-    .\expenses.exe version
+Windows:
+
+```bash
+go build -ldflags "-X main.version=1.0.0" -o expenses.exe ./cmd/expenses
+.\expenses.exe version
+```
+
+Ubuntu:
+
+```bash
+go build -ldflags "-X main.version=1.0.0" -o expenses ./cmd/expenses
+./expenses version
+```
+
+Output:
+
     expenses 1.0.0
 
 Without `-ldflags`, the version is `dev`, which is what `go run` shows. The template is inside the
-`.exe`, so `expenses.exe` is the only file anyone needs. Copy it to an empty folder, for example
-`C:\Users\you\expenses`, and start the server there:
+program, so `expenses.exe` (or `expenses` on Ubuntu) is the only file anyone needs. Copy it to an
+empty folder, for example `C:\Workspace\expenses` on Windows or `~/Workspace/expenses` on Ubuntu,
+and start the server there:
 
-    .\expenses.exe serve
+Windows:
+
+```bash
+.\expenses.exe serve
+```
+
+Ubuntu:
+
+```bash
+./expenses serve
+```
+
+Output:
+
     time=2026-11-25T09:30:12.418+07:00 level=INFO msg="server starting" addr=localhost:8080 file=expenses.json expenses=0 version=1.0.0
 
 The time and the zone will be yours. `expenses.json` appears in that folder the first time an
 expense is saved. Leave this terminal open, open a second one in the same folder, and use the
 client:
 
-    .\expenses.exe add -category food -note coffee 3.20
+Windows:
+
+```bash
+.\expenses.exe add -category food -note coffee 3.20
+```
+
+Ubuntu:
+
+```bash
+./expenses add -category food -note coffee 3.20
+```
+
+Output:
+
     Added expense 1: 2026-11-25 food 3.20 coffee
 
-With no `-date`, `add` uses today's date. The server's terminal logs each change:
+With no `-date`, `add` uses today's date. The server's terminal logs each change.
+
+Output:
 
     time=2026-11-25T09:31:40.102+07:00 level=INFO msg="expense added" id=1 category=food cents=320
 
-Press Ctrl+C in the server's terminal. It finishes the requests that are running, and stops:
+Press Ctrl+C in the server's terminal. It finishes the requests that are running, and stops.
+
+Output:
 
     time=2026-11-25T09:35:03.771+07:00 level=INFO msg="shutting down"
     time=2026-11-25T09:35:03.772+07:00 level=INFO msg="server stopped"
 
-Now run `.\expenses.exe list` again. With nothing listening, the client says so:
+Now run `list` again:
+
+Windows:
+
+```bash
+.\expenses.exe list
+```
+
+Ubuntu:
+
+```bash
+./expenses list
+```
+
+With nothing listening, the client says so.
+
+Output:
 
     expenses: list expenses: could not reach the server (is "expenses serve" running?): Get "http://localhost:8080/api/expenses": dial tcp [::1]:8080: connectex: No connection could be made because the target machine actively refused it.
 
-The end of that line comes from Windows, and can be worded differently on your computer.
+That is the Windows wording. On Ubuntu, the end of the line is different.
+
+Output:
+
+    expenses: list expenses: could not reach the server (is "expenses serve" running?): Get "http://localhost:8080/api/expenses": dial tcp 127.0.0.1:8080: connect: connection refused
 
 The settings come from flags, or else from environment variables, or else from the defaults.
-`.\expenses.exe serve -h` lists them. To use another port and a JSON log for one PowerShell
-window:
+`serve -h` lists them. To use another port and a JSON log in one terminal window:
 
-    $env:EXPENSES_ADDR = "localhost:9090"
-    .\expenses.exe serve -log-format json -log-level debug
+Windows:
+
+```bash
+$env:EXPENSES_ADDR = "localhost:9090"
+.\expenses.exe serve -log-format json -log-level debug
+```
+
+Ubuntu:
+
+```bash
+export EXPENSES_ADDR=localhost:9090
+./expenses serve -log-format json -log-level debug
+```
 
 The client reads `EXPENSES_ADDR` too, so in a window where it is set, `add`, `list` and `report`
 find the server on port 9090 with no `-addr`. With `-log-level debug`, the server also logs one
@@ -432,7 +757,7 @@ None of these are required to finish the project.
 
 ## Done?
 
-When `go test ./...` says `ok` four times, `expenses.exe version` prints the version you built
+When `go test ./...` says `ok` four times, `expenses version` prints the version you built
 with, and expenses added from the second terminal show up on the page and survive a restart of the
 server, the Expense Tracker is done. So is the book.
 
@@ -441,7 +766,7 @@ server, the Expense Tracker is done. So is the book.
 Look back at what you can do now. You can plan a program on paper, split it into packages with one
 job each, check its input, keep its data in a file, test it, make it do several things at the same
 time, put it on the web with a page and an API, call other APIs, and hand it to someone as one
-`.exe`. That is enough to build most small tools that people actually use.
+program file. That is enough to build most small tools that people actually use.
 
 The best next step is a program of your own. Pick something you or someone near you would use
 every week: a reading log, a tool that tidies a folder of photos, a scoreboard for a club, a

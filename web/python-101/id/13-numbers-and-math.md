@@ -2,8 +2,8 @@
 
 Game berjalan dengan angka: hit point, skor, posisi, dadu. Bab ini
 membahas dua tipe angka, aritmetika dan urutan Python mengerjakannya,
-pembulatan, mengubah teks menjadi angka, serta module `math` dan
-`random`.
+mengubah angka dengan `+=` dan `-=`, pembulatan, module `math` dan
+`random`, serta mengubah teks menjadi angka.
 
 ## Integer dan float
 
@@ -308,6 +308,8 @@ Bab 15 membutuhkan pengubahan ini: apa pun yang diketik pengguna
 datang sebagai string, termasuk digit.
 
 ## Pekerjaan Rumah
+
+Starter pekerjaan rumah ada di `exercises/13/homework/`.
 
 ::: homework
 ### Soal 1 — Luas persegi panjang

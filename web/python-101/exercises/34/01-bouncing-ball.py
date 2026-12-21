@@ -4,7 +4,8 @@
 # 40x40 for the ball and start with dx = 3 and dy = 2. In every frame, add
 # dx and dy to the rect's position, then use the bounce pattern from the
 # chapter. Draw the ball with
-# pygame.draw.circle(screen, color, ball.center, 20).
+# pygame.draw.circle(screen, color, ball.center, 20), using a color of
+# your choice for color, for example (255, 200, 0).
 #
 # Run with: python exercises/34/01-bouncing-ball.py
 

@@ -1,4 +1,4 @@
-// Homework 48, challenge: A fake store.
+// Homework 48a, challenge: A fake store.
 //
 // main is finished. The TODOs are in internal/web/web.go and
 // internal/web/web_test.go.

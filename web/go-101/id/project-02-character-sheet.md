@@ -48,14 +48,21 @@ Starter dan versi jadi ada di `projects/02-character-sheet/`:
 
 Jalankan dengan:
 
-    go run projects/02-character-sheet/starter.go
+```bash
+go run projects/02-character-sheet/starter.go
+```
 
 ## Petunjuk
 
 - Setiap prompt adalah `fmt.Print("Label: ")` diikuti pembacaan. Pembacaan pertama
   mendeklarasikan `text` dengan `:=`, dan pembacaan berikutnya memakainya lagi dengan `=`.
 - Rapikan setiap baris dengan `strings.TrimSpace`. Konversi nilai yang akan dihitung dengan
-  `strconv.Atoi`, dan tambahkan `"strconv"` ke import.
+  `strconv.Atoi`. Tulis dulu baris `strconv.Atoi` lalu simpan: VS Code menambahkan
+  `"strconv"` ke import. Import yang ditambahkan sendiri sebelum ada kode yang memakainya
+  akan dihapus lagi saat kamu menyimpan.
+- Go menolak menjalankan file yang punya variabel yang tidak pernah dibaca. Kalau kamu
+  menjalankan file setiap selesai menambah satu prompt, masukkan setiap variabel baru ke
+  baris `fmt.Println` pengganti sampai lembar karakternya mencetak variabel itu.
 - Gunakan `fmt.Printf` seperti `fmt.Printf("| Name : %s\n", name)` untuk baris berlabel —
   lebih rapi daripada menyambung string dengan `+`.
 - Untuk border, `strings.Repeat("-", 38)` atau yang serupa menghemat pengetikan tanda

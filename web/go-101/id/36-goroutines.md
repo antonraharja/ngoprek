@@ -9,7 +9,7 @@ lambat selesai. Mengerjakannya satu per satu membuang waktu tunggu itu.
 Bagian 8 membahas cara mengerjakan beberapa hal pada waktu yang sama. Bab ini memulainya
 dengan **goroutine**. Bab 37 membuat goroutine bisa saling menyerahkan hasil dengan
 **channel**. Bab 38 menunjukkan cara berbagi data di antara goroutine dengan aman, dan
-Bab 39 cara menghentikannya dengan timeout dan Ctrl+C. Bagian ini diakhiri dengan
+Bab 39 dan 39a cara menghentikannya dengan timeout dan Ctrl+C. Bagian ini diakhiri dengan
 Pencari Duplikat, alat yang menelusuri sebuah folder untuk mencari file yang identik dan
 memeriksa beberapa file sekaligus.
 
@@ -59,9 +59,8 @@ Output:
     Done  c.txt
     Took 1.5s
 
-`time.Since(start)` mengukur waktunya, seperti di Bab 35.
-`.Round(100*time.Millisecond)` membulatkan durasinya ke sepersepuluh detik terdekat,
-supaya yang tercetak `1.5s`, bukan sesuatu seperti `1.502113s`.
+`time.Since(start)` dan `.Round` mengukur waktunya dan membulatkannya ke sepersepuluh
+detik, seperti di Bab 35a.
 
 Tiga pekerjaan masing-masing setengah detik memakan waktu satu setengah detik. Selama
 program menunggu `a.txt`, dia sama sekali tidak mengerjakan hal lain, padahal `b.txt` dan
@@ -108,7 +107,9 @@ func main() {
 }
 ```
 
-Satu kali jalan mencetak:
+Salah satu kemungkinan hasil jalannya.
+
+Output:
 
     main 1
     goroutine 1
@@ -190,7 +191,9 @@ func main() {
 }
 ```
 
-Satu kali jalan mencetak:
+Salah satu kemungkinan hasil jalannya.
+
+Output:
 
     Hello, Citra
     Hello, Ana
@@ -215,11 +218,11 @@ Buka `exercises/36/04-waitgroup.go` dan jalankan beberapa kali. Apakah urutan na
 berubah? Tambahkan sapaan keempat, dan periksa bahwa `All done` tetap datang terakhir.
 :::
 
-## Fungsi tanpa nama
+## Membungkus pemanggilannya
 
 `wg.Go` menginginkan fungsi yang tidak menerima apa-apa dan tidak mengembalikan apa-apa.
 `greet` menerima sebuah nama, jadi tidak cocok. Kode itu membungkus pemanggilannya dalam
-**function literal**: fungsi tanpa nama, yang ditulis tepat di tempat dia dipakai.
+function literal, fungsi tanpa nama dari Bab 31a:
 
 ```go
 func() {
@@ -227,13 +230,9 @@ func() {
 }
 ```
 
-Ini sama dengan fungsi yang akan kamu tulis di bagian atas file, hanya tanpa nama. Bab 24
-memberikan fungsi bernama ke `slices.SortFunc`. Function literal diberikan dengan cara yang
-sama, tetapi ditulis di tempat. Fungsi test yang diberikan ke `t.Run` di Bab 34 juga
-function literal.
-
-Function literal bisa memakai variabel di sekitarnya. Di contoh berikutnya, literal itu
-memakai `name`, variabel loop, yang tidak pernah diberikan kepadanya sebagai argumen.
+Seperti yang ditunjukkan Bab 31a, function literal bisa memakai variabel di sekitarnya. Di
+contoh berikutnya, literal itu memakai `name`, variabel loop, yang tidak pernah diberikan
+kepadanya sebagai argumen.
 
 ## Tiga unduhan sekaligus
 
@@ -257,7 +256,9 @@ func main() {
 }
 ```
 
-Satu kali jalan mencetak:
+Salah satu kemungkinan hasil jalannya.
+
+Output:
 
     Start c.txt
     Start b.txt
@@ -287,56 +288,6 @@ Buka `exercises/36/05-at-the-same-time.go`. Tambahkan lebih banyak nama ke `file
 sepuluh. Berapa lama waktunya sekarang? Lalu ganti pemanggilan `wg.Go(...)` di loop
 dengan `download(name)` biasa, dan bandingkan.
 :::
-
-## Bentuk lama: `Add` dan `Done`
-
-Sebelum Go 1.25 belum ada `wg.Go`, dan kamu akan melihat bentuk lama ini di banyak kode.
-Bentuk ini melakukan tiga hal yang sama secara manual. Ini `exercises/36/06-add-and-done.go`:
-
-```go
-// download takes a pointer to the WaitGroup, so that Done changes the one
-// that main waits on, not a copy.
-func download(name string, wg *sync.WaitGroup) {
-	defer wg.Done()
-
-	time.Sleep(500 * time.Millisecond)
-	fmt.Println("Done", name)
-}
-
-func main() {
-	var wg sync.WaitGroup
-	files := []string{"a.txt", "b.txt", "c.txt"}
-	for _, name := range files {
-		wg.Add(1)
-		go download(name, &wg)
-	}
-	wg.Wait()
-	fmt.Println("All done")
-}
-```
-
-Satu kali jalan mencetak:
-
-    Done c.txt
-    Done b.txt
-    Done a.txt
-    All done
-
-- `wg.Add(1)` menambah satu ke hitungan. Panggil **sebelum** baris `go`, di `main`. Kalau
-  dia berada di dalam goroutine, `wg.Wait()` bisa berjalan lebih dulu dan menemukan
-  hitungan nol.
-- `go download(name, &wg)` memulai goroutine-nya.
-- `defer wg.Done()` mengurangi satu dari hitungan ketika `download` selesai, di setiap
-  jalan keluar dari fungsi, seperti `defer` untuk menutup file di Bab 31.
-
-Parameternya berupa pointer, `*sync.WaitGroup`, seperti di Bab 27. Kalau `download`
-menerima `sync.WaitGroup` biasa, dia akan mendapat salinan, dan `Done`-nya akan mengurangi
-hitungan salinan itu. Yang ada di `main` tidak akan pernah mencapai nol, dan program akan
-berhenti dengan `fatal error: all goroutines are asleep - deadlock!`. Bab 37 menjelaskan
-pesan itu.
-
-`wg.Go` melakukan `Add`, `go`, dan `Done` untukmu, dan kamu tidak bisa melupakan satu pun
-dari ketiganya. Pakai itu di kodemu sendiri.
 
 ## Satu slot untuk masing-masing
 
@@ -390,10 +341,20 @@ goroutine mengubah variabel yang **sama**, seperti satu total bersama, jawabanny
 hilang. Bab 38 menunjukkan masalah itu dan cara memperbaikinya. Bab 37 menunjukkan cara
 lain untuk mendapatkan jawaban kembali: goroutine mengirimkannya lewat channel.
 
+::: note
+**Kamu akan melihat ini di kode lama.** Sebelum Go 1.25 belum ada `wg.Go`. Kode lama memanggil
+`wg.Add(1)` sebelum setiap baris `go`, dan goroutine-nya memanggil `defer wg.Done()` ketika
+selesai. Fungsinya lalu menerima WaitGroup sebagai pointer, `*sync.WaitGroup`, supaya `Done`
+mengurangi hitungan yang ditunggu `main`, bukan hitungan salinannya.
+`exercises/36/06-add-and-done.go` adalah tiga unduhan yang ditulis dengan cara ini. Pakai `wg.Go`
+di kodemu sendiri: dia melakukan `Add`, `go`, dan `Done` untukmu, dan kamu tidak bisa melupakan
+satu pun dari ketiganya.
+:::
+
 ## PR
 
 Starter PR ada di `exercises/36/homework/`. Masing-masing bisa langsung dijalankan.
-Jalankan semuanya dari folder `go-work`.
+Jalankan semuanya dari folder `Go`-mu.
 
 ::: homework
 ### Soal 1 — Tiga penyapa
@@ -423,4 +384,4 @@ disediakan. Beri setiap goroutine slot miliknya sendiri di sebuah slice berisi n
 error-nya, dan akhiri dengan totalnya.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](36-goroutines-solutions.md).
+Buntu atau sudah selesai? Buka [halaman solusi PR](36-goroutines-solutions.md).

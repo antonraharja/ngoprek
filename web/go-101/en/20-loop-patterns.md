@@ -113,7 +113,17 @@ for {
 fmt.Println("Level set to", level)
 ```
 
-A session:
+A session that types `abc`, `150` and `12`.
+
+Input:
+
+```text
+abc
+150
+12
+```
+
+Output:
 
     Level (1 to 99): abc
     That is not a level from 1 to 99.
@@ -131,14 +141,16 @@ Three details here:
 - `abc` is caught, but not because Go reported it. `strconv.Atoi` gave `0`, as
   Chapter 15 warned, and `0` is outside the range. So the range does the work
   of catching bad text. If `0` were a valid answer, this check could not tell it
-  from bad text. Chapter 21 shows how to read the error report from `Atoi`, and
+  from bad text. Chapter 21a shows how to read the error report from `Atoi`, and
   that fixes it.
 
 ::: warn
 A validation loop only ends with a good answer. If the input runs out, for
-example when it comes from a file and not the keyboard, every later read gives
+example when it comes from a file and not the keyboard, or when you press the
+end-of-input keys (Ctrl + Z then Enter on Windows, Ctrl + D on Ubuntu), every
+later read gives
 `""`, the number is `0`, and the loop prints its message forever. Stop it with
-**Ctrl + C**. Reading the second value from `ReadString`, which Chapter 21
+**Ctrl + C**. Reading the second value from `ReadString`, which Chapter 21a
 explains, is how a program notices this.
 :::
 
@@ -180,7 +192,20 @@ if count > 0 {
 }
 ```
 
-A session:
+A session that types five answers, then `done`.
+
+Input:
+
+```text
+80
+abc
+91
+150
+74
+done
+```
+
+Output:
 
     Score from 1 to 100, or done: 80
     Score from 1 to 100, or done: abc
@@ -255,7 +280,8 @@ prints a placeholder line.
 ### Problem 1 — Factorial
 
 Open `exercises/20/homework/01-product.go`. Using the accumulate pattern,
-multiply the numbers 1 to 5 together and print the result. (Hint: a product
+multiply the numbers 1 to 5 together and print the result. This is called the
+factorial of 5, written `5!`: `1 × 2 × 3 × 4 × 5`. (Hint: a product
 starts at `1`, not `0`, since anything times zero is zero.)
 
 ### Problem 2 — Count multiples
@@ -263,17 +289,24 @@ starts at `1`, not `0`, since anything times zero is zero.)
 Open `exercises/20/homework/02-count-multiples.go`. Using the count pattern,
 print how many numbers from 1 to 50 divide evenly by 7.
 
-### Problem 3 — First big square
+### Problem 3 — First big cube
 
-Open `exercises/20/homework/03-first-big.go`. Use the search pattern to find and
-print the first number whose square is over 200, checking from 1 upward and
-stopping with `break`.
+Open `exercises/20/homework/03-first-big.go`. A variable `limit` holds a
+number. Use the search pattern to check the numbers 1 to 20 in order, and stop
+with `break` at the first one whose cube (`n * n * n`) is over `limit`. After
+the loop, print the number and its cube, like `11 cubed is 1331`. If no number
+up to 20 is big enough, print `No number up to 20 has a cube over 10000`
+(with the real limit) instead. Try `limit := 1000`, then `limit := 10000`.
 
-### Challenge — Range stats in one pass
+### Challenge — Largest even number
 
-Open `exercises/20/homework/04-stats.go`. In one loop over 1 to 20, work out and
-print three things: the total (accumulate), how many are even (count), and
-whether any number is divisible by 9 (flag).
+Open `exercises/20/homework/04-stats.go`. Read whole numbers, one per line,
+until the user types `done`, as in the sentinel pattern. Then print how many
+numbers were entered and the largest even one, or `No even numbers.` if there
+was none. This is the "find a maximum" job from the accumulate pattern. Some
+numbers may be negative, so the largest even number can be below `0`: do not
+start it at `0`, but keep a bool that says whether you have seen an even
+number yet.
 :::
 
 Stuck or finished? Open the

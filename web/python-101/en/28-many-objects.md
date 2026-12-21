@@ -124,7 +124,8 @@ Output:
 ['Bolt', 'Nova']
 ```
 
-Bolt is tired but still in the list. The loop walks the list by
+The last line builds a list of the names with a list comprehension
+(Chapter 24). Bolt is tired but still in the list. The loop walks the list by
 position. In the first turn it looks at position 0, Spark, and removes
 it. Everything moves up one place: Bolt is now at position 0, Nova at 1.
 The second turn looks at position 1, which is Nova, so Bolt is skipped.
@@ -262,8 +263,8 @@ far, and replace it when you find a stronger one.
 Open `exercises/28/homework/05-party-class.py`. Build a `Party` class
 that owns a list of heroes, with `add(hero)`, `total_hp()`,
 `remove_fallen()` (removes every hero whose `hp` is `0`) and `names()`.
-Add four heroes, set two of them to `0` HP, one of them the first in the
-list, then remove the fallen and print the names and the total HP.
+Add four heroes, set the first two heroes in the list to `0` HP, then
+remove the fallen and print the names and the total HP.
 :::
 
 Stuck or finished? Open the

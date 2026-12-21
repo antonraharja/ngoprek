@@ -6,7 +6,7 @@ harus menunggu. Laporan ingin tanggal hari ini di bagian atasnya. Semua itu butu
 
 Bab ini menunjukkan cara mendapatkan waktu sekarang, membuat tanggal sendiri, mengubahnya
 menjadi teks dan sebaliknya, bekerja dengan lama waktu, menambah tanggal dan menghitung hari
-di antaranya, menunggu dan mengukur, serta mengetes kode yang bergantung pada jam.
+di antaranya, serta mencari nama harinya.
 
 ## Waktu sekarang
 
@@ -25,7 +25,9 @@ fmt.Printf("Time:    %02d:%02d\n", now.Hour(), now.Minute())
 ```
 
 Output-nya bergantung pada kapan kamu menjalankannya. Pada suatu Minggu siang di bulan Agustus
-2025, di Jakarta, program ini mencetak:
+2025, di Jakarta, program ini mencetak berikut.
+
+Output:
 
     2025-08-17 14:05:09.4515339 +0700 +07 m=+0.000519801
     Year:    2025
@@ -37,7 +39,7 @@ Output-nya bergantung pada kapan kamu menjalankannya. Pada suatu Minggu siang di
 Baris pertama adalah nilai lengkapnya: tanggal, waktu sampai bagian detik yang sangat kecil,
 dan **zona waktu**, di sini 7 jam lebih cepat dari UTC. Nama zona di ujungnya bergantung pada
 pengaturan komputermu. Bagian `m=` adalah sesuatu yang disimpan Go untuk mengukur waktu, yang
-dibahas nanti di bab ini. Kamu tidak pernah perlu membacanya.
+dibahas di Bab 35a. Kamu tidak pernah perlu membacanya.
 
 `time.Time` punya method untuk setiap bagiannya: `Year`, `Month`, `Day`, `Hour`, `Minute`,
 `Second`, dan `Weekday`. `Year`, `Day`, `Hour`, dan `Minute` memberi `int`. `Month` dan
@@ -378,160 +380,10 @@ Ubah `exercises/35/07-weekdays.go` supaya mencetak seluruh bulan Agustus 2025 da
 hari kerjanya. Mulai dari 1 Agustus, dan ulangi selama `day.Month() == time.August`.
 :::
 
-## Menunggu
-
-`time.Sleep` menghentikan program sejenak selama sebuah durasi. Package `flag` dari Bab 32
-punya flag untuk durasi, jadi pengguna bisa mengetik `2s` atau `1m30s`. Ini
-`exercises/35/08-timer.go`, di dalam `main`:
-
-```go
-wait := flag.Duration("wait", 3*time.Second, "how long to wait, such as 90s or 2m")
-flag.Parse()
-
-fmt.Printf("Waiting %v...\n", *wait)
-time.Sleep(*wait)
-fmt.Println("Time is up!")
-```
-
-    go run exercises/35/08-timer.go -wait 2s
-    Waiting 2s...
-    Time is up!
-
-Baris kedua muncul dua detik sesudah yang pertama. `flag.Duration` membaca nilainya dengan
-`time.ParseDuration`, jadi `-wait 2 seconds` ditolak dengan bantuan yang sama seperti
-`-times abc` di Bab 32.
-
-## Mengukur
-
-Untuk mengetahui berapa lama sebuah pekerjaan, catat waktunya sebelum mulai, lalu tanyakan
-berapa lama yang sudah lewat sesudahnya. Ini `exercises/35/09-measure.go`. `isPrime` memeriksa
-setiap pembagi yang mungkin, jadi dia sengaja dibuat lambat. `main` menghitung bilangan prima
-di bawah dua juta:
-
-```go
-start := time.Now()
-
-count := 0
-for n := range 2_000_000 {
-	if isPrime(n) {
-		count++
-	}
-}
-
-elapsed := time.Since(start)
-fmt.Println("Primes below 2,000,000:", count)
-fmt.Println("That took", elapsed)
-fmt.Println("Rounded: ", elapsed.Round(time.Millisecond))
-```
-
-Output di satu komputer:
-
-    Primes below 2,000,000: 148933
-    That took 287.4519ms
-    Rounded:  287ms
-
-Hitungannya selalu sama. Waktunya berbeda di setiap kali jalan, dan di setiap komputer.
-
-- `time.Since(start)` adalah singkatan dari `time.Now().Sub(start)`: durasi sejak `start`. Di
-  sinilah catatan `m=` dipakai. Itu adalah jam yang hanya bisa maju, jadi pengukurannya tetap
-  benar meskipun jam komputer diubah di tengah jalan.
-- `Round` membulatkan durasi ke satuan utuh terdekat yang kamu berikan, supaya lebih mudah
-  dibaca.
-- `2_000_000` adalah dua juta. Go membolehkan `_` di antara digit supaya angka panjang mudah
-  dibaca. Tanda itu tidak mengubah apa pun.
-
-## Mengetes kode yang memakai jam
-
-Fungsi yang memanggil `time.Now()` sendiri sulit di-test: jawabannya berubah sesuai jam, jadi
-test yang lulus di pagi hari gagal di malam hari. Jalan keluarnya adalah kebiasaan dari
-Bab 34: **terima waktunya sebagai parameter**. Program memberikan `time.Now()`, dan test
-memberikan waktu apa pun yang dia mau.
-
-Ini `exercises/35/10-greeting/`, sebuah module dengan package `greeting`. Di
-`greeting/greeting.go`:
-
-```go
-// For returns a greeting that suits the time now. It takes the time as a
-// parameter, so that a test can pass in any time it likes.
-func For(now time.Time) string {
-	hour := now.Hour()
-	switch {
-	case hour < 5:
-		return "Good night"
-	case hour < 12:
-		return "Good morning"
-	case hour < 18:
-		return "Good afternoon"
-	default:
-		return "Good evening"
-	}
-}
-```
-
-`main.go` hanya berisi satu baris pekerjaan:
-
-```go
-func main() {
-	fmt.Println(greeting.For(time.Now()))
-}
-```
-
-Dan `greeting/greeting_test.go` membuat waktu-waktu tetap dengan `time.Date`, satu per baris,
-di kedua sisi setiap tepi:
-
-```go
-	tests := []struct {
-		hour int
-		want string
-	}{
-		{0, "Good night"},
-		{4, "Good night"},
-		{5, "Good morning"},
-		{11, "Good morning"},
-		{12, "Good afternoon"},
-		{17, "Good afternoon"},
-		{18, "Good evening"},
-		{23, "Good evening"},
-	}
-
-	for _, tc := range tests {
-		now := time.Date(2025, time.August, 17, tc.hour, 30, 0, 0, time.UTC)
-		got := For(now)
-		if got != tc.want {
-			t.Errorf("For(%s) = %q, want %q", now.Format("15:04"), got, tc.want)
-		}
-	}
-```
-
-Baris-barisnya tidak punya nama, jadi test ini tidak memakai `t.Run`. Pesannya
-menunjukkan waktunya dengan `Format`, yang lebih mudah dibaca daripada nilai waktu yang
-lengkap.
-
-Jalankan program dan test-nya dari folder module itu. Test-nya ada di subfolder, jadi
-pakai `./...`, seperti yang disebut Bab 34:
-
-    cd exercises/35/10-greeting
-    go run .
-    go test ./...
-
-`go run .` mencetak sapaan untuk waktu saat kamu menjalankannya, misalnya `Good afternoon`.
-`go test` mencetak satu baris per package:
-
-    ?   	greetingapp	[no test files]
-    ok  	greetingapp/greeting	0.177s
-
-`?` berarti package `main` tidak punya test, dan itu tidak apa-apa: dia hanya memberikan
-waktunya. Test-nya lulus di jam berapa pun, dan memang itulah intinya. Kembali dengan
-`cd ../../..`.
-
-Daftar tugas di mini-proyek bekerja dengan cara yang sama. Package `tasks`-nya tidak pernah
-memanggil `time.Now()`. `main.go` yang memanggilnya, lalu memberikan waktunya.
-
 ## PR
 
-Starter PR ada di `exercises/35/homework/`. Tiga yang pertama adalah file tunggal yang
-dijalankan dari `go-work`, seperti biasa. Tantangannya adalah module dengan test: `cd` ke
-foldernya.
+Starter PR ada di `exercises/35/homework/`. Keduanya file tunggal yang dijalankan dari folder
+`Go`-mu, seperti biasa.
 
 ::: homework
 ### Soal 1 — Format tanggal
@@ -540,33 +392,22 @@ Buka `exercises/35/homework/01-formats.go`. Cetak waktu `t` dalam lima cara, sat
 `2025-08-17`, `17/08/2025`, `Sunday, 17 August 2025`, `14:05` dan `2:05 PM`. Pakai
 `t.Format` dengan layout untuk masing-masing, dan jangan mengetik angkanya sendiri.
 
-### Soal 2 — Hitung mundur
-
-Buka `exercises/35/homework/02-countdown.go`. Tambahkan flag `-from`, sebuah durasi dengan
-nilai bawaan 5 detik. Hitung mundur darinya, satu baris per detik, lalu cetak `Go!`. Untuk
-`-from 3s`, program mencetak `3s`, `2s`, `1s` dan `Go!`. Kalau `-from` bernilai 0 atau kurang,
-cetak error ke standard error dan keluar dengan kode 1.
-
-### Soal 3 — Hari di antara
+### Soal 2 — Hari di antara
 
 Buka `exercises/35/homework/03-days-between.go`. Ambil dua tanggal dari baris perintah,
 seperti `2025-08-17 2025-12-25`, lalu cetak jumlah hari di antara keduanya, beserta nama
-harinya:
+harinya. Untuk dua tanggal itu, program mencetak berikut.
+
+Output:
 
     From Sunday 2025-08-17 to Thursday 2025-12-25: 130 days
 
 Jawabannya tidak pernah negatif: tukar tanggalnya kalau yang kedua datang lebih dulu. Dengan
-jumlah argumen yang salah, atau tanggal yang tidak bisa di-parse, cetak pesan yang jelas ke
-standard error dan keluar dengan kode 1.
-
-### Tantangan — Label deadline
-
-Folder: `exercises/35/homework/04-due-label/`. Tulis `Label(due, now)` di `due.go`, yang
-menggambarkan deadline dilihat dari `now`: `due today`, `due tomorrow`, `due in 5 days`,
-`overdue by 1 day` atau `overdue by 3 days`. Dia menghitung hari kalender, jadi jam tidak
-berpengaruh. Dua baris di `due_test.go` gagal sampai fungsinya bekerja. Lalu tambahkan baris
-untuk "due today", "overdue by 1 day", "overdue by 3 days", dan deadline pukul 01:00 ketika
-`now` adalah pukul 23:00 malam sebelumnya.
+jumlah argumen yang salah, cetak baris usage ke standard error dan keluar dengan kode 2.
+Untuk tanggal yang tidak bisa di-parse, cetak pesan yang jelas ke standard error dan keluar
+dengan kode 1.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](35-time-and-dates-solutions.md).
+Buntu atau sudah selesai? Buka [halaman solusi PR](35-time-and-dates-solutions.md).
+
+Bab ini berlanjut di [35a. Menunggu, mengukur, dan men-test jam](35a-waiting-measuring-testing.md).

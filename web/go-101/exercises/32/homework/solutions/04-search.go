@@ -1,6 +1,7 @@
 // Homework 32, challenge: A search tool. Solution.
 //
-// Build with: go build -o search.exe exercises/32/homework/solutions/04-search.go
+// Build with: go build -o search.exe exercises/32/homework/solutions/04-search.go  (Windows)
+//         or: go build -o search exercises/32/homework/solutions/04-search.go      (Ubuntu)
 // Run with:   go run exercises/32/homework/solutions/04-search.go -i the exercises/31/poem.txt
 
 package main

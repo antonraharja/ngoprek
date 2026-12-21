@@ -1,7 +1,9 @@
-// Homework 35, challenge: Due label.
+// Homework 35a, challenge: Due label.
 //
 // TODO: add rows for "due today", "overdue by 1 day", "overdue by 3 days", and
-// a due date late at night that is only a few hours after now.
+// a due date late at night that is only a few hours after now. The table
+// below uses one now for every row, so write that last case as a Test
+// function of its own, with now at 23:00.
 
 package due
 

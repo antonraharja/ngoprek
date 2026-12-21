@@ -41,13 +41,16 @@ func main() {
 - Menulis `"\n"`, bukan `'\n'`. `ReadString` meminta satu karakter, dengan tanda kutip
   tunggal, dan Go berhenti dengan error `cannot use` pada bentuk bertanda kutip ganda.
 
-## Soal 2 — Jumlah dua angka
+## Soal 2 — Jumlah dan rata-rata dua angka
 
-**Soal.** Baca dua angka; cetak `a + b = c`.
+**Soal.** Baca dua angka; cetak `a + b = c`, lalu rata-ratanya dengan satu angka di
+belakang koma.
 
 **Cara berpikir.** Dua prompt, dua pembacaan, masing-masing dirapikan dan dikonversi dengan
 `strconv.Atoi`. Pembacaan pertama mendeklarasikan `text` dengan `:=` dan pembacaan kedua
-memakainya lagi dengan `=`. Buat outputnya dengan `fmt.Printf`.
+memakainya lagi dengan `=`. Jumlahnya berupa int. Rata-ratanya adalah jumlah dibagi 2,
+tapi `7 / 2` di antara dua int hasilnya `3`, seperti yang ditunjukkan Bab 13. Jadi
+konversi jumlahnya ke float64 sebelum membagi, lalu cetak dengan `%.1f`.
 
 **Solusi yang dikerjakan.**
 
@@ -75,25 +78,39 @@ func main() {
 
 	c := a + b
 	fmt.Printf("%d + %d = %d\n", a, b, c)
+
+	average := float64(c) / 2
+	fmt.Printf("Average: %.1f\n", average)
 }
 ```
 
-Kalau mengetik `3` dan `4`, outputnya:
+Run ini mengetik `3` dan `4`.
+
+Input:
+
+```text
+3
+4
+```
+
+Output:
 
     First number:  3
     Second number: 4
     3 + 4 = 7
+    Average: 3.5
 
 **Kesalahan umum.**
 
-- Melewati konversi. Nilainya tetap string, jadi `a + b` menyambungnya, bukan
-  menjumlahkan: `"3" + "4"` adalah `"34"`, bukan `7`.
+- Menulis `average := c / 2`. Keduanya int, jadi bagian desimalnya dibuang dan `3` dan
+  `4` memberikan `3`. Dengan `%.1f`, Go lalu mencetak `%!f(int=3)`, karena `%.1f`
+  butuh float64.
+- Menulis `float64(c / 2)`. Pembagiannya tetap berjalan lebih dulu, di antara int, jadi
+  hasilnya `3.0`. Konversi sebelum membagi: `float64(c) / 2`.
 - Melewati `strings.TrimSpace`. Setiap `strconv.Atoi` lalu melihat akhiran baris dan
-  memberikan `0`, sehingga outputnya `0 + 0 = 0`.
+  memberikan `0`, sehingga output-nya `0 + 0 = 0`.
 - Menulis `text, _ := reader.ReadString('\n')` untuk pembacaan kedua. Go berhenti dengan
   `no new variables on left side of :=`.
-- Menulis `a := strconv.Atoi(...)` dengan satu nama. Go berhenti dengan
-  `assignment mismatch: 1 variable but strconv.Atoi returns 2 values`.
 
 ## Soal 3 — Tahun menuju pensiun
 
@@ -172,7 +189,16 @@ func main() {
 }
 ```
 
-Kalau mengetik `1.78` dan `72.5`, outputnya:
+Run ini mengetik `1.78` dan `72.5`.
+
+Input:
+
+```text
+1.78
+72.5
+```
+
+Output:
 
     Height in metres (e.g. 1.78): 1.78
     Weight in kg (e.g. 72.5):     72.5

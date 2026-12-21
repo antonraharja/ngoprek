@@ -3,8 +3,9 @@
 Sejauh ini kamu menulis sendiri setiap nilai: mudah ditebak, tapi tidak interaktif.
 Bab ini membaca apa yang diketik pengguna di terminal.
 
-Untuk ini Go butuh beberapa baris lebih banyak daripada untuk mencetak, dan tiga
-package tambahan. Bab ini membahasnya satu per satu.
+Untuk ini Go butuh beberapa baris lebih banyak daripada untuk mencetak, dan dua
+package tambahan, `bufio` dan `os`, di samping `strings` dan `strconv` dari Bab 14.
+Bab ini membahasnya satu per satu.
 
 ## Membaca satu baris
 
@@ -44,7 +45,7 @@ lalu selesai. Ada tiga baris yang melakukan pekerjaan baru:
 - **`text, _ := reader.ReadString('\n')`** menunggu pengguna, lalu membaca semuanya
   sampai dan termasuk akhir baris. `'\n'` berarti "berhenti di baris baru". Tanda
   kutipnya tunggal karena ini satu karakter, bukan string. Seperti `strconv.Atoi` di
-  Bab 14, fungsi ini mengembalikan dua nilai, dan `_` membuang nilai kedua. Bab 21
+  Bab 14, fungsi ini mengembalikan dua nilai, dan `_` membuang nilai kedua. Bab 21a
   menjelaskannya.
 - **`name := strings.TrimSpace(text)`** menghapus akhiran baris. Bagian berikutnya
   menjelaskan mengapa ini tidak boleh dilewati.
@@ -58,14 +59,33 @@ Perhatikan sapaannya berubah mengikuti nama itu.
 
 `ReadString` menyimpan akhiran baris sebagai bagian dari teks. Di Windows, menekan Enter
 menaruh dua karakter di akhir baris: `\r` dan `\n`. Jadi kalau kamu mengetik `Keiko`,
-`text` berisi tujuh byte, bukan lima.
+`text` berisi tujuh byte, bukan lima. Di Ubuntu, Enter hanya menambahkan `\n`, jadi
+`text` berisi enam byte; akhiran barisnya tetap ada.
 
 Penanda `%q` mencetak string dengan tanda kutip di sekelilingnya dan karakter khususnya
 terlihat. `exercises/15/05-line-ending.go` memakainya untuk menunjukkan apa yang
-sebenarnya diterima. Di Windows, mengetik `7` lalu menekan Enter mencetak:
+sebenarnya diterima. Run ini di Windows, dengan mengetik `7` lalu menekan Enter.
+
+Input:
+
+```text
+7
+```
+
+Output:
 
     Type a number: 7
     "7\r\n"
+    "7"
+    Without TrimSpace: 0
+    With TrimSpace: 7
+
+Input yang sama di Ubuntu hanya menampilkan `\n` di baris kedua.
+
+Output:
+
+    Type a number: 7
+    "7\n"
     "7"
     Without TrimSpace: 0
     With TrimSpace: 7
@@ -95,6 +115,12 @@ text, _ := reader.ReadString('\n')
 name := strings.TrimSpace(text)
 
 fmt.Println("Hello, " + name)
+```
+
+Input:
+
+```text
+Keiko
 ```
 
 Output:
@@ -140,7 +166,7 @@ Kalau pengguna mengetik sesuatu yang bukan bilangan bulat, seperti `abc`, `1.5`,
 tidak mengetik apa-apa, `strconv.Atoi` memberikan `0`. Program **tidak** crash dan tidak
 mencetak pesan; program berjalan terus dengan `0`, seolah-olah pengguna mengetiknya.
 `strconv.ParseFloat` melakukan hal yang sama. Nilai kedua yang dibuang `_` adalah
-satu-satunya yang melaporkan masalahnya. Kamu akan memeriksanya di Bab 21. Untuk
+satu-satunya yang melaporkan masalahnya. Kamu akan memeriksanya di Bab 21a. Untuk
 sekarang, ketik angka saat program memintanya, dan kalau jawabannya salah, lihat apa yang
 kamu ketik. (Satu pengecualian: bilangan bulat yang terlalu besar untuk int memberikan
 int terbesar, bukan `0`.)
@@ -173,14 +199,15 @@ variabel, jadi tidak dihitung sebagai baru. Menulis `:=` di sana berhenti dengan
 `no new variables on left side of :=`. Di baris bawahnya, `b, _ :=` boleh, karena `b`
 baru.
 
-Kamu mengulang baris-baris ini untuk setiap nilai. Bab 21 menunjukkan cara memasukkannya
+Kamu mengulang baris-baris ini untuk setiap nilai. Bab 21a menunjukkan cara memasukkannya
 ke dalam fungsi buatanmu sendiri dan menulisnya sekali saja.
 
 ## PR
 
 Starter PR hanya mengimpor `fmt`, dan komentar paling atasnya menunjukkan import yang kamu
-butuhkan. Ingat bahwa ekstensi Go untuk VS Code mungkin menambahkannya untukmu saat kamu
-menyimpan file.
+butuhkan. Tulis dulu kode yang memakainya. Saat kamu menyimpan file, ekstensi Go untuk
+VS Code menambahkan import-nya untukmu. Baris import yang kamu tambahkan sendiri sebelum
+ada kode yang memakainya akan dihapus lagi saat kamu menyimpan.
 
 ::: homework
 ### Soal 1 — Sapa dengan nama
@@ -188,14 +215,17 @@ menyimpan file.
 Buka `exercises/15/homework/01-greet-by-name.go`. Minta nama depan dengan `fmt.Print`,
 baca, rapikan, lalu cetak `Hello, <name>!`. Tanda seru adalah bagian dari output.
 
-### Soal 2 — Jumlah dua angka
+### Soal 2 — Jumlah dan rata-rata dua angka
 
-Buka `exercises/15/homework/02-sum-of-two.go`. Minta dua angka (dengan prompt terpisah),
-konversi masing-masing dengan `strconv.Atoi`, lalu cetak jumlahnya seperti ini:
+Buka `exercises/15/homework/02-sum-of-two.go`. Minta dua bilangan bulat (dengan prompt
+terpisah), konversi masing-masing dengan `strconv.Atoi`, lalu cetak jumlah dan rata-ratanya
+seperti ini:
 
     a + b = c
+    Average: x
 
-dengan `a`, `b`, `c` adalah nilai sebenarnya.
+dengan `a`, `b`, `c`, dan `x` adalah nilai sebenarnya. Rata-ratanya tetap punya bagian
+desimal: untuk `3` dan `4` hasilnya `3.5`. Tampilkan dengan satu angka di belakang koma.
 
 ### Soal 3 — Tahun menuju pensiun
 
@@ -219,5 +249,5 @@ Cetak hasilnya dengan satu angka desimal menggunakan `fmt.Printf` dengan `%.1f`.
 yang jelas.
 :::
 
-Stuck atau sudah selesai? Buka
+Buntu atau sudah selesai? Buka
 [halaman solusi PR](15-getting-input-solutions.md).

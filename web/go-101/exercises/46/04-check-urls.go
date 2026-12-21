@@ -1,5 +1,5 @@
-// Chapter 46 example: fetching several URLs at the same time.
-// Start the Chapter 45 server first, in another terminal, or pass your own URLs.
+// Chapter 46a example: fetching several URLs at the same time.
+// Start the Chapter 45a server first, in another terminal, or pass your own URLs.
 // Run with: go run exercises/46/04-check-urls.go
 //      or:  go run exercises/46/04-check-urls.go URL URL ...
 

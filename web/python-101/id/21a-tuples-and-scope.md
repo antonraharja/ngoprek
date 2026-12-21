@@ -46,8 +46,30 @@ Output:
 
 Jumlah nama di kiri harus sama dengan jumlah nilai. Assignment dua
 variabel `name, level = "Keiko", 7` dari Bab 11 adalah hal yang sama:
-sisi kanan adalah tuple tanpa tanda kurung, dan sisi kiri meng-unpack-
-nya. Begitu juga pertukaran `a, b = b, a`.
+sisi kanan adalah tuple tanpa tanda kurung, dan sisi kiri
+meng-unpack-nya.
+
+## Menukar dua variabel
+
+Unpacking juga bisa menukar nilai dua variabel dalam satu baris:
+
+```python
+a = 1
+b = 2
+a, b = b, a
+print(a, b)
+```
+
+Output:
+
+```text
+2 1
+```
+
+Python lebih dulu membuat tuple di sisi kanan, `(2, 1)`, dari nilai
+yang lama, lalu meng-unpack-nya ke `a` dan `b`. Tanpa unpacking kamu
+butuh variabel ketiga untuk menyimpan satu nilai sementara nilai itu
+ditimpa.
 
 Tuple tidak bisa diubah setelah dibuat. `point[0] = 5` menghentikan
 program:
@@ -59,6 +81,9 @@ Traceback (most recent call last):
     ~~~~~^^^
 TypeError: 'tuple' object does not support item assignment
 ```
+
+Di Windows, path-nya diawali `C:\Workspace\Python\`, dengan `\` di
+antara folder.
 
 Untuk mendapat titik yang lain, buat tuple baru: `point = (5, 4)`.
 
@@ -177,9 +202,9 @@ Traceback (most recent call last):
 UnboundLocalError: cannot access local variable 'score' where it is not associated with a value
 ```
 
-Di Windows, path-nya diawali `C:\Workspace\Python\`. Traceback ini punya dua baris
-`File`: pemanggilan di baris 14, dan baris di dalam `add_point` tempat
-error terjadi. `score = score + 1` meng-assign `score`, jadi di dalam
+Di Windows, path-nya diawali `C:\Workspace\Python\`, dengan `\` di
+antara folder. Traceback ini punya dua baris `File`: pemanggilan di
+baris 14, dan baris di dalam `add_point` tempat error terjadi. `score = score + 1` meng-assign `score`, jadi di dalam
 `add_point` nama `score` adalah variabel lokal. Sisi kanan membaca
 variabel lokal itu sebelum ia punya nilai.
 
@@ -225,6 +250,8 @@ misalnya `["torch", "rope"]`. `inventory.append(item)` menambahkan
 `item` ke akhir list `inventory`. Fungsi bisa melakukan ini pada list
 global tanpa baris `global`:
 
+`[]` adalah list kosong.
+
 ```python
 inventory = []
 
@@ -259,9 +286,10 @@ butuh `global inventory`.
 
 ::: try-this
 Buka `exercises/21/07-global-list.py` dan jalankan. Tambahkan fungsi
-`change_greeting(text)` yang mengisi `greeting` dengan `text`, panggil
-sebelum `greet("Keiko")`, dan periksa bahwa salam yang baru tercetak.
-Putuskan dulu apakah fungsi itu perlu baris `global`.
+`shout()` yang mencetak `greeting` dalam huruf besar dengan `.upper()`
+(Bab 12), lalu panggil setelah `greet("Keiko")`. Fungsi itu hanya
+membaca `greeting`, jadi tidak perlu baris `global`. Baris output yang
+baru adalah `WELCOME`.
 :::
 
 Pakai `global` seperlunya saja. Program yang banyak fungsinya mengubah

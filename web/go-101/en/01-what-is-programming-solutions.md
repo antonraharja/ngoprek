@@ -36,16 +36,16 @@ without asking a question?* If no, the step is still too big.
 
 **Sample answer.**
 
-    1. Pick up every item of clothing from the floor.
-    2. Sort the clothes into two piles: dirty and clean.
-    3. Put every dirty item in the laundry basket.
-    4. Fold every clean item and put it in the wardrobe.
-    5. Pick up every book from the floor.
-    6. Put each book on the bookshelf.
-    7. Throw away every piece of paper that is not a school book.
-    8. Wipe the desk with a cloth.
-    9. Run the vacuum over the floor once.
-    10. Open the curtains.
+1. Pick up every item of clothing from the floor.
+2. Sort the clothes into two piles: dirty and clean.
+3. Put every dirty item in the laundry basket.
+4. Fold every clean item and put it in the wardrobe.
+5. Pick up every book from the floor.
+6. Put each book on the bookshelf.
+7. Throw away every piece of paper that is not a school book.
+8. Wipe the desk with a cloth.
+9. Run the vacuum over the floor once.
+10. Open the curtains.
 
 Each step starts with a verb (pick up, sort, put, fold, wipe, run,
 open) — a good habit. Vague nouns like *organisation* and *tidiness*
@@ -70,8 +70,8 @@ A step that ignores fullness would say *pour 200 ml of batter into
 the pan*. Doubling the recipe then just means more pancakes from one
 bowl — the per-pancake amount stays right.
 
-Same idea as a variable. *Half the bowl* depends on a value that can
-change; *200 ml* does not. The first is more flexible, the second
+*Half the bowl* depends on something that can change (how full the
+bowl is); *200 ml* does not. The first is more flexible, the second
 more predictable.
 
 ## Challenge — The sandwich sheet
@@ -85,15 +85,15 @@ a bug. *Bread* could be any bread, *spread* any thickness,
 
 **Sample answer.**
 
-    1. Take two slices of white bread from the loaf on the kitchen counter.
-    2. Place both slices flat, side by side, on a clean plate.
-    3. Using a butter knife, spread one tablespoon of peanut butter
-       across the entire top face of the LEFT slice.
-    4. Using a different butter knife, spread one tablespoon of
-       strawberry jam across the entire top face of the RIGHT slice.
-    5. Pick up the right slice and place it, jam-side DOWN, directly
-       on top of the left slice, so the two coated faces meet.
-    6. Place the finished sandwich on a clean napkin and hand it to me.
+1. Take two slices of white bread from the loaf on the kitchen counter.
+2. Place both slices flat, side by side, on a clean plate.
+3. Using a butter knife, spread one tablespoon of peanut butter
+   across the entire top face of the LEFT slice.
+4. Using a different butter knife, spread one tablespoon of
+   strawberry jam across the entire top face of the RIGHT slice.
+5. Pick up the right slice and place it, jam-side DOWN, directly
+   on top of the left slice, so the two coated faces meet.
+6. Place the finished sandwich on a clean napkin and hand it to me.
 
 Hand this to a person and they'll still break it ("you didn't say
 which counter"). Smile and add the missing step. Code is like that:

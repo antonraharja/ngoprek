@@ -35,6 +35,10 @@ It prints `850` — the cost of 3 items at 250 each, plus a flat fee of 100.
 
 **Problem.** Break a big job into five to eight short, named steps.
 
+**How to think about it.** Walk through the job in your head from the
+first moment to the last. Each time you start doing something new,
+that is a new step. Name it with a verb and a thing.
+
 **Sample answer** for *get ready for school*:
 
 1. Get out of bed.
@@ -49,9 +53,21 @@ It prints `850` — the cost of 3 items at 250 each, plus a flat fee of 100.
 **What makes it good.** You can picture every line in one second. None is
 "do the morning stuff" — too big to trust.
 
+**Common mistakes.**
+
+- A step that is still the whole job in other words, like *get ready*.
+  If a step needs its own list to explain, break it up.
+- Steps out of order, such as *put on shoes* before *get dressed*. Read
+  the list top to bottom and check that each step can happen at that
+  point.
+
 ## Problem 3 — Name the steps as functions
 
-**Problem.** Turn three of your steps into `word_word` names.
+**Problem.** Turn three of your steps into lowercase names joined by
+underscores.
+
+**How to think about it.** Keep the verb and the thing, and drop small
+words like *the* and *a*. Then join what is left with underscores.
 
 **Sample answer**, using three steps above:
 
@@ -75,13 +91,18 @@ it was probably more than one step.
 **Problem.** Break a job into four big steps, then break one of those
 into three smaller steps.
 
+**How to think about it.** First write the four big steps and nothing
+else. Then pick one and ask *what do I actually do to finish this
+step?* The answers are its sub-steps. Each one has to be part of its
+parent step, not part of the party in general.
+
 **Sample answer** for *run a small birthday party*:
 
 - **Before**
 - **Food**
     - Lay out the plates and cups.
-    - Bring out the savoury snacks.
-    - Bring out the cake at the right moment.
+    - Bring out the savory snacks.
+    - Bring out the cake after the snacks are eaten.
 - **Games**
 - **After**
 
@@ -89,6 +110,13 @@ into three smaller steps.
 the whole party. That nesting — a big step made of smaller steps — is the
 shape of every real program: a whole made of parts, each part made of
 smaller parts.
+
+**Common mistakes.**
+
+- Breaking all four big steps instead of one. The problem asks for one
+  breakdown, so the second level stays easy to see.
+- Sub-steps that do not belong under their parent, such as *send the
+  invitations* under *Food*. That step belongs under *Before*.
 
 ## Done?
 

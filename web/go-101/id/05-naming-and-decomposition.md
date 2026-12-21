@@ -55,7 +55,7 @@ Seluruh program sekaligus itu menakutkan. Daftar langkah kecil tidak. Memecah tu
 besar menjadi potongan kecil yang bisa dipahami satu per satu disebut **dekomposisi**,
 dan begitulah setiap program nyata dibuat.
 
-Kamu sudah melakukannya di Bab 02 tanpa istilah itu: diagram alir *adalah* tugas besar
+Kamu sudah melakukannya di Bab 2 tanpa istilah itu: diagram alir *adalah* tugas besar
 yang dipecah menjadi langkah satu kotak. Berikut contohnya dalam tulisan biasa.
 Misalkan tugasnya "sapa pemain dan tampilkan statistiknya":
 

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>35a. Waiting, measuring and testing the clock — Go 101</title>
+  <meta name="description" content="Go 101: Chapter 35 worked with dates and amounts of time: making them, writing and reading them, and doing math with them.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="go, golang, learn go, go tutorial, programming for beginners, go exercises, go web server, go command-line tool, go concurrency, go json api, go testing">
+  <link rel="canonical" href="https://ngoprek.org/go-101/en/35a-waiting-measuring-testing.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="35a. Waiting, measuring and testing the clock — Go 101">
+  <meta property="og:description" content="Go 101: Chapter 35 worked with dates and amounts of time: making them, writing and reading them, and doing math with them.">
+  <meta property="og:url" content="https://ngoprek.org/go-101/en/35a-waiting-measuring-testing.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="35a-waiting-measuring-testing.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/go-101/en/35a-waiting-measuring-testing.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/go-101/id/35a-waiting-measuring-testing.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/go-101/en/35a-waiting-measuring-testing.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Go 101", "item": "https://ngoprek.org/go-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "35a. Waiting, measuring and testing the clock", "item": "https://ngoprek.org/go-101/en/35a-waiting-measuring-testing.html"}]}, {"@type": "TechArticle", "headline": "35a. Waiting, measuring and testing the clock", "description": "Go 101: Chapter 35 worked with dates and amounts of time: making them, writing and reading them, and doing math with them.", "url": "https://ngoprek.org/go-101/en/35a-waiting-measuring-testing.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Go 101", "url": "https://ngoprek.org/go-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=55e60094a7">
+  <script src="../assets/reader.js?v=278b00b5c1" defer></script>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<input type="checkbox" id="nav-collapse" class="nav-toggle" hidden>
+<script>
+try {
+  if (localStorage.getItem('sidebar-collapsed') === '1') {
+    document.getElementById('nav-collapse').checked = true;
+  }
+} catch (e) {}
+</script>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" role="button" tabindex="0" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-collapse" class="nav-expand" role="button" tabindex="0" aria-label="Show sidebar" title="Show sidebar">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <a class="home-link" href="../../index.html">All books</a>
+      <label for="nav-collapse" class="nav-collapse" role="button" tabindex="0" aria-label="Hide sidebar" title="Hide sidebar">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </label>
+    </div>
+    <p class="book-title"><a href="../index.html">Go 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Before you write code</summary><ul>
+<li><a href="01-what-is-programming.html">01 What is programming?</a></li>
+<li><a href="02-solving-on-paper.html">02 Solving problems on paper</a></li>
+<li><a href="03-three-building-blocks.html">03 The three building blocks</a></li>
+<li><a href="04-tracing-by-hand.html">04 Tracing a program by hand</a></li>
+<li><a href="05-naming-and-decomposition.html">05 Naming and decomposition</a></li>
+<li><a href="project-00-flowchart.html">Mini-project: Flowchart</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — Getting started</summary><ul>
+<li><a href="06-setup.html">06 Setup</a></li>
+<li><a href="07-hello-world.html">07 Hello, World</a></li>
+<li><a href="08-comments.html">08 Comments and notes</a></li>
+<li><a href="09-print-toolkit.html">09 The print toolkit</a></li>
+<li><a href="10-reading-errors.html">10 Reading error messages</a></li>
+<li><a href="project-01-name-banner.html">Mini-project: Name Banner</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The basics</summary><ul>
+<li><a href="11-variables-and-types.html">11 Variables and types</a></li>
+<li><a href="12-strings.html">12 Strings</a></li>
+<li><a href="13-numbers-and-math.html">13 Numbers and math</a></li>
+<li><a href="14-working-with-text.html">14 Working with text</a></li>
+<li><a href="15-getting-input.html">15 Getting input</a></li>
+<li><a href="project-02-character-sheet.html">Mini-project: Character Sheet</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Decisions and repeating</summary><ul>
+<li><a href="16-if-else-switch.html">16 if, else and switch</a></li>
+<li><a href="17-boolean-logic.html">17 Boolean logic in depth</a></li>
+<li><a href="18-loops.html">18 Loops</a></li>
+<li><a href="19-nested-loops.html">19 Nested loops</a></li>
+<li><a href="20-loop-patterns.html">20 Loop patterns</a></li>
+<li><a href="project-03-number-guess.html">Mini-project: Number Guess</a></li>
+<li><a href="project-rock-paper-scissors.html">Mini-project: Rock-Paper-Scissors</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — Data and reusable code</summary><ul>
+<li><a href="21-functions-and-errors.html">21 Functions</a><ul>
+<li><a href="21a-errors-and-input.html">21a Errors and input</a></li>
+</ul></li>
+<li><a href="22-slices.html">22 Slices</a></li>
+<li><a href="23-maps.html">23 Maps</a></li>
+<li><a href="24-working-with-slices.html">24 Working with slices</a></li>
+<li><a href="25-packages-and-modules.html">25 Packages and modules</a></li>
+<li><a href="project-04-text-adventure.html">Mini-project: Text Adventure</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Structs and interfaces</summary><ul>
+<li><a href="26-structs-and-methods.html">26 Structs and methods</a></li>
+<li><a href="27-pointers.html">27 Pointers</a></li>
+<li><a href="28-many-structs.html">28 Many structs together</a></li>
+<li><a href="29-composition-and-interfaces.html">29 Composition and interfaces</a><ul>
+<li><a href="29a-errors-as-interfaces.html">29a Errors as interfaces</a></li>
+</ul></li>
+<li><a href="30-designing-a-type.html">30 Designing a small type</a></li>
+<li><a href="project-05-inventory.html">Mini-project: Inventory</a></li>
+<li><a href="project-monster-battle.html">Mini-project: Monster Battle</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 7 — Command-line tools</summary><ul>
+<li><a href="31-files-and-defer.html">31 Files and defer</a><ul>
+<li><a href="31a-paths-and-folders.html">31a Paths and folders</a></li>
+</ul></li>
+<li><a href="32-command-line-arguments.html">32 Command-line arguments</a></li>
+<li><a href="33-errors-in-depth.html">33 Errors in depth</a><ul>
+<li><a href="33a-error-types.html">33a Error types and exit codes</a></li>
+</ul></li>
+<li><a href="34-testing.html">34 Testing with go test</a><ul>
+<li><a href="34a-testing-errors-and-files.html">34a Testing errors and files</a></li>
+</ul></li>
+<li><a href="35-time-and-dates.html">35 Time and dates</a><ul>
+<li><a href="35a-waiting-measuring-testing.html" class="current">35a Waiting, measuring and testing the clock</a></li>
+</ul></li>
+<li><a href="project-06-todo-cli.html">Mini-project: To-do Tool</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 8 — Doing things at the same time</summary><ul>
+<li><a href="36-goroutines.html">36 Goroutines</a></li>
+<li><a href="37-channels.html">37 Channels</a></li>
+<li><a href="38-sharing-data.html">38 Sharing data safely</a></li>
+<li><a href="39-select-and-context.html">39 select and timeouts</a><ul>
+<li><a href="39a-stopping-with-context.html">39a Stopping work with context</a></li>
+</ul></li>
+<li><a href="project-07-duplicate-finder.html">Mini-project: Duplicate Finder</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 9 — The web</summary><ul>
+<li><a href="40-from-go-to-the-web.html">40 From Go to the web</a></li>
+<li><a href="41-first-web-server.html">41 Your first web server</a></li>
+<li><a href="42-requests-and-forms.html">42 Requests and forms</a></li>
+<li><a href="43-html-templates.html">43 HTML templates</a></li>
+<li><a href="44-saving-data.html">44 Saving data</a></li>
+<li><a href="project-08-guestbook.html">Mini-project: Guestbook</a></li>
+<li><a href="project-web-scoreboard.html">Mini-project: Web Scoreboard</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 10 — Real apps</summary><ul>
+<li><a href="45-json-api.html">45 JSON in and out</a><ul>
+<li><a href="45a-items-api.html">45a The items API</a></li>
+<li><a href="45b-testing-handlers.html">45b Testing handlers</a></li>
+</ul></li>
+<li><a href="46-calling-an-api.html">46 Calling an API</a><ul>
+<li><a href="46a-tested-client.html">46a Many requests and a tested client</a></li>
+</ul></li>
+<li><a href="47-logging-config-shipping.html">47 Logging and settings</a><ul>
+<li><a href="47a-stopping-cleanly.html">47a A server that stops cleanly</a></li>
+<li><a href="47b-shipping.html">47b Shipping a program</a></li>
+</ul></li>
+<li><a href="48-structuring-a-program.html">48 Structuring a larger program</a><ul>
+<li><a href="48a-interfaces-and-a-thin-main.html">48a Interfaces and a thin main</a></li>
+</ul></li>
+<li><a href="project-09-expense-tracker.html">Final project: Expense Tracker</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/35a-waiting-measuring-testing.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="35a-waiting-measuring-and-testing-the-clock">35a. Waiting,
+measuring and testing the clock</h1>
+<p>Chapter 35 worked with dates and amounts of time: making them,
+writing and reading them, and doing math with them. This page uses the
+clock while the program runs. It waits for a duration, measures how long
+some work takes, and shows how to test code that depends on the time of
+day.</p>
+<h2 id="waiting">Waiting</h2>
+<p><code>time.Sleep</code> pauses the program for a duration. The
+<code>flag</code> package from Chapter 32 has a flag for durations, so
+the user can type <code>2s</code> or <code>1m30s</code>. This is
+<a class="src-link" href="../exercises/35/08-timer.go" target="_blank" rel="noopener"><code>exercises/35/08-timer.go</code></a>, inside <code>main</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>wait <span class="op">:=</span> flag<span class="op">.</span>Duration<span class="op">(</span><span class="st">&quot;wait&quot;</span><span class="op">,</span> <span class="dv">3</span><span class="op">*</span>time<span class="op">.</span>Second<span class="op">,</span> <span class="st">&quot;how long to wait, such as 90s or 2m&quot;</span><span class="op">)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>flag<span class="op">.</span>Parse<span class="op">()</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Waiting %v...</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> <span class="op">*</span>wait<span class="op">)</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>time<span class="op">.</span>Sleep<span class="op">(*</span>wait<span class="op">)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Time is up!&quot;</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> run exercises/35/08-timer.go <span class="at">-wait</span> 2s</span></code></pre></div>
+<p>Output:</p>
+<pre><code>Waiting 2s...
+Time is up!</code></pre>
+<p>The second line comes two seconds after the first.
+<code>flag.Duration</code> reads the value with
+<code>time.ParseDuration</code>, so <code>-wait "2 seconds"</code> is
+refused with the same kind of help as <code>-times abc</code> was in
+Chapter 32.</p>
+<div class="try-this">
+<p>Run <a class="src-link" href="../exercises/35/08-timer.go" target="_blank" rel="noopener"><code>exercises/35/08-timer.go</code></a> with
+<code>-wait 1500ms</code>, then with <code>-wait 1m</code> and press
+Ctrl+C before the minute is up. How does the program print 1500
+milliseconds? Then run it with <code>-wait "2 seconds"</code> and read
+the help it prints.</p>
+</div>
+<h2 id="measuring">Measuring</h2>
+<p>To find out how long some work takes, note the time before, and ask
+how much has passed after. This is
+<a class="src-link" href="../exercises/35/09-measure.go" target="_blank" rel="noopener"><code>exercises/35/09-measure.go</code></a>. <code>isPrime</code> tries
+every divisor up to the square root of the number, one at a time, so the
+work takes long enough to measure. <code>main</code> counts the primes
+below two million:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>start <span class="op">:=</span> time<span class="op">.</span>Now<span class="op">()</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>count <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> n <span class="op">:=</span> <span class="kw">range</span> <span class="dv">2_000_000</span> <span class="op">{</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>	<span class="cf">if</span> isPrime<span class="op">(</span>n<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>		count<span class="op">++</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>elapsed <span class="op">:=</span> time<span class="op">.</span>Since<span class="op">(</span>start<span class="op">)</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Primes below 2,000,000:&quot;</span><span class="op">,</span> count<span class="op">)</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;That took&quot;</span><span class="op">,</span> elapsed<span class="op">)</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Rounded: &quot;</span><span class="op">,</span> elapsed<span class="op">.</span>Round<span class="op">(</span>time<span class="op">.</span>Millisecond<span class="op">))</span></span></code></pre></div>
+<p>One run on one computer.</p>
+<p>Output:</p>
+<pre><code>Primes below 2,000,000: 148933
+That took 287.4519ms
+Rounded:  287ms</code></pre>
+<p>The count is always the same. The time is different on every run, and
+on every computer.</p>
+<ul>
+<li><code>time.Since(start)</code> is short for
+<code>time.Now().Sub(start)</code>: the duration since
+<code>start</code>. This is where the <code>m=</code> reading from
+Chapter 35 is used. It is a clock that only ever moves forward, so the
+measurement stays right even if the computer's clock is changed in the
+middle.</li>
+<li><code>Round</code> rounds a duration to the nearest whole unit you
+give it, which is easier to read.</li>
+<li><code>2_000_000</code> is two million. Go lets you put
+<code>_</code> between digits to make long numbers readable. It changes
+nothing else.</li>
+</ul>
+<div class="try-this">
+<p>In <a class="src-link" href="../exercises/35/09-measure.go" target="_blank" rel="noopener"><code>exercises/35/09-measure.go</code></a>, count the primes below
+one million instead, and run it a few times. Does the time halve? Then
+round to <code>100*time.Millisecond</code> and compare the
+<code>Rounded:</code> lines of several runs.</p>
+</div>
+<h2 id="testing-code-that-uses-the-clock">Testing code that uses the
+clock</h2>
+<p>A function that calls <code>time.Now()</code> itself is hard to test:
+its answer changes with the time of day, so a test that passes in the
+morning fails in the evening. The fix is the habit from Chapter 34a:
+<strong>take the time as a parameter</strong>. The program passes in
+<code>time.Now()</code>, and the test passes in any time it likes.</p>
+<p>This is <a class="src-link" href="../exercises/35/10-greeting/" target="_blank" rel="noopener"><code>exercises/35/10-greeting/</code></a>, a module with a
+package <code>greeting</code>. In <code>greeting/greeting.go</code>:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co">// For returns a greeting that suits the time now. It takes the time as a</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co">// parameter, so that a test can pass in any time it likes.</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> For<span class="op">(</span>now time<span class="op">.</span>Time<span class="op">)</span> <span class="dt">string</span> <span class="op">{</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>	hour <span class="op">:=</span> now<span class="op">.</span>Hour<span class="op">()</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>	<span class="cf">switch</span> <span class="op">{</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>	<span class="cf">case</span> hour <span class="op">&lt;</span> <span class="dv">5</span><span class="op">:</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>		<span class="cf">return</span> <span class="st">&quot;Good night&quot;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>	<span class="cf">case</span> hour <span class="op">&lt;</span> <span class="dv">12</span><span class="op">:</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>		<span class="cf">return</span> <span class="st">&quot;Good morning&quot;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>	<span class="cf">case</span> hour <span class="op">&lt;</span> <span class="dv">18</span><span class="op">:</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>		<span class="cf">return</span> <span class="st">&quot;Good afternoon&quot;</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>	<span class="cf">default</span><span class="op">:</span></span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>		<span class="cf">return</span> <span class="st">&quot;Good evening&quot;</span></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>main.go</code> is one line of work:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>	fmt<span class="op">.</span>Println<span class="op">(</span>greeting<span class="op">.</span>For<span class="op">(</span>time<span class="op">.</span>Now<span class="op">()))</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>And <code>greeting/greeting_test.go</code> makes fixed times with
+<code>time.Date</code>, one per row, on both sides of every edge:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>	tests <span class="op">:=</span> <span class="op">[]</span><span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>		hour <span class="dt">int</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>		want <span class="dt">string</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>	<span class="op">}{</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>		<span class="op">{</span><span class="dv">0</span><span class="op">,</span> <span class="st">&quot;Good night&quot;</span><span class="op">},</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>		<span class="op">{</span><span class="dv">4</span><span class="op">,</span> <span class="st">&quot;Good night&quot;</span><span class="op">},</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>		<span class="op">{</span><span class="dv">5</span><span class="op">,</span> <span class="st">&quot;Good morning&quot;</span><span class="op">},</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>		<span class="op">{</span><span class="dv">11</span><span class="op">,</span> <span class="st">&quot;Good morning&quot;</span><span class="op">},</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>		<span class="op">{</span><span class="dv">12</span><span class="op">,</span> <span class="st">&quot;Good afternoon&quot;</span><span class="op">},</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>		<span class="op">{</span><span class="dv">17</span><span class="op">,</span> <span class="st">&quot;Good afternoon&quot;</span><span class="op">},</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>		<span class="op">{</span><span class="dv">18</span><span class="op">,</span> <span class="st">&quot;Good evening&quot;</span><span class="op">},</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>		<span class="op">{</span><span class="dv">23</span><span class="op">,</span> <span class="st">&quot;Good evening&quot;</span><span class="op">},</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>	<span class="cf">for</span> _<span class="op">,</span> tc <span class="op">:=</span> <span class="kw">range</span> tests <span class="op">{</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>		now <span class="op">:=</span> time<span class="op">.</span>Date<span class="op">(</span><span class="dv">2025</span><span class="op">,</span> time<span class="op">.</span>August<span class="op">,</span> <span class="dv">17</span><span class="op">,</span> tc<span class="op">.</span>hour<span class="op">,</span> <span class="dv">30</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> <span class="dv">0</span><span class="op">,</span> time<span class="op">.</span>UTC<span class="op">)</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>		got <span class="op">:=</span> For<span class="op">(</span>now<span class="op">)</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>		<span class="cf">if</span> got <span class="op">!=</span> tc<span class="op">.</span>want <span class="op">{</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>			t<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;For(%s) = %q, want %q&quot;</span><span class="op">,</span> now<span class="op">.</span>Format<span class="op">(</span><span class="st">&quot;15:04&quot;</span><span class="op">),</span> got<span class="op">,</span> tc<span class="op">.</span>want<span class="op">)</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>		<span class="op">}</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span></code></pre></div>
+<p>The rows have no names, so this test uses no <code>t.Run</code>. The
+message shows the time with <code>Format</code>, which is easier to read
+than the whole time value.</p>
+<p>Run the program and the tests from the module's folder. The tests are
+in a subfolder, so use <code>./...</code>, as Chapter 34a mentioned:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exercises/35/10-greeting</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> run .</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> test ./...</span></code></pre></div>
+<p><code>go run .</code> prints a greeting for the time you run it, such
+as <code>Good afternoon</code>. <code>go test</code> prints one line per
+package.</p>
+<p>Output:</p>
+<pre><code>?   	greetingapp	[no test files]
+ok  	greetingapp/greeting	0.177s</code></pre>
+<p><code>?</code> means the <code>main</code> package has no tests,
+which is fine: it only passes the time in. The tests pass at any time of
+day, which is the whole point. Go back with
+<code>cd ../../..</code>.</p>
+<p>The to-do list in the mini-project works the same way. Its
+<code>tasks</code> package never calls <code>time.Now()</code>.
+<code>main.go</code> does, and passes the time in.</p>
+<div class="try-this">
+<p>In <a class="src-link" href="../exercises/35/10-greeting/greeting/greeting.go" target="_blank" rel="noopener"><code>exercises/35/10-greeting/greeting/greeting.go</code></a>, change
+<code>hour &lt; 12</code> to <code>hour &lt;= 12</code>, and run
+<code>go test ./...</code> in the module's folder. Which row fails, and
+what does its message say? Put the line back afterwards.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<p>Homework starters are in <a class="src-link" href="../exercises/35/homework/" target="_blank" rel="noopener"><code>exercises/35/homework/</code></a>. The two
+problems are single files that run from your <code>Go</code> folder, as
+usual. The challenge is a module with tests: <code>cd</code> into its
+folder.</p>
+<div class="homework">
+<h3 id="problem-1--countdown">Problem 1 — Countdown</h3>
+<p>Open <a class="src-link" href="../exercises/35/homework/02-countdown.go" target="_blank" rel="noopener"><code>exercises/35/homework/02-countdown.go</code></a>. Add a flag
+<code>-from</code>, a duration with a default of 5 seconds. Count down
+from it, one line per second, then print <code>Go!</code>. For
+<code>-from 3s</code>, it prints <code>3s</code>, <code>2s</code>,
+<code>1s</code> and <code>Go!</code>. If <code>-from</code> is 0 or
+less, print an error to standard error and exit with code 2, as for a
+bad flag value in Chapter 32.</p>
+<h3 id="problem-2--typing-timer">Problem 2 — Typing timer</h3>
+<p>Open <a class="src-link" href="../exercises/35/homework/05-typing-timer.go" target="_blank" rel="noopener"><code>exercises/35/homework/05-typing-timer.go</code></a>. Show the
+sentence in <code>sentence</code> and ask the user to type it and press
+Enter. Measure how long the typing takes, then print three lines:
+<code>Time:</code> with the time rounded to a tenth of a second,
+<code>Speed:</code> with the characters per second to one decimal place,
+and <code>Perfect!</code> if the typed text is the same as the sentence,
+or <code>Not quite the same.</code> if it is not. A duration has a
+<code>Seconds</code> method, like <code>Minutes</code> and
+<code>Hours</code>. A run where the typing took a little over 8
+seconds:</p>
+<p>Input:</p>
+<pre class="text"><code>The quick brown fox jumps over the lazy dog</code></pre>
+<p>Output:</p>
+<pre><code>Type this sentence and press Enter:
+The quick brown fox jumps over the lazy dog
+The quick brown fox jumps over the lazy dog
+Time: 8.3s
+Speed: 5.2 characters per second
+Perfect!</code></pre>
+<h3 id="challenge--due-label">Challenge — Due label</h3>
+<p>Folder: <a class="src-link" href="../exercises/35/homework/04-due-label/" target="_blank" rel="noopener"><code>exercises/35/homework/04-due-label/</code></a>. Write
+<code>Label(due, now)</code> in <code>due.go</code>, which describes a
+due date as seen from <code>now</code>: <code>due today</code>,
+<code>due tomorrow</code>, <code>due in 5 days</code>,
+<code>overdue by 1 day</code> or <code>overdue by 3 days</code>. It
+counts calendar days, so the time of day does not matter. Two rows in
+<code>due_test.go</code> fail until it works. Then add rows for "due
+today", "overdue by 1 day", "overdue by 3 days", and a due date at 01:00
+when <code>now</code> is 23:00 the night before. The table uses one
+<code>now</code> for every row, so write that last case as a test
+function of its own.</p>
+</div>
+<p>Stuck or done? Open the <a
+href="35a-waiting-measuring-testing-solutions.html">homework solutions
+page</a>.</p>
+<p>That is the end of Chapter 35. Next is the <a
+href="project-06-todo-cli.html">Mini-project: To-do Tool</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="35-time-and-dates-solutions.html">35 Homework solutions</a>
+      <a class="next" href="35a-waiting-measuring-testing-solutions.html">35a Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+(function() {
+  var collapse = document.getElementById('nav-collapse');
+  collapse.addEventListener('change', function() {
+    try {
+      localStorage.setItem('sidebar-collapsed', collapse.checked ? '1' : '0');
+    } catch (e) {}
+  });
+  document.querySelectorAll('label[role="button"]').forEach(function(label) {
+    label.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        label.click();
+      }
+    });
+  });
+})();
+
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+<script type="application/json" id="reader-config">{"page": {"book": "go-101", "lang": "en", "file": "35a-waiting-measuring-testing.html", "title": "35a. Waiting, measuring and testing the clock", "bookTitle": "Go 101"}, "library": "../../library.html", "strings": {"library": "Library", "mark_read": "Mark as read", "mark_unread": "Mark as unread", "bookmark": "Bookmark", "unbookmark": "Remove bookmark", "note": "Note", "note_placeholder": "Notes for this page", "highlight_note_placeholder": "Note on this highlight", "saved": "Saved", "save": "Save", "delete": "Delete", "close": "Close", "remove_highlight": "Remove highlight", "add_note": "Note", "yellow": "Yellow", "green": "Green", "blue": "Blue", "pink": "Pink", "intro": "Bookmarks, notes, highlights and read marks are stored only in this browser (localStorage). They are not sent to the server and are not shared between browsers or devices. Clearing site data removes them; use export to keep a copy.", "storage_unavailable": "This browser does not allow local storage for this site, so nothing can be saved.", "export": "Export JSON", "import_merge": "Import and merge", "import_replace": "Import and replace", "clear_all": "Delete all data", "confirm_clear": "Delete all bookmarks, notes, highlights and read marks stored in this browser?", "confirm_replace": "Replace all data stored in this browser with the contents of the file?", "import_done": "Imported {n} pages.", "import_failed": "The file is not a valid export.", "empty": "Nothing saved yet.", "progress": "{read} of {total} pages read", "bookmarks": "Bookmarks", "notes": "Notes", "highlights": "Highlights", "read_pages": "Read pages", "not_found": "This text is no longer on the page.", "noscript": "This page needs JavaScript.", "not_found_count": "{n} highlights on this page could not be placed because the text changed.", "owner_label": "Name", "owner_placeholder": "Who this library belongs to"}}</script>
+</body>
+</html>

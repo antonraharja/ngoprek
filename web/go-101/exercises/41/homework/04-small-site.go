@@ -1,4 +1,4 @@
-// Homework 32, challenge: A small site.
+// Homework 41, challenge: A small site.
 //
 // Write a helper function
 //   writePage(w http.ResponseWriter, status int, title string, body string)

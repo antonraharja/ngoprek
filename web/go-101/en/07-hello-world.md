@@ -7,7 +7,9 @@ breaks it to see an error, then fixes it.
 
 ## The whole program
 
-Open `exercises/07/01-hello.go` in VS Code. The file contains this:
+Open `exercises/07/01-hello.go` in VS Code: in the **Explorer** panel on
+the left, click `exercises`, then `07`, then `01-hello.go`. The file
+contains this:
 
 ```go
 // Chapter 07 example: the first program.
@@ -24,9 +26,13 @@ func main() {
 
 In the VS Code terminal, run it:
 
-    go run exercises/07/01-hello.go
+```bash
+go run exercises/07/01-hello.go
+```
 
-The terminal prints:
+The terminal prints one line.
+
+Output:
 
     Hello, world!
 
@@ -77,7 +83,8 @@ the whole file into a form the computer can run.
    above the mistake.
 2. It runs the compiled program, then throws the compiled copy away.
 
-That is why you will see no `.exe` file appear in your folder. It is also
+That is why no new program file (`01-hello.exe` on Windows, `01-hello` on
+Ubuntu) appears in your folder. It is also
 why `go run` can take a moment the first time.
 
 ## What `fmt.Println` does
@@ -148,7 +155,7 @@ fmt.Println("Hello, " + "world!")
 Now the output is `Hello, world!` with one space between the words,
 because the space is inside the first string.
 
-Chapter 09 shows `fmt.Printf`, a cleaner way to combine text and values.
+Chapter 9 shows `fmt.Printf`, a cleaner way to combine text and values.
 
 ::: try-this
 Make `fmt.Println` show **three** things on one line: the word `go`, the
@@ -179,7 +186,7 @@ fmt.Println("Still runs.")
 
 Use comments to explain *why* the code does something, not what each
 line does. Good code already says *what*. The file
-`exercises/07/03-comments.go` has more examples, and Chapter 08 covers
+`exercises/07/03-comments.go` has more examples, and Chapter 8 covers
 comments in detail.
 
 ## Making and reading errors
@@ -192,16 +199,19 @@ fmt.Println("Hello, world!)
 ```
 
 Save and run it. Go refuses to run the file and prints an error like
-this:
+this one.
+
+Output:
 
     # command-line-arguments
     exercises\07\01-hello.go:9:29: newline in string
     exercises\07\01-hello.go:9:29: syntax error: unexpected newline in argument list; possibly missing comma or )
 
 The first line, `# command-line-arguments`, only says Go was compiling the
-file you named. You typed the path with forward slashes, and Go prints it
-with backslashes because that is how Windows writes paths. It is the same
-file.
+file you named. You typed the path with forward slashes. On Windows, Go
+prints it with backslashes because that is how Windows writes paths; on
+Ubuntu it keeps the forward slashes, `exercises/07/01-hello.go`. It is the
+same file.
 
 Read each error line in this order:
 
@@ -239,7 +249,9 @@ you get otherwise.
 
 Go **does** care about capital letters. `Println` is a different word
 from `println` and `PRINTLN`. The name in `fmt` starts with a capital
-letter, and `fmt.println` stops with the error `undefined: fmt.println`.
+letter, and `fmt.println` stops with the error
+`undefined: fmt.println (but have Println)`. The part in brackets is Go
+pointing you to the name it does have.
 
 ## Homework
 
@@ -251,7 +263,7 @@ Most starters already have the three parts and one placeholder line,
 `fmt.Println("TODO: replace this line")`. They run as they are and print
 that line. Replace it with your own code. The placeholder is there because
 Go refuses to compile a file that imports `fmt` without using it. Chapter
-08 explains this.
+8 explains this.
 
 ::: homework
 ### Problem 1 — Greet yourself
@@ -267,8 +279,10 @@ the file shows, on three separate lines:
 ### Problem 2 — Print a quote
 
 Open `exercises/07/homework/02-print-quote.go`. Print a famous quote
-on the first line and the author's name on the second line in this
-format:
+on the first line and the author's name on the second line, so the
+output looks like this.
+
+Output:
 
     "The best way to predict the future is to invent it."
                                                 — Alan Kay
@@ -280,9 +294,12 @@ the next.)
 ### Problem 3 — Fix the error
 
 Open `exercises/07/homework/03-fix-the-error.go`. The file does not
-run. Read the error Go prints, fix the file, and run it until you
-see:
+run. Read the error Go prints, fix the file, and run it until the last
+line it prints is `All good now.`.
 
+Output:
+
+    Halfway there
     All good now.
 
 There is more than one mistake in the file. Find them all.

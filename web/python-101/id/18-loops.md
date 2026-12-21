@@ -48,6 +48,44 @@ Buka `exercises/18/02-while-countdown.py`. Buat hitung mundurnya mulai dari 5,
 bukan 10, lalu buat program mencetak `Liftoff!` di akhir.
 :::
 
+## Menghentikan loop yang tidak pernah berakhir
+
+Kalau tidak ada apa pun di dalam blok yang mengubah apa yang diuji kondisinya,
+loop tidak pernah berakhir. Ini disebut **infinite loop**:
+
+```python
+count = 1
+while count > 0:
+    print(count)
+    count = count + 1
+```
+
+`count` hanya naik, jadi `count > 0` tetap True. Angka-angkanya terus
+bergulir tanpa akhir. Tekan **Ctrl + C** di terminal untuk menghentikan
+program. Python mencetak di mana ia berada saat kamu menekan tombolnya:
+
+Output:
+
+```text
+172037
+172038
+Traceback (most recent call last):
+  File "/home/keiko/Workspace/Python/exercises/18/07-forever.py", line 9, in <module>
+    print(count)
+    ~~~~~^^^^^^^
+KeyboardInterrupt
+```
+
+Di Windows, path-nya diawali `C:\Workspace\Python\`, dengan `\` di antara
+folder. Angka terakhir dan baris yang ditunjukkan tergantung kapan kamu menekan
+Ctrl + C. `KeyboardInterrupt` berarti "dihentikan dari keyboard"; itu bukan
+bug di programmu.
+
+::: try-this
+Jalankan `exercises/18/07-forever.py`, biarkan berjalan sedetik, lalu tekan
+Ctrl + C.
+:::
+
 ## `for`: ulangi sejumlah kali yang sudah diketahui
 
 Loop `for` adalah alat yang tepat ketika kamu tahu berapa kali harus mengulang.
@@ -161,13 +199,36 @@ baris. `print()` biasa mengakhiri barisnya. `range(10, 0, -1)` berhenti sebelum
 `0`, jadi angka terakhirnya `1`.
 
 Langkahnya harus bertanda benar: positif untuk naik, negatif untuk turun.
-Dengan tanda yang salah, seperti `range(10, 0)`, range-nya kosong dan bloknya
-tidak pernah berjalan.
+`range(10, 0)` memakai langkah bawaan `1`, yang menghitung naik, jadi
+range-nya kosong dan bloknya tidak pernah berjalan.
 
 ::: try-this
 Buka `exercises/18/04-step.py`. Ubah loop pertama agar menghitung per 5, dan
 loop kedua agar menghitung mundur dari 20 per 2.
 :::
+
+### Total berjalan
+
+Untuk menjumlahkan angka, simpan sebuah variabel di luar loop dan tambahkan
+ke variabel itu di setiap putaran:
+
+```python
+total = 0
+for level in range(1, 5):
+    total = total + level * 10
+print("Points after 4 levels:", total)
+```
+
+Output:
+
+```text
+Points after 4 levels: 100
+```
+
+`total` mulai dari `0` sebelum loop; setiap putaran menambahkan poin level
+itu, `10`, `20`, `30`, dan `40`, jadi totalnya tumbuh menjadi `100`. Ini
+disebut **total berjalan** (*running total*). Bab 20 memberinya nama bersama
+tugas-tugas lain yang sering dikerjakan loop.
 
 ## `while True:` dengan `break`
 
@@ -234,15 +295,16 @@ Bab 13 menunjukkan bahwa `int()` menghentikan program dengan `ValueError`
 ketika pengguna mengetik sesuatu yang bukan angka. Sebuah loop mengatasinya:
 terus bertanya sampai jawabannya bisa dipakai, lalu `break`.
 
-Tesnya memakai method string `.isdigit()`. Method ini mengembalikan `True`
-ketika string-nya tidak kosong dan setiap karakternya adalah angka `0` sampai
-`9`. `"42".isdigit()` bernilai `True`; `"abc"`, `""`, `"4.5"`, dan `"-3"`
+Tesnya memakai method string `.isdecimal()`. Method ini mengembalikan
+`True` ketika string-nya tidak kosong dan setiap karakternya adalah digit
+desimal, seperti `0` sampai `9`, yaitu persis yang diterima `int()`.
+`"42".isdecimal()` bernilai `True`; `"abc"`, `""`, `"4.5"`, dan `"-3"`
 semuanya memberikan `False`.
 
 ```python
 while True:
     text = input("Pick a level (1-3): ").strip()
-    if text.isdigit():
+    if text.isdecimal():
         level = int(text)
         if level >= 1 and level <= 3:
             break
@@ -270,7 +332,7 @@ Pick a level (1-3): 2
 Starting level 2
 ```
 
-`int(text)` hanya berjalan setelah `.isdigit()` menjawab ya, jadi tidak bisa
+`int(text)` hanya berjalan setelah `.isdecimal()` menjawab ya, jadi tidak bisa
 gagal. `break` hanya tercapai untuk angka 1 sampai 3; setiap jawaban lain
 jatuh ke `print` dan loop bertanya lagi.
 
@@ -278,43 +340,6 @@ jatuh ke `print` dan loop bertanya lagi.
 Buka `exercises/18/03-ask-until-valid.py` dan jalankan. Ketik sebuah kata,
 angka negatif, dan angka desimal sebelum level yang valid. Lalu ubah agar
 menerima level 1 sampai 5.
-:::
-
-## Menghentikan loop yang tidak pernah berakhir
-
-Kalau tidak ada apa pun di dalam blok yang mengubah apa yang diuji kondisinya,
-loop tidak pernah berakhir. Ini disebut **infinite loop**:
-
-```python
-count = 1
-while count > 0:
-    print(count)
-    count = count + 1
-```
-
-`count` hanya naik, jadi `count > 0` tetap True. Angka-angkanya terus
-bergulir tanpa akhir. Tekan **Ctrl + C** di terminal untuk menghentikan
-program. Python mencetak di mana ia berada saat kamu menekan tombolnya:
-
-Output:
-
-```text
-172037
-172038
-Traceback (most recent call last):
-  File "/home/keiko/Workspace/Python/exercises/18/07-forever.py", line 9, in <module>
-    print(count)
-    ~~~~~^^^^^^^
-KeyboardInterrupt
-```
-
-Angka terakhir dan baris yang ditunjukkan tergantung kapan kamu menekan
-Ctrl + C. `KeyboardInterrupt` berarti "dihentikan dari keyboard"; itu bukan
-bug di programmu.
-
-::: try-this
-Jalankan `exercises/18/07-forever.py`, biarkan berjalan sedetik, lalu tekan
-Ctrl + C.
 :::
 
 ## Pekerjaan Rumah
@@ -342,13 +367,13 @@ dalam bentuk ini:
 
 Buka `exercises/18/homework/03-stop-at-threshold.py`. Loop mulai dari 1,
 tambahkan setiap angka ke total berjalan. Berhenti begitu totalnya melebihi
-100, lalu cetak total dan nilai penghitung pada saat itu.
+100, lalu cetak nilai penghitung dan total pada saat itu.
 
 ### Tantangan — Jumlah 1..N
 
 Buka `exercises/18/homework/04-sum-1-to-n.py`. Minta sebuah bilangan bulat
 positif `n`. Hitung `1 + 2 + 3 + ... + n` dengan loop `for` dan total
-berjalan. Lalu cetak rumus `n * (n + 1) // 2` di baris berikutnya; keduanya
+berjalan. Lalu cetak hasil rumus `n * (n + 1) // 2` di baris berikutnya; keduanya
 harus sama. Dengan `n` = 10:
 
 Input:

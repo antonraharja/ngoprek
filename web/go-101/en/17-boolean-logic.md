@@ -1,7 +1,8 @@
 # 17. Boolean logic in depth
 
-Chapter 16 used `&&`, `||`, and `!` to join conditions. This chapter looks
-closer at what they do, and at Go's strictest rule about conditions.
+Chapter 16 made each decision from one condition. This chapter joins
+conditions with `&&`, `||`, and `!`, and looks at Go's strictest rule about
+conditions.
 
 ## Only a bool goes in an `if`
 
@@ -11,11 +12,16 @@ as true or false in Go.
 
 ::: try-this
 Open `exercises/17/01-not-a-bool.go`. It has two `if` statements, one with
-a string and one with the number `1`. It does not compile:
+a string and one with the number `1`. Run it. It does not compile.
+
+Output:
 
     # command-line-arguments
     exercises\17\01-not-a-bool.go:13:5: non-boolean condition in if statement
     exercises\17\01-not-a-bool.go:17:5: non-boolean condition in if statement
+
+This is the Windows form. On Ubuntu the path uses forward slashes:
+`exercises/17/01-not-a-bool.go`.
 
 *Non-boolean* means "not a bool". Column 5 is where the condition starts.
 Replace the conditions with real comparisons, using the next example as a
@@ -53,6 +59,8 @@ if level {
 }
 ```
 
+Output:
+
     non-boolean condition in if statement
 
 ## Comparisons, again
@@ -78,9 +86,40 @@ if score == "73" {
 }
 ```
 
+Output:
+
     invalid operation: score == "73" (mismatched types int and untyped string)
 
 Convert first with `strconv` from Chapter 14, or compare with the number `73`.
+
+## Combining conditions with `&&`, `||`, `!`
+
+Sometimes one comparison is not enough: a door opens only when the player is
+at least level 10 **and** has the key. Go has three logical operators that
+combine bools. `&&` ("and") is true when both sides are true. `||` ("or") is
+true when either side is true. `!` ("not") flips true to false and false to
+true.
+
+```go
+level := 12
+hasKey := true
+
+if level >= 10 && hasKey {
+	fmt.Println("You can enter the dungeon.")
+}
+
+if level < 10 || !hasKey {
+	fmt.Println("You are blocked.")
+}
+```
+
+Output:
+
+    You can enter the dungeon.
+
+The second message does not print: `level < 10` is false, and `!hasKey` is
+false too, because `hasKey` is true. This is `exercises/17/05-and-or-not.go`.
+Read `!hasKey` as "not has key".
 
 ## `&&` and `||` give back a bool
 
@@ -94,7 +133,21 @@ one bool. In full:
 | `false` | `true`  | `false`  | `true`     | `true`  |
 | `false` | `false` | `false`  | `false`    | `true`  |
 
-The output of `exercises/17/02-bools.go` tries a few of these:
+The first part of `exercises/17/02-bools.go` tries a few of these:
+
+```go
+yes := true
+no := false
+
+fmt.Println(yes && no)
+fmt.Println(no && yes)
+fmt.Println(yes || no)
+fmt.Println(no || yes)
+fmt.Println(!yes)
+fmt.Println(!no)
+```
+
+Output:
 
     false
     false
@@ -102,7 +155,6 @@ The output of `exercises/17/02-bools.go` tries a few of these:
     true
     false
     true
-    Can enter: true
 
 Because the answer is a bool, you can store it in a variable with a good
 name, then use the variable as the condition. A bool variable can stand
@@ -136,16 +188,6 @@ fmt.Println((true || false) && false) // false
 ## A default value
 
 A common job: use a value if there is one, and otherwise use a fallback.
-`||` cannot do this, because it only works on bools:
-
-```go
-chosen := ""
-move := chosen || "rock"
-fmt.Println(move)
-```
-
-    invalid operation: operator || not defined on chosen (variable of type string)
-
 Chapter 11 showed that an empty variable is not really empty. It holds the
 zero value of its type, and for a string that is `""`. So "nothing was
 entered" means the string equals `""`, and an `if` supplies the fallback:
@@ -167,7 +209,7 @@ long, and you will see it often.
 ::: note
 This works when `""` can never be a real answer. A number is harder, since a
 `0` may be a real value or may be what `strconv.Atoi` gave for bad text.
-Chapter 21 shows how to tell those apart.
+Chapter 21a shows how to tell those apart.
 :::
 
 ::: try-this
@@ -215,7 +257,9 @@ if total/count > 20 && count > 0 {
 }
 ```
 
-Now the division runs first, and the program crashes with:
+Now the division runs first, and the program crashes.
+
+Output:
 
     panic: runtime error: integer divide by zero
 
@@ -265,7 +309,7 @@ Output:
     true
     You need a key.
 
-As with `||`, it only works on bools. To ask the same question about a string,
+Like `&&` and `||`, it only works on bools. To ask the same question about a string,
 compare it with `""`:
 
 ```go
@@ -274,6 +318,8 @@ if !key {
 	fmt.Println("You need a key.")
 }
 ```
+
+Output:
 
     invalid operation: operator ! not defined on key (variable of type string)
 

@@ -1,4 +1,4 @@
-// Chapter 29 example: error is an interface, and your own type can satisfy it.
+// Chapter 29a example: error is an interface, and your own type can satisfy it.
 // Run with: go run exercises/29/06-custom-error.go
 
 package main

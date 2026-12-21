@@ -1,4 +1,4 @@
-# Part 2 mini-project: ASCII Name Banner
+# Part 2 mini-project: Name Banner
 
 Your first proper project, using only what you have seen so far:
 `print` and comments. The goal: print an ASCII art banner that welcomes

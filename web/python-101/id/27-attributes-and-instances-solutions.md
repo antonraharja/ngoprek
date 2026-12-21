@@ -122,7 +122,8 @@ Keiko: 20 / 100 HP (alive: True)
   serangan kedua.
 - Menulis `is_alive()` alih-alih `self.is_alive()` di dalam `report`.
   `is_alive` adalah method, bukan fungsi biasa, jadi Python memunculkan
-  `NameError: name 'is_alive' is not defined`.
+  `NameError: name 'is_alive' is not defined. Did you mean: 'self.is_alive'?`
+  Petunjuk di akhir pesan itu adalah perbaikannya.
 
 ## Soal 3 — Kelas Rectangle
 
@@ -207,6 +208,9 @@ print(p.x, r.x)
 
 print(p is q)
 print(p is r)
+
+# q = p creates no object: p and q are two names for one Point.
+# copy() calls Point(...), which creates a second, separate Point.
 ```
 
 Output:
@@ -225,9 +229,8 @@ Mengubah `q.x` mengubah `p.x`, karena keduanya satu objek. Mengubah
 
 - Menulis `return self` di `copy`. Itu mengembalikan objek yang sama,
   jadi `r` berperilaku persis seperti `q`.
-- Menyalin sebelum perubahan yang ingin kamu pertahankan: `p.copy()`
-  menyalin nilai pada saat itu. Perubahan pada `p` sesudahnya tidak sampai
-  ke salinannya.
+- Mengira salinannya ikut berubah nanti: `p.copy()` menyalin nilai pada
+  saat itu; perubahan pada `p` sesudahnya tidak sampai ke `r`.
 
 ## Kesalahan terkait: list di badan kelas
 

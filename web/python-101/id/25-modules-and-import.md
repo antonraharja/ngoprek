@@ -16,6 +16,8 @@ ditambahkan. Ini `exercises/25/examples/greet.py`:
 
 ```python
 # Chapter 25 example: a module with two functions.
+#
+# Run with: python exercises/25/examples/main.py
 # main.py in this folder imports it.
 
 def hello(name):
@@ -140,16 +142,18 @@ yang lebih besar, `import greet` dan `greet.hello` lebih mudah diikuti.
 
 ## `import module as name`
 
-Nama module yang panjang bisa diberi nama yang lebih pendek untuk file
-ini:
+Sebuah module bisa diberi nama lain, biasanya yang lebih pendek, untuk
+file ini:
 
 ```python
-import math_helpers as mh
+import random as r
 
-print(mh.double(7))
+print(r.randint(1, 6))
 ```
 
-`mh` sekarang adalah nama lain untuk module `math_helpers`.
+`r` sekarang adalah nama lain untuk module `random`, jadi `r.randint`
+sama dengan `random.randint`. Program ini mencetak angka acak dari 1
+sampai 6.
 
 ## Menjalankan module sendiri: `__name__`
 
@@ -179,7 +183,9 @@ import dice
 print("You roll", dice.roll_two())
 ```
 
-Output game-nya:
+Game-nya ikut mencetak baris-baris tes.
+
+Output:
 
 ```text
 Testing dice.py
@@ -225,7 +231,8 @@ game.
 
 Setelah kamu menjalankan script yang meng-import module kamu, muncul
 folder `__pycache__` di samping module itu, berisi file seperti
-`greet.cpython-314.pyc`. Python menyimpan salinan module yang sudah
+`greet.cpython-314.pyc` (angkanya adalah versi Python kamu). Python
+menyimpan salinan module yang sudah
 disiapkan di sana, supaya import berikutnya lebih cepat. Kamu tidak
 perlu membuka atau mengubahnya, dan folder itu aman dihapus; Python
 membuatnya lagi saat dibutuhkan.
@@ -234,7 +241,8 @@ membuatnya lagi saat dibutuhkan.
 
 Sebuah module bisa punya fungsi pembantu yang hanya dimaksudkan untuk
 dipanggil oleh fungsi di module itu sendiri. Kebiasaannya, nama fungsi
-seperti itu diawali garis bawah:
+seperti itu diawali garis bawah. Sebuah module `stats.py` bisa
+berisi:
 
 ```python
 def _clamp(x, lo, hi):
@@ -244,16 +252,17 @@ def _clamp(x, lo, hi):
         return hi
     return x
 
-def double(x):
-    return _clamp(x * 2, -100, 100)
+def heal(hp, amount):
+    return _clamp(hp + amount, 0, 100)
 ```
 
 `_clamp` memberi tahu pembaca: "dipakai di dalam module ini, jangan
-dipanggil dari luar". Python tidak melarang file lain memanggil
-`math_helpers._clamp`; garis bawah itu kesepakatan antar-programmer,
+dipanggil dari luar". File lain memanggil `stats.heal(95, 20)`, yang
+memberikan `100`. Python tidak melarang file itu juga memanggil
+`stats._clamp`; garis bawah itu kesepakatan antar-programmer,
 bukan kunci.
 
-## Pekerjaan rumah bab ini
+## Pekerjaan Rumah bab ini
 
 Setiap soal punya folder sendiri dengan dua file: sebuah module dan
 `main.py` yang memakainya. `main.py` sudah disediakan; kamu menulis
@@ -265,7 +274,7 @@ python exercises/25/homework/01-greet-module/main.py
 
 Selama module-nya belum mendefinisikan fungsinya, menjalankan `main.py`
 berhenti dengan error seperti `AttributeError: module 'greet' has no
-attribute 'hello'`. Itu memang seharusnya: error-nya hilang begitu
+attribute 'welcome'`. Itu memang seharusnya: error-nya hilang begitu
 module-nya punya fungsi dengan nama itu.
 
 ## Pekerjaan Rumah
@@ -275,8 +284,13 @@ module-nya punya fungsi dengan nama itu.
 
 Folder: `exercises/25/homework/01-greet-module/`.
 
-Lengkapi `greet.py` supaya punya `hello(name)` dan `bye(name)`. File
-`main.py` sudah disediakan dan sudah memanggil kedua fungsi itu.
+Lengkapi `greet.py` supaya punya dua fungsi:
+
+- `welcome(name)` mencetak `Welcome, <name>!`.
+- `farewell(name, place)` mencetak
+  `Goodbye, <name>. See you at the <place>.`
+
+File `main.py` sudah disediakan dan sudah memanggil kedua fungsi itu.
 
 ### Soal 2 — Math helpers
 

@@ -1,4 +1,4 @@
-// Homework 35, problem 1: Pets in a file.
+// Homework 44, problem 1: Pets in a file.
 //
 // This program has no server. Write loadPets and savePets for the file
 // pets.json. A missing file means an empty slice, and a broken file is an error.

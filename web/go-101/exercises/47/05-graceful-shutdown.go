@@ -1,6 +1,7 @@
-// Chapter 47 example: Ctrl+C lets requests that are running finish first.
+// Chapter 47a example: Ctrl+C lets requests that are running finish first.
 // Run with: go run exercises/47/05-graceful-shutdown.go
-// Then run curl.exe http://localhost:8080/slow in a second terminal, and press
+// Then run curl.exe http://localhost:8080/slow (curl on Ubuntu) in a second
+// terminal, and press
 // Ctrl+C in the first one while it waits.
 
 package main

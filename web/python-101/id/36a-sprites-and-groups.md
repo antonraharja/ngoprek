@@ -2,14 +2,13 @@
 
 Setiap objek game sejauh ini adalah kelas dengan gambar atau bentuk,
 sebuah rect, dan method `update` serta `draw`. pygame punya kelas untuk
-persis hal ini: **sprite** dan **group**. Halaman ini memakainya, lalu
-menunjukkan apa yang datang setelah buku ini.
+persis hal ini: **sprite** dan **group**. Halaman ini memakainya.
 
 ## Sprite
 
 **Sprite** adalah objek game yang punya gambar dan posisi. pygame punya
 kelas untuk itu, `pygame.sprite.Sprite`. Kelasmu menjadi kelas anak dari
-kelas itu (pewarisan, Bab 29), dan `__init__`-nya memanggil
+kelas itu (inheritance, Bab 29), dan `__init__`-nya memanggil
 `super().__init__()` lebih dulu, lalu mengatur dua attribute yang
 diharapkan pygame:
 
@@ -189,47 +188,15 @@ Cara kerjanya:
 
 ::: try-this
 Di `exercises/36/04-falling-coins.py`, ubah `spawn_timer = 0.6` menjadi
-`0.2` dan kecepatan koin menjadi `random.randint(300, 500)`. Lalu ubah
-`spritecollide(player, coins, True)` menjadi `False` dan perhatikan skor
-saat kamu menangkap koin. Kembalikan nilai-nilainya setelah selesai.
+`spawn_timer = 0.2`. Berapa banyak koin yang jatuh sekarang? Kembalikan
+nilainya setelah selesai.
 :::
 
-## Selanjutnya ke mana
-
-Kamu sudah punya alat yang dipakai setiap game pygame: game loop, event,
-`Rect`, delta time, kelas, teks, gambar, suara, state, sprite, dan
-group. Game yang lebih besar memakai lebih banyak dari hal yang sama.
-
-Dokumentasinya menjelaskan setiap fungsi dan kelas:
-
-- pygame-ce (yang di-install pembaca Windows): <https://pyga.me/docs/>
-- pygame (`python3-pygame` dari Ubuntu): <https://www.pygame.org/docs/>
-
-Keduanya hampir sama. Kalau sebuah fungsi dari dokumentasi pygame-ce
-tidak ada di Ubuntu, fungsi itu baru di pygame-ce; lihat dokumentasi
-pygame untuk tahu apa yang dipakai di sana. Kode di buku ini hanya
-memakai yang ada di keduanya. Misalnya, pygame-ce punya `pygame.FRect`,
-rect yang menyimpan desimal, tetapi pygame 2.6 tidak punya, jadi buku ini
-menyalin posisi pasti ke sebuah `Rect` sebagai gantinya.
-
-Ide untuk game buatanmu sendiri, kira-kira dari yang mudah ke yang sulit:
-
-- **Tangkap dan hindari.** Koin dan batu berjatuhan; batu mengurangi satu
-  nyawa.
-- **Snake.** Ular adalah list berisi rect di sebuah grid. Ular bertambah
-  panjang satu kotak untuk setiap makanan.
-- **Breakout.** Bola memantul dari papan pemukul dan menghancurkan dinding
-  bata; bata-batanya adalah sebuah group, dan `spritecollide` dengan
-  `True` menghapusnya.
-- **Shooter.** Pemain menembakkan peluru (sebuah group) ke musuh (group
-  lain). `pygame.sprite.groupcollide` memeriksa satu group terhadap group
-  lain.
-- **Platformer.** Gravitasi menambah kecepatan pemain di setiap frame;
-  pemain berdiri di atas platform dan melompat dengan `KEYDOWN`.
-
-Mulailah dari yang kecil, jalankan program setelah setiap langkah, dan
-tambahkan satu hal setiap kali, seperti yang dilakukan proyek-proyek di
-buku ini.
+::: try-this
+Di file yang sama, ubah `spritecollide(player, coins, True)` menjadi
+`spritecollide(player, coins, False)` dan perhatikan skor selama sebuah
+koin menyentuh pemain. Kembalikan `True` setelah selesai.
+:::
 
 ## Pekerjaan Rumah
 
@@ -251,7 +218,10 @@ koin tersisa, tampilkan `All gone!` di tengah.
 Buka `exercises/36/homework/06-missed-coins.py`, salinan contoh koin
 berjatuhan. Pemain punya 3 nyawa. Setiap koin yang jatuh keluar dari
 bawah mengurangi satu nyawa. Tampilkan `Lives: N`. Saat nyawa 0, game
-berhenti dan menampilkan `Game Over`.
+berhenti dan menampilkan `Game Over`. Hapus dulu baris-baris `kill()`
+dari `FallingCoin.update`: koin yang menghapus dirinya sendiri tidak bisa
+memberi tahu game loop bahwa ia terlewat, jadi periksa koin yang
+terlewat di game loop.
 :::
 
 Buntu atau sudah selesai? Buka
@@ -260,3 +230,5 @@ Buntu atau sudah selesai? Buka
 Proyek terakhir buku ini adalah
 [Kumpulkan Semua Koin](project-06a-collect-all-coins.md). Proyek itu
 memakai sprite, gambar, suara, game state, dan delta time sekaligus.
+Bagian terakhirnya berisi apa yang bisa dipelajari dan dibuat setelah
+buku ini.

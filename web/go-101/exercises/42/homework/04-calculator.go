@@ -1,4 +1,4 @@
-// Homework 33, challenge: A calculator.
+// Homework 42, challenge: A calculator.
 //
 // Write a form with method "get" and action "/calc", with text inputs a and b,
 // and a <select> named op with the options add, sub, mul and div. Then write

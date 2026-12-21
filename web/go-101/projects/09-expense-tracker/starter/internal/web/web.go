@@ -17,7 +17,7 @@ import (
 	"expenses/internal/expense"
 )
 
-// templateFiles holds the template inside the program, so the .exe needs no
+// templateFiles holds the template inside the program, so the built file needs no
 // other files next to it.
 //
 //go:embed templates/home.html

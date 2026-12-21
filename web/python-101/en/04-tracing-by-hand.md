@@ -43,7 +43,7 @@ or updates a value that already exists. The table, one line at a time:
 | `total = a + b`   | 5 | 3 | 8     |
 | `a = a + 1`       | 6 | 3 | 8     |
 
-`print(...)` shows the value inside the brackets on the screen, one
+`print(...)` shows the value inside the parentheses on the screen, one
 line per `print`. At `print(total)`, the table says `total` is 8. At
 `print(a)`, it says `a` is 6. So the program prints this.
 
@@ -96,7 +96,9 @@ need to know that to trace it.)
 ## Tracing a decision
 
 For an `if`, you do not fill a table — you follow the one path whose
-question is true. Three new words appear here:
+question is true. `if` asks a question; the indented lines under it run
+only when the answer is yes. Text in quotes, like `"A"`, is printed as
+it is. Three more new words appear here:
 
 - `>=` means *is greater than or equal to*, or *is at least*.
   `score >= 90` asks "is `score` at least 90?".
@@ -141,9 +143,8 @@ Add one more row to the trace table and work out the new printed value.
 ## Homework
 
 Paper again. No computer. For each problem, build a trace table (or
-follow the branch) and write down the final output. *Only after* you
-commit to an answer may you check it, once you reach the chapter that lets
-you run code.
+follow the branch) and write down the final output. Write your answer
+first. Check it later, when you can run code (from Chapter 7).
 
 ::: homework
 ### Problem 1 — Sum of a countdown
@@ -195,19 +196,20 @@ Explain in one sentence what job the `temp` variable is doing.
 
 ### Challenge — Spot the surprise
 
-Trace this and write the printed value. Most people guess wrong on the
-first read, so go slowly and trust the table.
+Trace this and write the printed value. Go slowly and trust the table:
+two names change more than once.
 
 ```python
 price = 100
 discount = 20
-final = price - discount
-discount = 50
-print(final)
+price = price - discount
+discount = discount + 10
+price = price - discount
+print(price)
 ```
 
-Then write one sentence explaining why changing `discount` on the
-second-to-last line did or did not affect `final`.
+Then write one sentence saying which value of `discount` the second
+subtraction used, and why.
 :::
 
 Stuck or finished? Open the

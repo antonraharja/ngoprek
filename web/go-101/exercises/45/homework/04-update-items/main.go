@@ -1,4 +1,4 @@
-// Homework 45, challenge: Update an item.
+// Homework 45b, challenge: Update an item.
 //
 // This is the chapter's items API. Add PUT /api/items/{id}, which replaces the
 // name and quantity of an item. The body is the same as for POST, and is

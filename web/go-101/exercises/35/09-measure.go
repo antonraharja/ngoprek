@@ -1,4 +1,4 @@
-// Chapter 35 example: measuring how long some work takes.
+// Chapter 35a example: measuring how long some work takes.
 // Run with: go run exercises/35/09-measure.go
 
 package main

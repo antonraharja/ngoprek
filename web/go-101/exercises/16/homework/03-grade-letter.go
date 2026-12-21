@@ -7,7 +7,10 @@
 //   Grade: D   if score >= 60
 //   Grade: F   otherwise
 //
-// You need more packages. Change the import line to:
+// You need more packages.
+// Write the code that uses them first. When you save, VS Code adds the
+// imports for you. An import added by hand before any code uses it is
+// removed again when you save. The import block should end up as:
 //   import (
 //       "bufio"
 //       "fmt"

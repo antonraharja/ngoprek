@@ -40,7 +40,7 @@ E c d
 E d done
 ```
 
-You used sequence in the brush-your-teeth flowchart in Chapter 02.
+You used sequence in the brush-your-teeth flowchart in Chapter 2.
 It is the simplest pattern and the easiest to write. It is also the
 only pattern in this book's first code project — the ASCII Name
 Banner — which is nothing but a long sequence of `fmt.Println` calls.
@@ -134,9 +134,11 @@ Every loop has the same parts:
 If a loop is missing the *moves toward the stop* part, it never
 ends. That is a bug called an **infinite loop**, and it is the most
 common bug in early programs. If your program seems frozen, you
-probably wrote one. (Use **Ctrl + C** in the terminal to stop it.)
+probably wrote one. (The **terminal**, the window where you run
+programs, is set up in Chapter 6. Pressing **Ctrl + C** there stops a
+running program.)
 
-You used repetition in the push-ups challenge in Chapter 02. Real
+You used repetition in the push-ups challenge in Chapter 2. Real
 programs use loops to *go through every item in a list, draw every
 frame of an animation, ask the user again until they type a valid
 answer*.

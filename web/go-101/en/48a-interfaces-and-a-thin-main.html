@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>48a. Interfaces and a thin main — Go 101</title>
+  <meta name="description" content="Go 101: Chapter 48 split the notes server into cmd/notes and three packages in internal, and handed the web side what it needs through web.New.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="go, golang, learn go, go tutorial, programming for beginners, go exercises, go web server, go command-line tool, go concurrency, go json api, go testing">
+  <link rel="canonical" href="https://ngoprek.org/go-101/en/48a-interfaces-and-a-thin-main.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="48a. Interfaces and a thin main — Go 101">
+  <meta property="og:description" content="Go 101: Chapter 48 split the notes server into cmd/notes and three packages in internal, and handed the web side what it needs through web.New.">
+  <meta property="og:url" content="https://ngoprek.org/go-101/en/48a-interfaces-and-a-thin-main.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="48a-interfaces-and-a-thin-main.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/go-101/en/48a-interfaces-and-a-thin-main.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/go-101/id/48a-interfaces-and-a-thin-main.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/go-101/en/48a-interfaces-and-a-thin-main.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Go 101", "item": "https://ngoprek.org/go-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "48a. Interfaces and a thin main", "item": "https://ngoprek.org/go-101/en/48a-interfaces-and-a-thin-main.html"}]}, {"@type": "TechArticle", "headline": "48a. Interfaces and a thin main", "description": "Go 101: Chapter 48 split the notes server into cmd/notes and three packages in internal, and handed the web side what it needs through web.New.", "url": "https://ngoprek.org/go-101/en/48a-interfaces-and-a-thin-main.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Go 101", "url": "https://ngoprek.org/go-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=55e60094a7">
+  <script src="../assets/reader.js?v=278b00b5c1" defer></script>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<input type="checkbox" id="nav-collapse" class="nav-toggle" hidden>
+<script>
+try {
+  if (localStorage.getItem('sidebar-collapsed') === '1') {
+    document.getElementById('nav-collapse').checked = true;
+  }
+} catch (e) {}
+</script>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" role="button" tabindex="0" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-collapse" class="nav-expand" role="button" tabindex="0" aria-label="Show sidebar" title="Show sidebar">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <a class="home-link" href="../../index.html">All books</a>
+      <label for="nav-collapse" class="nav-collapse" role="button" tabindex="0" aria-label="Hide sidebar" title="Hide sidebar">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </label>
+    </div>
+    <p class="book-title"><a href="../index.html">Go 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Before you write code</summary><ul>
+<li><a href="01-what-is-programming.html">01 What is programming?</a></li>
+<li><a href="02-solving-on-paper.html">02 Solving problems on paper</a></li>
+<li><a href="03-three-building-blocks.html">03 The three building blocks</a></li>
+<li><a href="04-tracing-by-hand.html">04 Tracing a program by hand</a></li>
+<li><a href="05-naming-and-decomposition.html">05 Naming and decomposition</a></li>
+<li><a href="project-00-flowchart.html">Mini-project: Flowchart</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — Getting started</summary><ul>
+<li><a href="06-setup.html">06 Setup</a></li>
+<li><a href="07-hello-world.html">07 Hello, World</a></li>
+<li><a href="08-comments.html">08 Comments and notes</a></li>
+<li><a href="09-print-toolkit.html">09 The print toolkit</a></li>
+<li><a href="10-reading-errors.html">10 Reading error messages</a></li>
+<li><a href="project-01-name-banner.html">Mini-project: Name Banner</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — The basics</summary><ul>
+<li><a href="11-variables-and-types.html">11 Variables and types</a></li>
+<li><a href="12-strings.html">12 Strings</a></li>
+<li><a href="13-numbers-and-math.html">13 Numbers and math</a></li>
+<li><a href="14-working-with-text.html">14 Working with text</a></li>
+<li><a href="15-getting-input.html">15 Getting input</a></li>
+<li><a href="project-02-character-sheet.html">Mini-project: Character Sheet</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Decisions and repeating</summary><ul>
+<li><a href="16-if-else-switch.html">16 if, else and switch</a></li>
+<li><a href="17-boolean-logic.html">17 Boolean logic in depth</a></li>
+<li><a href="18-loops.html">18 Loops</a></li>
+<li><a href="19-nested-loops.html">19 Nested loops</a></li>
+<li><a href="20-loop-patterns.html">20 Loop patterns</a></li>
+<li><a href="project-03-number-guess.html">Mini-project: Number Guess</a></li>
+<li><a href="project-rock-paper-scissors.html">Mini-project: Rock-Paper-Scissors</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — Data and reusable code</summary><ul>
+<li><a href="21-functions-and-errors.html">21 Functions</a><ul>
+<li><a href="21a-errors-and-input.html">21a Errors and input</a></li>
+</ul></li>
+<li><a href="22-slices.html">22 Slices</a></li>
+<li><a href="23-maps.html">23 Maps</a></li>
+<li><a href="24-working-with-slices.html">24 Working with slices</a></li>
+<li><a href="25-packages-and-modules.html">25 Packages and modules</a></li>
+<li><a href="project-04-text-adventure.html">Mini-project: Text Adventure</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 6 — Structs and interfaces</summary><ul>
+<li><a href="26-structs-and-methods.html">26 Structs and methods</a></li>
+<li><a href="27-pointers.html">27 Pointers</a></li>
+<li><a href="28-many-structs.html">28 Many structs together</a></li>
+<li><a href="29-composition-and-interfaces.html">29 Composition and interfaces</a><ul>
+<li><a href="29a-errors-as-interfaces.html">29a Errors as interfaces</a></li>
+</ul></li>
+<li><a href="30-designing-a-type.html">30 Designing a small type</a></li>
+<li><a href="project-05-inventory.html">Mini-project: Inventory</a></li>
+<li><a href="project-monster-battle.html">Mini-project: Monster Battle</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Command-line tools</summary><ul>
+<li><a href="31-files-and-defer.html">31 Files and defer</a><ul>
+<li><a href="31a-paths-and-folders.html">31a Paths and folders</a></li>
+</ul></li>
+<li><a href="32-command-line-arguments.html">32 Command-line arguments</a></li>
+<li><a href="33-errors-in-depth.html">33 Errors in depth</a><ul>
+<li><a href="33a-error-types.html">33a Error types and exit codes</a></li>
+</ul></li>
+<li><a href="34-testing.html">34 Testing with go test</a><ul>
+<li><a href="34a-testing-errors-and-files.html">34a Testing errors and files</a></li>
+</ul></li>
+<li><a href="35-time-and-dates.html">35 Time and dates</a><ul>
+<li><a href="35a-waiting-measuring-testing.html">35a Waiting, measuring and testing the clock</a></li>
+</ul></li>
+<li><a href="project-06-todo-cli.html">Mini-project: To-do Tool</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 8 — Doing things at the same time</summary><ul>
+<li><a href="36-goroutines.html">36 Goroutines</a></li>
+<li><a href="37-channels.html">37 Channels</a></li>
+<li><a href="38-sharing-data.html">38 Sharing data safely</a></li>
+<li><a href="39-select-and-context.html">39 select and timeouts</a><ul>
+<li><a href="39a-stopping-with-context.html">39a Stopping work with context</a></li>
+</ul></li>
+<li><a href="project-07-duplicate-finder.html">Mini-project: Duplicate Finder</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 9 — The web</summary><ul>
+<li><a href="40-from-go-to-the-web.html">40 From Go to the web</a></li>
+<li><a href="41-first-web-server.html">41 Your first web server</a></li>
+<li><a href="42-requests-and-forms.html">42 Requests and forms</a></li>
+<li><a href="43-html-templates.html">43 HTML templates</a></li>
+<li><a href="44-saving-data.html">44 Saving data</a></li>
+<li><a href="project-08-guestbook.html">Mini-project: Guestbook</a></li>
+<li><a href="project-web-scoreboard.html">Mini-project: Web Scoreboard</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 10 — Real apps</summary><ul>
+<li><a href="45-json-api.html">45 JSON in and out</a><ul>
+<li><a href="45a-items-api.html">45a The items API</a></li>
+<li><a href="45b-testing-handlers.html">45b Testing handlers</a></li>
+</ul></li>
+<li><a href="46-calling-an-api.html">46 Calling an API</a><ul>
+<li><a href="46a-tested-client.html">46a Many requests and a tested client</a></li>
+</ul></li>
+<li><a href="47-logging-config-shipping.html">47 Logging and settings</a><ul>
+<li><a href="47a-stopping-cleanly.html">47a A server that stops cleanly</a></li>
+<li><a href="47b-shipping.html">47b Shipping a program</a></li>
+</ul></li>
+<li><a href="48-structuring-a-program.html">48 Structuring a larger program</a><ul>
+<li><a href="48a-interfaces-and-a-thin-main.html" class="current">48a Interfaces and a thin main</a></li>
+</ul></li>
+<li><a href="project-09-expense-tracker.html">Final project: Expense Tracker</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/48a-interfaces-and-a-thin-main.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="48a-interfaces-and-a-thin-main">48a. Interfaces and a thin
+main</h1>
+<p>Chapter 48 split the notes server into <code>cmd/notes</code> and
+three packages in <code>internal</code>, and handed the web side what it
+needs through <code>web.New</code>. This page finishes the split. It
+shows why <code>web</code> takes an interface for its store, and how a
+test can then use a fake one; how to keep <code>main</code> thin, so
+that the rest of the program can be tested; and how to run, test and
+build the whole module. It ends with habits for splitting your own
+programs.</p>
+<h2 id="interfaces-where-they-are-used">Interfaces where they are
+used</h2>
+<p>The field <code>store</code> in <code>App</code> does not have the
+type <code>*store.File</code>. It has the type <code>Store</code>, an
+interface that <code>internal/web</code> declares for itself:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Store is what the web side needs from a store. store.File has these</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// methods, and so does the memory store in the tests.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> Store <span class="kw">interface</span> <span class="op">{</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>	All<span class="op">()</span> <span class="op">[]</span>note<span class="op">.</span>Note</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>	Add<span class="op">(</span>n note<span class="op">.</span>Note<span class="op">)</span> <span class="op">(</span>note<span class="op">.</span>Note<span class="op">,</span> <span class="dt">error</span><span class="op">)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Chapter 29 showed that a type satisfies an interface just by having
+its methods. It does not have to say so. <code>store.File</code> has
+<code>All</code> and <code>Add</code>, so a <code>*store.File</code> can
+be passed to <code>web.New</code>, although <code>internal/store</code>
+has never heard of <code>web.Store</code>. That is why <code>web</code>
+does not need to import <code>store</code> at all.</p>
+<p>The interface is declared <strong>where it is used</strong>, in the
+package that needs a store, and not in the package that has one. It
+lists only the methods that <code>web</code> calls. If
+<code>store.File</code> gets a <code>Delete</code> method later,
+<code>web.Store</code> does not change, and nothing in <code>web</code>
+has to. A small interface is also easy to fake.</p>
+<p>That is the payoff. <code>internal/web/web_test.go</code> has two
+stores of its own, with no file at all:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">// memoryStore keeps notes in a slice. It has the methods of Store, so the</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co">// tests need no file. Each test makes its own, so it needs no mutex.</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> memoryStore <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>	notes <span class="op">[]</span>note<span class="op">.</span>Note</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>m <span class="op">*</span>memoryStore<span class="op">)</span> All<span class="op">()</span> <span class="op">[]</span>note<span class="op">.</span>Note <span class="op">{</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>	<span class="cf">return</span> slices<span class="op">.</span>Clone<span class="op">(</span>m<span class="op">.</span>notes<span class="op">)</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>m <span class="op">*</span>memoryStore<span class="op">)</span> Add<span class="op">(</span>n note<span class="op">.</span>Note<span class="op">)</span> <span class="op">(</span>note<span class="op">.</span>Note<span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>	n<span class="op">.</span>ID <span class="op">=</span> <span class="bu">len</span><span class="op">(</span>m<span class="op">.</span>notes<span class="op">)</span> <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>	m<span class="op">.</span>notes <span class="op">=</span> <span class="bu">append</span><span class="op">(</span>m<span class="op">.</span>notes<span class="op">,</span> n<span class="op">)</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>	<span class="cf">return</span> n<span class="op">,</span> <span class="ot">nil</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="co">// brokenStore is a memoryStore whose Add always fails, like a full disk. It</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co">// embeds memoryStore for All, and has its own Add.</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="kw">type</span> brokenStore <span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>	memoryStore</span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> <span class="op">(</span>b <span class="op">*</span>brokenStore<span class="op">)</span> Add<span class="op">(</span>n note<span class="op">.</span>Note<span class="op">)</span> <span class="op">(</span>note<span class="op">.</span>Note<span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>	<span class="cf">return</span> note<span class="op">.</span>Note<span class="op">{},</span> errors<span class="op">.</span>New<span class="op">(</span><span class="st">&quot;disk full&quot;</span><span class="op">)</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>A store that stands in for the real one in a test is called a
+<strong>fake</strong>. <code>brokenStore</code> uses embedding from
+Chapter 29: it gets <code>All</code> from <code>memoryStore</code>, and
+its own <code>Add</code> wins over the embedded one. With it, a test can
+check what happens when saving fails, which is very hard to arrange with
+a real disk:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> TestSaveFails<span class="op">(</span>t <span class="op">*</span>testing<span class="op">.</span>T<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>	handler <span class="op">:=</span> newTestHandler<span class="op">(</span>t<span class="op">,</span> <span class="op">&amp;</span>brokenStore<span class="op">{})</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>	response <span class="op">:=</span> postNote<span class="op">(</span>handler<span class="op">,</span> <span class="st">&quot;buy milk&quot;</span><span class="op">)</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>	<span class="cf">if</span> response<span class="op">.</span>Code <span class="op">!=</span> http<span class="op">.</span>StatusInternalServerError <span class="op">{</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>		t<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;status = %d, want 500&quot;</span><span class="op">,</span> response<span class="op">.</span>Code<span class="op">)</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>newTestHandler</code> calls <code>New</code> with the given
+store and a logger that writes to <code>io.Discard</code>, a writer that
+throws everything away, so the test output stays clean.
+<code>postNote</code> sends the form with <code>httptest</code>. Each
+test makes its own <code>App</code>, so no test can change what another
+one sees.</p>
+<div class="note">
+<p>A package that uses an interface may still import the package of the
+real type for other things. The Expense Tracker's <code>web</code>
+package imports <code>store</code> to compare errors with
+<code>store.ErrNotFound</code>. That is fine, as long as the arrow
+points one way: <code>store</code> never imports <code>web</code>.</p>
+</div>
+<h2 id="a-thin-main">A thin main</h2>
+<p>The last package is <code>cmd/notes</code>. Its job is to connect the
+parts, and it does as little as possible in <code>main</code>
+itself:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>	ctx<span class="op">,</span> stop <span class="op">:=</span> signal<span class="op">.</span>NotifyContext<span class="op">(</span>context<span class="op">.</span>Background<span class="op">(),</span> os<span class="op">.</span>Interrupt<span class="op">)</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>	err <span class="op">:=</span> run<span class="op">(</span>ctx<span class="op">,</span> os<span class="op">.</span>Args<span class="op">[</span><span class="dv">1</span><span class="op">:],</span> os<span class="op">.</span>Stdout<span class="op">)</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>	stop<span class="op">()</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>	<span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>		fmt<span class="op">.</span>Fprintln<span class="op">(</span>os<span class="op">.</span>Stderr<span class="op">,</span> <span class="st">&quot;notes:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>		os<span class="op">.</span>Exit<span class="op">(</span><span class="dv">1</span><span class="op">)</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>main</code> does the things that only make sense in a real
+program: it reads the real command line, writes to the real standard
+output, catches Ctrl+C, and exits with a code. All the rest is in
+<code>run</code>, which gets those things as arguments: a context, the
+arguments without the program's name, and an <code>io.Writer</code> to
+print to. A test can call <code>run</code> with its own values.
+<code>run</code> begins:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> run<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">,</span> args <span class="op">[]</span><span class="dt">string</span><span class="op">,</span> out io<span class="op">.</span>Writer<span class="op">)</span> <span class="dt">error</span> <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>	flags <span class="op">:=</span> flag<span class="op">.</span>NewFlagSet<span class="op">(</span><span class="st">&quot;notes&quot;</span><span class="op">,</span> flag<span class="op">.</span>ExitOnError<span class="op">)</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>	addr <span class="op">:=</span> flags<span class="op">.</span>String<span class="op">(</span><span class="st">&quot;addr&quot;</span><span class="op">,</span> envOr<span class="op">(</span><span class="st">&quot;NOTES_ADDR&quot;</span><span class="op">,</span> <span class="st">&quot;localhost:8080&quot;</span><span class="op">),</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>		<span class="st">&quot;address to listen on (env NOTES_ADDR)&quot;</span><span class="op">)</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>	dataFile <span class="op">:=</span> flags<span class="op">.</span>String<span class="op">(</span><span class="st">&quot;file&quot;</span><span class="op">,</span> envOr<span class="op">(</span><span class="st">&quot;NOTES_FILE&quot;</span><span class="op">,</span> <span class="st">&quot;notes.json&quot;</span><span class="op">),</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>		<span class="st">&quot;file to keep the notes in (env NOTES_FILE)&quot;</span><span class="op">)</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>	logLevel <span class="op">:=</span> flags<span class="op">.</span>String<span class="op">(</span><span class="st">&quot;log-level&quot;</span><span class="op">,</span> envOr<span class="op">(</span><span class="st">&quot;NOTES_LOG_LEVEL&quot;</span><span class="op">,</span> <span class="st">&quot;info&quot;</span><span class="op">),</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>		<span class="st">&quot;debug, info, warn or error (env NOTES_LOG_LEVEL)&quot;</span><span class="op">)</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>	logFormat <span class="op">:=</span> flags<span class="op">.</span>String<span class="op">(</span><span class="st">&quot;log-format&quot;</span><span class="op">,</span> envOr<span class="op">(</span><span class="st">&quot;NOTES_LOG_FORMAT&quot;</span><span class="op">,</span> <span class="st">&quot;text&quot;</span><span class="op">),</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>		<span class="st">&quot;text or json (env NOTES_LOG_FORMAT)&quot;</span><span class="op">)</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>	showVersion <span class="op">:=</span> flags<span class="op">.</span>Bool<span class="op">(</span><span class="st">&quot;version&quot;</span><span class="op">,</span> <span class="ot">false</span><span class="op">,</span> <span class="st">&quot;print the version and stop&quot;</span><span class="op">)</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>	flags<span class="op">.</span>Parse<span class="op">(</span>args<span class="op">)</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>	<span class="cf">if</span> <span class="op">*</span>showVersion <span class="op">{</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>		fmt<span class="op">.</span>Fprintln<span class="op">(</span>out<span class="op">,</span> <span class="st">&quot;notes&quot;</span><span class="op">,</span> version<span class="op">)</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>		<span class="cf">return</span> <span class="ot">nil</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span></code></pre></div>
+<p>The flags are in a <code>flag.NewFlagSet</code> from Chapter 32,
+parsed from <code>args</code>. <code>flag.String</code> and
+<code>flag.Parse</code> use one set that belongs to the whole program,
+which is a package-level variable too: a test that called
+<code>run</code> twice would define <code>-addr</code> twice, and the
+program would crash with the message <code>flag redefined: addr</code>.
+A set of its own for each call avoids that.</p>
+<p>The rest of <code>run</code> connects the parts, in the order of the
+arrows, bottom first:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>logger<span class="op">,</span> err <span class="op">:=</span> newLogger<span class="op">(*</span>logFormat<span class="op">,</span> <span class="op">*</span>logLevel<span class="op">)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>	<span class="cf">return</span> err</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>notes<span class="op">,</span> err <span class="op">:=</span> store<span class="op">.</span>Open<span class="op">(*</span>dataFile<span class="op">)</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>	<span class="cf">return</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;could not load the notes: %w&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>app<span class="op">,</span> err <span class="op">:=</span> web<span class="op">.</span>New<span class="op">(</span>notes<span class="op">,</span> logger<span class="op">,</span> version<span class="op">)</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>	<span class="cf">return</span> fmt<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;could not read the template: %w&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>web.New(notes, ...)</code> is where the real store goes in.
+Then <code>run</code> makes the <code>http.Server</code> with the four
+time limits, and hands it to <code>serve</code>, which holds the
+clean-stop code from Chapter 47a. <code>envOr</code>,
+<code>parseLevel</code> and <code>newLogger</code> are in a second file,
+<code>cmd/notes/settings.go</code>. A <code>package main</code> can have
+several files, as Chapter 25 showed, and a long one should.</p>
+<p>Because <code>run</code> takes its arguments and its writer,
+<code>cmd/notes/main_test.go</code> can test it:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> TestVersion<span class="op">(</span>t <span class="op">*</span>testing<span class="op">.</span>T<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>	<span class="kw">var</span> out bytes<span class="op">.</span>Buffer</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>	err <span class="op">:=</span> run<span class="op">(</span>context<span class="op">.</span>Background<span class="op">(),</span> <span class="op">[]</span><span class="dt">string</span><span class="op">{</span><span class="st">&quot;-version&quot;</span><span class="op">},</span> <span class="op">&amp;</span>out<span class="op">)</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>	<span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>		t<span class="op">.</span>Fatalf<span class="op">(</span><span class="st">&quot;run gave error %v&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>	<span class="cf">if</span> out<span class="op">.</span>String<span class="op">()</span> <span class="op">!=</span> <span class="st">&quot;notes dev</span><span class="ch">\n</span><span class="st">&quot;</span> <span class="op">{</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>		t<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;run printed %q, want </span><span class="ch">\&quot;</span><span class="st">notes dev</span><span class="ch">\\</span><span class="st">n</span><span class="ch">\&quot;</span><span class="st">&quot;</span><span class="op">,</span> out<span class="op">.</span>String<span class="op">())</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>A <code>bytes.Buffer</code> is an <code>io.Writer</code> that keeps
+what is written to it, so the test can read what <code>run</code>
+printed. A second test checks that a bad <code>-log-format</code>, a bad
+<code>-log-level</code> and a broken data file each make
+<code>run</code> return an error.</p>
+<h2 id="running-it">Running it</h2>
+<p>Everything runs from the module's top folder:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exercises/48/02-notes</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> vet ./...</span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> test ./...</span></code></pre></div>
+<p>Output:</p>
+<pre><code>ok  	notes/cmd/notes	0.015s
+ok  	notes/internal/note	0.004s
+ok  	notes/internal/store	0.006s
+ok  	notes/internal/web	0.011s</code></pre>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> run ./cmd/notes</span></code></pre></div>
+<p>Output:</p>
+<pre><code>time=2026-11-26T10:20:31.118+07:00 level=INFO msg=&quot;server starting&quot; addr=localhost:8080 file=notes.json notes=0 version=dev</code></pre>
+<p>To test only one package, name its folder:
+<code>go test ./internal/web</code>. To ship it, build the program's
+folder, with the version as in Chapter 47b:</p>
+<p>Windows:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> build <span class="at">-ldflags</span> <span class="st">&quot;-s -w -X main.version=1.0.0&quot;</span> <span class="at">-o</span> notes.exe ./cmd/notes</span></code></pre></div>
+<p>Ubuntu:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> build <span class="at">-ldflags</span> <span class="st">&quot;-s -w -X main.version=1.0.0&quot;</span> <span class="at">-o</span> notes ./cmd/notes</span></code></pre></div>
+<p><code>-X main.version</code> still works: whatever the folder, a
+program's package is always called <code>main</code>. Go back up to your
+<code>Go</code> folder with <code>cd ../../..</code> when you are
+done.</p>
+<div class="try-this">
+<p>In <a class="src-link" href="../exercises/48/02-notes/internal/web/web.go" target="_blank" rel="noopener"><code>exercises/48/02-notes/internal/web/web.go</code></a>, change
+<code>http.StatusInternalServerError</code> in <code>handleAdd</code> to
+<code>http.StatusBadRequest</code>, and run <code>go test ./...</code>.
+Only one test fails, and only in one package. Put it back.</p>
+</div>
+<h2 id="how-to-split-your-own-programs">How to split your own
+programs</h2>
+<p>There is no single right layout, but these habits will take you a
+long way:</p>
+<ul>
+<li><strong>Start with one package.</strong> Split when a file gets
+long, or when you want to test a part on its own. A twenty-line program
+needs no <code>internal</code>.</li>
+<li><strong>Split by job, not by kind.</strong> <code>note</code>,
+<code>store</code> and <code>web</code> each do one thing. Folders
+called <code>models</code>, <code>helpers</code> or <code>utils</code>
+collect unrelated code, and soon everything imports them.</li>
+<li><strong>Keep the rules at the bottom.</strong> The package with the
+rules imports nothing of yours, and knows nothing about files, the web
+or the command line.</li>
+<li><strong>Pass dependencies in.</strong> No package-level variables
+for things that change, or that a test would want to replace. Put them
+in a struct made by <code>New</code>.</li>
+<li><strong>Declare interfaces where they are used</strong>, with only
+the methods that are called.</li>
+<li><strong>Keep <code>main</code> thin.</strong> It reads the real
+world, calls <code>run</code>, and exits. <code>run</code> can be
+tested.</li>
+</ul>
+<p>The final project builds the Expense Tracker this way, with one
+program, <code>cmd/expenses</code>, and three packages:
+<code>internal/expense</code> for the rules, <code>internal/store</code>
+for the file, and <code>internal/web</code> for the page and the
+API.</p>
+<h2 id="homework">Homework</h2>
+<p>Each homework is a folder with its own <code>go.mod</code>, in
+<a class="src-link" href="../exercises/48/homework/" target="_blank" rel="noopener"><code>exercises/48/homework/</code></a>. <code>cd</code> into it, and run
+the commands from there: <code>go run ./cmd/&lt;name&gt;</code>,
+<code>go test ./...</code> and <code>go vet ./...</code>. Each starter
+runs as it is.</p>
+<div class="homework">
+<h3 id="problem-1--a-thin-main">Problem 1 — A thin main</h3>
+<p>Folder: <a class="src-link" href="../exercises/48/homework/02-thin-main/" target="_blank" rel="noopener"><code>exercises/48/homework/02-thin-main/</code></a>.
+<code>cmd/convert/main.go</code> converts temperatures, and prints
+errors and exits in three places. Move the work to
+<code>run(args []string, out io.Writer) error</code>, with a
+<code>flag.NewFlagSet</code>, so that <code>main</code> only calls
+<code>run</code>, and prints <code>convert: </code> and the error if
+there is one. Then write tests for <code>run</code> in
+<code>main_test.go</code>: some that convert, and some that must give an
+error.</p>
+<h3 id="problem-2--a-clock-you-can-set">Problem 2 — A clock you can
+set</h3>
+<p>Folder: <a class="src-link" href="../exercises/48/homework/05-fake-clock/" target="_blank" rel="noopener"><code>exercises/48/homework/05-fake-clock/</code></a>.
+<code>internal/greet</code> says good morning, good afternoon or good
+evening, and reads the time itself with <code>time.Now()</code>, so its
+test can only check the parts of the greeting that do not depend on the
+time. Declare an interface <code>Clock</code> in
+<code>internal/greet</code>, with one method,
+<code>Now() time.Time</code>, and a struct <code>Greeter</code>, made by
+<code>New(clock Clock)</code>, whose method <code>Greeting</code> asks
+its clock. In <code>cmd/hello</code>, give it a real clock. In the test,
+give it a fake clock that always says the same time, and check the whole
+greeting at 08:00, 11:59, 12:00, 17:59 and 18:00.</p>
+<h3 id="challenge--a-fake-store">Challenge — A fake store</h3>
+<p>Folder: <a class="src-link" href="../exercises/48/homework/04-fake-store/" target="_blank" rel="noopener"><code>exercises/48/homework/04-fake-store/</code></a>.
+<code>internal/web</code> takes a <code>*store.File</code>, so its test
+needs a real file, and nothing can test what happens when saving fails.
+Declare a <code>Store</code> interface in <code>internal/web</code> with
+only the methods it uses, and let <code>App</code> and <code>New</code>
+take it. In the test, replace the file store with a memory store, and
+add a test with a store whose <code>Add</code> always fails: the API
+must answer 500 with an error.</p>
+</div>
+<p>Stuck or done? Open the <a
+href="48a-interfaces-and-a-thin-main-solutions.html">homework solutions
+page</a>.</p>
+<p>That is the end of Chapter 48. Next is the <a
+href="project-09-expense-tracker.html">Final project: Expense
+Tracker</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="48-structuring-a-program-solutions.html">48 Homework solutions</a>
+      <a class="next" href="48a-interfaces-and-a-thin-main-solutions.html">48a Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+(function() {
+  var collapse = document.getElementById('nav-collapse');
+  collapse.addEventListener('change', function() {
+    try {
+      localStorage.setItem('sidebar-collapsed', collapse.checked ? '1' : '0');
+    } catch (e) {}
+  });
+  document.querySelectorAll('label[role="button"]').forEach(function(label) {
+    label.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        label.click();
+      }
+    });
+  });
+})();
+
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+<script type="application/json" id="reader-config">{"page": {"book": "go-101", "lang": "en", "file": "48a-interfaces-and-a-thin-main.html", "title": "48a. Interfaces and a thin main", "bookTitle": "Go 101"}, "library": "../../library.html", "strings": {"library": "Library", "mark_read": "Mark as read", "mark_unread": "Mark as unread", "bookmark": "Bookmark", "unbookmark": "Remove bookmark", "note": "Note", "note_placeholder": "Notes for this page", "highlight_note_placeholder": "Note on this highlight", "saved": "Saved", "save": "Save", "delete": "Delete", "close": "Close", "remove_highlight": "Remove highlight", "add_note": "Note", "yellow": "Yellow", "green": "Green", "blue": "Blue", "pink": "Pink", "intro": "Bookmarks, notes, highlights and read marks are stored only in this browser (localStorage). They are not sent to the server and are not shared between browsers or devices. Clearing site data removes them; use export to keep a copy.", "storage_unavailable": "This browser does not allow local storage for this site, so nothing can be saved.", "export": "Export JSON", "import_merge": "Import and merge", "import_replace": "Import and replace", "clear_all": "Delete all data", "confirm_clear": "Delete all bookmarks, notes, highlights and read marks stored in this browser?", "confirm_replace": "Replace all data stored in this browser with the contents of the file?", "import_done": "Imported {n} pages.", "import_failed": "The file is not a valid export.", "empty": "Nothing saved yet.", "progress": "{read} of {total} pages read", "bookmarks": "Bookmarks", "notes": "Notes", "highlights": "Highlights", "read_pages": "Read pages", "not_found": "This text is no longer on the page.", "noscript": "This page needs JavaScript.", "not_found_count": "{n} highlights on this page could not be placed because the text changed.", "owner_label": "Name", "owner_placeholder": "Who this library belongs to"}}</script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-// Homework 35, challenge: Due label.
+// Homework 35a, challenge: Due label.
 //
 // Write Label so that the tests in due_test.go pass, then add more rows to the
 // table there.

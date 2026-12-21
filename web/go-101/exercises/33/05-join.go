@@ -1,4 +1,4 @@
-// Chapter 33 example: reporting every problem at once with errors.Join.
+// Chapter 33a example: reporting every problem at once with errors.Join.
 // Run with: go run exercises/33/05-join.go
 
 package main

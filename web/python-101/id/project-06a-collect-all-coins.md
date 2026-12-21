@@ -1,4 +1,4 @@
-# Mini-proyek Bagian 7: Kumpulkan Semua Koin
+# Proyek akhir: Kumpulkan Semua Koin
 
 Proyek terakhir buku ini memakai seluruh Bagian 7: sprite dan group,
 gambar dan suara, game state, dan delta time. Lima koin tersebar di
@@ -51,8 +51,8 @@ projects/06a-collect-all-coins/
     coin.wav
 ```
 
-`collect_all_coins.py` adalah versi jadi untuk pembanding. Tidak ada
-file awal. Tulis versimu sendiri di folder kerjamu sebagai
+`collect_all_coins.py` adalah versi selesai untuk pembanding. Tidak ada
+starter. Tulis versimu sendiri di folder kerjamu sebagai
 `my_collect_all_coins.py`. Programmu bisa memuat gambar dan suara dari
 folder proyek:
 
@@ -66,7 +66,7 @@ Jalankan versimu dengan:
 python my_collect_all_coins.py
 ```
 
-Untuk menjalankan versi jadi:
+Untuk menjalankan versi selesai:
 
 ```bash
 python projects/06a-collect-all-coins/collect_all_coins.py
@@ -93,7 +93,7 @@ Jalankan program setelah setiap langkah:
 
 ## Petunjuk
 
-- Menaruh koin memakai pola tanya-sampai-valid: di dalam loop `while`
+- Menaruh koin memakai pola bertanya-sampai-valid: di dalam loop `while`
   yang berjalan sampai group berisi lima koin, buat koin di tempat acak;
   kalau koin itu bersentuhan dengan area pemain atau koin lain,
   `continue` ke percobaan berikutnya; kalau tidak, tambahkan ke group.
@@ -106,8 +106,11 @@ Jalankan program setelah setiap langkah:
 - `coins.empty()` menghapus setiap sprite dari group. Panggil sebelum
   menaruh koin-koin ronde baru.
 - Jumlah koin yang terkumpul adalah `5 - len(coins)`.
+- Simpan panjang ronde di sebuah konstanta, `TIME_LIMIT = 30`, di
+  bagian atas file, seperti `WIDTH` dan `HEIGHT`. Layar judul dan
+  timer sama-sama memakainya.
 - Mulai ronde di satu tempat, yaitu penanganan Space di state title:
-  `Player` baru, koin-koin baru, `time_left = 30`, lalu
+  `Player` baru, koin-koin baru, `time_left = TIME_LIMIT`, lalu
   `state = "play"`.
 - Jeda satu detik adalah sebuah angka yang dihitung mundur oleh `dt` di
   state `"game_over"`, seperti timer. Space hanya berfungsi saat angkanya
@@ -132,6 +135,10 @@ digambar dengan cara yang sama.
   berjalan dan berubah merah di 10 detik terakhir.
 - **Koin bergerak.** Beri setiap koin kecepatan dan method `update(dt)`
   yang memantulkannya dari dinding; panggil `coins.update(dt)`.
+- **Animasi.** Beri pemain sebuah list berisi dua atau tiga gambar dan
+  sebuah timer yang dihitung mundur oleh `dt`. Saat timer mencapai 0,
+  ganti `self.image` dengan gambar berikutnya di list dan mulai lagi
+  timer-nya.
 - **Gambar dan suara buatanmu sendiri.** Gambar file PNG baru, atau
   rekam file WAV pendek, lalu muat file-file itu sebagai gantinya.
 
@@ -143,6 +150,59 @@ Saat kamu bisa menang, kalah, dan bermain lagi dari layar judul, proyek
 ini dan buku ini selesai.
 
 Kamu mulai dengan `print("Hello")` dan berakhir dengan game yang punya
-gambar, suara, dan beberapa layar. Bab 36a berisi dokumentasi dan ide
-untuk apa yang bisa dibuat selanjutnya. Pilih game kecil, buat satu
-langkah demi satu langkah, dan jalankan setelah setiap langkah.
+gambar, suara, dan beberapa layar. Kamu sudah punya alat yang dipakai
+setiap game pygame: game loop, event, `Rect`, delta time, kelas, teks,
+gambar, suara, state, sprite, dan group. Game yang lebih besar memakai
+lebih banyak dari hal yang sama.
+
+### Selanjutnya ke mana
+
+Dokumentasinya menjelaskan setiap fungsi dan kelas:
+
+- pygame-ce (yang di-install pembaca Windows): <https://pyga.me/docs/>
+- pygame (`python3-pygame` dari Ubuntu): <https://www.pygame.org/docs/>
+
+Keduanya hampir sama. Kalau sebuah fungsi dari dokumentasi pygame-ce
+tidak ada di Ubuntu, fungsi itu baru di pygame-ce; lihat dokumentasi
+pygame untuk tahu apa yang dipakai di sana. Kode di buku ini hanya
+memakai yang ada di keduanya. Misalnya, pygame-ce punya `pygame.FRect`,
+rect yang menyimpan desimal, tetapi pygame 2.6 tidak punya, jadi buku ini
+menyalin posisi pasti ke sebuah `Rect` sebagai gantinya.
+
+Hal berikutnya untuk dipelajari, masing-masing kecil:
+
+- **Membalik dan mengubah ukuran gambar.** `pygame.transform.flip(image,
+  True, False)` mengembalikan gambar yang dicerminkan kiri-kanan, untuk
+  pemain yang menghadap ke arah ia berjalan.
+  `pygame.transform.scale(image, (80, 80))` mengembalikannya dengan
+  ukuran baru.
+- **Animasi sederhana.** Sebuah list berisi gambar dan sebuah timer yang
+  dihitung mundur dengan `dt`; saat timer habis, tampilkan gambar
+  berikutnya (tantangan tambahan Animasi di atas).
+- **Musik latar.** `pygame.mixer.music.load("music.ogg")` sekali sebelum
+  game loop, lalu `pygame.mixer.music.play(-1)`; `-1` mengulang musiknya
+  terus. Musik diputar dari file selama game berjalan, tidak seperti
+  `Sound` yang dimuat utuh.
+- **Menyimpan skor terbaik.** Skor terbaik hilang saat program berakhir.
+  `open()` milik Python membaca dan menulis file, jadi game bisa
+  menyimpan skor terbaik dan membacanya lagi saat dijalankan berikutnya.
+  File adalah topik Python berikutnya untuk dipelajari.
+
+Ide untuk game buatanmu sendiri, kira-kira dari yang mudah ke yang sulit:
+
+- **Tangkap dan hindari.** Koin dan batu berjatuhan; batu mengurangi satu
+  nyawa.
+- **Snake.** Ular adalah list berisi rect di sebuah grid. Ular bertambah
+  panjang satu kotak untuk setiap makanan.
+- **Breakout.** Bola memantul dari papan pemukul dan menghancurkan dinding
+  bata; bata-batanya adalah sebuah group, dan `spritecollide` dengan
+  `True` menghapusnya.
+- **Shooter.** Pemain menembakkan peluru (sebuah group) ke musuh (group
+  lain). `pygame.sprite.groupcollide` memeriksa satu group terhadap group
+  lain.
+- **Platformer.** Gravitasi menambah kecepatan pemain di setiap frame;
+  pemain berdiri di atas platform dan melompat dengan `KEYDOWN`.
+
+Pilih game kecil, buat satu langkah demi satu langkah, dan jalankan
+setelah setiap langkah, seperti yang dilakukan proyek-proyek di buku
+ini.

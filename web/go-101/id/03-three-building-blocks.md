@@ -41,7 +41,7 @@ E c d
 E d done
 ```
 
-Kamu sudah memakai urutan dalam diagram alir sikat gigi di Bab 02. Ini pola yang
+Kamu sudah memakai urutan dalam diagram alir sikat gigi di Bab 2. Ini pola yang
 paling sederhana dan paling mudah ditulis. Ini juga satu-satunya pola dalam
 proyek kode pertama buku ini, Banner Nama ASCII, yang isinya hanya deretan
 panjang panggilan `fmt.Println`.
@@ -135,9 +135,11 @@ Setiap loop punya bagian yang sama:
 Kalau loop tidak punya bagian *bergerak menuju berhenti*, ia tidak pernah
 berakhir. Bug ini disebut **infinite loop**, dan ini
 bug paling umum dalam program awal. Kalau programmu tampak membeku, kemungkinan
-kamu menulis satu. (Tekan **Ctrl + C** di terminal untuk menghentikannya.)
+kamu menulis satu. (**Terminal**, jendela tempat kamu menjalankan program,
+disiapkan di Bab 6. Menekan **Ctrl + C** di sana menghentikan program yang
+sedang berjalan.)
 
-Kamu sudah memakai pengulangan dalam tantangan push-up di Bab 02. Program nyata
+Kamu sudah memakai pengulangan dalam tantangan push-up di Bab 2. Program nyata
 memakai loop untuk *menelusuri setiap item dalam daftar, menggambar setiap
 frame animasi, meminta pengguna mengetik lagi sampai jawabannya valid*.
 

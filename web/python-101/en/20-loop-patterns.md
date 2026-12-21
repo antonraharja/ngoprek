@@ -1,6 +1,6 @@
 # 20. Loop patterns
 
-Almost every loop is one of four shapes. Name them and you stop inventing
+Most loops in this book are one of four shapes. Name them and you stop inventing
 each loop from scratch; you reach for the one that fits. The four are
 **accumulate**, **count**, **search**, and **flag**, each doing one small
 job. The examples loop over a range of numbers, but the shapes work on
@@ -67,6 +67,12 @@ Largest: 17
 so the first number always becomes `biggest`. Starting at `0` instead
 would give the wrong answer when every number typed is negative. The
 loop variable is `_` because the block does not use it (Chapter 18).
+
+The test `biggest is None or n > biggest` relies on `or` skipping its
+second side (Chapter 17). On the first turn `biggest is None` is True,
+so `n > biggest` never runs. That matters: Python cannot compare a
+number with `None`, and `n > None` stops the program with
+`TypeError: '>' not supported between instances of 'int' and 'NoneType'`.
 
 ::: try-this
 Open `exercises/20/02-max.py`. Run it with five negative numbers. Then
@@ -138,14 +144,14 @@ Output:
 True
 ```
 
-7 and 14 are in the range. If you only care *whether* one exists, add a
-`break` after `found = True`; then it is a search. Flag and search are
-close relatives.
+7 and 14 are in the range. Once `found` is `True` the answer cannot
+change, so a `break` after it saves the remaining turns; then the flag
+is a search. Flag and search are close relatives.
 
 ::: try-this
 Open `exercises/20/01-patterns.py`. It accumulates the sum of 1 to 20.
 Add the count pattern below it to print how many numbers in that range
-are even.
+divide evenly by 3.
 :::
 
 To skip some values inside any of these patterns, `continue`
@@ -201,17 +207,41 @@ product starts at `1`, not `0`, since anything times zero is zero.)
 Open `exercises/20/homework/02-count-multiples.py`. Using the count
 pattern, print how many numbers from 1 to 50 divide evenly by 7.
 
-### Problem 3 — First big square
+### Problem 3 — First common multiple
 
 Open `exercises/20/homework/03-first-big.py`. Use the search pattern to
-find and print the first number whose square is over 200, checking from
-1 upward and stopping with `break`.
+find and print the first number from 1 upward that divides evenly by
+both 6 and 8, stopping with `break`.
 
-### Challenge — Range stats in one pass
+### Challenge — Stats of five typed numbers
 
-Open `exercises/20/homework/04-stats.py`. In one loop over 1 to 20, work
-out and print three things: the total (accumulate), how many are even
-(count), and whether any number is divisible by 9 (flag).
+Open `exercises/20/homework/04-stats.py`. Read five whole numbers with
+`int(input("Number: "))`. In one loop, work out three things: their
+total (accumulate), how many were negative (count), and whether any
+was `0` (flag). Print them after the loop:
+
+Input:
+
+```text
+4
+-2
+0
+-7
+10
+```
+
+Output:
+
+```text
+Number: 4
+Number: -2
+Number: 0
+Number: -7
+Number: 10
+total 5
+negative 2
+any zero True
+```
 :::
 
 Stuck or finished? Open the

@@ -1,4 +1,4 @@
-// Homework 48, problem 3: Pass it in.
+// Homework 48, problem 2: Pass it in.
 //
 // The TODOs are in internal/web/web.go. Run the tests first: one fails,
 // because both tests share one count.

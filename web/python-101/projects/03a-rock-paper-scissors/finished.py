@@ -28,6 +28,7 @@ while player_score < 3 and computer_score < 3:
         computer = "scissors"
     print(f"The computer chose {computer}.")
 
+    # each of these three variables holds True or False
     rock_wins = player == "rock" and computer == "scissors"
     paper_wins = player == "paper" and computer == "rock"
     scissors_wins = player == "scissors" and computer == "paper"
@@ -36,10 +37,10 @@ while player_score < 3 and computer_score < 3:
         print("Tie. Nobody scores.")
     elif rock_wins or paper_wins or scissors_wins:
         print("You win this round.")
-        player_score += 1
+        player_score = player_score + 1
     else:
         print("The computer wins this round.")
-        computer_score += 1
+        computer_score = computer_score + 1
 
     print(f"Score: you {player_score}, computer {computer_score}")
 

@@ -1,10 +1,12 @@
 # Proyek akhir: Pencatat Pengeluaran
 
 Ini proyek terakhir di buku ini. Isinya satu program yang mencatat apa saja yang kamu belanjakan. Program ini berjalan sebagai server web dengan halaman untuk
-manusia dan API JSON untuk program lain, dan `.exe` yang sama juga menjadi client command-line yang berbicara dengan API itu. Tidak ada yang baru di dalamnya.
+manusia dan API JSON untuk program lain, dan file program yang sama juga menjadi client command-line yang berbicara dengan API itu. Hampir tidak ada yang baru di dalamnya:
+hanya tiga fungsi library kecil, dan Petunjuk di bawah menunjukkan masing-masing.
 Proyek ini memakai aturan di dalam tipe dari Bab 30, file dari Bab 31, subcommand dan flag dari Bab 32, error yang dibungkus dari Bab 33, testing dari Bab 34,
-tanggal dari Bab 35, mutex dari Bab 38, Ctrl+C dari Bab 39, form dan template dari Bab 42 dan 43, penyimpanan dari Bab 44, dan seluruh Bagian 10: API dari
-Bab 45, client dari Bab 46, logging, pengaturan, dan release dari Bab 47, serta susunan folder dari Bab 48.
+tanggal dari Bab 35, mutex dari Bab 38, Ctrl+C dari Bab 39a, form dan template dari Bab 42 dan 43, penyimpanan dari Bab 44, dan seluruh Bagian 10: API dari
+Bab 45a, client dari Bab 46a, logging dan pengaturan dari Bab 47, server yang berhenti dengan bersih dari Bab 47a,
+rilis dari Bab 47b, serta susunan folder dari Bab 48 dan 48a.
 
 ## Apa yang harus dibuat
 
@@ -44,20 +46,90 @@ Aturannya:
 - Kesalahan pada apa yang dikirim pengguna mendapat status 400, ID yang tidak dikenal mendapat 404, dan penyimpanan yang gagal mendapat 500. API selalu
   membalas error dengan `{"error": "..."}`.
 
-Dari jalan yang sebenarnya, dengan server berjalan di satu terminal, inilah terminal yang lain:
+Dari jalan yang sebenarnya, dengan server berjalan di satu terminal, inilah terminal yang lain. Programnya (`expenses.exe` di
+Windows, `expenses` di Ubuntu) dibuat seperti di Membuat release, di bawah. Dengan `go run`, ketik `go run ./cmd/expenses`
+sebagai ganti `.\expenses.exe` atau `./expenses`.
 
-    .\expenses.exe add -date 2026-11-03 -category food -note lunch 12.50
+Windows:
+
+```bash
+.\expenses.exe add -date 2026-11-03 -category food -note lunch 12.50
+```
+
+Ubuntu:
+
+```bash
+./expenses add -date 2026-11-03 -category food -note lunch 12.50
+```
+
+Output:
+
     Added expense 1: 2026-11-03 food 12.50 lunch
-    .\expenses.exe add -date 2026-11-04 -category transport 5
+
+Windows:
+
+```bash
+.\expenses.exe add -date 2026-11-04 -category transport 5
+```
+
+Ubuntu:
+
+```bash
+./expenses add -date 2026-11-04 -category transport 5
+```
+
+Output:
+
     Added expense 2: 2026-11-04 transport 5.00
-    .\expenses.exe add -date 2026-10-30 -category Food 8
+
+Windows:
+
+```bash
+.\expenses.exe add -date 2026-10-30 -category Food 8
+```
+
+Ubuntu:
+
+```bash
+./expenses add -date 2026-10-30 -category Food 8
+```
+
+Output:
+
     Added expense 3: 2026-10-30 food 8.00
-    .\expenses.exe add -date 2026-11-10 -category rent -note "November rent" 500
+
+Windows:
+
+```bash
+.\expenses.exe add -date 2026-11-10 -category rent -note "November rent" 500
+```
+
+Ubuntu:
+
+```bash
+./expenses add -date 2026-11-10 -category rent -note "November rent" 500
+```
+
+Output:
+
     Added expense 4: 2026-11-10 rent 500.00 November rent
 
 `list` menampilkannya menurut tanggal, yang terlama lebih dulu:
 
-    .\expenses.exe list
+Windows:
+
+```bash
+.\expenses.exe list
+```
+
+Ubuntu:
+
+```bash
+./expenses list
+```
+
+Output:
+
       ID  DATE        CATEGORY          AMOUNT  NOTE
        3  2026-10-30  food                8.00
        1  2026-11-03  food               12.50  lunch
@@ -66,7 +138,20 @@ Dari jalan yang sebenarnya, dengan server berjalan di satu terminal, inilah term
 
 `report` menjumlahkannya. Kategori yang terbesar lebih dulu, dan bulan yang terlama lebih dulu:
 
-    .\expenses.exe report
+Windows:
+
+```bash
+.\expenses.exe report
+```
+
+Ubuntu:
+
+```bash
+./expenses report
+```
+
+Output:
+
     4 expenses in total
 
     By category
@@ -82,7 +167,20 @@ Dari jalan yang sebenarnya, dengan server berjalan di satu terminal, inilah term
 
 Dengan `-month`, `list` maupun `report` hanya melihat satu bulan:
 
-    .\expenses.exe report -month 2026-11
+Windows:
+
+```bash
+.\expenses.exe report -month 2026-11
+```
+
+Ubuntu:
+
+```bash
+./expenses report -month 2026-11
+```
+
+Output:
+
     3 expenses in 2026-11
 
     By category
@@ -97,18 +195,86 @@ Dengan `-month`, `list` maupun `report` hanya melihat satu bulan:
 
 Menghapus, dan error-error. Setiap error ditulis ke stderr, diawali `expenses:`, dan mengakhiri program dengan exit code 1:
 
-    .\expenses.exe delete 2
+Windows:
+
+```bash
+.\expenses.exe delete 2
+```
+
+Ubuntu:
+
+```bash
+./expenses delete 2
+```
+
+Output:
+
     Deleted expense 2.
-    .\expenses.exe delete 2
+
+Windows:
+
+```bash
+.\expenses.exe delete 2
+```
+
+Ubuntu:
+
+```bash
+./expenses delete 2
+```
+
+Output:
+
     expenses: delete expense 2: the server replied 404: no expense has the id 2
-    .\expenses.exe add -category food lots
+
+Windows:
+
+```bash
+.\expenses.exe add -category food lots
+```
+
+Ubuntu:
+
+```bash
+./expenses add -category food lots
+```
+
+Output:
+
     expenses: the amount "lots" must be a number like 12.50
-    .\expenses.exe list -month november
+
+Windows:
+
+```bash
+.\expenses.exe list -month november
+```
+
+Ubuntu:
+
+```bash
+./expenses list -month november
+```
+
+Output:
+
     expenses: list expenses: the server replied 400: the month "november" must be written like 2026-11
 
-Data yang sama dari API, dengan `curl.exe`:
+Data yang sama dari API, dengan curl:
 
-    curl.exe http://localhost:8080/api/expenses/1
+Windows:
+
+```bash
+curl.exe http://localhost:8080/api/expenses/1
+```
+
+Ubuntu:
+
+```bash
+curl http://localhost:8080/api/expenses/1
+```
+
+Output:
+
     {
       "id": 1,
       "date": "2026-11-03",
@@ -117,7 +283,20 @@ Data yang sama dari API, dengan `curl.exe`:
       "cents": 1250
     }
 
-    curl.exe -i http://localhost:8080/api/expenses/99
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/api/expenses/99
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/api/expenses/99
+```
+
+Output:
+
     HTTP/1.1 404 Not Found
     Content-Type: application/json
 
@@ -125,7 +304,7 @@ Data yang sama dari API, dengan `curl.exe`:
       "error": "no expense has the id 99"
     }
 
-`curl.exe -i` juga mencetak header `Date` dan `Content-Length`, yang tidak ditampilkan di sini. Buka `http://localhost:8080` di browser untuk melihat
+`curl -i` juga mencetak header `Date` dan `Content-Length`, yang tidak ditampilkan di sini. Buka `http://localhost:8080` di browser untuk melihat
 pengeluaran yang sama sebagai halaman, dengan form untuk menambah, tombol **Delete** di setiap baris, dan versinya di bagian bawah.
 
 ## Susunan file
@@ -164,21 +343,29 @@ memakai `internal`.
 Untuk mengerjakan starter, masuk ke foldernya. Programnya ada di `./cmd/expenses`, jadi itulah yang diberikan ke `go run`. `go test ./...` menjalankan test
 setiap package di module ini:
 
-    cd projects/09-expense-tracker/starter
-    go run ./cmd/expenses serve
-    go test ./...
+```bash
+cd projects/09-expense-tracker/starter
+go run ./cmd/expenses serve
+go test ./...
+```
 
 Untuk menjalankan versi yang sudah selesai dan test-nya:
 
-    cd projects/09-expense-tracker/finished
-    go test ./...
-    go run ./cmd/expenses serve
+```bash
+cd projects/09-expense-tracker/finished
+go test ./...
+go run ./cmd/expenses serve
+```
 
-Untuk kembali ke `go-work` sesudahnya:
+Untuk kembali ke folder `Go`-mu sesudahnya:
 
-    cd ../../..
+```bash
+cd ../../..
+```
 
-Test versi yang sudah selesai lulus. Waktunya akan berbeda di komputermu:
+Di folder versi yang sudah selesai, `go test ./...` lulus. Waktunya akan berbeda di komputermu.
+
+Output:
 
     ok  	expenses/cmd/expenses	0.041s
     ok  	expenses/internal/expense	0.003s
@@ -235,7 +422,7 @@ Jalankan `go test ./internal/expense` sampai mengatakan `ok`.
 
 ### File: `internal/store`
 
-`File` adalah store buku tamu dari Bagian 9, yang sedikit lebih besar. Dia menyimpan `next_id` di file, di sebelah pengeluarannya, dan begitulah satu ID tidak pernah
+`File` adalah store catatan dari Bab 48, yang sedikit lebih besar. Dia menyimpan `next_id` di file, di sebelah pengeluarannya, dan begitulah satu ID tidak pernah
 dipakai dua kali. `Open`, `List` dan `save` sudah ditulis. TODO-nya `Get`, `Add` dan `Delete`. Masing-masing mengunci mutex lebih dulu, seperti `List`. `Add` dan
 `Delete` membuat data baru, menyimpannya, dan mempertahankannya hanya kalau penyimpanan berhasil, seperti di Bab 44. ID yang tidak dikenal mengembalikan
 `ErrNotFound`, sebuah sentinel error seperti di Bab 33.
@@ -244,7 +431,7 @@ Jalankan `go test ./internal/store`.
 
 ### Web: `internal/web`
 
-`web` tidak meng-import tipe dari `store`. Dia menyebutkan apa yang dia butuhkan dari sebuah store dengan interface:
+`web` tidak meng-import tipe dari `store`. Dia menyebutkan apa yang dia butuhkan dari sebuah store dengan interface, seperti di Bab 48a:
 
 ```go
 type Store interface {
@@ -275,15 +462,18 @@ menyimpannya di sebuah `App`. Method `Handler` miliknya mengembalikan semua rout
 	return a.logRequests(mux)
 ```
 
-`web.go` punya fungsi bantu dari Bab 45: `writeJSON`, `writeError`, `readJSON` (satu objek JSON, tanpa field yang tidak dikenal, paling banyak 4096 byte) dan
-`readID`. Template-nya di-embed, seperti di Bab 47, jadi `.exe`-nya tidak butuh file lain. `pages.go`, sisi halaman, sudah selesai. Di `api.go`, `handleList` dan
+`logRequests` adalah pembungkus dari "Membungkus handler" di Bab 47a, yang ditulis sebagai method supaya bisa memakai
+`a.logger`, dengan `statusRecorder` yang sama untuk mencatat status.
+
+`web.go` punya fungsi bantu dari Bab 45a: `writeJSON`, `writeError`, `readJSON` (satu objek JSON, tanpa field yang tidak dikenal, paling banyak 4096 byte) dan
+`readID`. Template-nya di-embed, seperti di Bab 47b, jadi file programnya tidak butuh file lain. `pages.go`, sisi halaman, sudah selesai. Di `api.go`, `handleList` dan
 `handleGet` sudah ditulis. TODO-nya `handleCreate`, `handleDelete` dan `handleReport`.
 
 Jalankan `go test ./internal/web`.
 
 ### Program: `cmd/expenses`
 
-`main` menyiapkan Ctrl+C, seperti di Bab 39, lalu memanggil `run`. `run` memilih perintahnya, dan mengembalikan setiap error alih-alih mencetaknya, jadi `main`
+`main` menyiapkan Ctrl+C, seperti di Bab 39a, lalu memanggil `run`. `run` memilih perintahnya, dan mengembalikan setiap error alih-alih mencetaknya, jadi `main`
 adalah satu-satunya tempat yang mencetak error dan keluar:
 
 ```go
@@ -320,9 +510,9 @@ func run(ctx context.Context, args []string, out io.Writer) error {
 Karena `run` menerima argumennya dan sebuah `io.Writer`, `main_test.go` bisa memanggilnya seperti pengguna, terhadap server sungguhan yang dijalankan dengan
 `httptest.NewServer`, lalu membaca apa yang dicetaknya.
 
-Setiap perintah punya `flag.FlagSet` sendiri, seperti di Bab 32, jadi `list` punya `-month` dan `add` punya `-category`. `serve.go` adalah server dari Bab 47:
+Setiap perintah punya `flag.FlagSet` sendiri, seperti di Bab 32, jadi `list` punya `-month` dan `add` punya `-category`. `serve.go` adalah server dari Bab 47 dan 47a:
 `slog`, flag dengan environment variable sebagai nilai bawaannya, timeout, dan berhenti dengan rapi saat Ctrl+C. File ini sudah selesai. `client.go` adalah client
-dari Bab 46, dengan `do` dan `List` sudah ditulis. TODO-nya `Add`, `Delete` dan `Report` di `client.go`, serta `runReport` dan `runDelete` di `commands.go`.
+dari Bab 46a, dengan `do` dan `List` sudah ditulis. TODO-nya `Add`, `Delete` dan `Report` di `client.go`, serta `runReport` dan `runDelete` di `commands.go`.
 `runAdd` dan `runList` sudah selesai, jadi tiru bentuknya.
 
 Jalankan `go test ./...` sekali lagi. Ketika keempat barisnya mengatakan `ok`, programnya selesai.
@@ -339,51 +529,185 @@ Jalankan `go test ./...` sekali lagi. Ketika keempat barisnya mengatakan `ok`, p
   berbeda di setiap jalan, dan test-nya sesekali gagal.
 - `InMonth` dan `toSums` dimulai dari slice kosong, `[]Expense{}`, bukan `nil`. Saat di-encode ke JSON, slice kosong menjadi `[]` dan slice nil menjadi `null`,
   dan client tidak seharusnya menangani keduanya.
-- Di `handleCreate`, temukan body yang terlalu besar dengan `errors.As`, seperti di Bab 45. Itu satu-satunya error dari `readJSON` yang bukan JSON buruk dari client.
+- Di `handleCreate`, temukan body yang terlalu besar dengan `errors.As`, seperti di Bab 45a. Itu satu-satunya error dari `readJSON` yang bukan JSON buruk dari client.
 - Client memeriksa pengeluaran dengan `expense.New` sebelum mengirimnya, jadi salah ketik langsung mendapat jawaban bahkan tanpa server. Server memeriksa lagi,
   karena program apa pun bisa memanggil API-nya.
 - `Expense` punya `omitempty` pada ID-nya. Pengeluaran baru punya ID 0, jadi client tidak mengirim field `id`, dan decoding ketat di server tidak menolaknya.
 
+### Tiga fungsi library yang belum pernah kamu pakai
+
+Komentar TODO menyebut tiga fungsi yang belum dipakai di bab mana pun. Masing-masing kecil.
+
+**`strings.Cut(text, sep)`** memotong `text` di `sep` yang pertama, dan mengembalikan tiga hasil: bagian sebelumnya, bagian
+sesudahnya, dan apakah `sep` ditemukan sama sekali. `ParseAmount` memakainya untuk memotong jumlah di titiknya:
+
+```go
+before, after, found := strings.Cut("12.5", ".")
+fmt.Printf("%q %q %v\n", before, after, found)
+
+before, after, found = strings.Cut("12", ".")
+fmt.Printf("%q %q %v\n", before, after, found)
+```
+
+Output:
+
+    "12" "5" true
+    "12" "" false
+
+**`strconv.ParseInt(text, base, bitSize)`** adalah `strconv.Atoi` untuk `int64`. Base-nya 10 untuk angka desimal biasa, dan
+bit size 64 berarti hasilnya harus muat di `int64`:
+
+```go
+n, err := strconv.ParseInt("1250", 10, 64)
+fmt.Println(n, err)
+
+n, err = strconv.ParseInt("12a", 10, 64)
+fmt.Println(n, err)
+```
+
+Output:
+
+    1250 <nil>
+    0 strconv.ParseInt: parsing "12a": invalid syntax
+
+**`slices.IndexFunc(list, f)`** memanggil `f` pada setiap elemen secara berurutan, dan mengembalikan index elemen pertama yang
+membuat `f` mengembalikan `true`, atau -1 kalau tidak ada. `Delete` di store memakainya untuk menemukan pengeluaran dengan
+sebuah ID. `f` sering berupa fungsi tanpa nama, seperti di Bab 36:
+
+```go
+words := []string{"rice", "tea", "soap"}
+i := slices.IndexFunc(words, func(w string) bool {
+	return strings.HasPrefix(w, "t")
+})
+fmt.Println(i)
+
+i = slices.IndexFunc(words, func(w string) bool {
+	return strings.HasPrefix(w, "x")
+})
+fmt.Println(i)
+```
+
+Output:
+
+    1
+    -1
+
 ## Membuat release
 
-Build programnya dengan nomor versi, seperti di Bab 47. Dari folder `finished` (atau starter-mu, begitu sudah lulus):
+Build programnya dengan nomor versi, seperti di Bab 47b. Dari folder `finished` (atau starter-mu, begitu sudah lulus):
 
-    go build -ldflags "-X main.version=1.0.0" -o expenses.exe ./cmd/expenses
-    .\expenses.exe version
+Windows:
+
+```bash
+go build -ldflags "-X main.version=1.0.0" -o expenses.exe ./cmd/expenses
+.\expenses.exe version
+```
+
+Ubuntu:
+
+```bash
+go build -ldflags "-X main.version=1.0.0" -o expenses ./cmd/expenses
+./expenses version
+```
+
+Output:
+
     expenses 1.0.0
 
-Tanpa `-ldflags`, versinya `dev`, yang juga ditampilkan oleh `go run`. Template-nya ada di dalam `.exe`, jadi `expenses.exe` adalah satu-satunya file yang
-dibutuhkan siapa pun. Salin ke folder kosong, misalnya `C:\Users\you\expenses`, lalu jalankan server di sana:
+Tanpa `-ldflags`, versinya `dev`, yang juga ditampilkan oleh `go run`. Template-nya ada di dalam program, jadi `expenses.exe` (atau `expenses` di Ubuntu) adalah
+satu-satunya file yang dibutuhkan siapa pun. Salin ke folder kosong, misalnya `C:\Workspace\expenses` di Windows atau
+`~/Workspace/expenses` di Ubuntu, lalu jalankan server di sana:
 
-    .\expenses.exe serve
+Windows:
+
+```bash
+.\expenses.exe serve
+```
+
+Ubuntu:
+
+```bash
+./expenses serve
+```
+
+Output:
+
     time=2026-11-25T09:30:12.418+07:00 level=INFO msg="server starting" addr=localhost:8080 file=expenses.json expenses=0 version=1.0.0
 
 Waktu dan zonanya akan mengikuti komputermu. `expenses.json` muncul di folder itu saat pengeluaran pertama disimpan. Biarkan terminal ini terbuka, buka terminal
 kedua di folder yang sama, dan pakai client-nya:
 
-    .\expenses.exe add -category food -note coffee 3.20
+Windows:
+
+```bash
+.\expenses.exe add -category food -note coffee 3.20
+```
+
+Ubuntu:
+
+```bash
+./expenses add -category food -note coffee 3.20
+```
+
+Output:
+
     Added expense 1: 2026-11-25 food 3.20 coffee
 
-Tanpa `-date`, `add` memakai tanggal hari ini. Terminal server mencatat setiap perubahan:
+Tanpa `-date`, `add` memakai tanggal hari ini. Terminal server mencatat setiap perubahan.
+
+Output:
 
     time=2026-11-25T09:31:40.102+07:00 level=INFO msg="expense added" id=1 category=food cents=320
 
-Tekan Ctrl+C di terminal server. Dia menyelesaikan request yang sedang berjalan, lalu berhenti:
+Tekan Ctrl+C di terminal server. Dia menyelesaikan request yang sedang berjalan, lalu berhenti.
+
+Output:
 
     time=2026-11-25T09:35:03.771+07:00 level=INFO msg="shutting down"
     time=2026-11-25T09:35:03.772+07:00 level=INFO msg="server stopped"
 
-Sekarang jalankan `.\expenses.exe list` lagi. Karena tidak ada yang mendengarkan, client-nya mengatakan begitu:
+Sekarang jalankan `list` lagi:
+
+Windows:
+
+```bash
+.\expenses.exe list
+```
+
+Ubuntu:
+
+```bash
+./expenses list
+```
+
+Karena tidak ada yang mendengarkan, client-nya mengatakan begitu.
+
+Output:
 
     expenses: list expenses: could not reach the server (is "expenses serve" running?): Get "http://localhost:8080/api/expenses": dial tcp [::1]:8080: connectex: No connection could be made because the target machine actively refused it.
 
-Akhir baris itu berasal dari Windows, dan bisa berbeda susunan katanya di komputermu.
+Itu susunan kata di Windows. Di Ubuntu, akhir barisnya berbeda.
 
-Pengaturannya berasal dari flag, kalau tidak ada dari environment variable, kalau tidak ada juga dari nilai bawaan. `.\expenses.exe serve -h` menampilkan
-daftarnya. Untuk memakai port lain dan log JSON di satu jendela PowerShell:
+Output:
 
-    $env:EXPENSES_ADDR = "localhost:9090"
-    .\expenses.exe serve -log-format json -log-level debug
+    expenses: list expenses: could not reach the server (is "expenses serve" running?): Get "http://localhost:8080/api/expenses": dial tcp 127.0.0.1:8080: connect: connection refused
+
+Pengaturannya berasal dari flag, kalau tidak ada dari environment variable, kalau tidak ada juga dari nilai bawaan. `serve -h` menampilkan
+daftarnya. Untuk memakai port lain dan log JSON di satu jendela terminal:
+
+Windows:
+
+```bash
+$env:EXPENSES_ADDR = "localhost:9090"
+.\expenses.exe serve -log-format json -log-level debug
+```
+
+Ubuntu:
+
+```bash
+export EXPENSES_ADDR=localhost:9090
+./expenses serve -log-format json -log-level debug
+```
 
 Client juga membaca `EXPENSES_ADDR`, jadi di jendela tempat variabel itu diatur, `add`, `list` dan `report` menemukan server di port 9090 tanpa `-addr`. Dengan
 `-log-level debug`, server juga mencatat satu baris untuk setiap request, dengan status dan berapa lama prosesnya.
@@ -401,14 +725,14 @@ Tidak ada yang wajib supaya proyek ini selesai.
 
 ## Selesai?
 
-Ketika `go test ./...` mengatakan `ok` empat kali, `expenses.exe version` mencetak versi yang kamu pakai saat build, dan pengeluaran yang ditambahkan dari
+Ketika `go test ./...` mengatakan `ok` empat kali, `expenses version` mencetak versi yang kamu pakai saat build, dan pengeluaran yang ditambahkan dari
 terminal kedua muncul di halaman dan bertahan setelah server dimulai ulang, Pencatat Pengeluaran selesai. Begitu juga buku ini.
 
 ## Ke mana selanjutnya
 
 Lihat lagi apa yang sekarang bisa kamu lakukan. Kamu bisa merencanakan program di atas kertas, membaginya menjadi package yang masing-masing punya satu tugas,
-memeriksa input-nya, menyimpan datanya di file, mengetesnya, membuatnya mengerjakan beberapa hal sekaligus, menaruhnya di web dengan halaman dan API, memanggil
-API lain, dan memberikannya kepada orang lain sebagai satu `.exe`. Itu cukup untuk membuat sebagian besar alat kecil yang benar-benar dipakai orang.
+memeriksa input-nya, menyimpan datanya di file, men-test-nya, membuatnya mengerjakan beberapa hal sekaligus, menaruhnya di web dengan halaman dan API, memanggil
+API lain, dan memberikannya kepada orang lain sebagai satu file program. Itu cukup untuk membuat sebagian besar alat kecil yang benar-benar dipakai orang.
 
 Langkah terbaik berikutnya adalah program buatanmu sendiri. Pilih sesuatu yang akan kamu atau orang di dekatmu pakai setiap minggu: catatan bacaan, alat yang
 merapikan folder foto, papan skor untuk sebuah klub, API kecil untuk aplikasi ponsel. Rencanakan di atas kertas seperti di Bagian 1, mulai dari aturan dan

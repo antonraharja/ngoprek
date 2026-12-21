@@ -81,13 +81,15 @@ func main() {
 }
 ```
 
-Two runs, then a run with a broken file:
+Two runs, then a run with `xx` in the file.
+
+Output:
 
     Pets: [{Rex 1}]
 
     Pets: [{Rex 1} {Rex 2}]
 
-    Error: pets.json is not valid: invalid character 'b' looking for beginning of value
+    Error: pets.json is not valid: invalid character 'x' looking for beginning of value
 
 **Common mistakes.**
 
@@ -148,10 +150,36 @@ func main() {
 
 The results:
 
-    curl.exe http://localhost:8080/
+Windows:
+
+```bash
+curl.exe http://localhost:8080/
+```
+
+Ubuntu:
+
+```bash
+curl http://localhost:8080/
+```
+
+Output:
+
     You are visitor number 1.
 
-    curl.exe http://localhost:8080/
+Windows:
+
+```bash
+curl.exe http://localhost:8080/
+```
+
+Ubuntu:
+
+```bash
+curl http://localhost:8080/
+```
+
+Output:
+
     You are visitor number 2.
 
 The pattern `"GET /{$}"` matters. With `"/"`, a browser's own request for `/favicon.ico` would
@@ -270,13 +298,17 @@ func main() {
 }
 ```
 
-The results, with a restart between the second and third requests:
+The results, with a restart between the second and third requests.
+
+Output:
 
     You are visitor number 1.
     You are visitor number 2.
     You are visitor number 3.
 
-And with `xx` in the file:
+And with `xx` in the file.
+
+Output:
 
     Could not load the count: visits.json is not valid: invalid character 'x' looking for beginning of value
     Fix or remove the file, then start the server again.
@@ -522,23 +554,88 @@ func main() {
 
 The results, after adding three tasks and deleting the first:
 
-    curl.exe -i -X POST http://localhost:8080/delete/0
+Windows:
+
+```bash
+curl.exe -i -X POST http://localhost:8080/delete/0
+```
+
+Ubuntu:
+
+```bash
+curl -i -X POST http://localhost:8080/delete/0
+```
+
+Output:
+
     HTTP/1.1 303 See Other
     Location: /
 
-    curl.exe -i -X POST http://localhost:8080/delete/99
+Windows:
+
+```bash
+curl.exe -i -X POST http://localhost:8080/delete/99
+```
+
+Ubuntu:
+
+```bash
+curl -i -X POST http://localhost:8080/delete/99
+```
+
+Output:
+
     HTTP/1.1 404 Not Found
     no task has that index
 
-    curl.exe -i -X POST http://localhost:8080/delete/abc
+Windows:
+
+```bash
+curl.exe -i -X POST http://localhost:8080/delete/abc
+```
+
+Ubuntu:
+
+```bash
+curl -i -X POST http://localhost:8080/delete/abc
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The index must be a whole number.
 
-    curl.exe -i -d "name=" http://localhost:8080/tasks
+Windows:
+
+```bash
+curl.exe -i -d "name=" http://localhost:8080/tasks
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "name=" http://localhost:8080/tasks
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The task has no name.
 
-    curl.exe -i http://localhost:8080/delete/0
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/delete/0
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/delete/0
+```
+
+Output:
+
     HTTP/1.1 405 Method Not Allowed
     Allow: POST
 

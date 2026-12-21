@@ -47,7 +47,28 @@ Output:
 The number of names on the left must match the number of values. The
 two-variable assignment `name, level = "Keiko", 7` from Chapter 11 is
 the same thing: the right side is a tuple without parentheses, and the
-left side unpacks it. So is the swap `a, b = b, a`.
+left side unpacks it.
+
+## Swapping two variables
+
+Unpacking also swaps the values of two variables in one line:
+
+```python
+a = 1
+b = 2
+a, b = b, a
+print(a, b)
+```
+
+Output:
+
+```text
+2 1
+```
+
+Python first builds the tuple on the right, `(2, 1)`, from the old
+values, then unpacks it into `a` and `b`. Without unpacking you would
+need a third variable to hold one value while you overwrite it.
 
 A tuple cannot be changed after it is made. `point[0] = 5` stops the
 program:
@@ -59,6 +80,9 @@ Traceback (most recent call last):
     ~~~~~^^^
 TypeError: 'tuple' object does not support item assignment
 ```
+
+On Windows the path starts with `C:\Workspace\Python\` instead, with
+`\` between folders.
 
 To get a different point, make a new tuple: `point = (5, 4)`.
 
@@ -175,9 +199,9 @@ Traceback (most recent call last):
 UnboundLocalError: cannot access local variable 'score' where it is not associated with a value
 ```
 
-On Windows the path starts with `C:\Workspace\Python\` instead. The traceback has two
-`File` lines: the call on line 14, and the line inside `add_point`
-where the error happened. `score = score + 1` assigns to `score`, so
+On Windows the path starts with `C:\Workspace\Python\` instead, with
+`\` between folders. The traceback has two `File` lines: the call on
+line 14, and the line inside `add_point` where the error happened. `score = score + 1` assigns to `score`, so
 inside `add_point` the name `score` is a local. The right side reads
 that local before it has a value.
 
@@ -223,6 +247,8 @@ as `["torch", "rope"]`. `inventory.append(item)` adds `item` to the
 end of the list `inventory`. A function can do this to a global list
 without a `global` line:
 
+`[]` is an empty list.
+
 ```python
 inventory = []
 
@@ -257,9 +283,10 @@ would need `global inventory`.
 
 ::: try-this
 Open `exercises/21/07-global-list.py` and run it. Add a function
-`change_greeting(text)` that sets `greeting` to `text`, call it before
-`greet("Keiko")`, and check that the new greeting is printed. Decide
-first whether it needs a `global` line.
+`shout()` that prints `greeting` in upper case with `.upper()`
+(Chapter 12), and call it after `greet("Keiko")`. It only reads
+`greeting`, so it needs no `global` line. The new line of output is
+`WELCOME`.
 :::
 
 Use `global` sparingly. A program in which many functions change many

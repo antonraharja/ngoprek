@@ -1,4 +1,4 @@
-// Homework 34, problem 3: Average.
+// Homework 34a, problem 1: Average.
 //
 // TestOf already has a table. One row fails until you fix average.go.
 //

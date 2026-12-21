@@ -198,6 +198,9 @@ python exercises/35/02-click-target.py
 
 Cara kerjanya:
 
+- `__init__` memanggil `self.move()`: sebuah method memanggil method
+  lain dari objek yang sama dengan `self.`. Jadi target baru mulai di
+  tempat acak.
 - `Target.move` memilih posisi acak untuk rect target. Target tetap di
   dalam jendela dan di bawah baris skor.
 - `rect.collidepoint(pos)` bernilai `True` ketika titik `pos` berada di
@@ -224,7 +227,7 @@ kurang dari 0.
 Buka `exercises/35/homework/02-countdown.py`. Tampilkan hitung mundur
 dari 10 sampai 0 di tengah jendela. Simpan sisa waktu dalam detik di
 `time_left` dan kurangi dengan `dt` (Bab 34a) di setiap frame. Tampilkan
-detik bulat: `math.ceil(x)` membulatkan `x` ke atas menjadi bilangan
+detik bulat: `math.ceil(x)` (Bab 13) membulatkan `x` ke atas menjadi bilangan
 bulat, jadi `math.ceil(9.2)` adalah `10` dan `math.ceil(0.4)` adalah
 `1`. Ketika waktu habis, berhenti menghitung, tampilkan `0`, dan
 tampilkan `Time's up!` di bawahnya.
@@ -240,9 +243,10 @@ dan nama tombolnya, misalnya `Last key: left`, tetap di tengah.
 Buka `exercises/35/homework/04-three-lives.py`. Pemain (kelas `Player`
 dari Bab 34a, sudah ada di file) harus menjauh dari tiga kotak merah.
 Tulis kelas `Enemy`: kotak merah 40x40 yang bergerak menuju pemain
-dengan kecepatan 100 pixel per detik. Ketika sebuah musuh menyentuh
-pemain, pemain kehilangan satu nyawa dan musuh itu muncul lagi di tempat
-acak yang berjarak paling sedikit 150 pixel dari pemain. Skornya adalah
+dengan kecepatan 100 pixel per detik di setiap sumbu. Ketika sebuah
+musuh menyentuh pemain, pemain kehilangan satu nyawa dan musuh itu
+muncul lagi di tempat acak yang berjarak paling sedikit 150 pixel dari
+pemain dan di bawah baris-baris teks (`y` mulai dari 80). Skornya adalah
 jumlah detik bulat pemain bertahan. Tampilkan `Score: N` dan
 `Lives: N`. Saat nyawa 0, tampilkan `Game Over` di tengah dan hentikan
 game.
@@ -250,14 +254,16 @@ game.
 Petunjuk: `for _ in range(3):` mengulang tiga kali; `_` adalah nama
 untuk variabel loop yang tidak kamu pakai (Bab 18).
 `rect.inflate(300, 300)` mengembalikan rect baru, 150 pixel lebih besar
-di setiap sisi, dengan titik tengah yang sama.
+di setiap sisi, dengan titik tengah yang sama. Ambil langkah hanya
+kalau jarak antara kedua titik tengah lebih besar dari langkahnya; kalau
+tidak, musuh melompat bolak-balik melewati titik tengah pemain.
 :::
 
 Buntu atau sudah selesai? Buka
 [halaman solusi pekerjaan rumah](35-score-and-text-solutions.md).
 
 Sekarang kamu bisa membuat satu game kecil yang utuh. Berikutnya, buat
-proyek [Coin Collector](project-06-coin-collector.md) dengan apa yang
+proyek [Pengumpul Koin](project-06-coin-collector.md) dengan apa yang
 diajarkan Bab 31 sampai 35. Setelah itu,
-[Bab 36](36-images-sound-and-sprites.md) menambahkan gambar, suara dan
-sprite.
+[Bab 36](36-images-sound-and-sprites.md) menambahkan gambar, suara, dan
+game state.

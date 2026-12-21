@@ -267,7 +267,9 @@ run again.
 
 Python reports one error per run. Syntax errors come first, because
 Python checks the whole file before it runs anything. So a syntax error
-lower in the file can be reported before a `NameError` higher up.
+lower in the file can be reported before a `NameError` higher up. An
+unclosed quote is found even before other syntax errors, so it can be
+reported first even when it is lower down.
 
 ::: warn
 A single mistake sometimes produces a confusing message, or one that
@@ -307,8 +309,15 @@ string literal. Fix it so the program prints the quote on one line.
 
 ### Problem 3 — Fix the typo
 
-Open `exercises/10/homework/03-fix-the-typo.py`. A function name is
-misspelled, which gives a `NameError`. Fix it.
+Open `exercises/10/homework/03-fix-the-typo.py`. One line starts with
+spaces it should not have, which gives an `IndentationError`. Fix it so
+the program prints:
+
+```text
+Level 1
+Key found
+Door open
+```
 
 ### Challenge — Three in a row
 

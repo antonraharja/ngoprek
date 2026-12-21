@@ -3,7 +3,7 @@
 Saat sebuah program salah, Go tidak diam saja — Go mencetak sebuah **pesan error** dan
 menolak menjalankan program. Pemula melihat teks itu sebagai kebisingan yang menakutkan
 dan mulai mengubah hal-hal secara acak. Tapi itu bukan kebisingan: Go sedang
-memberitahumu tepat di baris mana yang harus dilihat dan memberikan petunjuk apa yang
+memberi tahumu tepat di baris mana yang harus dilihat dan memberikan petunjuk apa yang
 salah. Bab ini mengajarkan cara membacanya.
 
 ## Bentuk sebuah error
@@ -19,9 +19,12 @@ Hampir setiap error kompilasi Go punya bentuk yang sama:
 
 Tiga bagian, dan kamu membacanya dalam urutan ini:
 
-1. **Nama file dan nomor baris** (`.\hello.go:6`). Lihat di situ dulu. Selalu.
-   Tanda `.\` di depan berarti "di folder ini".
-2. **Kolom** (`18`), seberapa jauh di baris itu Go menyadari masalahnya, dihitung per
+1. **Nama file dan nomor baris**, misalnya `.\hello.go:6` pada contoh pertama di
+   bawah. Lihat di situ dulu. Selalu. Tanda `.\` di depan berarti "di folder ini".
+   Di Ubuntu Go menulis path dengan garis miring biasa, jadi ini menjadi
+   `./hello.go:6`, dan `exercises\10\01-three-bugs.go` menjadi
+   `exercises/10/01-three-bugs.go`.
+2. **Kolom**, misalnya `18` pada contoh yang sama: seberapa jauh di baris itu Go menyadari masalahnya, dihitung per
    karakter dari kiri. Tab dihitung satu karakter.
 3. **Pesan** — deskripsi singkat tentang apa yang salah.
 
@@ -33,7 +36,7 @@ tidak mengutip kodemu, jadi buka file-nya dan pergi ke baris itu.
 
 Keempat ini mencakup sebagian besar kesalahan awal. Belajar mengenalinya dari
 pandangan pertama. Untuk setiap error, bayangkan ini adalah `hello.go` di folder
-`go-work` kamu, dijalankan dengan `go run hello.go`.
+kerjamu, dijalankan dengan `go run hello.go`.
 
 ### newline in string
 
@@ -48,6 +51,10 @@ func main() {
 	fmt.Println("hi)
 }
 ```
+
+Menjalankannya memberi error ini.
+
+Output:
 
     # command-line-arguments
     .\hello.go:6:18: newline in string
@@ -72,6 +79,10 @@ func main() {
 }
 ```
 
+Menjalankannya memberi error ini.
+
+Output:
+
     # command-line-arguments
     .\hello.go:6:6: undefined: fmt.Prinln
 
@@ -91,6 +102,10 @@ func main() {
 }
 ```
 
+Menjalankannya memberi error ini.
+
+Output:
+
     # command-line-arguments
     .\hello.go:3:8: "fmt" imported and not used
     .\hello.go:6:2: undefined: prnt
@@ -102,7 +117,7 @@ terpakai lagi dan kedua error hilang.
 ### imported and not used, declared and not used
 
 Kamu memasukkan sesuatu ke dalam program dan tidak pernah memakainya. Banyak bahasa
-membiarkan hal ini. Di Go, ini adalah error. Bab 08 sudah menampilkan versi import-nya:
+membiarkan hal ini. Di Go, ini adalah error. Bab 8 sudah menampilkan versi import-nya:
 
 ```go
 package main
@@ -113,6 +128,10 @@ func main() {
 	// fmt.Println("hi")
 }
 ```
+
+Menjalankannya memberi error ini.
+
+Output:
 
     # command-line-arguments
     .\hello.go:3:8: "fmt" imported and not used
@@ -132,8 +151,12 @@ func main() {
 }
 ```
 
+Menjalankannya memberi error ini.
+
+Output:
+
     # command-line-arguments
-    .\hello.go:6:2: name declared and not used
+    .\hello.go:6:2: declared and not used: name
 
 Go berkata: *kamu membuat `name` dan tidak pernah membacanya.* Perbaikan: pakai, atau
 hapus barisnya. Aturan ini menangkap bug sungguhan, seperti membuat sebuah nilai lalu
@@ -153,6 +176,10 @@ func main()
 	fmt.Println("hi")
 }
 ```
+
+Menjalankannya memberi error ini.
+
+Output:
 
     # command-line-arguments
     .\hello.go:6:1: syntax error: unexpected semicolon or newline before {
@@ -191,14 +218,16 @@ harus dihapus ada di akhir baris di atasnya.
 :::
 
 ::: note
-Pesan-pesan di buku ini disalin dari Go 1.22. Go yang lebih baru mungkin memakai kata
+Pesan-pesan di buku ini disalin dari Go 1.26. Versi Go lain mungkin memakai kata
 yang sedikit berbeda untuk sebagian pesan, tapi bentuk `file:line:column: message`
 tetap sama, dan cara membacanya juga sama.
 :::
 
 ::: try-this
 Buka `exercises/10/01-three-bugs.go`. File ini tidak bisa dijalankan. Saat pertama
-dijalankan, file ini mencetak:
+dijalankan, file ini mencetak dua error.
+
+Output:
 
     # command-line-arguments
     exercises\10\01-three-bugs.go:10:1: syntax error: unexpected semicolon or newline before {
@@ -244,12 +273,14 @@ menghasilkan error `undefined:`. Perbaiki.
 Buka `exercises/10/homework/04-three-in-a-row.go`. File ini punya tiga
 kesalahan terpisah, masing-masing satu: kurung kurawal pembuka di baris yang salah,
 string yang tidak ditutup, dan `Println` yang salah eja. Perbaiki satu per satu,
-jalankan setelah setiap perbaikan, sampai file mencetak:
+jalankan setelah setiap perbaikan, sampai file mencetak tiga baris.
+
+Output:
 
     Starting up
     Working
     done
 :::
 
-Stuck atau sudah selesai? Buka
+Buntu atau sudah selesai? Buka
 [halaman solusi PR](10-reading-errors-solutions.md).

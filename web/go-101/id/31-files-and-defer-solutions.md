@@ -1,7 +1,7 @@
 # 31. File dan defer — Solusi PR
 
 File solusi `.go` ada di `exercises/31/homework/solutions/`. Jalankan masing-masing dari
-`go-work`, seperti biasa.
+folder `Go`-mu, seperti biasa.
 
 ## Soal 1 — File daftar belanja
 
@@ -158,9 +158,15 @@ func appendLine(name string, line string) error {
 }
 ```
 
-Dua kali jalan:
+Jalan pertama.
+
+Output:
 
     This is run 1.
+
+Jalan kedua.
+
+Output:
 
     This is run 2.
 
@@ -170,7 +176,7 @@ Dua kali jalan:
     Run 2
 
 `return count, scanner.Err()` mengembalikan hitungan bersama error-nya. Kalau error-nya
-tidak `nil`, pemanggil tidak memakai hitungannya, seperti yang dijelaskan Bab 21.
+tidak `nil`, pemanggil tidak memakai hitungannya, seperti yang dijelaskan Bab 21a.
 
 **Kesalahan umum.**
 
@@ -178,85 +184,14 @@ tidak `nil`, pemanggil tidak memakai hitungannya, seperti yang dijelaskan Bab 21
   pertama. File tidak pernah punya lebih dari satu baris, jadi setiap jalan setelah yang
   pertama mengatakan `This is run 2.`
 - Melewatkan `os.O_CREATE`. Jalan pertama gagal, karena filenya belum ada:
-  `open runs.txt: The system cannot find the file specified.`
+  `open runs.txt: The system cannot find the file specified.` di Windows, atau
+  `open runs.txt: no such file or directory` di Ubuntu.
 - Memakai `os.ReadFile` dan `strings.Split(text, "\n")` untuk menghitung. File yang
   diakhiri akhir baris menghasilkan satu bagian kosong tambahan, jadi hitungannya
   kelebihan satu.
 
-## Tantangan — Laporan folder
-
-**Soal.** Jelajahi pohon folder, hitung file-nya, jumlahkan ukurannya, dan temukan yang
-terbesar.
-
-**Cara berpikir.** Mulai dari `exercises/31/10-walk.go`, yang sudah menghitung dan
-menjumlahkan. File terbesar adalah pasangan "terbaik sejauh ini" lagi: path-nya dan
-ukurannya. Variabel-variabel itu tinggal di `main`, dan function literal mengubahnya,
-itulah sebabnya fungsinya berupa literal dan bukan fungsi bernama. Folder dilewati dengan
-`return nil` sebelum apa pun dihitung.
-
-**Solusi yang dikerjakan.**
-
-```go
-root := filepath.Join("exercises", "31", "sample")
-files := 0
-var total int64
-largestPath := ""
-var largestSize int64
-
-err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-	if err != nil {
-		return err
-	}
-	if d.IsDir() {
-		return nil
-	}
-
-	info, err := d.Info()
-	if err != nil {
-		return err
-	}
-	files++
-	total += info.Size()
-	if largestPath == "" || info.Size() > largestSize {
-		largestPath = path
-		largestSize = info.Size()
-	}
-	return nil
-})
-if err != nil {
-	fmt.Println("Error:", err)
-	return
-}
-
-fmt.Println("Files:  ", files)
-fmt.Println("Total:  ", total, "bytes")
-if files > 0 {
-	fmt.Printf("Largest: %s (%d bytes)\n", largestPath, largestSize)
-}
-```
-
-Output di Windows:
-
-    Files:   4
-    Total:   218 bytes
-    Largest: exercises\31\sample\readme.txt (85 bytes)
-
-`largestPath == ""` membuat file pertama menjadi yang terbesar sejauh ini, bahkan kalau
-file itu kosong. `if` terakhir mencegah tercetaknya baris yang tidak masuk akal untuk
-folder tanpa file.
-
-**Kesalahan umum.**
-
-- Menulis `largestSize := 0`. Itu membuatnya `int`, dan membandingkannya dengan
-  `info.Size()` berhenti dengan `mismatched types int64 and int`. Deklarasikan dengan
-  `var largestSize int64`.
-- Mengembalikan `fs.SkipDir` atau error untuk folder. Itu menghentikan penjelajahan masuk
-  ke dalamnya. Kembalikan `nil` untuk melanjutkan.
-- Lupa `return nil` di akhir function literal. Go berhenti dengan `missing return`, sama
-  seperti fungsi lain yang punya tipe kembalian.
-
 ## Selesai?
 
-Sekarang kamu bisa membaca, menulis, dan menjelajahi file. Bab berikutnya memberi
-programmu perintah dari baris perintah, supaya program yang sama bisa bekerja pada file
-apa pun yang kamu sebut, dan membuat `.exe` pertamamu.
+Sekarang kamu bisa membaca, menulis, dan menambah isi file, dan memperlakukan file yang
+tidak ada sebagai nilai bawaan. [Bab 31a](31a-paths-and-folders.md) menunjukkan di mana
+Go menemukan file yang kamu sebut, dan bagaimana melihat isi folder serta menjelajahinya.

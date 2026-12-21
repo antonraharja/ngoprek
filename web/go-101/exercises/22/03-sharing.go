@@ -29,6 +29,7 @@ func main() {
 	copy(c, a)
 	c[0] = 0
 	fmt.Println(a[0]) // 99, a real copy leaves a unchanged
+	fmt.Println(c[0]) // 0
 
 	scores := []int{10, 20}
 	doubleAll(scores)
@@ -39,4 +40,12 @@ func main() {
 
 	scores = addBonus(scores)
 	fmt.Println(scores) // [20 40 100]
+
+	// Removing from the middle moves items within the shared storage.
+	fruits := []string{"apple", "banana", "cherry"}
+	other := fruits
+
+	fruits = append(fruits[:1], fruits[2:]...)
+	fmt.Println(fruits) // [apple cherry]
+	fmt.Println(other)  // [apple cherry cherry]
 }

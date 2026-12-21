@@ -9,7 +9,7 @@ python exercises/35/homework/solutions/01-score-display.py
 
 ## Coba ini: Skor klik
 
-**Cara memikirkannya.** Tiga bagian, satu di setiap langkah loop:
+**Cara berpikir.** Tiga bagian, satu di setiap langkah loop:
 tambah `score` di event loop, render dan blit skor di langkah draw, dan
 blit `Done!` hanya `if score >= 5`.
 
@@ -42,7 +42,7 @@ blit `Done!` hanya `if score >= 5`.
 **Soal.** Sebuah angka di layar yang diubah oleh tombol panah atas dan
 bawah, tidak pernah kurang dari 0.
 
-**Cara memikirkannya.** Satu variabel angka, dua pemeriksaan `KEYDOWN`.
+**Cara berpikir.** Satu variabel angka, dua pemeriksaan `KEYDOWN`.
 Render angkanya di setiap frame, supaya layar menampilkan nilai baru di
 frame berikutnya.
 
@@ -95,7 +95,7 @@ jadi nilainya tidak pernah kurang dari 0 tanpa `if` terpisah.
 **Soal.** Hitung mundur dari 10 sampai 0 dengan `dt`, lalu tampilkan
 `Time's up!`.
 
-**Cara memikirkannya.** `time_left` mulai dari `10.0` dan berkurang
+**Cara berpikir.** `time_left` mulai dari `10.0` dan berkurang
 `dt` di setiap frame. Nilainya tidak akan tepat jatuh di 0, jadi ketika
 kurang dari 0, ubah menjadi 0; sejak itu, pemeriksaan
 `if time_left > 0` menghentikan hitungan. Di layar,
@@ -161,7 +161,7 @@ pygame.quit()
 **Soal.** Pesan di tengah yang menampilkan nama tombol terakhir yang
 ditekan.
 
-**Cara memikirkannya.** Pesannya adalah variabel string. Event loop
+**Cara berpikir.** Pesannya adalah variabel string. Event loop
 mengubahnya; langkah draw merender apa pun isinya dan menempatkan
 hasilnya di tengah. Karena rect dibuat dari teks yang dirender di setiap
 frame, posisi tengahnya benar untuk panjang berapa pun.
@@ -210,14 +210,16 @@ pygame.quit()
 **Soal.** Hindari tiga musuh yang mengejar pemain; tiga nyawa; skornya
 adalah waktu bertahan.
 
-**Cara memikirkannya.** Tulis `Enemy` seperti `Player`: posisi tepat
+**Cara berpikir.** Tulis `Enemy` seperti `Player`: posisi tepat
 `self.x`, `self.y`, sebuah rect, dan method `update` dan `draw`. Di
 setiap frame, musuh membandingkan titik tengahnya dengan titik tengah
 pemain dan mengambil langkah sejauh `speed * dt` ke arahnya, di setiap
-sumbu.
+sumbu. Kalau jarak di sebuah sumbu satu langkah atau kurang, musuh tidak
+melangkah di sumbu itu; kalau tidak, musuh akan melewati titik tengah,
+mundur lagi, dan bergetar satu atau dua pixel.
 
-Muncul ulang memakai pola tanya-sampai-valid lagi: pilih tempat acak,
-dan kalau rect musuh menyentuh zona aman di sekitar pemain, pilih lagi.
+Muncul ulang memakai pola bertanya-sampai-valid lagi: pilih tempat
+acak di bawah baris-baris teks, dan kalau rect musuh menyentuh zona aman di sekitar pemain, pilih lagi.
 Method yang sama menempatkan setiap musuh di awal, jadi tidak ada musuh
 yang mulai di atas pemain juga.
 
@@ -270,10 +272,11 @@ class Enemy:
     def respawn(self, player_rect):
         # A rect 150 pixels bigger than the player on every side
         safe_zone = player_rect.inflate(300, 300)
-        # Pick places until one is outside the safe zone
+        # Pick places until one is outside the safe zone; y starts at 80,
+        # under the two text lines
         while True:
             self.x = random.randint(0, WIDTH - self.rect.width)
-            self.y = random.randint(0, HEIGHT - self.rect.height)
+            self.y = random.randint(80, HEIGHT - self.rect.height)
             self.rect.x = self.x
             self.rect.y = self.y
             if not self.rect.colliderect(safe_zone):
@@ -281,13 +284,17 @@ class Enemy:
 
     def update(self, dt, player_rect):
         step = self.speed * dt
-        if self.rect.centerx < player_rect.centerx:
+        # Step only when the gap is larger than one step, so the enemy
+        # does not jump back and forth over the player's center
+        gap_x = player_rect.centerx - self.rect.centerx
+        gap_y = player_rect.centery - self.rect.centery
+        if gap_x > step:
             self.x += step
-        elif self.rect.centerx > player_rect.centerx:
+        elif gap_x < -step:
             self.x -= step
-        if self.rect.centery < player_rect.centery:
+        if gap_y > step:
             self.y += step
-        elif self.rect.centery > player_rect.centery:
+        elif gap_y < -step:
             self.y -= step
         self.rect.x = round(self.x)
         self.rect.y = round(self.y)
@@ -371,5 +378,5 @@ pemeriksaan mencegah tampilan menunjukkan angka negatif dalam kasus itu.
 
 ## Selesai?
 
-Berikutnya proyek [Coin Collector](project-06-coin-collector.md), lalu
+Berikutnya proyek [Pengumpul Koin](project-06-coin-collector.md), lalu
 [Bab 36](36-images-sound-and-sprites.md).

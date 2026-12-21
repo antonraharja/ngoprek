@@ -1,6 +1,6 @@
 // Homework 46, problem 2: A temperature client.
 //
-// Start the temperature server from homework 45 first, in another terminal:
+// Start the temperature server from homework 45a first, in another terminal:
 //   go run exercises/45/homework/solutions/02-convert-api.go
 // Write toFahrenheit, which sends {"celsius": C} to POST /api/convert and
 // returns the fahrenheit from the reply. Set the Content-Type header. When the

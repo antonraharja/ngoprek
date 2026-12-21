@@ -3,8 +3,10 @@
 Each problem has its own folder under `exercises/25/homework/solutions/`. To run
 one, go into its folder:
 
-    cd exercises/25/homework/solutions/01-greet-module
-    go run .
+```bash
+cd exercises/25/homework/solutions/01-greet-module
+go run .
+```
 
 ## Problem 1 — Greet package
 
@@ -214,8 +216,8 @@ func main() {
 }
 ```
 
-`for range n` is the "do this n times" loop from Chapter 18. It needs Go 1.22,
-and `go.mod` says so on its last line.
+`for range n` is the "do this n times" loop from Chapter 18. It needs Go 1.22
+or newer, and the `go 1.25` line in `go.mod` covers that.
 
 **Common mistakes.**
 

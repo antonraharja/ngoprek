@@ -64,20 +64,22 @@ The seven numbers are 7, 14, 21, 28, 35, 42 and 49.
 - Indenting `print(hits)` inside the loop. It then prints the counter
   on every turn, 50 lines instead of one.
 
-## Problem 3 — First big square
+## Problem 3 — First common multiple
 
-**Problem.** Find the first number whose square is over 200.
+**Problem.** Find the first number that divides evenly by both 6 and 8.
 
 **How to think about it.** Search pattern: start `first` at `None`,
-check each number, store the first match and `break`. The range only
-needs to be big enough to reach the answer; 100 is plenty.
+check each number, store the first match and `break`. The test has two
+parts joined with `and` (Chapter 16): `i % 6 == 0` and `i % 8 == 0`.
+The range only needs to be big enough to reach the answer; 100 is
+plenty, since `6 × 8` is 48.
 
 **Worked solution.**
 
 ```python
 first = None
 for i in range(1, 101):
-    if i * i > 200:
+    if i % 6 == 0 and i % 8 == 0:
         first = i
         break
 print(first)
@@ -86,63 +88,89 @@ print(first)
 Output:
 
 ```text
-15
+24
 ```
 
-`14 × 14` is 196, `15 × 15` is 225.
+`24` is `6 × 4` and `8 × 3`. Multiples of 6 below it (6, 12, 18) do not
+divide by 8, and multiples of 8 below it (8, 16) do not divide by 6.
 
 **Common mistakes.**
 
 - Forgetting `break`, so the loop runs on and `first` ends up as the
-  last match, `100`, not the first.
+  last match, `96`, not the first.
+- Using `or` instead of `and`. Then `6` already passes, because it
+  divides by 6.
+- Answering `48` because it is `6 × 8`. That number works, but it is
+  not the first.
 
-## Challenge — Range stats in one pass
+## Challenge — Stats of five typed numbers
 
-**Problem.** Total, even-count, and a divisible-by-9 flag from one loop.
+**Problem.** Total, count of negatives, and a zero flag, all from one
+loop over five typed numbers.
 
 **How to think about it.** Three variables, each set before the loop:
-`total = 0` (accumulate), `evens = 0` (count), `has_nine = False`
-(flag). Inside the loop each one gets its own line. Print all three
-after the loop.
+`total = 0` (accumulate), `negatives = 0` (count), `has_zero = False`
+(flag). The loop runs five times with `_`, as in the largest-number
+example, and reads one number per turn. Inside the loop each pattern
+gets its own line. Print all three after the loop.
 
 **Worked solution.**
 
 ```python
 total = 0
-evens = 0
-has_nine = False
+negatives = 0
+has_zero = False
 
-for i in range(1, 21):
-    total = total + i
-    if i % 2 == 0:
-        evens = evens + 1
-    if i % 9 == 0:
-        has_nine = True
+for _ in range(5):
+    n = int(input("Number: "))
+    total = total + n
+    if n < 0:
+        negatives = negatives + 1
+    if n == 0:
+        has_zero = True
 
 print("total", total)
-print("evens", evens)
-print("divisible by 9", has_nine)
+print("negative", negatives)
+print("any zero", has_zero)
+```
+
+Input:
+
+```text
+4
+-2
+0
+-7
+10
 ```
 
 Output:
 
 ```text
-total 210
-evens 10
-divisible by 9 True
+Number: 4
+Number: -2
+Number: 0
+Number: -7
+Number: 10
+total 5
+negative 2
+any zero True
 ```
 
-9 and 18 are in the range, so the flag is `True`.
+`-2` and `-7` are negative, and `0` was typed, so the flag is `True`.
 
 **Common mistakes.**
 
-- Writing three separate loops over the same range. One loop does all
-  three jobs; that is the point of knowing the patterns.
-- Using `elif` for the second test. Then an even number never reaches
-  the divisible-by-9 check. Here 9 is odd, so the answer happens to come
-  out right, but change the test to `i % 6 == 0` and the flag stays
-  `False`, because 6, 12 and 18 are all even. The two tests are separate
-  questions, so each needs its own `if`.
+- Reading the numbers in one loop and working them out in a second
+  loop. The first loop keeps only the last `n`, so the second has
+  nothing to work with. Each number has to be used in the turn that
+  reads it.
+- Using `elif n == 0` after `if n < 0`. It happens to work here,
+  because a number cannot be both, but the two tests are separate
+  questions; with a test such as `n % 2 == 0` in the second place, an
+  `elif` would skip every negative even number.
+- Setting `has_zero = False` inside the loop. A later non-zero number
+  would then reset the flag.
 
 ## Done?
 

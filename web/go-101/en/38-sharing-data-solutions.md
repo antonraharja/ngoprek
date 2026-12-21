@@ -1,7 +1,7 @@
 # 38. Sharing data safely — Homework solutions
 
-The `.go` solution files are in `exercises/38/homework/solutions/`. Run each one from the
-`go-work` folder. Where a program prints from several goroutines, or measures time, the
+The `.go` solution files are in `exercises/38/homework/solutions/`. Run each one from
+your `Go` folder. Where a program prints from several goroutines, or measures time, the
 output shown is one possible run.
 
 ## Problem 1 — Fix the balance
@@ -53,7 +53,9 @@ func main() {
 }
 ```
 
-Output, on every run:
+The output is the same on every run.
+
+Output:
 
     Balance: 1000
 
@@ -353,4 +355,4 @@ tie-break puts them in alphabetical order, so the output is the same on every ru
 You can now spot a data race, protect shared data with a mutex inside a struct, and
 spread work over a fixed number of workers. One question is left: how do you stop
 goroutines that are taking too long, or when the user has had enough? The next chapter,
-**select, timeouts and context**, answers it.
+**select and timeouts**, and Chapter 39a after it, answer it.

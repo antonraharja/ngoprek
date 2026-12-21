@@ -1,4 +1,4 @@
-// Homework 48, problem 2: A thin main.
+// Homework 48a, problem 1: A thin main.
 //
 // All the work happens in main, which prints errors and exits in three places.
 // Nothing here can be tested. Change it so that:

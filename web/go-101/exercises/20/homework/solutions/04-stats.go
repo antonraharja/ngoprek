@@ -1,23 +1,43 @@
 package main
 
-import "fmt"
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+)
 
 func main() {
-	total := 0
-	evens := 0
-	hasNine := false
+	reader := bufio.NewReader(os.Stdin)
 
-	for i := 1; i <= 20; i++ {
-		total += i
-		if i%2 == 0 {
-			evens++
+	count := 0
+	largestEven := 0
+	foundEven := false
+
+	for {
+		fmt.Print("Number, or done: ")
+		text, _ := reader.ReadString('\n')
+		answer := strings.TrimSpace(text)
+		if answer == "done" {
+			break
 		}
-		if i%9 == 0 {
-			hasNine = true
+
+		n, _ := strconv.Atoi(answer)
+		count++
+
+		if n%2 == 0 {
+			if !foundEven || n > largestEven {
+				largestEven = n
+				foundEven = true
+			}
 		}
 	}
 
-	fmt.Println("total", total)
-	fmt.Println("evens", evens)
-	fmt.Println("divisible by 9", hasNine)
+	fmt.Println(count, "numbers entered")
+	if foundEven {
+		fmt.Println("Largest even:", largestEven)
+	} else {
+		fmt.Println("No even numbers.")
+	}
 }

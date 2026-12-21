@@ -55,8 +55,8 @@ Reading a key that is not in the dictionary stops the program.
 exist:
 
 ```python
-player = {"name": "Keiko", "level": 7}
-print(player["email"])
+guest = {"name": "Keiko", "level": 7}
+print(guest["email"])
 ```
 
 Output:
@@ -64,14 +64,14 @@ Output:
 ```text
 Traceback (most recent call last):
   File "/home/keiko/Workspace/Python/exercises/23/04-key-error.py", line 8, in <module>
-    print(player["email"])
-          ~~~~~~^^^^^^^^^
+    print(guest["email"])
+          ~~~~~^^^^^^^^^
 KeyError: 'email'
 ```
 
-On Windows the path starts with `C:\Workspace\Python\` instead. The last line names
-the missing key. Keys are case-sensitive: `"Name"` is a different key
-from `"name"`.
+On Windows the path starts with `C:\Workspace\Python\` instead, with
+`\` between folders. The last line names the missing key. Keys are
+case-sensitive: `"Name"` is a different key from `"name"`.
 
 ## Adding, changing and removing
 
@@ -182,7 +182,7 @@ iteration`. Changing the value of an existing key is fine.
 :::
 
 ::: try-this
-Open `exercises/23/01-dict.py` and run it. Add a key `"class"` with a
+Open `exercises/23/01-dict.py` and run it. Add a key `"gold"` with a
 value of your choice, change the level, and run it again. Then change
 the last loop so it prints only the values.
 

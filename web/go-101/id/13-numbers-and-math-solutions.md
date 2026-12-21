@@ -60,7 +60,7 @@ func main() {
 	fmt.Println(math.Floor(x))
 	fmt.Println(math.Ceil(x))
 
-	// Floor membulatkan KE BAWAH ke bilangan bulat; Ceil membulatkan KE ATAS.
+	// Floor rounds DOWN to a whole number; Ceil rounds UP.
 }
 ```
 
@@ -82,7 +82,7 @@ Output:
 
 **Soal.** Lempar dua dadu enam sisi secara terpisah. Cetak masing-masing dan totalnya.
 
-**Cara berpikir.** `rand.Intn(6) + 1` memberikan angka dari 1 sampai 6. Panggil dua
+**Cara berpikir.** `rand.IntN(6) + 1` memberikan angka dari 1 sampai 6. Panggil dua
 kali — sekali per dadu — lalu jumlahkan kedua variabelnya.
 
 **Solusi yang dikerjakan.**
@@ -92,12 +92,12 @@ package main
 
 import (
 	"fmt"
-	"math/rand"
+	"math/rand/v2"
 )
 
 func main() {
-	die1 := rand.Intn(6) + 1
-	die2 := rand.Intn(6) + 1
+	die1 := rand.IntN(6) + 1
+	die2 := rand.IntN(6) + 1
 	total := die1 + die2
 
 	fmt.Println("Die 1:", die1)
@@ -108,11 +108,13 @@ func main() {
 
 **Kesalahan umum.**
 
-- Memanggil `rand.Intn(6) + 1` sekali dan memakai angka yang sama untuk kedua dadu.
+- Memanggil `rand.IntN(6) + 1` sekali dan memakai angka yang sama untuk kedua dadu.
   Kedua lemparan harus berupa panggilan terpisah.
-- Lupa `+ 1`. `rand.Intn(6)` memberikan `0` sampai `5`, bukan `1` sampai `6`.
-- Mengimpor `"rand"`. Nama lengkap package-nya `"math/rand"`, dan kodenya memanggilnya
+- Lupa `+ 1`. `rand.IntN(6)` memberikan `0` sampai `5`, bukan `1` sampai `6`.
+- Mengimpor `"rand"`. Nama lengkap package-nya `"math/rand/v2"`, dan kodenya memanggilnya
   `rand`.
+- Menulis `rand.Intn`, ejaan dari package lama `math/rand`. Go berhenti dengan
+  `undefined: rand.Intn (but have IntN)`.
 
 ## Tantangan — Hipotenusa
 
@@ -145,7 +147,9 @@ func main() {
 }
 ```
 
-Untuk `a := 3`, `b := 4`, outputnya:
+Run ini memakai `a := 3` dan `b := 4`.
+
+Output:
 
     a = 3
     b = 4

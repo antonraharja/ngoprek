@@ -316,10 +316,15 @@ team["spark"].energy = 2
 fmt.Println(team["spark"].energy)
 ```
 
-Running it stops with:
+Running it stops.
+
+Output:
 
     # command-line-arguments
     exercises\28\06-map-field-error.go:21:2: cannot assign to struct field team["spark"].energy in map
+
+This is the Windows form of the path. On Ubuntu, Go writes it with `/`, as
+in `exercises/28/06-map-field-error.go:21:2:`.
 
 A map hands you a copy of what it holds, and Go refuses to let you change one
 field of a copy that is about to vanish. For the same reason, you cannot call a
@@ -332,6 +337,8 @@ team := map[string]critter{
 
 team["spark"].play()
 ```
+
+Output:
 
     cannot call pointer method play on critter
 
@@ -361,6 +368,9 @@ pets["bolt"].energy = 1
 fmt.Println(pets["bolt"].energy) // 1
 ```
 
+In a literal of pointers like this one, Go fills in the `&critter` for you, so
+`{name: "Bolt", energy: 2}` means `&critter{name: "Bolt", energy: 2}`.
+
 A missing key in a map of pointers gives the zero value, which is `nil`, so
 `pets["nova"].energy` crashes. Check with the `v, ok` form from Chapter 23
 first:
@@ -385,31 +395,45 @@ keys first, as in Chapter 23.
 
 Homework starters are in `exercises/28/homework/`. Each one runs as it is and
 prints a placeholder line. All four have the same small `hero` struct and
-`newHero` function at the top.
+`newHero` function at the top. Problem 3 adds a `takeDamage` method, and the
+Challenge starter has it already.
 
 ::: homework
 ### Problem 1 — A party of heroes
 
-Open `exercises/28/homework/01-party.go`. Make a slice of three heroes with
-different names and hit points, then loop over it and print each one's name and
-HP on its own line.
+Open `exercises/28/homework/01-party.go`. Add a `line()` method to `hero` that
+returns a string such as `Ada (100 HP)`, and a function `rollCall(party []hero)`
+that prints every hero, numbered from 1, as `1. Ada (100 HP)`. Make a party of
+three and call `rollCall`. Then add a fourth hero, Dan with 90 HP, to the
+slice, print `Dan joins the party.`, and call `rollCall` again.
 
 ### Problem 2 — Total HP
 
-Open `exercises/28/homework/02-total-hp.go`. Use the accumulate pattern to add
-up everyone's HP, and print the team total.
+Open `exercises/28/homework/02-total-hp.go`. The party is provided, and Cara has
+lost 50 HP. In one loop, add up two totals: everyone's `hp` and everyone's
+`maxHP`. Then print the party's health with the percentage as a whole number,
+as `Party HP: 250 / 300, 83 percent`.
 
 ### Problem 3 — Who is hurt?
 
 Open `exercises/28/homework/03-who-is-hurt.go`. Each hero has an `hp` and a
-`maxHP`. Lower one hero's `hp` through the slice position, then loop over the
-party and print every hero whose `hp` is below `maxHP`.
+`maxHP`. Give `hero` a `takeDamage(amount)` method with a pointer receiver, which
+lowers `hp` but never below 0.
+
+A trap goes off. The starter has a second slice, `damage`, with what the trap
+does to each hero in party order: `damage[0]` is for `party[0]`, and so on. In
+one loop over the positions, make each hero take its damage. Then loop over the
+party again, and for every hero whose `hp` is below `maxHP`, print
+`<name> is down.` when `hp` is 0, or `<name> is hurt: <hp> / <maxHP> HP`.
 
 ### Challenge — Strongest hero
 
-Open `exercises/28/homework/04-strongest.go`. Loop over the party and print the
-name of the hero with the most HP. Use the accumulate-a-maximum idea: remember
-the best so far, and replace it when you find a stronger one.
+Open `exercises/28/homework/04-strongest.go`. The strongest hero steps in
+front of the party and takes a 50 HP hit for everyone. Find the hero with the
+most HP and print its name, with the accumulate-a-maximum idea: remember the
+best so far, and replace it when you find a stronger one. Then make that hero,
+the one in the slice, take 50 damage, and print every hero's HP to check that the
+hit landed. Remember the position of the best hero, not the hero itself.
 :::
 
 Stuck or finished? Open the [homework solutions

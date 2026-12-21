@@ -33,7 +33,9 @@ func main() {
 }
 ```
 
-One run printed:
+One possible run.
+
+Output:
 
     Expected: 1000000
     Got:      418273
@@ -65,42 +67,52 @@ happens to look right.
 Go has a tool that finds data races for you: the **race detector**. Add `-race` to
 `go run`:
 
-    go run -race exercises/38/01-lost-updates.go
+```bash
+go run -race exercises/38/01-lost-updates.go
+```
 
 The program runs more slowly, and Go watches every read and write. When two goroutines
 touch the same memory without protection, it prints a report. It is long, but the
-start looks something like this:
+start looks something like this.
+
+Output:
 
     ==================
     WARNING: DATA RACE
     Read at 0x00c000012108 by goroutine 8:
       main.main.func1()
-          C:/go-work/exercises/38/01-lost-updates.go:20 +0x84
+          C:/Workspace/Go/exercises/38/01-lost-updates.go:20 +0x84
     ...
     Previous write at 0x00c000012108 by goroutine 7:
       main.main.func1()
-          C:/go-work/exercises/38/01-lost-updates.go:20 +0x96
+          C:/Workspace/Go/exercises/38/01-lost-updates.go:20 +0x96
     ...
 
-and the end:
+The report ends like this.
 
-    Found 1 data race(s)
+Output:
+
+    Found 2 data race(s)
     exit status 66
 
-`WARNING: DATA RACE` says what was found. The lines below it say where: two different
+The count can differ between runs: here one goroutine read `count` while another wrote
+it, and two goroutines also wrote it at the same time, so the detector reported two
+races. `WARNING: DATA RACE` says what was found. The lines below it say where: two different
 goroutines used the same memory, both at line 20, the `count = count + 1` line.
-`main.main.func1` is Go's name for the first function literal inside `main`.
+`main.main.func1` is Go's name for the first function literal inside `main`. On Ubuntu,
+the paths start with `/home/` and your user name, in place of `C:/`.
 
 The detector only finds races that actually happen while it watches, so run the
 program the way it is really used. If it reports nothing, that is good news, but not a
 proof.
 
 ::: note
-On Windows, `-race` needs a C compiler, such as gcc from MinGW-w64, and the Go
-installer from Chapter 06 does not include one. Without it, Go stops with an error
-that mentions `cgo` instead of running the program. You do not need the detector to
-follow this chapter: the rules below keep your programs free of races. If you have a
-Linux or macOS computer, or install a C compiler later, try it there.
+On Windows, `-race` needs a C compiler, such as gcc from MinGW-w64, and the Go installer
+from Chapter 6 does not include one. Without it, Go stops with an error that mentions
+`cgo` instead of running the program. You do not need the detector to follow this
+chapter: the rules below keep your programs free of races. On Ubuntu, install the C
+compiler with `sudo apt install gcc`, and `-race` then works. Without it, Go stops with
+`-race requires cgo; enable cgo by setting CGO_ENABLED=1`.
 :::
 
 ## `sync.Mutex`: one at a time
@@ -139,7 +151,9 @@ func main() {
 }
 ```
 
-Output, on every run:
+The output is the same on every run.
+
+Output:
 
     Expected: 1000000
     Got:      1000000
@@ -187,7 +201,9 @@ func main() {
 }
 ```
 
-It almost always stops with:
+It almost always stops with this error.
+
+Output:
 
     fatal error: concurrent map writes
 
@@ -264,7 +280,9 @@ wg.Wait()
 fmt.Println("the:", words.count("the"))
 ```
 
-It then sorts the keys of the snapshot and prints them. Output:
+It then sorts the keys of the snapshot and prints them.
+
+Output:
 
     the: 4
     a    2
@@ -435,7 +453,9 @@ func main() {
 }
 ```
 
-One run printed:
+One possible run.
+
+Output:
 
     worker 3: 1 squared is 1
     worker 1: 3 squared is 9
@@ -484,8 +504,8 @@ long do you expect it to take?
 
 ## Homework
 
-Homework starters are in `exercises/38/homework/`. Run them all from the `go-work`
-folder. Each one runs as it is, but Problem 1 gives a wrong answer until you fix it.
+Homework starters are in `exercises/38/homework/`. Run them all from your `Go` folder.
+Each one runs as it is, but Problem 1 gives a wrong answer until you fix it.
 
 ::: homework
 ### Problem 1 — Fix the balance

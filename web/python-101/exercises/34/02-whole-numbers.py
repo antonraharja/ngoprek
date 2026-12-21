@@ -1,4 +1,4 @@
-# Chapter 34 example: a Rect stores whole numbers, so small steps get lost.
+# Chapter 34a example: a Rect stores whole numbers, so small steps get lost.
 # Run with: python exercises/34/02-whole-numbers.py
 
 import pygame

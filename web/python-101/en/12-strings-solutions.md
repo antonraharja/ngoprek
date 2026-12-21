@@ -112,16 +112,18 @@ border length is worked out from the title, not typed.
 
 **How to think about it.** Look at the middle row: `-- `, the title,
 ` --`. That is 3 characters, the title, 3 characters, so the row is
-`len(title) + 6` long. The border must be the same length, so build it
-with `"-" * (len(title) + 6)`. Build the middle row once with an
-f-string and print it twice.
+`len(title) + 6` long. Work that number out first and store it in
+`width`. The border must be the same length, so build it with
+`"-" * width`. Build the middle row once with an f-string and print it
+twice.
 
 **Worked solution.**
 
 ```python
 title = "INVENTORY"
 
-border = "-" * (len(title) + 6)
+width = len(title) + 6
+border = "-" * width
 middle = f"-- {title} --"
 
 print(border)
@@ -148,12 +150,13 @@ is why you use `len(title)` instead of counting dashes by hand.
 
 - Typing the dashes out. It looks right for one title, but the
   challenge is to make it follow any title.
-- Leaving out the parentheses: `"-" * len(title) + 6`. Python does the
+- Doing it all in one step: `"-" * len(title) + 6`. Python does the
   `*` before the `+` (Chapter 13 covers this order), so it builds the
   dashes and then tries to add the number `6` to a string. That is a
-  `TypeError`. Write `"-" * (len(title) + 6)`.
+  `TypeError`. Working out `width` on its own line first avoids it.
 
 ## Done?
 
-Next is **Numbers and math**, then **Working with text**, then
-**Getting input**, then the Part 3 mini-project.
+Next is [Chapter 13 — Numbers and math](13-numbers-and-math.md),
+then **Working with text**, then **Getting input**, then the Part 3
+mini-project.

@@ -159,8 +159,9 @@ Prints a short welcome banner.
 ```
 
 Itu adalah **docstring**: string di paling atas file (atau, nanti, di awal
-sebuah fungsi) yang menjelaskannya. Docstring bukan komentar, tapi Python
-tidak melakukan apa-apa dengannya saat menjalankan file. Buku ini memakai
+sebuah fungsi) yang menjelaskannya. Docstring bukan komentar: Python
+menyimpannya sebagai keterangan, tapi docstring tidak mengubah apa yang
+dilakukan program. Buku ini memakai
 baris `#`. Jangan pakai `"""` untuk mematikan kode: pakai `#` dan
 **Ctrl + /**.
 :::
@@ -176,7 +177,7 @@ menjelaskannya.
 
 Buka `exercises/08/homework/01-annotate.py`. File ini mencetak tabel skor
 tertinggi kecil. Ganti komentar header-nya dengan buatanmu sendiri: apa yang
-dicetak file itu dan untuk apa. Lalu tambahkan setidaknya dua komentar akhir
+dicetak file itu dan untuk apa. Biarkan baris `Run with:` tetap ada. Lalu tambahkan setidaknya dua komentar akhir
 baris yang menjelaskan *mengapa* sebuah baris ada (bukan *apa* yang
 dilakukannya). Output-nya tidak boleh berubah.
 

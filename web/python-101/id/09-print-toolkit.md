@@ -90,22 +90,18 @@ Loading... done
 Kedua panggilan jatuh di baris yang sama, karena yang pertama diakhiri dengan
 kosong, bukan baris baru.
 
+::: try-this
+Buka `exercises/09/02-sep-and-end.py` lalu jalankan. Setelah itu tambahkan
+beberapa baris di akhir file. Pertama, cetak `a`, `b`, dan `c` dengan
+`sep="-"`, supaya barisnya menjadi `a-b-c`. Lalu cetak `Loading` dan tiga
+`.` satu per satu dengan empat panggilan `print`, memakai `end=""` di semua
+kecuali yang terakhir, supaya semuanya menjadi satu baris: `Loading...`.
+:::
+
 ## Menempelkan teks dengan `+`
 
 Bab 7 menunjukkan bahwa `+` menempelkan dua string menjadi satu, tanpa apa pun
-di antaranya. Setiap spasi kamu tulis sendiri:
-
-```python
-print("Keiko" + " has " + "won!")
-```
-
-Output:
-
-```text
-Keiko has won!
-```
-
-`+` hanya menempelkan string ke string. Untuk menempelkan angka ke teks, ubah
+di antaranya, jadi setiap spasi kamu tulis sendiri. `+` hanya menempelkan string ke string. Untuk menempelkan angka ke teks, ubah
 dulu angkanya menjadi teks dengan `str()`. `str(95)` menghasilkan string
 `"95"`:
 
@@ -120,7 +116,7 @@ HP:95
 ```
 
 Tanpa `str()`, Python berhenti dengan error, karena ia tidak menempelkan
-string ke angka:
+string ke angka. Di sini baris itu dijalankan dari file bernama `hp.py`:
 
 ```python
 print("HP:" + 95)
@@ -136,14 +132,17 @@ Traceback (most recent call last):
 TypeError: can only concatenate str (not "int") to str
 ```
 
-*Concatenate* berarti "menempelkan", `str` adalah string dan `int` adalah
+Di Windows, path-nya diawali `C:\Workspace\Python\`, dengan `\` di antara
+folder. *Concatenate* berarti "menempelkan", `str` adalah string dan `int` adalah
 bilangan bulat. Bab 10 menjelaskan cara membaca pesan seperti ini.
 
 ::: try-this
-Buka `exercises/09/01-comma-vs-glue.py` lalu jalankan. File ini mencetak
-nilai-nilai yang sama dengan koma dan dengan `+`. Bandingkan baris-barisnya:
-mana yang punya spasi di antara potongannya, dan dari mana spasi itu datang?
-Pelajarannya: **koma menambahkan spasi untukmu, `+` tidak menambahkan apa-apa**.
+Buka `exercises/09/01-comma-vs-glue.py` lalu jalankan. Setiap pasang baris
+mencetak hal yang sama, sekali dengan koma dan sekali dengan `+` dan `str()`.
+Sekarang hapus `str(` dan `)`-nya di sekitar `7`, supaya baris `print` kedua
+menjadi `print("Level " + 7)`. Simpan lalu jalankan lagi: Python berhenti
+dengan `TypeError` seperti di atas. Kembalikan `str()`-nya. Pelajarannya:
+**koma menerima angka apa adanya, `+` perlu `str()` dulu**.
 :::
 
 ## Koma atau `+`: mana yang dipakai?

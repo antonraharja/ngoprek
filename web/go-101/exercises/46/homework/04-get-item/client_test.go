@@ -1,4 +1,4 @@
-// Homework 46, challenge: One item, tested.
+// Homework 46a, challenge: One item, tested.
 
 package main
 

@@ -28,7 +28,9 @@ func main() {
 }
 ```
 
-Output, the same as before:
+The output is the same as before.
+
+Output:
 
     Player: Keiko
     Score: 75

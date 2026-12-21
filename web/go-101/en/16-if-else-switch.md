@@ -30,7 +30,10 @@ fmt.Println(3 >= 3)     // true
 
 ::: warn
 The equality operator is `==` (two equals signs). A single `=` is
-**assignment**, which changes a variable. So `if x = 7 {` stops with:
+**assignment**, which changes a variable. So `if x = 7 {` stops with an
+error.
+
+Output:
 
     syntax error: cannot use assignment x = 7 as value
 
@@ -102,11 +105,16 @@ but the `}` at the end of its line finishes the whole `if` statement, so
 Go then finds an `else` with nothing to belong to.
 
 ::: try-this
-Open `exercises/16/02-else-on-new-line.go`. It does not compile. The first
-run prints:
+Open `exercises/16/02-else-on-new-line.go`. It does not compile, so the
+first run stops with an error.
+
+Output:
 
     # command-line-arguments
-    exercises\16\02-else-on-new-line.go:15:2: syntax error: unexpected else, expected }
+    exercises\16\02-else-on-new-line.go:15:2: syntax error: unexpected keyword else, expected }
+
+This is the Windows form. On Ubuntu the path uses forward slashes:
+`exercises/16/02-else-on-new-line.go`.
 
 Line 15, column 2 is the `else`. Move it up so the line reads `} else {`,
 and run the file again.
@@ -140,7 +148,7 @@ Open `exercises/16/01-grade.go`. Change the `score` and run it. Try values
 right at the boundaries (60, 70, 80, 90) to confirm `>=` includes them.
 :::
 
-## A variable made inside a block
+## Block scope: a variable made inside a block
 
 A variable declared with `:=` inside a block exists only until that block's
 closing `}`. This looks fine but does not compile:
@@ -155,8 +163,10 @@ if score >= 60 {
 fmt.Println(result)
 ```
 
-    result declared and not used
-    result declared and not used
+Output:
+
+    declared and not used: result
+    declared and not used: result
     undefined: result
 
 There are two separate variables called `result` here, one in each block,
@@ -262,39 +272,10 @@ case score >= 90:
 }
 ```
 
-    cannot convert score >= 90 (untyped bool value) to type int
-:::
-
-## Combining conditions with `&&`, `||`, `!`
-
-Sometimes one comparison is not enough. Go has three logical operators that
-combine bools:
-
-| Operator | Meaning                                       |
-|----------|-----------------------------------------------|
-| `&&`     | true if **both** sides are true               |
-| `\|\|`   | true if **either** side is true               |
-| `!`      | flips true to false and false to true         |
-
-```go
-level := 12
-hasKey := true
-
-if level >= 10 && hasKey {
-	fmt.Println("You can enter the dungeon.")
-}
-
-if level < 10 || !hasKey {
-	fmt.Println("You are blocked.")
-}
-```
-
 Output:
 
-    You can enter the dungeon.
-
-This is `exercises/16/05-and-or-not.go`. Read `&&` as "and", `||` as "or",
-and `!hasKey` as "not has key".
+    cannot convert score >= 90 (untyped bool value) to type int
+:::
 
 ## Deciding from text
 
@@ -330,8 +311,7 @@ Output:
 
 To check whether the user typed anything at all, compare with the empty
 string. Only a bool can go in an `if`, a rule that Chapter 17 looks at more
-closely, so the comparison has to be written out. If the user presses Enter
-without typing a name:
+closely, so the comparison has to be written out:
 
 ```go
 reader := bufio.NewReader(os.Stdin)
@@ -347,6 +327,8 @@ if name != "" {
 }
 ```
 
+This run presses Enter without typing a name.
+
 Output:
 
     What is your name?
@@ -356,6 +338,12 @@ Output:
 Open `exercises/16/07-empty-answer.go` and run it twice: once with a name, and
 once pressing Enter straight away. Then open `exercises/16/06-contains.go`
 and change the word in `message` so the other branch runs.
+:::
+
+::: note
+The homework below needs one more tool. `&&` joins two conditions:
+`level >= 10 && hasKey` is true only when both are true, and `!hasKey` is true
+when `hasKey` is false. Chapter 17 explains these, together with `||`.
 :::
 
 ## Homework
@@ -390,7 +378,8 @@ example in this chapter. Use a `switch` with no value.
 ### Challenge — Largest of three
 
 Open `exercises/16/homework/04-largest-of-three.go`. Three variables hold
-three numbers. Print the largest, using `if` and the comparison operators. Go
+three numbers. Print the largest, using `if`, the comparison operators and
+`&&`. Go
 has a built-in `max`, but do not use it here; working out the comparisons is
 the point. The twist: handle ties cleanly (if two numbers tie for largest,
 print that value once).

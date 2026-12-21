@@ -111,9 +111,9 @@ secara manual. `counter.step()` menyerahkannya untukmu, dan `step` kini
 tinggal di dalam kelas yang memilikinya.
 
 ::: try-this
-Buka `exercises/26/01-counter.py`. Tambahkan method `reset` yang
-mengembalikan `self.count` ke `0`. Panggil di bagian bawah file, lalu
-cetak `counter.count` lagi.
+Buka `exercises/26/01-counter.py`. Tambahkan method `step_by(self, n)`
+yang menambahkan `n` ke `self.count`. Panggil `counter.step_by(10)` di
+bagian bawah file, lalu cetak `counter.count` lagi. Hasilnya harus `13`.
 :::
 
 ## Attribute: data yang disimpan objek
@@ -220,7 +220,7 @@ Output:
 
 `__main__` adalah file yang kamu jalankan (Bab 25), `Dog` adalah
 kelasnya, dan angka heksadesimal itu adalah letak objek di memori. Angka
-itu berbeda di setiap run.
+itu berbeda setiap kali program dijalankan.
 
 Untuk memilih teksnya sendiri, tambahkan method `__str__` yang
 mengembalikan string. Ini method khusus lain: `print()` memanggilnya
@@ -348,6 +348,9 @@ Buka `exercises/26/homework/04-stack.py`. Buat kelas `Stack` dengan:
 
 Pakai ujung list sebagai bagian atas: `self.items.append(v)` dan
 `self.items.pop()` tanpa indeks sama-sama bekerja di sana (Bab 22).
+
+Masukkan tiga nilai dengan `push`, lalu cetak hasil `size()`, `peek()`,
+`pop()`, `pop()` dan `size()`, berurutan.
 :::
 
 Buntu atau sudah selesai? Buka

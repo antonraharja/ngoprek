@@ -57,7 +57,7 @@ A whole program at once is scary. A list of small steps is not.
 Chopping a big task into small, separately-understandable pieces is
 called **decomposition**, and it is how every real program gets built.
 
-You did this in Chapter 02 without the fancy word: a flowchart *is* a
+You did this in Chapter 2 without the fancy word: a flowchart *is* a
 big task broken into one-box steps. Here it is in plain writing. Suppose
 the job is "greet a player and show their stats":
 

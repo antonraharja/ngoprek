@@ -23,6 +23,8 @@ class Account:
     def deposit(self, amount):
         if amount > 0:
             self._balance = self._balance + amount
+            return True
+        return False
 
     def withdraw(self, amount):
         if amount > 0 and amount <= self._balance:
@@ -51,8 +53,8 @@ False
 70
 ```
 
-`withdraw` returns `True` when it worked and `False` when it refused, so
-the caller can tell what happened. The refused withdrawal left the
+`deposit` and `withdraw` return `True` when they worked and `False` when
+they refused, so the caller can tell what happened. The refused withdrawal left the
 balance at `70`.
 
 As long as every change goes through a method that checks first, the
@@ -94,9 +96,10 @@ nouns: `balance`, `name`, `hp`. `acc.withdraw(30)` reads like an
 instruction, and it is one.
 
 Do not use the name of a built-in function, such as `max`, `min`, `sum`,
-`list` or `round`, for a parameter, attribute or method. A parameter
-called `max` hides the `max()` function inside that method. Write
-`max_hp` or `limit` instead.
+`list` or `round`, for a variable or parameter. A parameter called `max`
+hides the `max()` function inside that method. Write `max_hp` or `limit`
+instead. A method name is different: `door.open()` is fine, because it
+is reached through the object and does not hide the built-in `open()`.
 
 ::: try-this
 Open `exercises/30/01-account.py`. Add a `can_afford(amount)` method that
@@ -119,8 +122,8 @@ Answer those three before you write code, and most of the class follows.
 
 ## Homework
 
-Homework files: `exercises/30/homework/`. Store the object's state in
-attributes that start with an underscore.
+Homework files: `exercises/30/homework/`. Store the state that changes
+in attributes that start with an underscore.
 
 ::: homework
 ### Problem 1 — Locked door
@@ -136,8 +139,8 @@ The rule to protect: a locked door is never open.
 
 Open `exercises/30/homework/02-health.py`. Design a `Health` class with
 a `max_hp`. `heal(n)` raises health but never above `max_hp`; `damage(n)`
-lowers it but never below `0`; `get()` reads it. The rule to protect:
-health stays between `0` and `max_hp`.
+lowers it but never below `0`; `get()` reads it. Both ignore a negative
+`n`. The rule to protect: health stays between `0` and `max_hp`.
 
 ### Problem 3 — Light switch
 

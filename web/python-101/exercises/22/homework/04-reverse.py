@@ -4,7 +4,8 @@
 # reverse order. Build it with a loop, not with [::-1].
 # The original list must not change.
 # Test it on a list of strings. Print the original, the reversed list,
-# and the original again. Then print lst[::-1] to check your answer.
+# and the original again. Then print your original list sliced with
+# [::-1] to check your answer.
 #
 # Run with: python exercises/22/homework/04-reverse.py
 

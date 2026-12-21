@@ -1,4 +1,4 @@
-// Homework 34, problem 3: Average.
+// Homework 34a, problem 1: Average.
 //
 // This function has a bug. Run the tests, read the message, and fix the
 // function. Then add the missing test in average_test.go.

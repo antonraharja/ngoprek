@@ -1,9 +1,9 @@
-# 36. Images, sound and sprites
+# 36. Images, sound and game states
 
 Squares and circles are enough to make a game work. This chapter makes
 it look and sound like one: pictures from files, sound effects, and
 screens such as a title and a game over. Chapter 36a adds pygame's
-sprite classes and shows where to go after this book.
+sprite classes.
 
 ## Pictures from files
 
@@ -12,8 +12,10 @@ A picture file is loaded into a Surface, the same kind of object as
 
 The folder `exercises/36/` has three small files for this chapter:
 `player.png` (40x40 pixels), `coin.png` (30x30) and `coin.wav` (a short
-sound). They are in the zip file from the book's front page; you can
-also make your own pictures in any paint program and save them as PNG.
+sound). If you unzipped `python-101-files.zip` in Chapter 6, they are
+already in your working folder. You can also make your own pictures in
+any paint program and save them as PNG; keep them small, about 40x40
+pixels, like the player.
 
 ```python
 coin_image = pygame.image.load("exercises/36/coin.png").convert_alpha()
@@ -192,10 +194,13 @@ over screen. Each one is a **state**. Keep the current state in a
 variable, as a string, and let it decide what the events do, what is
 updated, and what is drawn:
 
-```text
-"title"      Space  ->  "play"
-"play"       time up  ->  "game_over"
-"game_over"  Space  ->  "title"
+```flowchart
+N t oval 0 1 "title"
+N p oval 1 1 "play"
+N g oval 2 1 "game_over"
+E t p label=Space
+E p g label=time_up
+E g t label=Space route=back
 ```
 
 `exercises/36/03-game-states.py` is a small game with these three
@@ -286,9 +291,13 @@ How it works:
 - `{time_left:.1f}` shows the time with one decimal (Chapter 12).
 
 ::: try-this
-In `exercises/36/03-game-states.py`, make the round last 10 seconds,
-and change the title text to your own game name. Then make Escape on
-the title screen end the program, and only there.
+In `exercises/36/03-game-states.py`, change `ROUND_TIME = 5` to
+`ROUND_TIME = 10` and play a round.
+:::
+
+::: try-this
+In the same file, make Escape on the title screen end the program, and
+only there.
 :::
 
 ## Homework
@@ -300,7 +309,7 @@ Open `exercises/36/homework/01-coin-row.py`. Load `coin.png` once. Draw
 it 10 times in a row near the top of the window, with 10 pixels between
 the coins. Use `coin_image.get_width()` to work out the step.
 
-### Problem 2: Click to place coins
+### Problem 2: Click sound and coins
 
 Open `exercises/36/homework/02-click-sound.py`. Each left click plays
 `coin.wav` and leaves a coin centered where the mouse was. Keep the
@@ -317,5 +326,5 @@ not score, and the screen shows `Paused` and `Press P to go on`.
 Stuck or finished? Open the
 [homework solutions page](36-images-sound-and-sprites-solutions.md).
 
-Then continue with [Chapter 36a](36a-sprites-and-groups.md): sprites,
-groups, and where to go next.
+Then continue with [Chapter 36a](36a-sprites-and-groups.md): sprites
+and groups.

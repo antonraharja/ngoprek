@@ -35,16 +35,16 @@ mengerjakannya tanpa bertanya?* Kalau tidak, langkah itu masih terlalu besar.
 
 **Contoh jawaban.**
 
-    1. Ambil setiap pakaian dari lantai.
-    2. Pisahkan pakaian menjadi dua tumpukan: kotor dan bersih.
-    3. Masukkan setiap pakaian kotor ke keranjang cucian.
-    4. Lipat setiap pakaian bersih dan masukkan ke lemari.
-    5. Ambil setiap buku dari lantai.
-    6. Letakkan setiap buku di rak buku.
-    7. Buang setiap kertas yang bukan buku sekolah.
-    8. Lap meja dengan kain.
-    9. Sedot debu di lantai satu kali.
-    10. Buka tirai.
+1. Ambil setiap pakaian dari lantai.
+2. Pisahkan pakaian menjadi dua tumpukan: kotor dan bersih.
+3. Masukkan setiap pakaian kotor ke keranjang cucian.
+4. Lipat setiap pakaian bersih dan masukkan ke lemari.
+5. Ambil setiap buku dari lantai.
+6. Letakkan setiap buku di rak buku.
+7. Buang setiap kertas yang bukan buku sekolah.
+8. Lap meja dengan kain.
+9. Sedot debu di lantai satu kali.
+10. Buka tirai.
 
 Setiap langkah dimulai dengan kata kerja (ambil, pisahkan, masukkan, lipat,
 lap, sedot, buka), dan itu kebiasaan yang baik. Kata benda yang kabur seperti
@@ -69,8 +69,8 @@ Langkah yang tidak bergantung pada isi mangkuk akan berbunyi *tuangkan 200 ml
 adonan ke dalam wajan*. Menggandakan resep berarti lebih banyak pancake dari
 satu mangkuk, dan jumlah adonan per pancake tetap benar.
 
-Idenya sama dengan variabel. *Setengah mangkuk* bergantung pada nilai yang
-bisa berubah; *200 ml* tidak. Yang pertama lebih fleksibel, yang kedua lebih
+*Setengah mangkuk* bergantung pada sesuatu yang bisa berubah (seberapa
+penuh mangkuknya); *200 ml* tidak. Yang pertama lebih fleksibel, yang kedua lebih
 bisa diprediksi.
 
 ## Tantangan — Lembar sandwich
@@ -84,16 +84,16 @@ berbentuk apa saja. Tulis sespesifik mungkin, lalu test.
 
 **Contoh jawaban.**
 
-    1. Ambil dua lembar roti putih dari kemasan di meja dapur.
-    2. Letakkan kedua lembar mendatar, berdampingan, di atas piring bersih.
-    3. Dengan pisau mentega, oleskan satu sendok makan selai kacang
-       di seluruh permukaan atas lembar KIRI.
-    4. Dengan pisau mentega yang lain, oleskan satu sendok makan
-       selai stroberi di seluruh permukaan atas lembar KANAN.
-    5. Ambil lembar kanan dan letakkan, sisi selai menghadap KE BAWAH,
-       tepat di atas lembar kiri, sehingga kedua permukaan berselai bertemu.
-    6. Letakkan sandwich yang sudah jadi di atas serbet bersih dan berikan
-       kepada saya.
+1. Ambil dua lembar roti putih dari kemasan di meja dapur.
+2. Letakkan kedua lembar mendatar, berdampingan, di atas piring bersih.
+3. Dengan pisau mentega, oleskan satu sendok makan selai kacang
+   di seluruh permukaan atas lembar KIRI.
+4. Dengan pisau mentega yang lain, oleskan satu sendok makan
+   selai stroberi di seluruh permukaan atas lembar KANAN.
+5. Ambil lembar kanan dan letakkan, sisi selai menghadap KE BAWAH,
+   tepat di atas lembar kiri, sehingga kedua permukaan berselai bertemu.
+6. Letakkan sandwich yang sudah jadi di atas serbet bersih dan berikan
+   kepada saya.
 
 Berikan ini kepada seseorang dan ia masih akan menemukan celah ("kamu tidak
 bilang meja yang mana"). Tersenyumlah dan tambahkan langkah yang kurang. Kode

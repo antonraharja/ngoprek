@@ -2,7 +2,7 @@
 
 Bab sebelumnya menunjukkan kepadamu flowchart dengan aksi, pertanyaan,
 dan loop. Bab ini memperbesar tampilan dan memberi tiga pola tersebut
-nama yang benar. Begitu kamu bisa melihatnya, kamu akan menemukannya
+nama resminya. Begitu kamu bisa melihatnya, kamu akan menemukannya
 di setiap program dalam sisa buku ini.
 
 Program langkah-demi-langkah apa pun bisa dibangun dari tiga pola ini.
@@ -14,17 +14,17 @@ membantumu mengatur tiga pola tersebut; mereka tidak menggantikannya.
 
 Namanya adalah:
 
-1. **Sequence** — lakukan ini, lalu ini, lalu ini.
-2. **Decision** — jika sesuatu benar, lakukan A; jika tidak, lakukan B.
-3. **Repetition** — lakukan sesuatu berulang-ulang sampai kondisi
+1. **Urutan (sequence)** — lakukan ini, lalu ini, lalu ini.
+2. **Keputusan (decision)** — jika sesuatu benar, lakukan A; jika tidak, lakukan B.
+3. **Pengulangan (repetition)** — lakukan sesuatu berulang-ulang sampai kondisi
    mengatakan berhenti.
 
 Itu seluruh daftarnya. Baca ulang. Sisa bab menunjukkan
 seperti apa masing-masing, dengan contoh sehari-hari.
 
-## 1. Sequence
+## 1. Urutan
 
-Sequence adalah daftar aksi yang berurutan. Flowchart adalah
+Urutan adalah daftar aksi yang berurutan. Flowchart adalah
 garis lurus ke bawah halaman; setiap kotak terjadi sekali.
 
 ```flowchart
@@ -41,16 +41,16 @@ E c d
 E d done
 ```
 
-Kamu menggunakan sequence dalam flowchart sikat gigi di Bab 2.
+Kamu menggunakan urutan dalam flowchart sikat gigi di Bab 2.
 Ini adalah pola paling sederhana dan paling mudah untuk ditulis. Ini juga
 satu-satunya pola dalam proyek kode pertama buku ini, Banner Nama di
 Bagian 2. Banner itu adalah **ASCII art**: gambar yang dibuat dari
 karakter **ASCII**, yaitu kumpulan karakter dasar di keyboard: huruf,
 angka, dan simbol seperti `+`, `-` dan `|`. Banner itu tidak lain
-hanyalah sequence panjang panggilan `print`, satu baris gambar untuk
+hanyalah urutan panjang panggilan `print`, satu baris gambar untuk
 setiap panggilan.
 
-**Kamu akan menulis ini dalam kode di Bab 7.** Sequence dalam Python
+**Kamu akan menulis ini dalam kode di Bab 7.** Urutan dalam Python
 hanyalah satu baris setelah baris lainnya:
 
 ```python
@@ -60,12 +60,12 @@ print("Wait two minutes")
 print("Take the bread out")
 ```
 
-Itu secara harfiah adalah flowchart sequence, yang dituliskan.
+Itu benar-benar flowchart urutan yang dituliskan.
 
-## 2. Decision
+## 2. Keputusan
 
-Decision mengajukan pertanyaan ya/tidak dan menjalankan aksi yang berbeda
-tergantung pada jawabannya. Flowchart menggunakan berlian dengan dua
+Keputusan mengajukan pertanyaan ya/tidak dan menjalankan aksi yang berbeda
+tergantung pada jawabannya. Flowchart menggunakan belah ketupat dengan dua
 panah keluar darinya.
 
 ```flowchart
@@ -83,16 +83,16 @@ E unlock walk
 E open walk
 ```
 
-Decision adalah yang membuat program bereaksi. Tanpa decision, sebuah
+Keputusanlah yang membuat program bisa bereaksi. Tanpa keputusan, sebuah
 program berjalan dengan cara yang sama setiap kali, tidak peduli apa yang terjadi. Tambahkan
-satu decision dan program bisa mengambil jalur yang berbeda di hari yang berbeda.
+satu keputusan dan program bisa mengambil jalur yang berbeda di hari yang berbeda.
 
-Kamu menggunakan decision dalam pekerjaan rumah apa-yang-akan-ditonton dan apa-yang-akan-dipakai.
+Kamu menggunakan keputusan dalam pekerjaan rumah apa-yang-akan-ditonton dan apa-yang-akan-dipakai.
 Program nyata menggunakannya untuk setiap jenis "if". *Jika skor pemain
 lebih dari 100, beri mereka bonus. Jika file tidak
-ada, buat. Jika pemain mencapai koin, tambah 1 ke skor.*
+ada, buat file-nya. Jika pemain mencapai koin, tambah 1 ke skor.*
 
-**Kamu akan menulis ini dalam kode di Bab 16.** Decision dalam Python
+**Kamu akan menulis ini dalam kode di Bab 16.** Keputusan dalam Python
 terlihat seperti ini:
 
 ```python
@@ -103,21 +103,24 @@ else:
     open_it()
 ```
 
-Bentuk yang sama: pertanyaan di atas, dua jalur, bergabung di akhir.
+Nama yang diikuti `()`, seperti `find_the_key()`, adalah langkah yang
+didefinisikan di tempat lain (fungsi, Bab 21); bacalah sebagai bahasa
+Inggris biasa. Bentuk yang sama: pertanyaan di atas, dua jalur,
+bergabung di akhir.
 
-## 3. Repetition
+## 3. Pengulangan
 
-Repetition adalah melakukan jenis hal yang sama berulang-ulang sampai sebuah
+Pengulangan adalah melakukan jenis hal yang sama berulang-ulang sampai sebuah
 kondisi mengatakan berhenti. Flowchart menggunakan panah yang menunjuk *kembali* ke
 langkah yang sudah kamu lewati.
 
 ```flowchart
 N start oval 0 1 Mulai
-N setc action 1 1 Set count ke 0
-N q decision 2 1 Apakah count 10?
+N setc action 1 1 Set penghitung ke 0
+N q decision 2 1 Apakah penghitung 10?
 N done oval 2 2 Selesai
 N push action 3 1 Lakukan satu push-up
-N addc action 4 1 Tambah 1 ke count
+N addc action 4 1 Tambah 1 ke penghitung
 E start setc
 E setc q
 E q done label=ya
@@ -128,19 +131,19 @@ E addc q route=back
 
 Setiap loop punya bagian yang sama:
 
-- sebuah **kondisi awal** (count adalah 0),
-- sebuah **pertanyaan** (apakah count 10?),
+- sebuah **kondisi awal** (penghitung bernilai 0),
+- sebuah **pertanyaan** (apakah penghitung 10?),
 - **pekerjaan yang dilakukan setiap putaran** (lakukan push-up),
-- sesuatu yang **bergerak menuju berhenti** (tambah 1 ke count).
+- sesuatu yang **bergerak menuju berhenti** (tambah 1 ke penghitung).
 
 Jika sebuah loop tidak punya bagian *bergerak menuju berhenti*, ia tidak pernah
 berakhir. Itu adalah bug yang disebut **infinite loop**, dan itu adalah bug yang paling
 umum dalam program awal. Jika programmu tampak membeku, kemungkinan kamu
-menulis satu. Begitu kamu menjalankan program di komputer, kamu bisa
+membuat infinite loop. Begitu kamu menjalankan program di komputer, kamu bisa
 menghentikan program yang macet dengan **Ctrl + C**; Bab 15 menunjukkan
 caranya.
 
-Kamu menggunakan repetition dalam tantangan push-up di Bab 2. Program
+Kamu menggunakan pengulangan dalam tantangan push-up di Bab 2. Program
 nyata menggunakan loop untuk *melewati setiap item dalam list, menggambar setiap
 frame animasi, meminta pengguna lagi sampai mereka mengetik jawaban yang valid*.
 
@@ -158,38 +161,39 @@ program melakukan pekerjaan yang terlalu besar untuk ditulis dengan tangan.
 
 ## Mencampur ketiganya
 
-Program nyata adalah tiga pola yang bersarang di dalam satu sama lain:
-sequence yang memegang decision, decision yang memegang loop, loop yang memegang
+Program nyata adalah tiga pola yang saling bersusun:
+urutan yang berisi keputusan, keputusan yang berisi loop, loop yang berisi
 loop lainnya. Permainan Tebak Angka dari Bagian 4 punya ketiganya:
 
-- Seluruh program adalah sebuah **sequence**: pilih angka, lalu bermain,
-  lalu umumkan pemenangnya.
+- Seluruh program adalah sebuah **urutan**: pilih angka, lalu bermain,
+  lalu sebutkan berapa kali tebakan yang dibutuhkan.
 - Bagian *bermain* adalah sebuah **loop**: minta tebakan sampai salah satu
   benar.
-- Setiap putaran loop punya sebuah **decision**: apakah tebakannya terlalu
+- Setiap putaran loop punya sebuah **keputusan**: apakah tebakannya terlalu
   tinggi, terlalu rendah, atau benar?
 
 Begitu kamu bisa menemukan tiga pola itu, kamu bisa membaca program apa saja dengan
-bertanya, di setiap baris, *yang mana ini?*. Sebagian besar baris adalah sequence.
-Baris dengan `if` adalah bagian atas decision. Baris dengan `while` atau
-`for` adalah bagian atas loop. Itu sebagian besar pemrograman.
+bertanya, di setiap baris, *yang mana ini?*. Sebagian besar baris adalah urutan.
+Baris dengan `if` adalah bagian atas keputusan. Baris dengan `while` atau
+`for` adalah bagian atas loop (`while` adalah kata loop Python yang lain,
+Bab 18). Itulah sebagian besar isi pemrograman.
 
 ::: try-this
 Di atas kertas, buat sketsa flowchart satu halaman untuk *mainkan satu putaran batu,
 gunting, kertas melawan komputer*. Coba gunakan setidaknya satu dari
-setiap pola: sequence langkah-langkah untuk mengatur permainan, decision untuk
+setiap pola: urutan langkah-langkah untuk mengatur permainan, keputusan untuk
 membandingkan dua pilihan, dan (opsional) loop jika kamu ingin bermain
 lebih dari satu putaran.
 :::
 
 ## Pekerjaan Rumah
 
-Masih kertas — kamu baru menginstal Python di Bagian 2.
+Masih kertas — kamu baru meng-install Python di Bagian 2.
 
 ::: homework
 ### Soal 1 — Temukan polanya
 
-Untuk setiap skenario, tuliskan **mana dari tiga pola** yang
+Untuk setiap skenario, tuliskan **pola mana dari ketiganya** yang
 merupakan pola utama. (Beberapa menggunakan lebih dari satu — sebutkan yang paling penting.)
 
 1. Menghitung kelereng dalam toples.
@@ -198,14 +202,14 @@ merupakan pola utama. (Beberapa menggunakan lebih dari satu — sebutkan yang pa
 4. Meminta pengguna memasukkan angka sampai mereka mengetik yang valid.
 5. Mencetak setiap nama dalam daftar kelas.
 
-### Soal 2 — Hanya sequence
+### Soal 2 — Hanya urutan
 
-Gambar flowchart untuk *buat sepotong roti panggang* menggunakan **hanya** sequence
-(tidak ada berlian, tidak ada loop). Lima hingga tujuh kotak.
+Gambar flowchart untuk *buat semangkuk sereal* menggunakan **hanya** urutan
+(tidak ada belah ketupat, tidak ada loop). Lima hingga tujuh kotak.
 
-### Soal 3 — Sequence dan decision
+### Soal 3 — Urutan dan keputusan
 
-Gambar flowchart untuk *pergi tidur* dengan tepat satu decision. Pertanyaannya adalah
+Gambar flowchart untuk *pergi tidur* dengan tepat satu keputusan. Pertanyaannya adalah
 *apakah ini malam sekolah?*. Jika ya, tambahkan langkah ekstra
 (*atur alarm*). Jika tidak, lewati. Kedua jalur berakhir di *matikan
 lampu*.
@@ -215,11 +219,11 @@ lampu*.
 Gambar flowchart untuk *beri makan hewan peliharaan*. Program harus mengandung ketiga
 pola:
 
-- **Sequence:** isi mangkuk makanan, lalu isi mangkuk air, lalu
+- **Urutan:** isi mangkuk makanan, lalu isi mangkuk air, lalu
   panggil hewan peliharaan.
 - **Loop:** terus memanggil sampai hewan peliharaan datang *atau* sampai kamu sudah
   memanggil lima kali (menyerah setelah lima).
-- **Decision:** jika hewan peliharaan memang datang, beri hadiah. Jika tidak,
+- **Keputusan:** jika hewan peliharaan memang datang, beri hadiah. Jika tidak,
   simpan makanannya.
 
 Beri label setiap pola pada flowchart-mu sehingga pembaca bisa melihat di mana ia

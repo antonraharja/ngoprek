@@ -1,7 +1,7 @@
 # 07. Hello, World — Solusi PR
 
 Coba setiap soal sendiri dulu. PR ini tentang usahanya, bukan jawabannya.
-Kalau sebuah soal tidak berhasil, baca bagian **Cara memikirkannya** lalu coba
+Kalau sebuah soal tidak berhasil, baca bagian **Cara berpikir** lalu coba
 lagi *sebelum* melihat solusinya.
 
 File solusi `.py` ada di `exercises/07/homework/solutions/`. Penjelasan di
@@ -13,11 +13,11 @@ dimulai dengan beberapa baris komentar `#`; kode di bawah tidak menyertakannya.
 **Soal.** Cetak sapaan, nama depanmu, dan game favoritmu dalam tiga baris
 terpisah.
 
-**Cara memikirkannya.** `print` menulis satu baris setiap kali dipanggil. Tiga
+**Cara berpikir.** `print` menulis satu baris setiap kali dipanggil. Tiga
 baris berarti tiga panggilan `print`, dan urutan panggilannya adalah urutan
 baris di layar.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 print("Hello there!")
@@ -49,7 +49,7 @@ Roblox
 **Soal.** Cetak sebuah kutipan di baris pertama dan pengarangnya di baris
 kedua.
 
-**Cara memikirkannya.** Dua panggilan `print`. Yang pertama mencetak
+**Cara berpikir.** Dua panggilan `print`. Yang pertama mencetak
 kutipannya, dengan tanda kutip ganda sebagai bagian dari teks. Yang kedua
 mencetak pengarangnya dengan spasi dan `-` di depannya.
 
@@ -59,7 +59,7 @@ kedua. Bungkus string luarnya dengan tanda kutip **tunggal**:
 `'"kutipan di sini"'`. Dengan begitu tanda kutip ganda di dalamnya menjadi
 karakter biasa.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 print('"The best way to predict the future is to invent it."')
@@ -91,12 +91,12 @@ kutipan.
 **Soal.** File starter punya lebih dari satu kesalahan. Buat supaya berjalan
 dan mencetak `All good now.`
 
-**Cara memikirkannya.** Jalankan file-nya. Baca error-nya. Perbaiki tepat apa
+**Cara berpikir.** Jalankan file-nya. Baca error-nya. Perbaiki tepat apa
 yang disebutnya. Jalankan lagi, baca error berikutnya, dan ulangi sampai file
 berjalan. Jangan mencoba menemukan semua kesalahan dengan mata dulu. Setiap
 pesan error adalah petunjuk gratis.
 
-**Solusi yang dikerjakan.** Kode di file starter adalah:
+**Solusi.** Kode di file starter adalah:
 
 ```python
 Print("Halfway there)
@@ -188,12 +188,12 @@ Asalkan file-nya berjalan dan baris terakhir yang dicetak adalah
 **Soal.** Tulis cerita mikro tiga baris (latar, masalah, penyelesaian), dengan
 tokoh yang berbicara di setidaknya satu baris.
 
-**Cara memikirkannya.** Buat rancangan ceritanya dengan kata-kata biasa dulu,
+**Cara berpikir.** Buat rancangan ceritanya dengan kata-kata biasa dulu,
 lalu ubah setiap kalimat menjadi panggilan `print`. Untuk baris yang berisi
 ucapan, kata-kata yang diucapkan ada di dalam tanda kutip ganda, jadi bungkus
 string itu dengan tanda kutip tunggal, seperti di Soal 2.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 print("A lone player walked into the cave and saw a chest.")

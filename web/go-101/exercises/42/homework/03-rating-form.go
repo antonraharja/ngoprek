@@ -1,4 +1,4 @@
-// Homework 33, problem 3: A rating form.
+// Homework 42, problem 3: A rating form.
 //
 // The form is finished. Write handleRating: read "rating" with r.FormValue,
 // convert it with strconv.Atoi, and reply with status 400 if it is not a whole

@@ -1,7 +1,7 @@
 # 36. Goroutine — Solusi PR
 
 File solusi `.go` ada di `exercises/36/homework/solutions/`. Jalankan masing-masing dari
-folder `go-work`. Output program dengan goroutine adalah salah satu kemungkinan jalannya
+folder `Go`-mu. Output program dengan goroutine adalah salah satu kemungkinan jalannya
 program. Output-mu mungkin datang dalam urutan yang berbeda.
 
 ## Soal 1 — Tiga penyapa
@@ -41,7 +41,9 @@ func main() {
 }
 ```
 
-Satu kali jalan mencetak:
+Salah satu kemungkinan hasil jalannya.
+
+Output:
 
     Hello from goroutine 3
     Hello from goroutine 1
@@ -94,7 +96,9 @@ func main() {
 }
 ```
 
-Satu kali jalan mencetak:
+Salah satu kemungkinan hasil jalannya.
+
+Output:
 
     Bathroom is clean
     Kitchen is clean
@@ -245,7 +249,7 @@ Output:
     exercises/36/missing.go: open exercises/36/missing.go: The system cannot find the file specified.
     Total: 95 lines
 
-Hitungan itu untuk file-file sebagaimana adanya di buku. Kalau kamu mengubah sebuah file
+Di Ubuntu, baris untuk file yang hilang diakhiri dengan `no such file or directory`. Hitungan itu untuk file-file sebagaimana adanya di buku. Kalau kamu mengubah sebuah file
 saat mengerjakan "Try this", hitunganmu untuk file itu akan berbeda. Output-nya dalam
 urutan yang sama di setiap kali jalan, meskipun goroutine-goroutine itu selesai dalam
 urutan apa pun.

@@ -13,21 +13,23 @@ kode menjelaskan pilihan yang mungkin dipertanyakan pembaca.
 **Solusi yang dikerjakan.**
 
 ```go
-// Mencetak satu baris papan skor kecil untuk satu pemain.
-// Dipakai untuk memeriksa rumus skor dengan mata.
+// Prints a tiny scoreboard line for one player.
+// Used to check the score formula by eye.
 
 package main
 
 import "fmt"
 
 func main() {
-	fmt.Println("Player: Keiko") // untuk sekarang papan skor hanya mencatat satu pemain
-	// Semua orang memulai ronde dengan 50. Angka 25 adalah hadiah karena tidak terkena damage.
+	fmt.Println("Player: Keiko") // the scoreboard only tracks one player for now
+	// Everyone starts the round with 50. The 25 is the reward for a no-damage run.
 	fmt.Println("Score:", 50+25)
 }
 ```
 
-Output, sama seperti sebelumnya:
+Output-nya sama seperti sebelumnya.
+
+Output:
 
     Player: Keiko
     Score: 75
@@ -39,7 +41,7 @@ Output, sama seperti sebelumnya:
 
 ## Soal 2 — Temukan bug dengan mengomentari
 
-**Soal.** Matikan satu baris sehingga outputnya adalah `start` lalu `end`.
+**Soal.** Matikan satu baris sehingga output-nya adalah `start` lalu `end`.
 
 **Solusi yang dikerjakan.**
 
@@ -121,8 +123,8 @@ package main
 import "fmt"
 
 func main() {
-	fmt.Println("Lives:", 3)   // awal standar; tiga kesempatan per permainan
-	fmt.Println("Lives:", 3-1) // pemain berjalan masuk ke lava
+	fmt.Println("Lives:", 3)   // standard start; three tries per game
+	fmt.Println("Lives:", 3-1) // player walked into the lava
 }
 ```
 

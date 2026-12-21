@@ -107,11 +107,6 @@ constant:
 
 Letter constants are lowercase: `pygame.K_a` through `pygame.K_z`.
 
-`KEYDOWN` happens once per press. It does not repeat while the key is
-held. That fits one-shot actions such as jumping, firing, or opening a
-menu. In the example, `print("jump")` stands in for the code a real game
-would run.
-
 ::: try-this
 Open `exercises/33/01-print-key.py`. In the event loop, add a `KEYDOWN`
 handler that prints both the name and the number:
@@ -119,6 +114,11 @@ handler that prints both the name and the number:
 press a few letters and the arrow keys. Then hold one key down for two
 seconds: how many lines does it print?
 :::
+
+`KEYDOWN` happens once per press. It does not repeat while the key is
+held. That fits one-shot actions such as jumping, firing, or opening a
+menu. In the example, `print("jump")` stands in for the code a real game
+would run.
 
 ## Held keys: `pygame.key.get_pressed()`
 

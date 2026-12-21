@@ -124,7 +124,9 @@ func main() {
 }
 ```
 
-Dengan `curl.exe -i http://localhost:8080/some/page`, body-nya:
+Dengan `curl.exe -i http://localhost:8080/some/page` (`curl -i` di Ubuntu), body-nya berisi baris ini.
+
+Output:
 
     GET /some/page
 
@@ -174,15 +176,17 @@ func main() {
 }
 ```
 
-Dengan salinan lain yang sedang berjalan, yang kedua mencetak:
+Dengan salinan lain yang sedang berjalan, yang kedua mencetak baris-baris ini.
+
+Output:
 
     Server running at http://localhost:8080
     Press Ctrl+C to stop it.
     Could not start the server on localhost:8080.
     Is another copy still running?
-    listen tcp 127.0.0.1:8080: bind: address already in use
+    listen tcp 127.0.0.1:8080: bind: Only one usage of each socket address (protocol/network address/port) is normally permitted.
 
-Di Windows, baris terakhir berbeda susunan katanya sesudah `bind:`.
+Di Ubuntu, baris terakhir diakhiri dengan `bind: address already in use`.
 
 **Kesalahan umum.**
 

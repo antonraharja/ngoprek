@@ -86,22 +86,18 @@ Loading... done
 Both calls land on the same line, because the first one ended with
 nothing instead of a new line.
 
+::: try-this
+Open `exercises/09/02-sep-and-end.py` and run it. Then add lines at the
+end of the file. First print `a`, `b` and `c` with `sep="-"`, so the line
+reads `a-b-c`. Then print `Loading` and three single `.` with four
+`print` calls, using `end=""` on all but the last, so they make one line:
+`Loading...`.
+:::
+
 ## Gluing text with `+`
 
 Chapter 7 showed that `+` glues two strings into one, with nothing in
-between. You put every space in yourself:
-
-```python
-print("Keiko" + " has " + "won!")
-```
-
-Output:
-
-```text
-Keiko has won!
-```
-
-`+` only glues strings to strings. To glue a number to text, turn the
+between, so you put every space in yourself. `+` only glues strings to strings. To glue a number to text, turn the
 number into text first with `str()`. `str(95)` gives the string `"95"`:
 
 ```python
@@ -115,7 +111,7 @@ HP:95
 ```
 
 Without `str()`, Python stops with an error, because it does not glue a
-string to a number:
+string to a number. Here the line was run from a file named `hp.py`:
 
 ```python
 print("HP:" + 95)
@@ -131,14 +127,17 @@ Traceback (most recent call last):
 TypeError: can only concatenate str (not "int") to str
 ```
 
-*Concatenate* means "glue together", `str` is a string and `int` is a
+On Windows the path starts with `C:\Workspace\Python\` instead, with `\`
+between folders. *Concatenate* means "glue together", `str` is a string and `int` is a
 whole number. Chapter 10 explains how to read such a message.
 
 ::: try-this
-Open `exercises/09/01-comma-vs-glue.py` and run it. It prints the same
-values with commas and with `+`. Compare the lines: which ones have a
-space between the pieces, and where did that space come from? The
-lesson: **commas add a space for you, `+` adds nothing**.
+Open `exercises/09/01-comma-vs-glue.py` and run it. Each pair of lines
+prints the same thing, once with commas and once with `+` and `str()`.
+Now delete the `str(` and its `)` around the `7`, so the second `print`
+line reads `print("Level " + 7)`. Save and run it again: Python stops
+with the `TypeError` shown above. Put `str()` back. The lesson:
+**commas take numbers as they are, `+` needs `str()` first**.
 :::
 
 ## Commas or `+`: which to use?
@@ -148,7 +147,7 @@ Both are fine. A rough guide:
 - **Commas**: quickest, when a space between the pieces is what you want.
   No `str()` needed for numbers.
 - **`+` with `str()`**, or commas with `sep=""`: when the spacing must be
-  exact, for example no space before a full stop or around a `/`.
+  exact, for example no space before a period or around a `/`.
 
 ```python
 print("Keiko has", 95, "HP.")
@@ -229,7 +228,7 @@ Keiko has 95/100 HP at level 7.
 
 Write `95`, `100` and `7` as numbers, without quotes. The spacing must
 match exactly: no space on either side of the `/`, and none before the
-full stop.
+period.
 
 ### Problem 3 — Spaced out
 

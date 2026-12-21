@@ -12,8 +12,8 @@ A program that, when run:
    from the player.
 2. Repeatedly:
     - Asks the player for a guess.
-    - If the answer is not a whole number, says so and asks again,
-      without counting it as an attempt.
+    - If the answer is not a whole number from 1 to 100, says so and
+      asks again, without counting it as an attempt.
     - Prints `Too low.`, `Too high.`, or `Correct!` based on how the
       guess compares to the target.
     - Counts attempts.
@@ -28,6 +28,7 @@ Input:
 50
 25
 forty
+-5
 37
 43
 40
@@ -43,7 +44,9 @@ Too high.
 Guess: 25
 Too low.
 Guess: forty
-Please type a whole number.
+Please type a number from 1 to 100.
+Guess: -5
+Please type a number from 1 to 100.
 Guess: 37
 Too low.
 Guess: 43
@@ -68,6 +71,9 @@ From your working folder (`C:\Workspace\Python\` on Windows,
 python projects/03-number-guess/starter.py
 ```
 
+Open `starter.py` in VS Code, replace each TODO with code, and run it
+after each step.
+
 ## Hints
 
 - `import random` at the top of the file, then
@@ -77,8 +83,11 @@ python projects/03-number-guess/starter.py
   then an `if guess == target:` check breaks out when the player wins.
 - Read the guess with the ask-until-valid idea from Chapter 18:
   `text = input("Guess: ").strip()`, then
-  `if not text.isdigit():` print a message and `continue`. Only after
-  that check, `guess = int(text)`.
+  `if not text.isdecimal():` print a message and `continue`. Only after
+  that check, `guess = int(text)`. A second check,
+  `if guess < 1 or guess > 100:`, prints the same message and
+  `continue`s, so `0` and `150` are turned away too. (`"-5"` already
+  fails `.isdecimal()`, because `-` is not a digit.)
 - An attempts counter is a variable set to `0` before the loop and
   increased by `1` inside it, after the input check, so a typo does not
   count.
@@ -99,7 +108,8 @@ If the basic version works, try one of these:
   is even or odd.
 - Track the highest "too low" and lowest "too high" guess so far, and
   print the range each round, like `(the number is between 38 and 42)`.
-- Tell the player when a guess is outside 1 to 100.
+- Give the player 7 guesses. If the last one is wrong, print
+  `Out of guesses. The number was 42.` and stop.
 
 None of these is required to consider the project finished.
 

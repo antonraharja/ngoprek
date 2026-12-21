@@ -196,6 +196,8 @@ python exercises/35/02-click-target.py
 
 How it works:
 
+- `__init__` calls `self.move()`: a method calls another method of the
+  same object with `self.`. So a new target starts at a random place.
 - `Target.move` picks a random position for the target's rect. The
   target stays inside the window and below the score line.
 - `rect.collidepoint(pos)` is `True` when the point `pos` is inside the
@@ -221,7 +223,7 @@ arrow takes 1 away, but the number never goes below 0.
 Open `exercises/35/homework/02-countdown.py`. Show a countdown from 10
 to 0 in the center of the window. Keep the time left in seconds in
 `time_left` and take `dt` (Chapter 34a) away from it in every frame. Show
-whole seconds: `math.ceil(x)` rounds `x` up to a whole number, so
+whole seconds: `math.ceil(x)` (Chapter 13) rounds `x` up to a whole number, so
 `math.ceil(9.2)` is `10` and `math.ceil(0.4)` is `1`. When the time is
 up, stop counting, show `0`, and show `Time's up!` under it.
 
@@ -236,15 +238,18 @@ key's name instead, for example `Last key: left`, still centered.
 Open `exercises/35/homework/04-three-lives.py`. The player (the `Player`
 class from Chapter 34a, already in the file) must stay away from three
 red squares. Write a class `Enemy`: a 40x40 red square that moves toward
-the player at 100 pixels per second. When an enemy touches the player,
-the player loses a life and that enemy reappears at a random place at
-least 150 pixels away from the player. The score is the number of whole
+the player at 100 pixels per second along each axis. When an enemy
+touches the player, the player loses a life and that enemy reappears at
+a random place at least 150 pixels away from the player and below the
+text lines (`y` from 80). The score is the number of whole
 seconds survived. Show `Score: N` and `Lives: N`. At 0 lives, show
 `Game Over` in the center and stop the game.
 
 Hints: `for _ in range(3):` repeats three times; `_` is the name for a
 loop variable you do not use (Chapter 18). `rect.inflate(300, 300)`
 returns a new rect, 150 pixels bigger on every side, with the same
+center. Take a step only when the gap between the centers is larger than
+the step; otherwise the enemy jumps back and forth over the player's
 center.
 :::
 
@@ -255,4 +260,4 @@ You can now build a whole small game. Next, build the
 [Coin Collector](project-06-coin-collector.md) project with what
 Chapters 31 to 35 taught. After it,
 [Chapter 36](36-images-sound-and-sprites.md) adds images, sound and
-sprites.
+game states.

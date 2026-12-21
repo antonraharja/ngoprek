@@ -1,4 +1,4 @@
-// Homework 35, problem 2: A visit counter.
+// Homework 44, problem 2: A visit counter.
 //
 // GET / replies with "You are visitor number N.", and each request adds 1. Many
 // requests can arrive at the same time, so protect the count with a sync.Mutex.

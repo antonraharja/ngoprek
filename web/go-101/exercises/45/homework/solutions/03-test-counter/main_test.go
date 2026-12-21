@@ -1,4 +1,4 @@
-// Homework 45, problem 3: Test a counter API. Solution.
+// Homework 45b, problem 1: Test a counter API. Solution.
 
 package main
 

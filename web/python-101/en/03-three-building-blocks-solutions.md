@@ -2,6 +2,11 @@
 
 ## Problem 1 — Spot the pattern
 
+**How to think about it.** For each scenario ask two questions. Does
+it stop after one round, or keep going? If it keeps going, it is
+repetition. Does it choose between paths? Then it is a decision. If
+neither, it is a sequence.
+
 **Sample answers.**
 
 1. **Counting the marbles in a jar** — *repetition*. Look at one
@@ -29,40 +34,48 @@
 
 ## Problem 2 — Sequence only
 
+**How to think about it.** Make the cereal in your head and write
+each thing your hands do as one box. No box may ask a question: where
+you would want to check something, use a fixed amount instead.
+
 **Sample answer.**
 
 ```flowchart
 N s oval 0 0 Start
-N a action 1 0 Take a slice of bread|from the loaf
-N b action 2 0 Put the slice in the toaster
-N c action 3 0 Push the toaster lever down
-N d action 4 0 Wait until the toast pops up
-N e action 5 0 Take the toast out
-N f action 6 0 Spread butter on the toast
-N g oval 7 0 Done
+N a action 1 0 Take a bowl|from the cupboard
+N b action 2 0 Pour one cup of cereal|into the bowl
+N c action 3 0 Pour half a cup of milk|over the cereal
+N d action 4 0 Put a spoon in the bowl
+N e action 5 0 Put the cereal box|and the milk away
+N f oval 6 0 Done
 E s a
 E a b
 E b c
 E c d
 E d e
 E e f
-E f g
 ```
 
 **Common mistakes.**
 
-- Sneaking in a question. *Is the toast brown enough?* is a
-  diamond, and this problem said no diamonds. Trust the toaster to
-  pop on its own.
+- Sneaking in a question. *Is there enough milk?* is a diamond, and
+  this problem said no diamonds. Pour a fixed amount instead.
+- Writing *pour cereal until the bowl is full*. *Until* means a loop.
+  A fixed amount keeps it a sequence.
 
 ## Problem 3 — Sequence and decision
+
+**How to think about it.** First write the steps you do every night.
+The one step that only happens on school nights goes on the *yes*
+branch. The step both paths share, *turn out the light*, goes after
+the two paths join.
 
 **Sample answer.**
 
 ```flowchart
 N s oval 0 1 Start
 N a action 1 1 Brush teeth
-N b action 2 1 Put on pyjamas
+N b action 2 1 Put on pajamas
 N c action 3 1 Climb into bed
 N q decision 4 1 Is it a school night?
 N alarm action 5 0 Set the alarm
@@ -73,7 +86,7 @@ E a b
 E b c
 E c q
 E q alarm label=yes
-E alarm light
+E alarm light route=down
 E q light label=no
 E light sleep
 ```
@@ -85,6 +98,12 @@ E light sleep
   inside one of them.
 
 ## Challenge — All three patterns
+
+**How to think about it.** Build it in three pieces, top to bottom.
+First the setup sequence. Then the loop: it needs a counter, like the
+push-up loop in Chapter 2, plus a second question for the pet, so it
+has two ways out. Last, the decision, which runs after both ways out
+have joined.
 
 **Sample answer.** This flowchart uses all three patterns at once: a
 **sequence** of setup steps at the top, a **loop** in the middle that

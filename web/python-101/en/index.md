@@ -23,25 +23,26 @@ reader is never asked to use a feature they have not seen yet.
   from the keyboard.
 - **Part 4.** Making decisions and repeating: `if`, loops, the first
   real game.
-- **Part 5.** Data and reusable code: functions, lists, splitting code
-  across files.
+- **Part 5.** Data and reusable code: functions, tuples, lists,
+  dictionaries, splitting code across files.
 - **Part 6.** A taste of objects: classes, methods, `self`, many objects
   working together, inheritance.
 - **Part 7.** Bridge to pygame: a window, drawing, keyboard and mouse,
-  movement, score and text, then images, sound and sprites, with two game
-  projects.
+  movement, score and text, then images, sound, game states and sprites,
+  with two game projects.
 
 ## How each chapter is laid out
 
-Each chapter has the same shape:
+Most chapters have the same shape:
 
 - A short explanation of one idea.
 - Worked code examples that can be opened from the `exercises/` folder
-  and run on the reader's computer.
+  and run on the reader's computer. In Part 1 the examples and the
+  homework are done on paper instead.
 - A few **Try this** prompts inside the chapter. These are one line
   changes meant to be answered immediately.
-- A **Homework** section at the end with a few problems and one
-  optional **Challenge**.
+- A **Homework** section at the end with a few problems and usually one
+  optional **Challenge**. The setup chapter (Chapter 6) has no homework.
 - A separate homework solutions page (linked at the end of the homework
   section) that explains how to think about each problem, then shows a
   worked solution and common mistakes.

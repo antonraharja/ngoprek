@@ -12,9 +12,14 @@ thing, run again.
 to one of the four errors: newline in string, undefined, not used, or the
 brace error.
 
-**Worked solution.** The starter is:
+**Worked solution.** The starter is below. The line numbers Go reports
+count the comment lines at the top.
 
 ```go
+// Homework 10, problem 1.
+// Run it, read the error, write which error it is in a comment at the
+// bottom, then fix it so it greets Keiko.
+
 package main
 
 import "fmt"
@@ -24,10 +29,15 @@ func main() {
 }
 ```
 
-Running it prints:
+Running it prints an error.
+
+Output:
 
     # command-line-arguments
     exercises\10\homework\01-name-the-error.go:10:24: undefined: Keiko
+
+The paths on this page are shown as Windows prints them. On Ubuntu they
+use forward slashes: `exercises/10/homework/01-name-the-error.go`.
 
 Without quotes, `Keiko` is a name, and nothing by that name exists. It
 was meant to be text. A fix:
@@ -46,7 +56,9 @@ func main() {
 
 ## Problem 2 — Fix the quote
 
-**Problem.** Repair an unfinished string. Go reports:
+**Problem.** Repair an unfinished string. Go reports two error lines.
+
+Output:
 
     # command-line-arguments
     exercises\10\homework\02-fix-the-quote.go:8:39: newline in string
@@ -78,7 +90,9 @@ The only change is the missing closing `"` before the `)`.
 **Problem.** A misspelled function name causes an `undefined:` error.
 
 **Worked solution.** The starter has `fmt.Prinln("Fixed!")`. The message
-names the culprit:
+names the culprit.
+
+Output:
 
     # command-line-arguments
     exercises\10\homework\03-fix-the-typo.go:8:6: undefined: fmt.Prinln
@@ -109,6 +123,10 @@ func main() {
 starter is:
 
 ```go
+// Homework 10, challenge. Three bugs: an opening brace on the wrong
+// line, an unfinished string, and a misspelled Println. Fix them one
+// at a time until the last line the file prints is: done
+
 package main
 
 import "fmt"
@@ -121,20 +139,26 @@ func main()
 }
 ```
 
-The first run shows two of the three mistakes:
+The first run shows two of the three mistakes.
+
+Output:
 
     # command-line-arguments
     exercises\10\homework\04-three-in-a-row.go:10:1: syntax error: unexpected semicolon or newline before {
     exercises\10\homework\04-three-in-a-row.go:11:27: newline in string
 
 Move the `{` up and run again. The file is one line shorter now, so the
-line numbers change:
+line numbers change.
+
+Output:
 
     # command-line-arguments
     exercises\10\homework\04-three-in-a-row.go:10:27: newline in string
     exercises\10\homework\04-three-in-a-row.go:10:27: syntax error: unexpected newline in argument list; possibly missing comma or )
 
-Add the closing `"` and run again. Only now can Go check the names:
+Add the closing `"` and run again. Only now can Go check the names.
+
+Output:
 
     # command-line-arguments
     exercises\10\homework\04-three-in-a-row.go:11:6: undefined: fmt.Prinln
@@ -155,7 +179,9 @@ func main() {
 }
 ```
 
-It prints:
+It prints three lines.
+
+Output:
 
     Starting up
     Working

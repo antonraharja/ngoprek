@@ -5,7 +5,7 @@
 
 while True:
     text = input("Pick a level (1-3): ").strip()
-    if text.isdigit():
+    if text.isdecimal():
         level = int(text)
         if level >= 1 and level <= 3:
             break

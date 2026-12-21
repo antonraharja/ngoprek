@@ -65,7 +65,9 @@ func main() {
 ```
 
 Open `http://localhost:8080`, and the page shows the heading `Keiko` and the line
-`Level 7`. The body of the response contains:
+`Level 7`. The body of the response contains these lines.
+
+Output:
 
     <title>Keiko</title>
     <h1>Keiko</h1>
@@ -82,7 +84,9 @@ both, and crashes the program if the error is not `nil`. Crashing sounds rude, b
 runs once, when the program starts, on text you wrote. A mistake there can never be
 caused by a visitor, and it is better found at once. So a variable outside `main` can
 hold the result. For example, a missing `}` on the `<h1>` line, as in `{{.Name}`, stops the
-program straight away:
+program straight away.
+
+Output:
 
     panic: template: player:8: bad character U+007D '}'
 
@@ -92,12 +96,16 @@ program straight away:
 
 The template package is a different package from yours, so Chapter 25's rule applies:
 it can see only names that start with a capital letter. With a field called `name` and
-`{{.name}}` in the template, the page stops partway, and the terminal says:
+`{{.name}}` in the template, the page stops partway, and the terminal says this.
+
+Output:
 
     Template error: template: player:5:9: executing "player" at <.name>: name is an unexported field of struct type main.playerPage
 
 If you change the field to `name` and leave the template with `{{.Name}}`, the message
-is different, but the cause is the same:
+is different, but the cause is the same.
+
+Output:
 
     Template error: template: player:5:9: executing "player" at <.Name>: can't evaluate field Name in type main.playerPage
 
@@ -111,7 +119,20 @@ of the page has gone out with status 200. It is too late to change the status.
 `exercises/43/02-execute-error.go` shows this, with a template that asks for a field
 that does not exist:
 
-    curl.exe -i http://localhost:8080/direct
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/direct
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/direct
+```
+
+Output:
+
     HTTP/1.1 200 OK
     <h1>Keiko</h1>
     <p>
@@ -140,17 +161,34 @@ func handleBuffered(w http.ResponseWriter, r *http.Request) {
 accepts it for the same reason that it accepts `w`. Its first parameter is an interface,
 `io.Writer`, and any type with the right `Write` method satisfies it, as in Chapter 29.
 `Write` has a pointer receiver on the buffer, so you pass `&page`. Forgetting the `&`
-stops the compiler:
+stops the compiler.
 
-    cannot use page (variable of type bytes.Buffer) as io.Writer value in argument to brokenTemplate.Execute: bytes.Buffer does not implement io.Writer (method Write has pointer receiver)
+Output:
+
+    cannot use page (variable of struct type bytes.Buffer) as io.Writer value in argument to brokenTemplate.Execute: bytes.Buffer does not implement io.Writer (method Write has pointer receiver)
 
 `page.WriteTo(w)` sends what the buffer holds. Now the result is honest:
 
-    curl.exe -i http://localhost:8080/buffered
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/buffered
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/buffered
+```
+
+Output:
+
     HTTP/1.1 500 Internal Server Error
     The page could not be built.
 
-The terminal gets the details, and the visitor gets a short message:
+The terminal gets the details, and the visitor gets a short message.
+
+Output:
 
     Template error: template: broken:2:5: executing "broken" at <.Missing>: can't evaluate field Missing in type main.pageData
 
@@ -194,9 +232,22 @@ type listPage struct {
   slices, the empty value counts as false, so `{{if .Error}}` asks whether there is an
   error message to show.
 
-Both routes in this program use the same template. Blank lines are left out here:
+Both routes in this program use the same template. Only the heading and the list are shown, without blank lines:
 
-    curl.exe http://localhost:8080/
+Windows:
+
+```bash
+curl.exe http://localhost:8080/
+```
+
+Ubuntu:
+
+```bash
+curl http://localhost:8080/
+```
+
+Output:
+
     <h1>My bag</h1>
     <ul>
     <li>sword</li>
@@ -204,7 +255,20 @@ Both routes in this program use the same template. Blank lines are left out here
     <li>potion</li>
     </ul>
 
-    curl.exe http://localhost:8080/empty
+Windows:
+
+```bash
+curl.exe http://localhost:8080/empty
+```
+
+Ubuntu:
+
+```bash
+curl http://localhost:8080/empty
+```
+
+Output:
+
     <h1>An empty bag</h1>
     <ul>
     <li>Nothing here yet.</li>
@@ -217,6 +281,49 @@ the HTML. Browsers ignore them, so they do no harm.
 Open `exercises/43/03-range-and-if.go`. Add a field `Weight int` to `item`, give each
 item a weight, and show it in the list. Remember to use a capital letter.
 :::
+
+### The index in a range
+
+Inside `{{range}}`, the dot is the current item. Sometimes you also need its position,
+for example to give each row a button that deletes that row. The dot can hold only one
+value at a time, so the template needs a second name for the position. That is what
+**template variables** are for. A variable in a template starts with `$`:
+
+```html
+<ul>
+{{range $i, $task := .}}<li>{{$i}}: {{$task.Name}}
+<form action="/delete/{{$i}}" method="post"><button type="submit">Delete</button></form></li>
+{{end}}</ul>
+```
+
+`{{range $i, $task := .}}` works like `for i, task := range tasks` in Go. Here the dot
+is the whole slice of tasks. On each round, `$i` is the index, counting from 0, and
+`$task` is the item, so `{{$task.Name}}` is its name. The dot still changes to the item
+as well, so `{{.Name}}` would print the same, but `$task.Name` says clearly which value
+you mean. A variable lasts until the `{{end}}` of its `range`.
+
+`exercises/43/07-range-variables.go` runs this template on three tasks, and writes the
+page to the terminal, not to a browser, so you can read it straight away:
+
+```bash
+go run exercises/43/07-range-variables.go
+```
+
+Output:
+
+    <ul>
+    <li>0: Buy milk
+    <form action="/delete/0" method="post"><button type="submit">Delete</button></form></li>
+    <li>1: Call Grandma
+    <form action="/delete/1" method="post"><button type="submit">Delete</button></form></li>
+    <li>2: Water the plants
+    <form action="/delete/2" method="post"><button type="submit">Delete</button></form></li>
+    </ul>
+
+Each form now sends its own index in the path, which a `POST /delete/{n}` handler can
+read with `r.PathValue("n")`, as in Chapter 42. To show positions from 1, as in a ranking,
+a template cannot add 1 to `$i`. Put the number in a field of the struct in your Go
+code instead, before you call `Execute`.
 
 ## Automatic escaping
 
@@ -288,9 +395,21 @@ func main() {
 
 Send the same attack as before, with the same kind of command:
 
-    curl.exe -G --data-urlencode "text=<script>alert('hello')</script>" http://localhost:8080/echo
+Windows:
 
-The two lines of the body that hold the text are:
+```bash
+curl.exe -G --data-urlencode "text=<script>alert('hello')</script>" http://localhost:8080/echo
+```
+
+Ubuntu:
+
+```bash
+curl -G --data-urlencode "text=<script>alert('hello')</script>" http://localhost:8080/echo
+```
+
+These are the two lines of the body that hold the text.
+
+Output:
 
     <p>You said: &lt;script&gt;alert(&#39;hello&#39;)&lt;/script&gt;</p>
     <p><input type="text" name="text" value="&lt;script&gt;alert(&#39;hello&#39;)&lt;/script&gt;"></p>
@@ -303,21 +422,23 @@ with Chapter 42.
 
 The package also knows where in the page each gap is. Look at the second line above: the
 value is inside an attribute, between `"` and `"`, where a `"` would end it. An attack
-that tries to break out of the attribute gets its quotes escaped too:
+that tries to break out of the attribute gets its quotes escaped too.
+
+Output:
 
     <p><input type="text" name="text" value="&#34; onmouseover=&#34;alert(1)"></p>
 
 ## Why not text/template
 
 Go has a second package with nearly the same functions, `text/template`. It does no
-escaping, because it is for text that is not HTML. `exercises/43/06-text-template-danger.go`
+escaping, because it is for text that is not HTML. `exercises/43/05-text-template-danger.go`
 puts the same input through both. It has no server, and it uses the import aliases from
 Chapter 25 because both packages are called `template`:
 
 ```go
 // Chapter 43 example: the same input through text/template and html/template.
 // This program has no server. It prints both results and stops.
-// Run with: go run exercises/43/06-text-template-danger.go
+// Run with: go run exercises/43/05-text-template-danger.go
 
 package main
 
@@ -365,9 +486,9 @@ import can pick the wrong one.
 
 A template of more than a few lines is easier to edit in a file of its own. The file
 needs to be found when the program runs, so this example is a module with its own folder,
-`exercises/43/05-template-file/`:
+`exercises/43/06-template-file/`:
 
-    05-template-file/
+    06-template-file/
         go.mod
         main.go
         templates/
@@ -401,7 +522,7 @@ Inside `{{range .Scores}}`, each item is a plain int, so `{{.}}` means the value
 // Chapter 43 example: a template in its own file.
 //
 // Run from this folder, because the template path is relative to it:
-//   cd exercises/43/05-template-file
+//   cd exercises/43/06-template-file
 //   go run .
 
 package main
@@ -462,31 +583,39 @@ a clear message, and stops. It does not use `template.Must`, because a crash is 
 way of telling a person that they are in the wrong folder.
 
 **The path is relative to the folder that the program runs from**, as with the files in
-Chapter 31. So run it from its own folder:
+Chapter 31a. So run it from its own folder:
 
-    cd exercises/43/05-template-file
-    go run .
+```bash
+cd exercises/43/06-template-file
+go run .
+```
 
-To go back up to `go-work` afterwards:
+To go back up to your `Go` folder afterwards:
 
-    cd ../../..
+```bash
+cd ../../..
+```
 
-Try running it from `go-work` by naming the file. It compiles, because this program has
+Try running it from your `Go` folder by naming the file. It compiles, because this program has
 only one `.go` file, and then it cannot find the template:
 
-    go run exercises/43/05-template-file/main.go
-    Could not read the template: open templates/scores.html: no such file or directory
+```bash
+go run exercises/43/06-template-file/main.go
+```
+
+Output:
+
+    Could not read the template: open templates/scores.html: The system cannot find the path specified.
     Run this program from its own folder, and check the template.
 
-On Windows, the end of the first line is worded differently: it says that the system
-cannot find the path specified.
+On Ubuntu, the first line ends in `no such file or directory`.
 
 The page in this file, like every page in this book, uses nothing from other servers.
 There are no outside stylesheets, scripts or fonts. Each one would mean a request to
 another computer every time someone opens your page.
 
 ::: try-this
-Go into `exercises/43/05-template-file`. Add a heading to `templates/scores.html`, and
+Go into `exercises/43/06-template-file`. Add a heading to `templates/scores.html`, and
 restart the server. The file is read once, at the start, so the change does not appear
 until you restart.
 :::
@@ -514,7 +643,7 @@ itself is passed to `Execute`, so `{{range .}}` loops over it.
 
 Open `exercises/43/homework/03-safe-greeting.go`. `GET /greet?name=Keiko` shows
 `Hello, Keiko!` on an HTML page. Use a template, so that a name such as `<b>Keiko</b>`
-shows up as text and not in bold. Check it with `curl.exe`, and look for `&lt;` in the
+shows up as text and not in bold. Check it with curl, and look for `&lt;` in the
 reply. A missing or empty name replies with status 400.
 
 ### Challenge — Players from a template file

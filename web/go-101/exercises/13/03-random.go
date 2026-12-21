@@ -6,11 +6,11 @@ package main
 
 import (
 	"fmt"
-	"math/rand"
+	"math/rand/v2"
 )
 
 func main() {
 	fmt.Println(rand.Float64())     // a decimal from 0.0 up to, but not including, 1.0
-	fmt.Println(rand.Intn(6) + 1)   // whole number from 1 to 6
-	fmt.Println(rand.Intn(100) + 1) // whole number from 1 to 100
+	fmt.Println(rand.IntN(6) + 1)   // whole number from 1 to 6
+	fmt.Println(rand.IntN(100) + 1) // whole number from 1 to 100
 }

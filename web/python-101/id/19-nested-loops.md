@@ -126,23 +126,49 @@ persegi panjang `#` selebar 5 dan setinggi 3:
 #####
 ```
 
+`"#" * 5` dari Bab 12 membuat satu baris dalam satu langkah; di sini, buat
+dengan loop di dalam untuk melatih nested loop.
+
 ### Soal 2 — Pasangan koordinat
 
 Buka `exercises/19/homework/02-coords.py`. Cetak setiap pasangan `(x, y)`
 untuk `x` dan `y` dari 1 sampai 3, satu per baris: `(1, 1)`, `(1, 2)`, dan
 seterusnya. Sembilan baris.
 
-### Soal 3 — Tabel perkalian
+### Soal 3 — Tabel perkalian dengan judul
 
-Buka `exercises/19/homework/03-times-table.py`. Cetak grid perkalian lengkap
-dari `1×1` sampai `5×5`: lima baris berisi masing-masing lima angka, dengan tab
-setelah setiap angka.
+Buka `exercises/19/homework/03-times-table.py`. Cetak grid perkalian dari
+`1×1` sampai `5×5` dengan label, dengan tab setelah setiap nilai. Baris
+pertama adalah judul: `x`, lalu angka 1 sampai 5. Setiap baris sesudahnya
+diawali nomor barisnya, lalu lima hasil perkaliannya:
 
-### Tantangan — Segitiga siku-siku
+```text
+x	1	2	3	4	5	
+1	1	2	3	4	5	
+2	2	4	6	8	10	
+3	3	6	9	12	15	
+4	4	8	12	16	20	
+5	5	10	15	20	25	
+```
 
-Buka `exercises/19/homework/04-triangle.py`. Cetak segitiga siku-siku dari `*`
-setinggi 6 baris, di mana baris `n` punya `n` bintang. Sebagai tambahan, lalu
-cetak terbalik (6 bintang di baris pertama, 1 di baris terakhir).
+### Tantangan — Segitiga rata kanan
+
+Buka `exercises/19/homework/04-triangle.py`. Cetak segitiga `*` setinggi 6
+baris yang bersandar di tepi kanan: baris `n` punya `6 - n` spasi, lalu `n`
+bintang.
+
+```text
+     *
+    **
+   ***
+  ****
+ *****
+******
+```
+
+Buat setiap baris dengan loop di dalam, satu untuk spasi dan satu untuk
+bintang, bukan dengan `*` pada string. Sebagai tambahan, lalu cetak terbalik:
+6 bintang di baris pertama, 1 di baris terakhir, tetap di tepi kanan.
 :::
 
 Buntu atau sudah selesai? Buka

@@ -31,6 +31,11 @@ fmt.Println(score) // 20
 int". If you print `p` itself, you get the location as a number, such as
 `0xc000012120`, which changes from run to run. That number is rarely useful.
 
+The picture shows the two variables after `*p = 20`. `p` holds the location of
+`score`, and following it leads to the value `20`:
+
+<div class="flowchart"><svg class="fc" width="400" height="110" viewBox="0 0 400 110" role="img" aria-label="The pointer p holds the location of score, which holds 20" xmlns="http://www.w3.org/2000/svg"><defs><marker id="dg27-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fc-arrowhead" d="M0,0 L10,5 L0,10 z"/></marker></defs><text class="fc-text" x="70" y="20" text-anchor="middle" dominant-baseline="middle">p (*int)</text><rect class="fc-term" x="20" y="36" width="100" height="40" rx="6"/><text class="fc-text" x="70" y="56" text-anchor="middle" dominant-baseline="middle">&amp;score</text><text class="fc-text" x="310" y="20" text-anchor="middle" dominant-baseline="middle">score (int)</text><rect class="fc-action" x="260" y="36" width="100" height="40" rx="6"/><text class="fc-text" x="310" y="56" text-anchor="middle" dominant-baseline="middle">20</text><line class="fc-edge" x1="120" y1="56" x2="258" y2="56" marker-end="url(#dg27-arrow)"/></svg></div>
+
 Go has no arithmetic on pointers. You can follow one and copy one, but you
 cannot add to one to reach a neighbouring location.
 
@@ -68,6 +73,8 @@ func main() {
 	fmt.Println(score)
 }
 ```
+
+Output:
 
     cannot use score (variable of type int) as *int value in argument to addBonus
 
@@ -128,6 +135,8 @@ func main() {
 }
 ```
 
+Output:
+
     cannot call pointer method step on counter
 
 ## A point that moves
@@ -168,11 +177,10 @@ func main() {
 ```
 
 `a.distance(b)` calls the method with `a` as the receiver and `b` as the
-argument. It prints `5`, because the result is a float64 with nothing after the
-point.
+argument. The result is the float64 `5.0`, and `fmt.Println` prints it as `5`.
 
 `distance` changes nothing, so a value receiver would work. But a point that
-moves needs a pointer receiver, and Go programmers do not mix the two on one
+moves needs a pointer receiver, and it is usual not to mix the two on one
 type. The last section of this chapter comes back to this.
 
 ::: try-this
@@ -259,8 +267,8 @@ still return it. Maps behave the same way, as Chapter 23 showed. So you rarely
 need a pointer to a slice or to a map.
 
 ::: note
-A struct copy copies each field, and a slice field still leads to the same
-items:
+As Chapter 26 warned, a struct copy copies each field, and a slice field still
+leads to the same items:
 
 ```go
 type team struct {
@@ -288,11 +296,14 @@ fmt.Println(keiko == nil) // true
 fmt.Println(keiko.hp)
 ```
 
-It prints `true`, and then:
+It prints `true`, and then crashes.
 
+Output:
+
+    true
     panic: runtime error: invalid memory address or nil pointer dereference
 
-A few more lines follow this one. Among them, Go gives the file and line of the
+A few more lines follow the `panic` line. Among them, Go gives the file and line of the
 crash. This is the crash you will meet most often in Go. It means that a pointer
 was `nil` on the line that it names. To **dereference** a pointer is to follow
 it. The same crash happens inside a method, on the first line that reads a field
@@ -383,7 +394,7 @@ func main() {
 ```
 
 Copies of the pointer all lead to the one reader, so nothing it has already read
-is lost. The version in Chapter 21 kept the reader in a variable outside the
+is lost. The version in Chapter 21a kept the reader in a variable outside the
 functions. Both work, and this one shows from the call what the function uses.
 
 ## When to use a pointer receiver
@@ -408,24 +419,46 @@ prints a placeholder line. Define your types and methods outside `main`.
 ### Problem 1 — Point with move
 
 Open `exercises/27/homework/01-point.go`. Build the `point` struct as above,
-plus a `move(dx, dy)` method that adds to the position. Make two points, print
-the distance between them, move one, print its position, and print the distance
-again.
+with `distance` and the `move(dx, dy)` method from the Try this. Then walk point
+`a` from `(0, 0)` to point `b` at `(5, 5)`. Each step moves `a` by `(1, 1)`.
+Keep stepping as long as the distance to `b` is above 0. After each step, print
+the step number, the position and the distance, as
+`step 1: (1, 1), distance 5.657`. At the end, print `Reached b in 5 steps.`,
+with the number your loop counted.
 
 ### Problem 2 — Character
 
-Open `exercises/27/homework/02-character.go`. Build the `character` struct with
-`newCharacter(name, hp)`, `takeDamage(amount)`, `heal(amount)` and `isAlive()`.
-Add a `report()` method that prints a line like
-`Keiko: 70 / 100 HP (alive: true)`. Walk through a small fight: report,
-damage 30, report, damage 80, report, heal 20, report.
+Open `exercises/27/homework/02-character.go`. The chapter's `character`, with
+`newCharacter`, `takeDamage`, `heal` and `isAlive`, is provided. Add two
+methods:
 
-### Problem 3 — Rectangle
+- `report()`: prints a line like `Keiko: 70 / 100 HP (alive: true)`.
+- `attack(target *character, amount int)`: prints
+  `<name> hits <target's name> for <amount>.` and makes the target take that
+  damage.
 
-Open `exercises/27/homework/03-rectangle.go`. Build a `rectangle` struct with
-`w` and `h` fields, and methods `area()` and `perimeter()`. Decide whether the
-receivers should be values or pointers. Test it with two rectangles of different
-sizes.
+Run a fight between Keiko and an ogre with 60 HP. Each round, Keiko attacks the
+ogre for 25, and if the ogre is still alive, it attacks Keiko for 15. Keep going
+while both are alive, then report both.
+
+### Problem 3 — Stack
+
+Open `exercises/27/homework/03-stack.go`. Build a `stack` struct that holds
+strings, and behaves like a stack, where the last item in is the first out. The
+top of the stack is the end of the slice. Give it pointer receivers, because
+`push` and `pop` change the stack:
+
+- `items`: a `[]string` field.
+- `push(v)`: puts `v` on top, with `append`.
+- `pop()`: removes the top item and returns it with `true`, or returns `""` and
+  `false` if the stack is empty, like the `v, ok` form from Chapter 23. Remove
+  the item by slicing, as in Chapter 22.
+- `peek()`: like `pop()`, but leaves the item where it is.
+- `size()`: returns how many items are stored.
+
+Push `"a"`, `"b"` and `"c"`. Print the size and the top item, pop two items,
+then pop in a loop until the stack is empty. Pop once more, and print what an
+empty stack gives back.
 
 ### Challenge — Dog and friend
 

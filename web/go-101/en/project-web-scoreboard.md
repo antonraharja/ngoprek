@@ -1,9 +1,9 @@
 # Part 9 mini-project: Web Scoreboard
 
 This is the last project of Part 9. It uses a little of everything: a type that guards its rules
-as in Chapter 30, errors as in Chapter 21, sorting with a named function as in Chapter 28, wrapped
+as in Chapter 30, errors as in Chapter 21a, sorting with a named function as in Chapter 28, wrapped
 errors as in Chapter 33, forms as in Chapter 42, a template as in Chapter 43, and JSON and a mutex as
-in Chapter 44. Nothing in it is new.
+in Chapter 44. The HTML table and the hidden form field are in Chapters 41 and 42.
 
 ## What to build
 
@@ -26,7 +26,9 @@ When a form succeeds, the reply is status 303 and a redirect to `/`. When it bre
 is shown again with a message, and with status 400. An unknown player gets status 404. A failed save
 gets status 500, and the board stays as it was.
 
-From real runs, with three players, here are the names and scores on the page:
+From real runs, with three players, here are the names and scores on the page.
+
+Output:
 
     <td>Ada</td>
     <td>90</td>
@@ -37,31 +39,111 @@ From real runs, with three players, here are the names and scores on the page:
 
 The responses:
 
-    curl.exe -i -d "name=Keiko" http://localhost:8080/players
+Windows:
+
+```bash
+curl.exe -i -d "name=Keiko" http://localhost:8080/players
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "name=Keiko" http://localhost:8080/players
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     <p class="error">Keiko is already on the board.</p>
 
-    curl.exe -i -d "name=Keiko&points=abc" http://localhost:8080/points
+Windows:
+
+```bash
+curl.exe -i -d "name=Keiko&points=abc" http://localhost:8080/points
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "name=Keiko&points=abc" http://localhost:8080/points
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     <p class="error">Points must be a whole number.</p>
 
-    curl.exe -i -d "name=Keiko&points=5000" http://localhost:8080/points
+Windows:
+
+```bash
+curl.exe -i -d "name=Keiko&points=5000" http://localhost:8080/points
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "name=Keiko&points=5000" http://localhost:8080/points
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     <p class="error">Points must be from -1000 to 1000, and not 0.</p>
 
-    curl.exe -i -d "name=Keiko&points=-50" http://localhost:8080/points
+Windows:
+
+```bash
+curl.exe -i -d "name=Keiko&points=-50" http://localhost:8080/points
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "name=Keiko&points=-50" http://localhost:8080/points
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     <p class="error">Keiko has 40 points, so cannot lose 50.</p>
 
-    curl.exe -i -d "name=Nobody&points=5" http://localhost:8080/points
+Windows:
+
+```bash
+curl.exe -i -d "name=Nobody&points=5" http://localhost:8080/points
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "name=Nobody&points=5" http://localhost:8080/points
+```
+
+Output:
+
     HTTP/1.1 404 Not Found
     <p class="error">There is no player with that name.</p>
 
-    curl.exe -i -d "name=Keiko&points=-10" http://localhost:8080/points
+Windows:
+
+```bash
+curl.exe -i -d "name=Keiko&points=-10" http://localhost:8080/points
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "name=Keiko&points=-10" http://localhost:8080/points
+```
+
+Output:
+
     HTTP/1.1 303 See Other
     Location: /
 
-A name such as `<i>x</i>` is shown as text:
+A name such as `<i>x</i>` is shown as text.
+
+Output:
 
     <td>&lt;i&gt;x&lt;/i&gt;</td>
     <input type="hidden" name="name" value="&lt;i&gt;x&lt;/i&gt;">
@@ -87,17 +169,23 @@ Both versions are under `projects/web-scoreboard/`:
 
 To work on the starter, go into its folder and use `go run .`:
 
-    cd projects/web-scoreboard/starter
-    go run .
+```bash
+cd projects/web-scoreboard/starter
+go run .
+```
 
 To run the finished version:
 
-    cd projects/web-scoreboard/finished
-    go run .
+```bash
+cd projects/web-scoreboard/finished
+go run .
+```
 
-To go back up to `go-work` afterwards:
+To go back up to your `Go` folder afterwards:
 
-    cd ../../..
+```bash
+cd ../../..
+```
 
 The program reads `templates/board.html`, and reads and writes `scores.json`, both relative to the
 folder it runs from. The data file appears next to `main.go` the first time a player is added. Delete
@@ -267,11 +355,12 @@ var ErrUnknownPlayer = errors.New("unknown player")
 var ErrNotSaved = errors.New("could not save")
 ```
 
-`errors.Is(err, scoreboard.ErrUnknownPlayer)` then finds out which one it is. Their text is for the
-programmer, as Chapter 33 says, so the handler shows the visitor its own message for each one. The
-other errors, such as `Please enter a name.`, are written for the visitor and shown as they are.
-`ErrNotSaved` should
-carry the reason too, so wrap it with `%w`:
+`errors.Is(err, scoreboard.ErrUnknownPlayer)` then finds out which one it is. Their text
+is for the programmer, as Chapter 33 says, so the handler shows the visitor its own
+message for each one. The other errors, such as `Please enter a name.`, are written for
+the visitor and shown as they are. That is why they start with a capital letter and end
+with a full stop, unlike the rule in Chapter 33. `ErrNotSaved` should carry the reason
+too, so wrap it with `%w`:
 
 ```go
 err := save(b.filename, updated)
@@ -281,21 +370,24 @@ if err != nil {
 ```
 
 `errors.Is` still finds `ErrNotSaved` inside the new error. A real save
-failure prints this in the terminal, and the visitor gets only a short message with status 500:
+failure prints this in the terminal, and the visitor gets only a short message with status 500.
 
-    Save error: could not save: open scores.json.tmp: permission denied
+Output:
 
-On Windows, the end of that message is worded differently.
+    Save error: could not save: open scores.json.tmp: Access is denied.
+
+On Ubuntu, the message ends in `permission denied`.
 
 ## A bigger challenge (optional)
 
 - **Remove a player.** Add `POST /players/remove`, with a small form on each row.
 - **A player page.** Add `GET /players/{name}`, using `r.PathValue`, and a link from the board. To make
   a link, write `<a href="/players/{{.Name}}">`, and test it with a name that has a space in it.
-- **Ranks.** Show `1`, `2`, `3` on the rows. `{{range $i, $player := .Players}}` gives the index, and
-  a field in a struct can hold the rank.
+- **Ranks.** Show `1`, `2`, `3` on the rows. `{{range $i, $player := .Players}}` gives the index,
+  counting from 0, as in "The index in a range" in Chapter 43. A template cannot add 1 to it, so
+  give `Player` a `Rank` field and set it in Go before `Execute`.
 - **A history.** Give each player a list of past changes, and show it on the player page.
-- **Tests.** Write `scoreboard/scoreboard_test.go`, as in Chapter 34, with table-driven tests for
+- **Tests.** Write `scoreboard/scoreboard_test.go`, as in Chapters 34 and 34a, with table-driven tests for
   `AddPoints` and a board file in `t.TempDir()`.
 
 None of these are required to finish the project.
@@ -304,4 +396,4 @@ None of these are required to finish the project.
 
 When players can be added and scores changed, the order is right, bad input gets a useful message with
 the right status, and the board survives a restart, Part 9 is complete. Move on to
-[Chapter 45 — Building a JSON API](45-json-api.md), the start of Part 10.
+[Chapter 45 — JSON in and out](45-json-api.md), the start of Part 10.

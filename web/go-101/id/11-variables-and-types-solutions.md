@@ -10,7 +10,7 @@ masing-masing dengan label.
 
 **Cara berpikir.** Empat deklarasi, empat baris cetak. Cocokkan tipe dengan nilainya:
 string untuk `name`, bilangan bulat untuk `level` dan `hitPoints`, bool untuk
-`alive`. Setiap label adalah string biasa, diberikan sebagai argument pertama ke
+`alive`. Setiap label adalah string biasa, diberikan sebagai argumen pertama ke
 `fmt.Println`.
 
 **Solusi yang dikerjakan.**
@@ -52,8 +52,9 @@ fmt.Printf("Alive: %v\n", alive)
 
 **Kesalahan umum.**
 
-- Memberi tanda kutip pada `true` atau `false`. Keduanya jadi string, sehingga `%T`
-  melaporkan `string`, bukan `bool`.
+- Memberi tanda kutip pada `true` atau `false`. Output-nya terlihat sama, tapi
+  `"true"` sekarang string, bukan bool, sehingga tidak bisa dipakai nanti di tempat
+  yang membutuhkan bool.
 - Menulis `True` atau `False` dengan huruf kapital. Go berhenti dengan
   `undefined: True` karena `True` bukan nama yang dikenalnya.
 
@@ -112,7 +113,7 @@ menjadi `itemName`. Lalu ubah nilainya dengan `=` dan cetak.
 a := "Sword of Light"
 b := 12
 c := true
-fmt.Println(a, b, c)
+fmt.Println("TODO: replace this line", a, b, c)
 ```
 
 Satu penulisan ulang yang masuk akal:
@@ -164,10 +165,10 @@ kamu cetak, dan membuat string kosong terlihat.
 **Solusi yang dikerjakan.**
 
 ```go
-// Nilai nol adalah isi variabel Go ketika kamu mendeklarasikannya tanpa
-// memberinya nilai. Setiap tipe punya nilai nol: 0 untuk angka, false untuk bool,
-// dan string kosong untuk string. Jadi variabel selalu menyimpan nilai sungguhan
-// dari tipenya. Tipenya tetap sama selama program berjalan.
+// A zero value is what a Go variable holds when you declare it without
+// giving it a value. Every type has one: 0 for numbers, false for bool,
+// and the empty string for string. So a variable always holds a real value
+// of its type. The type stays the same for the whole program.
 
 package main
 

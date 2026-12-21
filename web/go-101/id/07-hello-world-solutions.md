@@ -31,7 +31,9 @@ func main() {
 }
 ```
 
-Saat dijalankan, terminal mencetak:
+Saat dijalankan, terminal mencetak tiga baris.
+
+Output:
 
     Hello there!
     Keiko
@@ -84,7 +86,7 @@ quote.
 
 - Menulis `fmt.Println(""The best way..."")`. `""` pertama adalah string kosong,
   lalu Go menemukan kata `The` dan berhenti dengan
-  `syntax error: unexpected The in argument list; possibly missing comma or )`.
+  `syntax error: unexpected name The in argument list; possibly missing comma or )`.
 - Membungkus string dengan tanda kutip tunggal. Itu berhasil di beberapa bahasa,
   tapi tidak di Go.
 - Menggunakan **smart quotes** (`“ ”`) bukan tanda kutip lurus (`"`). Program
@@ -104,9 +106,19 @@ sampai file berjalan.
 Jangan coba menemukan semua kesalahan dengan mata dulu. Error adalah petunjuk
 gratis.
 
-**Solusi yang dikerjakan.** File starter terlihat seperti ini:
+**Solusi yang dikerjakan.** File starter terlihat seperti ini. Nomor baris
+yang dilaporkan Go ikut menghitung baris komentar di bagian atas.
 
 ```go
+// Homework 07, problem 3: Fix the error.
+//
+// This file does not run. There is more than one mistake.
+// Fix everything until the last line printed is exactly:
+//
+//   All good now.
+//
+// Run with: go run exercises/07/homework/03-fix-the-error.go
+
 package main
 
 import "fmt"
@@ -125,7 +137,7 @@ nama sebelum tanda baca di seluruh file benar:
    `syntax error: unexpected newline in argument list; possibly
    missing comma or )` di baris 16.
 3. `fmt.println` seharusnya `fmt.Println` (Go sensitif huruf besar-kecil). Go berkata
-   `undefined: fmt.println`.
+   `undefined: fmt.println (but have Println)`.
 4. `fmt.Prinln` bukan fungsi yang nyata. Go berkata `undefined: fmt.Prinln` dalam
    proses yang sama dengan masalah 3.
 
@@ -166,8 +178,8 @@ lalu ubah setiap baris menjadi panggilan `fmt.Println`.
 **Solusi yang dikerjakan.**
 
 ```go
-// Cerita kecil tentang pemain yang masuk ke gua, menemukan peti terkunci,
-// dan mengingat teka-teki yang membuatnya bisa membuka peti itu.
+// A small story about a player who walks into a cave, finds a locked
+// chest, and remembers a riddle that lets her open it.
 
 package main
 

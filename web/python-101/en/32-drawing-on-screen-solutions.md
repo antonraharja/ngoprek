@@ -66,8 +66,9 @@ pygame.quit()
 
 - Drawing the door before the body. The door is there, but the body
   paints over it.
-- Giving the roof's corners a y value larger than the body's top. The
-  roof then overlaps the wall, or floats above it with a gap.
+- Giving the roof's bottom corners a y value other than 280, the body's
+  top. A y larger than 280 makes the roof overlap the wall; a smaller y
+  leaves a gap between roof and wall.
 
 ## Problem 1: Flag
 
@@ -262,11 +263,12 @@ the conditional expression from Chapter 17.
 
 **Common mistakes.**
 
-- Using a window that is not square (for example 800x600). `800 / 8 = 100` but
-  `600 / 8 = 75`, so cells would be rectangular rather than square.
+- Using a window that is not square (for example 800x600). `800 // 8`
+  is 100 and `600 // 8` is 75, so cells would be rectangular rather than
+  square.
   Either use a square window or use separate `cell_w` and `cell_h`.
 
 ## Done?
 
-Chapter 33 adds keyboard and mouse input so the program can react to
+[Chapter 33](33-events-and-input.md) adds keyboard and mouse input so the program can react to
 what the player does.

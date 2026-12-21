@@ -58,42 +58,53 @@ File ketiga, `go.mod`, dijelaskan di bawah. Ada tiga hal yang perlu diperhatikan
 
 Sampai sekarang kamu menjalankan satu file setiap kali. Untuk menjalankan seluruh package,
 **masuk ke foldernya** dan pakai `go run .`, dengan titik yang berarti "package di folder
-ini". Dari folder `go-work`-mu:
+ini". Dari folder kerjamu (`C:\Workspace\Go` di Windows, `~/Workspace/Go` di Ubuntu):
 
-    cd exercises/25/examples/01-one-package
-    go run .
+```bash
+cd exercises/25/examples/01-one-package
+go run .
+```
 
 Output:
 
     Hello, Keiko!
     Goodbye, Keiko.
 
-Aturan dari Bab 06 untuk menjalankan semuanya dari `go-work` tidak berlaku di sini. Untuk
-kembali ke `go-work` sesudahnya, folder ini berada empat tingkat di bawah:
+Aturan dari Bab 6 untuk menjalankan semuanya dari folder kerja tidak berlaku di sini.
+Untuk kembali ke folder `Go`-mu sesudahnya, folder ini berada empat tingkat di bawah:
 
-    cd ../../../..
+```bash
+cd ../../../..
+```
 
 ::: warn
 `go run main.go` hanya mengompilasi file yang kamu sebutkan, jadi tidak bisa melihat
-`greet.go`. Di dalam folder itu, perintahnya berhenti dengan:
+`greet.go`. Di dalam folder itu, perintahnya berhenti.
+
+Output:
 
     # command-line-arguments
     .\main.go:10:2: undefined: hello
     .\main.go:11:2: undefined: bye
+
+Di Ubuntu, path-nya diawali `./`, bukan `.\`.
 
 Fungsinya ada, tetapi Go tidak diberi tahu tentang filenya. Pakai `go run .`.
 :::
 
 ## Arti sebenarnya dari `package main`
 
-Bab 07 mengatakan bahwa `package main` menandai file sebagai program yang bisa dijalankan.
+Bab 7 mengatakan bahwa `package main` menandai file sebagai program yang bisa dijalankan.
 Sekarang sisa kalimat itu masuk akal. Go punya dua jenis package:
 
 - **`package main`** membuat program. Package ini harus punya `func main()`, dan dari
   situlah program mulai.
 - **Nama package lainnya** membuat library: kumpulan kode untuk di-import package lain.
   `fmt` dan `strings` adalah library. Library tidak punya `func main`, dan kamu tidak bisa
-  menjalankannya. Kalau dicoba:
+  menjalankannya. Kalau dicoba dengan `go run ./greet` di folder module-nya, hasilnya
+  error.
+
+  Output:
 
       package twopackages/greet is not a main package
 
@@ -150,8 +161,10 @@ func main() {
 
 Jalankan dari foldernya:
 
-    cd exercises/25/examples/02-two-packages
-    go run .
+```bash
+cd exercises/25/examples/02-two-packages
+go run .
+```
 
 Output:
 
@@ -166,25 +179,28 @@ Output:
    `import "fmt"` memberimu `fmt.Println`.
 
 Nama yang dipakai berasal dari baris `package`, yang menurut kebiasaan sama dengan nama
-foldernya. Itu juga sebabnya `import "math/rand"` memberimu `rand.Intn`: path-nya punya
-dua bagian, dan package-nya bernama `rand`.
+foldernya. Itu juga sebabnya `import "math/rand/v2"` memberimu `rand.IntN`: package-nya
+bernama `rand`, dan `/v2` di ujungnya hanya menandai versinya, seperti kata Bab 13.
 
 ::: note
 Sebuah package dikompilasi sekali, berapa pun banyaknya file yang meng-import-nya. Kalau
 dua file sama-sama meng-import `greet`, keduanya berbagi package yang sama, termasuk
 variabel apa pun di dalamnya. Meng-import tidak menjalankan fungsi package itu. Hanya
-memanggilnya yang menjalankan.
+memanggilnya yang menjalankan. (Sebuah package juga bisa punya kode persiapan yang
+berjalan saat di-import, tetapi buku ini tidak memakainya.)
 :::
 
 Import yang tidak dipakai menghentikan program, seperti yang ditunjukkan Bab 10 untuk
-`fmt`:
+`fmt`.
+
+Output:
 
     # twopackages
     .\main.go:9:8: "twopackages/greet" imported and not used
 
 ## Mengapa huruf kapital punya arti khusus
 
-Bab 05 dan 11 memintamu memulai nama dengan huruf kecil, dan menjanjikan penjelasannya.
+Bab 5 dan 11 memintamu memulai nama dengan huruf kecil, dan menjanjikan penjelasannya.
 Inilah penjelasannya. **Nama yang dimulai dengan huruf kapital diekspor**: package lain
 bisa memakainya. Nama yang dimulai dengan huruf kecil bersifat pribadi bagi package-nya.
 
@@ -193,10 +209,12 @@ di atas memakai `Hello`, bukan `hello`. Itu juga sebabnya kedua fungsi di `01-on
 boleh memakai huruf kecil: keduanya hanya dipakai di dalam package-nya sendiri.
 
 Ini aturan bahasa, bukan sekadar kebiasaan. Kalau `main.go` memanggil `greet.hello`, Go
-berhenti:
+berhenti.
+
+Output:
 
     # twopackages
-    .\main.go:12:8: undefined: greet.hello
+    .\main.go:12:8: undefined: greet.hello (but have Hello)
 
 Di dalam `package main`, tidak ada yang meng-import namamu, jadi huruf kecil adalah
 pilihan yang tepat. Itu sebabnya buku ini memakainya sejak awal. Huruf pertama juga
@@ -234,21 +252,24 @@ nama module, dan nama itu menjadi awal setiap path import di dalamnya. Ini adala
 
     module twopackages
 
-    go 1.22
+    go 1.25
 
-Baris terakhir menyatakan untuk versi Go mana kode ini ditulis.
+Baris terakhir menyatakan versi Go paling lama yang bisa mem-build module ini, dan untuk
+versi bahasa mana kode ini ditulis.
 
-Satu file yang dijalankan dengan `go run <file>` tidak butuh module, seperti kata Bab 06,
+Satu file yang dijalankan dengan `go run <file>` tidak butuh module, seperti kata Bab 6,
 karena hanya meng-import standard library. Begitu kamu meng-import package buatanmu
 sendiri, Go butuh `go.mod` untuk mengetahui arti path itu. Folder-folder di bab ini sudah
 punya. Untuk memulai programmu sendiri, buat folder, masuk ke dalamnya, dan jalankan
 `go mod init` dengan nama pilihanmu:
 
-    mkdir mygame
-    cd mygame
-    go mod init mygame
+```bash
+mkdir mygame
+cd mygame
+go mod init mygame
+```
 
-Perintah itu mencetak:
+Output:
 
     go: creating new go.mod: module mygame
 
@@ -258,12 +279,14 @@ Kamu hanya melakukan ini sekali untuk setiap program.
 Tempat menjalankan perintah itu penting:
 
 - `go run .` harus berjalan di folder yang berisi `package main`. Di folder yang tidak
-  punya `go.mod` di atasnya, perintah ini berhenti dengan:
+  punya `go.mod` di atasnya, perintah ini berhenti.
+
+  Output:
 
       go: go.mod file not found in current directory or any parent directory; see 'go help modules'
 
-- Menjalankan `go run exercises/25/examples/02-two-packages/main.go` dari `go-work` juga
-  gagal. Go mencari `go.mod` di folder tempat kamu berada, tidak menemukannya, dan
+- Menjalankan `go run exercises/25/examples/02-two-packages/main.go` dari folder `Go`-mu
+  juga gagal. Go mencari `go.mod` di folder tempat kamu berada, tidak menemukannya, dan
   berhenti dengan error yang memuat `package twopackages/greet is not in std`. Jadi `cd`
   dulu.
 - `go vet ./...` memeriksa setiap package dalam module, kalau kamu menjalankannya dari
@@ -296,10 +319,12 @@ func Double(x int) int {
 
 `Double` untuk semua orang, dan `clamp` adalah pembantu khusus package ini. File dalam
 package yang sama bisa memanggilnya, dan package lain tidak bisa. Go menegakkan aturan
-ini: memanggil `mathhelpers.clamp` dari `main.go` menghentikan program:
+ini: memanggil `mathhelpers.clamp` dari `main.go` menghentikan program.
+
+Output:
 
     # privatehelper
-    .\main.go:20:26: clamp not exported by package mathhelpers
+    .\main.go:20:26: name clamp not exported by package mathhelpers
 
 Dengan menjaga pembantu tetap pribadi, kamu bisa mengubahnya nanti tanpa merusak package
 lain.
@@ -312,7 +337,7 @@ untuk melihat error di atas.
 
 ## PR
 
-PR Bagian 5 punya module sendiri untuk setiap soal: `go.mod`, `main.go` yang sudah jadi,
+Setiap soal PR Bab 25 punya module sendiri: `go.mod`, `main.go` yang sudah jadi,
 dan package dalam folder yang harus kamu lengkapi. Buka terminal, `cd` ke folder soalnya,
 lalu jalankan `go run .`. Setiap soal bisa langsung dijalankan, tetapi mencetak teks
 pengganti atau jawaban yang salah sampai kamu menyelesaikan package-nya. Jalankan juga
@@ -366,5 +391,5 @@ Yang terakhir cukup menantang: pecah string menjadi kata, lalu balik slice-nya. 
 terlalu berat, ganti dengan fungsi lain buatanmu sendiri, dan ubah `main.go` agar sesuai.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi
+Buntu atau sudah selesai? Buka [halaman solusi
 PR](25-packages-and-modules-solutions.md).

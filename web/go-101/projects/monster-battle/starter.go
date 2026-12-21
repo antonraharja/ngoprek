@@ -3,7 +3,7 @@
 // See the chapter page (project-monster-battle.html) for the full spec.
 //
 // As it is, the file runs and prints one placeholder line. When you write hit,
-// add "math/rand" to the import list.
+// add "math/rand/v2" to the import list.
 //
 // Run with: go run projects/monster-battle/starter.go
 
@@ -17,7 +17,7 @@ import "fmt"
 //   newMonster(name, hp, attack) -- returns a *monster and an error. It is an
 //                                   error if hp or attack is below 1.
 //   isAlive()                    -- returns true while hp is above 0.
-//   hit(other)                   -- deals rand.Intn(m.attack)+1 damage to
+//   hit(other)                   -- deals rand.IntN(m.attack)+1 damage to
 //                                   other, never below 0, prints what happened
 //                                   and returns the damage.
 //   String()                     -- returns text like "Hero: 19/30 HP".

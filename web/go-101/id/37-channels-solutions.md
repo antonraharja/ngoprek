@@ -1,7 +1,7 @@
 # 37. Channel — Solusi PR
 
 File solusi `.go` ada di `exercises/37/homework/solutions/`. Jalankan masing-masing dari
-folder `go-work`.
+folder `Go`-mu.
 
 ## Soal 1 — Serahkan sebuah jumlah
 
@@ -156,7 +156,9 @@ Perbaikan 2, pengiriman di dalam goroutine, dengan channel tetap tanpa buffer:
 ```
 
 File solusinya menjalankan kedua perbaikan, satu setelah yang lain. Masing-masing
-mencetak:
+mencetak baris-baris ini.
+
+Output:
 
     Score: 70
     Score: 80
@@ -164,8 +166,7 @@ mencetak:
     Total: 225
 
 Perbaikan 1 hanya berhasil karena tepat tiga nilai dikirim dan buffer-nya menampung tiga.
-Dengan nilai keempat, deadlock terjadi lagi. Perbaikan 2 berhasil untuk berapa pun
-banyaknya pengiriman, karena penerimanya berjalan pada waktu yang sama. Itulah sebabnya bab
+Dengan nilai keempat, deadlock terjadi lagi. Perbaikan 2 tidak butuh buffer dengan ukuran yang pas, karena penerimanya berjalan pada waktu yang sama. Cara ini berhasil selama penerima mengambil nilai sebanyak yang dikirim. Itulah sebabnya bab
 tadi mengatakan bahwa buffer secara umum bukan perbaikan: buffer hanya memindahkan
 batasnya.
 

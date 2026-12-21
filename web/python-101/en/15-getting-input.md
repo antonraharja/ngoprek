@@ -91,6 +91,8 @@ name = name.strip()
 print(f"[{name}]")
 ```
 
+The typed line is three spaces, `Keiko`, two spaces.
+
 Input:
 
 ```text
@@ -227,6 +229,8 @@ keys. Ctrl + C works for any running program, which helps when a
 program runs longer than you meant.
 
 ## Homework
+
+Homework starters are in `exercises/15/homework/`.
 
 ::: homework
 ### Problem 1 — Greet by name

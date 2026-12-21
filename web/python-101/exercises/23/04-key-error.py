@@ -4,5 +4,5 @@
 #
 # Run with: python exercises/23/04-key-error.py
 
-player = {"name": "Keiko", "level": 7}
-print(player["email"])
+guest = {"name": "Keiko", "level": 7}
+print(guest["email"])

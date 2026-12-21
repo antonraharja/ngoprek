@@ -95,7 +95,9 @@ pygame.draw.rect(surface, color, (x, y, width, height), thickness)
 - `width`, `height`: ukuran dalam pixel.
 - `thickness` boleh tidak diisi. Kosongkan (atau pakai `0`) untuk
   persegi panjang yang terisi penuh; angka positif hanya menggambar
-  garis tepinya, setebal sekian pixel.
+  garis tepinya, setebal sekian pixel. pygame menamai argumen ini
+  `width`; buku ini menyebutnya thickness supaya tidak tertukar dengan
+  lebar persegi panjang. Berikan sebagai argumen posisi.
 
 ```python
 pygame.draw.rect(screen, (255, 0, 0), (100, 150, 200, 80))
@@ -269,8 +271,8 @@ menggambar yang benar. Salah satu jawaban ada di halaman solusi.
 ### Soal 1: Bendera
 
 Buka `exercises/32/homework/01-flag.py`. Gambar bendera dengan tiga
-garis horizontal yang memenuhi jendela. Setiap garis punya warna yang
-berbeda. Pakai `pygame.draw.rect` untuk setiap garis.
+lajur horizontal yang memenuhi jendela. Setiap lajur punya warna yang
+berbeda. Pakai `pygame.draw.rect` untuk setiap lajur.
 
 ### Soal 2: Papan sasaran
 

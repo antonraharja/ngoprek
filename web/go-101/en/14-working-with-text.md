@@ -126,8 +126,9 @@ parts := strings.Split("a,b,c", ",")
 fmt.Println(parts) // [a b c]
 ```
 
-`strings.Fields` and `strings.Split` give back a list of values, also called
-a **slice**, which Chapter 22 covers. For now, just print it.
+`strings.Fields` and `strings.Split` give back a list of values, a kind of
+value called a **slice**, which Chapter 22 covers. It is not a string, and not
+the same thing as slicing a string in Chapter 12. For now, just print it.
 
 ## Formatting with `fmt.Printf` and `fmt.Sprintf`
 
@@ -190,7 +191,7 @@ fmt.Println("Level " + strconv.Itoa(level) + " complete") // Level 7 complete
 
 `strconv.Atoi` goes the other way, and it gives back **two** values: the
 number, and a report of whether the conversion worked. You met two values
-on one line in Chapter 11. Chapter 21 explains the report, which is called
+on one line in Chapter 11. Chapter 21a explains the report, which is called
 an error. Until then, throw it away by writing `_`, the **blank
 identifier**, in its place. Unlike a variable, `_` never has to be used:
 
@@ -215,7 +216,7 @@ fmt.Println(n) // 0
 ```
 
 Throwing away the report means your program cannot tell this `0` from a
-real `0`. That is acceptable for now, and Chapter 21 fixes it.
+real `0`. That is acceptable for now, and Chapter 21a fixes it.
 
 You will use these conversions a lot in the next chapter, where the
 program reads keyboard input. Whatever the user types arrives as a
@@ -248,8 +249,10 @@ sentence. Use `strings.Contains` to print whether it contains the word
 ### Problem 3 — Censor
 
 Open `exercises/14/homework/03-censor.go`. A variable holds a short
-message. Use `strings.ReplaceAll` to swap every space with a dash `-`, then
-print it.
+message, and another holds a banned word. Replace every copy of the banned
+word with as many `*` as it has letters, then print the result. Build the
+stars with `strings.Repeat` and `len`, so the program still works when you
+change the banned word.
 
 ### Challenge — Title block
 

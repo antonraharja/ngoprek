@@ -2,7 +2,7 @@
 #
 # Given a and b (the two short sides of a right triangle), compute
 # the long side c with the Pythagorean theorem:
-#   c = math.sqrt(a ** 2 + b ** 2)
+#   c = square root of (a squared + b squared)
 # Print all three values with labels. Show c with two decimals using
 # an f-string with :.2f.
 #

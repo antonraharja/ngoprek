@@ -11,7 +11,7 @@ huruf kecil.
 `.lower()`. Keduanya tidak mengubah variabel, jadi ketiga print bisa
 memakai `name` yang sama.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 name = "Keiko"
@@ -47,7 +47,7 @@ nama, level, HP. Semua yang lain di baris itu (label `Lv` dan `HP`
 serta spasinya) adalah teks biasa yang diketik di dalam f-string.
 Hitung spasi di target: dua setelah nama, tiga setelah level.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 name = "Keiko"
@@ -80,7 +80,7 @@ baris baru, jadi string dengan dua `\n` punya tiga baris. `print`
 menulis apa pun isi string-nya. Komentarnya harus menjelaskan dari
 mana pindah baris itu berasal.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 print("Code is poetry,\nbugs are typos,\nfix them and ship.")
@@ -117,16 +117,17 @@ Panjang garis dihitung dari judul, bukan diketik.
 
 **Cara berpikir.** Lihat baris tengah: `-- `, judul, ` --`. Itu 3
 karakter, judul, 3 karakter, jadi panjang barisnya `len(title) + 6`.
-Garis tepi harus sepanjang itu juga, jadi buat dengan
-`"-" * (len(title) + 6)`. Buat baris tengah sekali dengan f-string dan
-cetak dua kali.
+Hitung angka itu lebih dulu dan simpan di `width`. Garis tepi harus
+sepanjang itu juga, jadi buat dengan `"-" * width`. Buat baris tengah
+sekali dengan f-string dan cetak dua kali.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 title = "INVENTORY"
 
-border = "-" * (len(title) + 6)
+width = len(title) + 6
+border = "-" * width
 middle = f"-- {title} --"
 
 print(border)
@@ -154,12 +155,13 @@ manual.
 
 - Mengetik strip-nya satu per satu. Hasilnya terlihat benar untuk satu
   judul, tapi tantangannya adalah membuatnya mengikuti judul apa pun.
-- Tidak memakai tanda kurung: `"-" * len(title) + 6`. Python
-  mengerjakan `*` sebelum `+` (Bab 13 membahas urutan ini), jadi ia
-  membuat strip-nya lalu mencoba menambahkan angka `6` ke string. Itu
-  `TypeError`. Tulis `"-" * (len(title) + 6)`.
+- Mengerjakan semuanya dalam satu langkah: `"-" * len(title) + 6`.
+  Python mengerjakan `*` sebelum `+` (Bab 13 membahas urutan ini),
+  jadi ia membuat strip-nya lalu mencoba menambahkan angka `6` ke
+  string. Itu `TypeError`. Menghitung `width` di barisnya sendiri lebih
+  dulu menghindarinya.
 
 ## Selesai?
 
-Berikutnya **Angka dan matematika**, lalu **Bekerja dengan teks**, lalu
+Berikutnya [Bab 13 — Angka dan matematika](13-numbers-and-math.md), lalu **Bekerja dengan teks**, lalu
 **Mendapatkan input**, lalu mini-proyek Bagian 3.

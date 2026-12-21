@@ -53,16 +53,21 @@ func main() {
 }
 ```
 
-Output, menghitung 7, 14, 21, 28, 35, 42, dan 49:
+Yang dihitung adalah 7, 14, 21, 28, 35, 42, dan 49.
+
+Output:
 
     7
 
-## Soal 3 — Kuadrat besar pertama
+## Soal 3 — Pangkat tiga besar pertama
 
-**Soal.** Temukan angka pertama yang kuadratnya di atas 200.
+**Soal.** Temukan angka pertama dari 1 sampai 20 yang pangkat tiganya di atas `limit`,
+atau katakan bahwa tidak ada.
 
 **Cara berpikir.** Pola cari. `first` mulai dari `-1`, nilai yang tidak mungkin menjadi
-jawaban, dan loop berhenti pada kecocokan pertama.
+jawaban, dan loop berhenti di kecocokan pertama. Bagian barunya ada di akhir: loop bisa
+selesai tanpa kecocokan. Setelah loop, `first` memberi tahu kasus mana yang terjadi.
+Kalau masih `-1`, tidak ada yang cocok; kalau tidak, isinya adalah jawabannya.
 
 **Solusi yang dikerjakan.**
 
@@ -72,75 +77,143 @@ package main
 import "fmt"
 
 func main() {
+	limit := 1000
+
 	first := -1
-	for i := 1; i <= 100; i++ {
-		if i*i > 200 {
+	for i := 1; i <= 20; i++ {
+		if i*i*i > limit {
 			first = i
 			break
 		}
 	}
-	fmt.Println(first)
+
+	if first == -1 {
+		fmt.Println("No number up to 20 has a cube over", limit)
+	} else {
+		fmt.Println(first, "cubed is", first*first*first)
+	}
 }
 ```
 
-14 × 14 adalah 196, dan 15 × 15 adalah 225, jadi outputnya:
+Dengan `limit := 1000`, 10 × 10 × 10 tepat 1000, yang tidak *di atas* 1000, jadi
+jawabannya 11.
 
-    15
+Output:
+
+    11 cubed is 1331
+
+Dengan `limit := 10000`, 20 × 20 × 20 hanya 8000, jadi loop berakhir tanpa kecocokan.
+
+Output:
+
+    No number up to 20 has a cube over 10000
 
 **Kesalahan umum.**
 
-- Lupa `break`, sehingga loop terus berjalan dan `first` berakhir pada kecocokan
-  terakhir, bukan pertama.
-- Mendeklarasikan `first` di dalam loop. Variabelnya lalu tidak ada setelah
-  loop, dan Go berhenti dengan `undefined: first`.
+- Mencetak `first` tanpa memeriksanya. Dengan `limit := 10000` program lalu mencetak
+  `-1 cubed is -1`.
+- Lupa `break`, sehingga loop terus berjalan dan `first` berakhir di kecocokan terakhir,
+  20, bukan yang pertama.
+- Menulis `i*i*i >= limit`. Dengan `limit := 1000` itu berhenti di 10, yang pangkat
+  tiganya sama dengan limit, bukan di atasnya.
 
-## Tantangan — Statistik rentang dalam satu jalan
+## Tantangan — Bilangan genap terbesar
 
-**Soal.** Total, jumlah angka genap, dan tanda habis dibagi 9 dari satu loop.
+**Soal.** Baca angka sampai `done`, lalu cetak berapa banyak angkanya dan bilangan genap
+terbesarnya.
 
-**Cara berpikir.** Tiga variabel sebelum loop, satu baris atau satu `if` untuk
-masing-masing di dalamnya, dan tiga cetakan sesudahnya.
+**Cara berpikir.** Tiga pola dalam satu loop. Loop-nya sendiri adalah pola sentinel: baca,
+periksa `done`, lalu konversi. Setiap angka dihitung. Angka genap melewati "mencari nilai
+terbesar": simpan yang terbesar sejauh ini dan ganti kalau datang yang lebih besar.
+Jebakannya ada di nilai awal. Kalau `largestEven` mulai dari `0` dan semua bilangan genapnya
+negatif, program melaporkan `0`, yang tidak pernah diketik siapa pun. Jadi sebuah tanda,
+`foundEven`, menyatakan apakah sudah ada nilai terbesar. Bilangan genap pertama selalu
+diambil; sesudah itu, hanya yang lebih besar yang menggantikannya.
 
 **Solusi yang dikerjakan.**
 
 ```go
 package main
 
-import "fmt"
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+)
 
 func main() {
-	total := 0
-	evens := 0
-	hasNine := false
+	reader := bufio.NewReader(os.Stdin)
 
-	for i := 1; i <= 20; i++ {
-		total += i
-		if i%2 == 0 {
-			evens++
+	count := 0
+	largestEven := 0
+	foundEven := false
+
+	for {
+		fmt.Print("Number, or done: ")
+		text, _ := reader.ReadString('\n')
+		answer := strings.TrimSpace(text)
+		if answer == "done" {
+			break
 		}
-		if i%9 == 0 {
-			hasNine = true
+
+		n, _ := strconv.Atoi(answer)
+		count++
+
+		if n%2 == 0 {
+			if !foundEven || n > largestEven {
+				largestEven = n
+				foundEven = true
+			}
 		}
 	}
 
-	fmt.Println("total", total)
-	fmt.Println("evens", evens)
-	fmt.Println("divisible by 9", hasNine)
+	fmt.Println(count, "numbers entered")
+	if foundEven {
+		fmt.Println("Largest even:", largestEven)
+	} else {
+		fmt.Println("No even numbers.")
+	}
 }
 ```
 
-Output, dengan tanda berubah di 9 dan tetap `true` sampai 18:
+Run ini mengetik lima angka, lalu `done`.
 
-    total 210
-    evens 10
-    divisible by 9 true
+Input:
+
+```text
+7
+12
+-4
+30
+18
+done
+```
+
+Output:
+
+    Number, or done: 7
+    Number, or done: 12
+    Number, or done: -4
+    Number, or done: 30
+    Number, or done: 18
+    Number, or done: done
+    5 numbers entered
+    Largest even: 30
+
+Kalau bilangan genapnya hanya negatif, seperti `-4` dan `-10`, program mencetak
+`Largest even: -4`. Kalau tidak ada bilangan genap sama sekali, program mencetak
+`No even numbers.`
 
 **Kesalahan umum.**
 
-- Menulis tiga loop terpisah atas rentang yang sama. Satu kali jalan mengerjakan
-  ketiganya, itulah gunanya mengenali pola.
-- Memakai `else if` di antara kedua pemeriksaan. Sebuah angka bisa genap dan habis dibagi
-  9 sekaligus, seperti 18, jadi keduanya harus berupa dua `if` terpisah.
+- Memulai `largestEven` dari `0` tanpa tanda. Bilangan genap negatif lalu tidak pernah
+  diambil, dan program melaporkan `Largest even: 0`.
+- Menulis `count++` sebelum pemeriksaan `done`. Kata `done` lalu ikut dihitung, dan
+  program melaporkan satu angka lebih banyak daripada yang diketik.
+- Menulis `n%2 == 0 || n > largestEven` dalam satu kondisi. Angka ganjil yang lebih besar
+  lalu menggantikan bilangan genap terbesarnya.
 
 ## Selesai?
 

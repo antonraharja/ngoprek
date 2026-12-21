@@ -1,4 +1,4 @@
-# 21. Functions and errors — Homework solutions
+# 21. Functions — Homework solutions
 
 The `.go` solution files are in `exercises/21/homework/solutions/`.
 
@@ -42,8 +42,8 @@ Output:
 
 ## Problem 2 — isEven
 
-**Problem.** Return `true` or `false` from `n%2 == 0`. No printing inside the
-function.
+**Problem.** Return `true` or `false` for whether a number is even. No printing
+inside the function.
 
 **How to think about it.** `n%2 == 0` is already a bool. `return` it directly,
 and let the caller print it.
@@ -74,17 +74,17 @@ returns the bool.
 
 - Writing the function as:
 
-```go
-func isEven(n int) bool {
-	if n%2 == 0 {
-		return true
-	} else {
-		return false
-	}
-}
-```
+  ```go
+  func isEven(n int) bool {
+  	if n%2 == 0 {
+  		return true
+  	} else {
+  		return false
+  	}
+  }
+  ```
 
-Five lines for what the one above does. `n%2 == 0` is already a bool.
+  Five lines for what the one above does. `n%2 == 0` is already a bool.
 
 ## Problem 3 — Clamp
 
@@ -125,76 +125,8 @@ exits the function. Otherwise `return x` runs.
 - Expecting `clamp(99, 0, 10)` to be `99`. The result is forced inside the
   range, so it is `10`.
 
-## Challenge — Percent
-
-**Problem.** A function that returns a number and an error, with two different
-ways to fail, and a caller that checks the error.
-
-**How to think about it.** There are three outcomes, so there are three
-`return` lines. Check for bad text first, because the range check needs a real
-number. On success the error is `nil`. In the failure cases the number does not
-matter, so return `0`.
-
-**Worked solution.**
-
-```go
-package main
-
-import (
-	"errors"
-	"fmt"
-	"strconv"
-)
-
-func parsePercent(text string) (int, error) {
-	number, err := strconv.Atoi(text)
-	if err != nil {
-		return 0, err
-	}
-	if number < 0 || number > 100 {
-		return 0, errors.New("percent must be 0 to 100")
-	}
-	return number, nil
-}
-
-func report(text string) {
-	percent, err := parsePercent(text)
-	if err != nil {
-		fmt.Println("Error:", err)
-		return
-	}
-	fmt.Println("Percent:", percent)
-}
-
-func main() {
-	report("85")
-	report("abc")
-	report("150")
-}
-```
-
-Output:
-
-    Percent: 85
-    Error: strconv.Atoi: parsing "abc": invalid syntax
-    Error: percent must be 0 to 100
-
-The first error comes from `strconv.Atoi`, and `parsePercent` only passes it on.
-The second is your own. `report` handles both in the same way, because to the
-caller they are both just an `error`.
-
-**Common mistakes.**
-
-- Using `number` before checking `err`. When `err` is not `nil`, `number` is `0`,
-  which looks like a valid percent.
-- Writing `percent := parsePercent(text)`. The function gives two values, so Go
-  stops with
-  `assignment mismatch: 1 variable but parsePercent returns 2 values`.
-- Printing the error inside `parsePercent`. Return it, and let the caller decide
-  what to do.
-
 ## Done?
 
-The next two chapters cover **slices** and **maps**, Go's built-in ways to hold
-many values. Then **packages** for splitting code across files, and the Part 5
-mini-project: a text adventure.
+You can now write functions that take values and give results back. The
+chapter continues in [Chapter 21a — Errors and input](21a-errors-and-input.md),
+which explains the second value from `strconv.Atoi` and `ReadString`.

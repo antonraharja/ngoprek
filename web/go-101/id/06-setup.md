@@ -2,145 +2,299 @@
 
 Sebelum menulis Go, ada tiga hal yang perlu ada di komputer:
 
-1. Toolchain Go (program yang mengompilasi dan menjalankan file `.go`).
-2. Sebuah editor kode.
-3. Terminal untuk mengetik perintah.
+1. **Go** itu sendiri: program yang mengompilasi dan menjalankan file `.go`.
+   Buku ini membutuhkan **Go 1.25 atau yang lebih baru**.
+2. **Editor kode**, program tempat kamu menulis kode. Buku ini memakai
+   Visual Studio Code.
+3. **Terminal**, jendela tempat kamu mengetik perintah, bukan mengeklik.
 
-Bab ini memandu persiapan ketiga hal tersebut di Windows 10 atau 11.
+Bab ini memandu persiapan ketiganya di **Windows 11** atau **Ubuntu**. Kalau
+langkahnya berbeda, setiap sistem mendapat paragrafnya sendiri, ditandai
+*Windows:* atau *Ubuntu:*. Ikuti yang sesuai dengan komputermu dan lewati yang
+lain.
 
-## 1. Instal Go
+## 1. Buka terminal
 
-Ada lebih dari satu cara untuk menginstal Go di Windows. Pilih **salah satu**
-dari dua cara di bawah. Kalau cara pertama gagal, coba cara kedua.
+Perintah instalasi diketik di terminal, jadi buka terminal dulu.
 
-### Cara A: winget
+- **Windows 11:** tekan **tombol Windows**, ketik **`Terminal`**, lalu buka
+  aplikasi **Terminal**. Aplikasi ini menjalankan **PowerShell**, bahasa
+  perintah bawaan Windows.
+- **Ubuntu:** tekan **Ctrl + Alt + T**. Terminal ini menjalankan **bash**,
+  bahasa perintah bawaan Ubuntu.
 
-Windows 10 dan 11 sudah punya `winget`, alat untuk menginstal software dari
-command line. Cara pakainya:
+Akan muncul sebaris teks dengan kursor berkedip. Itu tandanya terminal sedang
+menunggu perintah. Untuk menjalankan perintah dari buku ini, ketik perintahnya
+(atau salin dengan tombol salin di blok kode lalu tempel) dan tekan **Enter**.
 
-1. Tekan **tombol Windows**, ketik **`PowerShell`**, dan buka.
-2. Ketik:
+## 2. Instal Go
 
-        winget search GoLang
+### Windows 11
 
-    Akan muncul tabel yang menampilkan paket dengan nama atau deskripsi yang
-    cocok. Cari paket bernama **Go Programming Language**. Salin nilai di kolom
-    **Id** untuk baris itu (biasanya terlihat seperti `GoLang.Go`).
+Windows 11 sudah punya `winget`, alat untuk menginstal program dari terminal.
+Ketik:
 
-3. Instal dengan:
+```bash
+winget install --exact --id GoLang.Go
+```
 
-        winget install --id <tempel-id-di-sini>
+Dua pertanyaan bisa muncul di tengah jalan:
 
-    Misalnya, jika Id-nya adalah `GoLang.Go`, perintahnya adalah
-    `winget install --id GoLang.Go`.
+- Saat pertama kali memakai `winget`, ia mungkin bertanya
+  `Do you agree to all the source agreements terms?`. Ketik `Y` lalu tekan
+  **Enter**.
+- Windows mungkin membuka jendela yang menanyakan apakah aplikasi ini boleh
+  membuat perubahan di perangkatmu. Klik **Yes**.
 
-4. Tutup PowerShell dan buka jendela baru. Ini penting: jendela baru akan
-   mengenali perubahan `PATH` yang dibuat oleh installer.
-5. Verifikasi instalasi:
+Tunggu sampai `winget` menyatakan instalasi selesai. Lalu **tutup terminal dan
+buka yang baru**. Terminal hanya menemukan program yang sudah terinstal sebelum
+terminal itu dibuka, jadi jendela lama belum bisa menemukan `go`.
 
-        go version
+Kalau terminal berkata `'winget' is not recognized`, instal Go secara manual:
+buka <https://go.dev/dl/>, unduh installer untuk **Microsoft Windows** (nama
+filenya berakhiran `.msi`), jalankan, dan biarkan pilihan bawaannya. Lalu buka
+terminal baru.
 
-    Kamu harusnya melihat baris yang dimulai dengan `go version go1.`, diikuti
-    sisa nomor versi dan sistemnya, seperti `windows/amd64`. Kalau sudah muncul,
-    Go sudah terinstal. Lewati ke langkah 2.
+### Ubuntu
+
+Di Ubuntu, program diinstal dengan `sudo`. `sudo` menjalankan satu perintah
+sebagai administrator komputer, jadi ia meminta **password login-mu sendiri**
+terlebih dahulu. Tidak ada yang muncul di layar saat kamu mengetik password,
+bahkan titik pun tidak. Itu normal: ketik saja lalu tekan **Enter**.
+
+Ketik dua perintah ini, satu per satu:
+
+```bash
+sudo apt update
+sudo apt install golang-go
+```
+
+Perintah pertama mengambil daftar program terbaru. Perintah kedua menginstal
+Go. Saat muncul pertanyaan `Do you want to continue? [Y/n]`, tekan **Enter**.
+
+Ubuntu 26.04 LTS menginstal Go 1.26 dengan cara ini. Rilis Ubuntu yang lebih
+lama menginstal Go yang lebih lama. Kalau pemeriksaan versi di langkah
+berikutnya menunjukkan versi di bawah 1.25, instal Go yang lebih baru dengan
+`snap`, installer Ubuntu yang lain:
+
+```bash
+sudo apt remove golang-go
+sudo snap install go --classic
+```
+
+Lalu tutup terminal dan buka yang baru.
+
+### Periksa versinya
+
+Di sistem mana pun, ketik:
+
+```bash
+go version
+```
+
+Ubuntu mencetak ini.
+
+Output:
+
+    go version go1.26.8 linux/amd64
+
+Angkamu bisa berbeda, dan di Windows barisnya berakhir dengan `windows/amd64`
+(atau `windows/arm64`), bukan `linux/amd64`. Baca angka setelah `go1.`:
+angkanya harus **25 atau lebih**. `go1.26.8` dan `go1.25.1` bisa dipakai;
+`go1.24.5` terlalu lama untuk buku ini.
 
 ::: warn
-Kalau `go version` menampilkan `'go' is not recognized as the name of a cmdlet,
-function, script file, or operable program`, berarti PowerShell tidak menemukan
-Go. Pastikan kamu sudah membuka jendela baru. Kalau masih gagal, gunakan Cara B.
+Kalau terminal tidak menemukan Go, pesannya menyebut `go` dan mengatakan
+perintah itu tidak dikenali atau tidak ditemukan. Di Windows pesannya berisi
+`'go' is not recognized`. Di Ubuntu pesannya berisi `go: command not found` atau
+`Command 'go' not found`. Tutup terminal, buka yang baru, lalu coba `go version`
+lagi. Kalau masih gagal, ulangi langkah instalasi.
 :::
 
-### Cara B: unduh dari go.dev
+## 3. Instal VS Code
 
-Kalau `winget` tidak berhasil, instal Go secara manual:
+Gunakan **Visual Studio Code** (disingkat *VS Code*). Gratis dan berjalan di
+Windows maupun Ubuntu.
 
-1. Buka <https://go.dev/dl/> dan unduh installer untuk **Microsoft Windows**
-   (nama filenya berakhiran `.msi`).
-2. Jalankan installer yang sudah diunduh.
-3. Biarkan pilihan bawaannya dan klik terus sampai selesai. Installer
-   menambahkan Go ke `PATH` untukmu.
-4. Buka jendela PowerShell baru dan jalankan `go version`. Kamu harusnya
-   melihat versi Go.
+Windows:
 
-## 2. Instal editor kode
+```bash
+winget install --exact --id Microsoft.VisualStudioCode
+```
 
-Gunakan **Visual Studio Code** (*VS Code* disingkat). Gratis, berjalan di
-Windows, dan dipakai oleh sebagian besar programmer profesional.
+Ubuntu:
 
-1. Buka <https://code.visualstudio.com> dan unduh installer-nya.
-2. Jalankan. Di layar **Select Additional Tasks**, centang **Add to
-   PATH** dan **Register Code as an editor for supported file types**.
-3. Buka VS Code setelah instalasi selesai. Kalau VS Code sudah terbuka saat kamu
-   menginstal Go, tutup lalu buka lagi supaya VS Code mengenali Go.
-4. Instal ekstensi bahasa Go:
-    - Klik ikon **Extensions** di bilah kiri (atau tekan
-      **Ctrl + Shift + X**).
-    - Ketik **`go`** di kotak pencarian.
-    - Temukan ekstensi bernama **Go** yang diterbitkan oleh **Go Team at
-      Google** (nama penerbit terlihat di bawah judul).
-    - Klik **Install**.
-5. Saat pertama kali kamu membuka file `.go`, VS Code mungkin menawarkan untuk
-   menginstal alat tambahan Go. Klik **Install All**. Ini butuh koneksi internet
-   dan memakan waktu satu atau dua menit.
+```bash
+sudo snap install code --classic
+```
 
-Ini menambahkan pewarnaan sintaks, autocomplete, dan petunjuk error untuk
-file `.go`. Ekstensi ini juga merapikan file `.go` setiap kali kamu menyimpannya:
-indentasinya dibetulkan, dan baris `import` bisa ditambah atau dihapus. Bab 08
-menjelaskan mengapa hal itu penting.
+Di Windows tanpa `winget`, unduh installer dari <https://code.visualstudio.com>,
+jalankan, dan biarkan **Add to PATH** tetap dicentang. Di Ubuntu kamu juga bisa
+membuka **App Center**, mencari **Visual Studio Code**, lalu mengeklik
+**Install**.
 
-## 3. Terminal
+Buka VS Code dari menu Start (Windows) atau daftar aplikasi (Ubuntu). Kalau VS
+Code sudah terbuka saat kamu menginstal Go, tutup lalu buka lagi supaya VS Code
+menemukan Go.
 
-VS Code punya terminal bawaan. Buka dengan **Ctrl + `** (tombol backtick,
-biasanya di bawah `Esc`).
+## 4. Instal ekstensi Go
 
-Di sinilah kamu mengetik `go run nama-file.go` untuk menjalankan program;
-outputnya muncul di terminal yang sama.
+**Ekstensi** menambahkan fitur ke VS Code. Ekstensi Go mengajari VS Code
+tentang Go:
 
-## 4. Verifikasi semua berfungsi
+1. Klik ikon **Extensions** di bilah kiri (empat kotak kecil), atau tekan
+   **Ctrl + Shift + X**.
+2. Ketik **`go`** di kotak pencarian.
+3. Temukan ekstensi bernama **Go** yang diterbitkan oleh **Go Team at Google**
+   (nama penerbit terlihat di bawah judul).
+4. Klik **Install**.
 
-Buka VS Code dan buat folder kerja:
+Saat pertama kali kamu membuka file `.go`, mungkin muncul pesan di pojok kanan
+bawah bahwa beberapa alat Go belum ada (sering kali alat bernama `gopls`). Klik
+**Install** atau **Install All**. Ini butuh koneksi internet dan memakan waktu
+satu atau dua menit. Kalau pesan itu tidak muncul, atau sudah kamu tutup,
+instal alatnya sendiri: tekan **Ctrl + Shift + P**, ketik
+**`Go: Install/Update Tools`**, tekan **Enter**, centang semua kotak, lalu klik
+**OK**.
 
-1. Pilih **File → Open Folder...**, klik **New Folder**, beri nama
-   `go-work`, klik **Select Folder**.
-2. Tekan **Ctrl + N** untuk membuat file baru.
-3. Ketik:
+Dengan ekstensi ini, VS Code mewarnai kode Go, menyarankan nama saat kamu
+mengetik, dan memberi garis bawah merah pada kesalahan. Ekstensi ini juga
+merapikan file `.go` setiap kali kamu menyimpannya: indentasinya dibetulkan, dan
+baris `import` bisa ditambah atau dihapus. Bab 8 menjelaskan mengapa hal itu
+penting.
 
-        package main
+## 5. Buat folder kerja
 
-        import "fmt"
+Semua file Go-mu disimpan di satu **folder kerja**: `C:\Workspace\Go` di
+Windows, `~/Workspace/Go` di Ubuntu. (`~` adalah nama singkat Ubuntu untuk
+folder home-mu, misalnya `/home/keiko`.) Buat folder itu di terminal.
 
-        func main() {
-            fmt.Println("Hello, world!")
-        }
+Windows:
 
-4. Simpan sebagai `hello.go` di dalam folder tersebut (**Ctrl + S**).
-5. Buka terminal (**Ctrl + `**) dan ketik:
+```bash
+mkdir C:\Workspace\Go
+```
 
-        go run hello.go
+Ubuntu:
 
-Kamu harusnya melihat:
+```bash
+mkdir -p ~/Workspace/Go
+```
+
+Sekarang buka folder itu di VS Code:
+
+1. Pilih **File → Open Folder...**.
+2. Masuk ke folder `Workspace` (di Windows ada di drive `C:`, di Ubuntu ada di
+   folder home-mu), klik sekali folder `Go` di dalamnya, lalu klik
+   **Select Folder** (Windows) atau **Open** (Ubuntu).
+3. VS Code bertanya **Do you trust the authors of the files in this
+   folder?**. Klik **Yes, I trust the authors**. Folder itu milikmu, dan kalau
+   kamu menjawab tidak, VS Code mematikan sebagian fitur ekstensi Go.
+
+VS Code punya terminal sendiri di bagian bawah jendela. Buka lewat menu
+**Terminal → New Terminal**, atau dengan pintasan **Ctrl + `** (tombol backtick,
+di bawah `Esc` pada kebanyakan keyboard). Terminal ini menjalankan PowerShell di
+Windows dan bash di Ubuntu, sama seperti terminal yang kamu pakai tadi, dan
+dimulai di folder yang sedang dibuka VS Code. Mulai sekarang, "terminal" di
+buku ini berarti terminal yang ini.
+
+Periksa bahwa terminal berada di folder kerja.
+
+Windows:
+
+```bash
+Get-Location
+```
+
+Output:
+
+    Path
+    ----
+    C:\Workspace\Go
+
+Ubuntu:
+
+```bash
+pwd
+```
+
+Output:
+
+    /home/keiko/Workspace/Go
+
+Di Ubuntu kamu melihat nama user-mu sendiri sebagai ganti `keiko`. Setiap
+perintah di buku ini dijalankan dari folder ini, kecuali halamannya menyuruhmu
+`cd` ke folder lain.
+
+## 6. Program pertamamu
+
+1. Tekan **Ctrl + N** untuk membuat file baru yang kosong.
+2. Langsung simpan dengan **Ctrl + S**. Beri nama `hello.go`, pastikan
+   tersimpan di folder `Go`, lalu klik **Save**. Menyimpan lebih dulu memberi
+   tahu VS Code bahwa ini file Go, jadi ekstensi Go langsung membantu sejak
+   baris pertama.
+3. Ketik programnya:
+
+```go
+package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("Hello, world!")
+}
+```
+
+Saat kamu mengetik, VS Code langsung menambahkan penutup `}`, `)` atau `"`
+begitu kamu mengetik pembukanya. Jangan ketik penutupnya untuk kedua kali.
+Kalau jadi ada dua, hapus satu. Simpan lagi dengan **Ctrl + S**.
+
+Di terminal, jalankan programnya:
+
+```bash
+go run hello.go
+```
+
+Output:
 
     Hello, world!
 
-Kalau sudah muncul, seluruh persiapan berfungsi. Lanjut ke Bab 7.
+Kalau baris itu muncul, seluruh persiapan berfungsi.
 
 ## Bagaimana kode contoh diorganisasi
 
-Semua file latihan tersedia di bagian **Exercises** buku ini — kamu bisa
-melihatnya secara online atau mengunduh file mana pun untuk dijalankan secara
-lokal.
+Buku ini dilengkapi file contoh, starter PR, dan solusi untuk setiap bab. Cara
+paling mudah mendapatkannya adalah mengunduh semuanya sekaligus:
 
-Untuk mengambil semua file sekaligus, unduh [`go-101-files.zip`](../go-101-files.zip), simpan di
-folder `go-work`, lalu ketik ini di terminal VS Code:
+1. Unduh [`go-101-files.zip`](../go-101-files.zip). Browser-mu menyimpannya di
+   folder **Downloads**.
+2. Di terminal VS Code, di dalam folder kerja, ekstrak file itu dengan perintah
+   untuk sistemmu.
 
-    Expand-Archive go-101-files.zip -DestinationPath .
+Windows:
 
-Sekarang folder `go-work` berisi `exercises/` dan `projects/`.
+```bash
+Expand-Archive $HOME\Downloads\go-101-files.zip -DestinationPath .
+```
+
+Ubuntu:
+
+```bash
+unzip ~/Downloads/go-101-files.zip
+```
+
+Di Ubuntu, kalau terminal berkata `Command 'unzip' not found`, instal dulu
+dengan `sudo apt install unzip` lalu jalankan perintah `unzip` itu lagi.
+
+Sekarang folder kerjamu berisi dua folder, `exercises` dan `projects`. Kamu
+bisa melihatnya di panel **Explorer** di sisi kiri VS Code. Klik sebuah folder
+di sana untuk membukanya, dan klik sebuah file untuk membukanya di editor.
 
 Setiap bab yang punya kode mendapat folder tersendiri di bawah `exercises/`,
 **diberi nomor sesuai bab**: kode Bab 7 ada di `exercises/07/`, Bab 20 ada di
-`exercises/20/`, dan seterusnya. (Bagian 1 semuanya di atas kertas, jadi kode
-dimulai dari Bab 7.) Mini-proyek ada terpisah di `projects/`.
+`exercises/20/`, dan seterusnya. (Bagian 1 semuanya di atas kertas dan Bab 6
+adalah persiapan, jadi kode dimulai dari Bab 7.) Mini-proyek ada terpisah di
+`projects/`.
 
 Folder setiap bab menyimpan tiga jenis file:
 
@@ -150,13 +304,16 @@ Folder setiap bab menyimpan tiga jenis file:
 - **Folder `homework/`** berisi file starter untuk setiap soal PR, seperti
   `exercises/08/homework/01-annotate.go`.
 - **Folder `homework/solutions/`** berisi jawaban yang sudah dikerjakan untuk
-  setiap soal PR. Coba dulu sendiri — jawaban ada di sana kalau kamu stuck atau
+  setiap soal PR. Coba dulu sendiri — jawaban ada di sana kalau kamu buntu atau
   ingin mengecek pekerjaanmu.
 
-Kalau bab berkata "buka `exercises/08/homework/01-annotate.go`", temukan
-file tersebut di bagian Exercises, unduh, dan simpan di path yang sama di
-dalam folder `go-work` kamu. Jalankan setiap perintah dari folder `go-work`,
-yaitu tempat terminal VS Code dimulai.
+Kamu juga bisa melihat [file latihan](../exercises/) secara online dan mengunduh
+satu file saja. Simpan di tempat yang sama di dalam folder kerjamu, misalnya
+`exercises/08/homework/01-annotate.go`. Di Windows, periksa namanya setelah
+disimpan: secara bawaan Windows menyembunyikan akhiran nama file, dan file yang
+tersimpan sebagai `01-annotate.go.txt` tetap terlihat seperti `01-annotate.go`.
+Untuk melihat nama lengkapnya, buka **File Explorer** dan nyalakan
+**View → Show → File name extensions**.
 
 ::: note
 Setiap file adalah program lengkap dengan `func main`-nya sendiri. `go run`
@@ -173,6 +330,6 @@ mengabaikannya. Kalau `go run` berhasil, file-nya baik-baik saja.
 - **Module.** Banyak panduan Go dimulai dengan `go mod init`. Program satu file
   yang dijalankan dengan `go run <file>` tidak membutuhkannya. Bab 25 menjelaskan
   package dan module.
-- **Editor lain.** Editor lain juga bisa dipakai (Notepad++, Sublime Text), tapi
-  buku ini mengasumsikan VS Code mulai dari sini. Dengan editor berbeda, pintasan
-  keyboard berubah, tapi kodenya identik.
+- **Editor lain.** Editor lain juga bisa dipakai (misalnya GoLand, Sublime Text
+  atau Vim), tapi buku ini mengasumsikan VS Code mulai dari sini. Dengan editor
+  berbeda, pintasan keyboard berubah, tapi kodenya identik.

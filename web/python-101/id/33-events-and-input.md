@@ -111,11 +111,6 @@ konstanta bernama:
 Konstanta huruf ditulis dengan huruf kecil: `pygame.K_a` sampai
 `pygame.K_z`.
 
-`KEYDOWN` terjadi sekali per tekan. Event ini tidak berulang selama
-tombol ditahan. Itu cocok untuk aksi sekali jalan seperti melompat,
-menembak, atau membuka menu. Di contoh tadi, `print("jump")` mewakili
-kode yang akan dijalankan game sungguhan.
-
 ::: try-this
 Buka `exercises/33/01-print-key.py`. Di event loop, tambahkan handler
 `KEYDOWN` yang mencetak nama dan angkanya:
@@ -123,6 +118,11 @@ Buka `exercises/33/01-print-key.py`. Di event loop, tambahkan handler
 tekan beberapa huruf dan tombol panah. Lalu tahan satu tombol selama
 dua detik: berapa baris yang tercetak?
 :::
+
+`KEYDOWN` terjadi sekali per tekan. Event ini tidak berulang selama
+tombol ditahan. Itu cocok untuk aksi sekali jalan seperti melompat,
+menembak, atau membuka menu. Di contoh tadi, `print("jump")` mewakili
+kode yang akan dijalankan game sungguhan.
 
 ## Tombol yang ditahan: `pygame.key.get_pressed()`
 

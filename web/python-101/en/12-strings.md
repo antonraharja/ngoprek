@@ -10,46 +10,11 @@ belongs to a value, called with a dot after the value:
 
 ## Joining strings with `+`
 
-`+` between two strings joins them (this is called
-**concatenation**). It gives one new string with the second stuck onto
-the end of the first:
-
-```python
-first = "Hello, "
-second = "world!"
-print(first + second)
-```
-
-Output:
-
-```text
-Hello, world!
-```
-
-`first` and `second` are not changed; `+` builds a new string.
-
-`+` does not turn numbers into text. Joining a string and a number is
-an error:
-
-```python
-level = 7
-print("Level " + level)
-```
-
-Output:
-
-```text
-Traceback (most recent call last):
-  File "/home/keiko/Workspace/Python/exercises/12/05-join-error.py", line 8, in <module>
-    print("Level " + level)
-          ~~~~~~~~~^~~~~~~
-TypeError: can only concatenate str (not "int") to str
-```
-
-The last line says it: `+` can only join a str to another str, and
-`level` is an int. There are two fixes. Turn the number into text with
-`str()` (Chapter 9), or use an f-string (Chapter 11), which does the
-conversion for you:
+Chapter 9 glued strings with `+` (this is called **concatenation**),
+and Chapter 10 showed the `TypeError` you get from `"7" + 1`,
+because `+` joins only a str to another str. Chapter 9 fixed it with
+`str()`. An f-string (Chapter 11) is the shorter fix: it turns the
+number into text for you.
 
 ```python
 level = 7
@@ -65,8 +30,8 @@ Level 7 complete
 ```
 
 ::: try-this
-Run `exercises/12/05-join-error.py` and read the error. Fix the last
-line once with `str()`, run it, then change it to an f-string.
+Run `exercises/12/05-join-error.py` and read the `TypeError`. Fix the
+last line once with `str()`, run it, then change it to an f-string.
 :::
 
 ## Length with `len`
@@ -137,7 +102,9 @@ ababab
 ==== TITLE ====
 ```
 
-It is the right tool for borders and lines.
+`*` is Python's multiplication sign (Chapter 13). Python does `*`
+before `+`, so each `"=" * 4` is built first and the pieces are then
+joined. It is the right tool for borders and lines.
 
 ::: try-this
 Open `exercises/12/03-case-and-rep.py`. Change the title line so the
@@ -153,7 +120,6 @@ the value inside the braces, then a **format spec**:
 | Format spec | What it does | Example | Shows |
 |-------------|--------------|---------|-------|
 | `{x:.2f}` | a number with exactly two decimals | `{3.14159:.2f}` | `3.14` |
-| `{x:d}` | a whole number; works only on ints, a float is a `ValueError` | `{7:d}` | `7` |
 | `{x:10}` | at least 10 characters wide; text goes left, numbers go right | `{"Keiko":10}` | `Keiko     ` |
 | `{x:<10}` | 10 wide, value on the left | `{7:<10}` | `7         ` |
 | `{x:>10}` | 10 wide, value on the right | `{"Keiko":>10}` | `     Keiko` |
@@ -216,8 +182,8 @@ Output:
 Line 1
 Line 2
 Line 3
-Name    Level   HP
-Keiko   7       95
+Name	Level	HP
+Keiko	7	95
 She said "hi" and waved.
 ```
 
@@ -269,6 +235,8 @@ line is gone.
 
 ## Homework
 
+Homework starters are in `exercises/12/homework/`.
+
 ::: homework
 ### Problem 1 — Loud and quiet
 
@@ -301,7 +269,8 @@ explaining why one `print` can produce three lines.
 Open `exercises/12/homework/04-title-block.py`. A variable holds a
 title (any string you like). Print a block like this, where the top
 and bottom dash rows are as long as the title row, which has two
-dashes and a space on each side of the title:
+dashes and a space on each side of the title, with one line of any
+text in between:
 
 ```text
 ---------------

@@ -6,7 +6,7 @@ File solusi `.py` ada di `exercises/18/homework/solutions/`.
 
 **Soal.** Cetak 1 sampai 20 dengan loop `while`.
 
-**Cara memikirkannya.** Loop `while` membutuhkan nilai awal, kondisi berhenti,
+**Cara berpikir.** Loop `while` membutuhkan nilai awal, kondisi berhenti,
 dan pembaruan. Mulai dari 1, lanjutkan selama angkanya paling besar 20,
 tambahkan 1 setiap putaran.
 
@@ -42,7 +42,7 @@ Output:
 
 **Soal.** Cetak `7 * i = hasil` untuk `i` dari 1 sampai 12.
 
-**Cara memikirkannya.** Loop `for` dengan `range(1, 13)`. Setiap putaran
+**Cara berpikir.** Loop `for` dengan `range(1, 13)`. Setiap putaran
 mencetak satu baris yang dibangun dari `i` dan `7 * i`.
 
 **Solusi.**
@@ -81,7 +81,7 @@ Output:
 **Soal.** Tambahkan 1, 2, 3, ... ke sebuah total. Berhenti begitu totalnya
 melebihi 100. Cetak penghitung dan totalnya.
 
-**Cara memikirkannya.** Dua variabel: penghitung yang bertambah 1 setiap
+**Cara berpikir.** Dua variabel: penghitung yang bertambah 1 setiap
 putaran, dan total yang bertambah sebesar penghitung. Tes berhentinya,
 `total > 100`, ada di tengah blok, tepat setelah total berubah. Jadi bentuknya
 `if ... break` di dalam `while True:`.
@@ -122,7 +122,7 @@ memberikan 105, total pertama yang lebih dari 100.
 **Soal.** Baca `n`, jumlahkan 1..n dengan loop `for`, bandingkan dengan rumus
 `n * (n + 1) // 2`.
 
-**Cara memikirkannya.** Loop `for` di atas `range(1, n + 1)` menambahkan
+**Cara berpikir.** Loop `for` di atas `range(1, n + 1)` menambahkan
 setiap angka ke sebuah total. Rumus untuk jumlah `n` bilangan bulat pertama
 adalah `n * (n + 1) // 2`. Cetak keduanya dan periksa apakah sama.
 
@@ -136,7 +136,7 @@ for i in range(1, n + 1):
     total = total + i
 
 print(f"Sum from 1 to {n} is {total}")
-print("Formula gives", n * (n + 1) // 2)
+print(f"Formula gives {n * (n + 1) // 2}")
 ```
 
 Input:

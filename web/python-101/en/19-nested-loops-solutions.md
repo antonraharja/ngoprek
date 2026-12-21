@@ -70,19 +70,27 @@ Output:
   twice, as in `(1, 1)`, `(2, 2)`, `(3, 3)`, ... Each loop needs its own
   variable.
 
-## Problem 3 — Times table
+## Problem 3 — Times table with headers
 
-**Problem.** A 5×5 multiplication grid.
+**Problem.** A 5×5 multiplication grid with a header row and a header
+column.
 
-**How to think about it.** This is the 3×3 grid from the chapter with
-both ranges going to 5. `range(1, 6)` stops before 6, so it gives 1 to
-5.
+**How to think about it.** Two parts. The header row is one plain
+loop: start the string with `"x\t"` and add each column number and a
+tab. The grid is the nested loop from the chapter with both ranges
+going to 5, but each row's string starts with the row number instead
+of being empty. `range(1, 6)` stops before 6, so it gives 1 to 5.
 
 **Worked solution.**
 
 ```python
+header = "x\t"
+for col in range(1, 6):
+    header = header + str(col) + "\t"
+print(header)
+
 for row in range(1, 6):
-    line = ""
+    line = str(row) + "\t"
     for col in range(1, 6):
         line = line + str(row * col) + "\t"
     print(line)
@@ -91,11 +99,12 @@ for row in range(1, 6):
 Output:
 
 ```text
-1	2	3	4	5	
-2	4	6	8	10	
-3	6	9	12	15	
-4	8	12	16	20	
-5	10	15	20	25	
+x	1	2	3	4	5	
+1	1	2	3	4	5	
+2	2	4	6	8	10	
+3	3	6	9	12	15	
+4	4	8	12	16	20	
+5	5	10	15	20	25	
 ```
 
 **Common mistakes.**
@@ -103,17 +112,23 @@ Output:
 - Leaving out `str()`. `line + row * col` tries to join a string and a
   number, and Python stops with
   `TypeError: can only concatenate str (not "int") to str`.
-- Writing `range(1, 5)`, which stops at 4 and gives a 4×4 grid.
+- Printing the header inside the outer loop. It then appears above
+  every row instead of once at the top.
+- Starting each row with `line = ""`. The products are right, but the
+  row numbers on the left are missing and the columns no longer sit
+  under their headers.
 
-## Challenge — Right triangle
+## Challenge — Right-aligned triangle
 
-**Problem.** A 6-row triangle where row `n` has `n` stars, then upside
-down.
+**Problem.** A 6-row triangle on the right edge, where row `n` has
+`6 - n` spaces and `n` stars, then upside down.
 
-**How to think about it.** The inner loop runs `row` times, so the
-number of stars follows the row number. To turn the triangle upside
-down, make the outer loop count down instead of up (a negative step,
-Chapter 18).
+**How to think about it.** Each row is spaces followed by stars, so
+the outer loop holds two inner loops in a row. The space count goes
+down as the star count goes up, and the two always add up to 6:
+`range(6 - row)` for the spaces, `range(row)` for the stars. To turn
+the triangle upside down, make the outer loop count down instead of
+up (a negative step, Chapter 18); the inner loops stay the same.
 
 **Worked solution.**
 
@@ -121,14 +136,18 @@ Chapter 18).
 # growing
 for row in range(1, 7):
     line = ""
-    for star in range(1, row + 1):
+    for space in range(6 - row):
+        line = line + " "
+    for star in range(row):
         line = line + "*"
     print(line)
 
 # shrinking
 for row in range(6, 0, -1):
     line = ""
-    for star in range(1, row + 1):
+    for space in range(6 - row):
+        line = line + " "
+    for star in range(row):
         line = line + "*"
     print(line)
 ```
@@ -136,28 +155,26 @@ for row in range(6, 0, -1):
 Output:
 
 ```text
-*
-**
-***
-****
-*****
+     *
+    **
+   ***
+  ****
+ *****
 ******
 ******
-*****
-****
-***
-**
-*
+ *****
+  ****
+   ***
+    **
+     *
 ```
-
-The two parts differ only in the outer loop's direction: `range(1, 7)`
-up, `range(6, 0, -1)` down. The inner loop is the same.
 
 **Common mistakes.**
 
-- Using a fixed inner range `range(1, 7)` instead of `range(1, row + 1)`.
-  A fixed inner range gives a rectangle; the triangle comes from tying
-  the inner count to the current row.
+- Adding the stars before the spaces. The triangle then leans on the
+  left edge, and the spaces at the end of each line cannot be seen.
+- Using `range(6)` for the spaces. Every row gets six spaces, so the
+  stars do not line up on the right.
 - Writing `range(6, 0)` without the `-1`. The range is empty and the
   second part prints nothing.
 

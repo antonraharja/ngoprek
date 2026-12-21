@@ -74,12 +74,14 @@ Output:
   pasangannya menjadi `(1, 1)`, `(2, 2)`, `(3, 3)`, sebanyak tiga kali. Setiap loop
   butuh namanya sendiri.
 
-## Soal 3 — Tabel perkalian
+## Soal 3 — Setengah tabel perkalian
 
-**Soal.** Kisi perkalian 5×5.
+**Soal.** Kisi perkalian 5×5, hanya pada diagonal dan di bawahnya.
 
-**Cara berpikir.** Bentuknya sama dengan kisi di bab ini, dengan kedua loop berakhir
-di 5.
+**Cara berpikir.** Mulai dari kisi di bab ini: loop luar menangani baris, dan loop dalam
+membangun satu baris sebagai string. Lalu lihat panjang setiap baris. Baris 1 berisi satu
+angka dan baris 5 berisi lima, jadi baris `row` berisi `row` angka. Itulah trik segitiga
+dari bab ini: loop dalam berhenti di `row`, bukan di 5.
 
 **Solusi yang dikerjakan.**
 
@@ -94,7 +96,7 @@ import (
 func main() {
 	for row := 1; row <= 5; row++ {
 		line := ""
-		for col := 1; col <= 5; col++ {
+		for col := 1; col <= row; col++ {
 			line += strconv.Itoa(row*col) + "\t"
 		}
 		fmt.Println(line)
@@ -104,25 +106,30 @@ func main() {
 
 Output:
 
-    1       2       3       4       5
-    2       4       6       8       10
-    3       6       9       12      15
-    4       8       12      16      20
+    1
+    2       4
+    3       6       9
+    4       8       12      16
     5       10      15      20      25
 
 **Kesalahan umum.**
 
-- Menulis `line += row * col`. String dan int tidak bisa disambung, jadi Go berhenti
+- Tetap memakai `col <= 5` di loop dalam. Itu mencetak kisi lengkap.
+- Menulis `col < row`. Baris 1 lalu tidak berisi angka sama sekali, dan setiap baris
+  kehilangan angka terakhirnya, yaitu angka di diagonal.
+- Menulis `line += row * col`. String dan int tidak bisa digabungkan, jadi Go berhenti
   dengan error `mismatched types`. Konversi dengan `strconv.Itoa`.
-- Menulis `string(row * col)`. Seperti peringatan Bab 14, itu memberikan karakter yang
-  tersimpan di bawah angka itu, bukan digitnya.
 
-## Tantangan — Segitiga siku-siku
+## Tantangan — Segitiga rata kanan
 
-**Soal.** Segitiga 6 baris dengan baris `n` berisi `n` bintang, lalu terbalik.
+**Soal.** Segitiga 6 baris dengan baris `n` berisi `n` bintang, berjajar rata di kanan.
 
-**Cara berpikir.** Loop dalam berjalan `row` kali pada kedua segitiga. Hanya
-loop luar yang berubah: naik dari 1 ke 6, lalu turun dari 6 ke 1.
+**Cara berpikir.** Setiap baris terdiri dari dua bagian yang digabung: beberapa spasi, lalu
+beberapa bintang. Hitung dulu di kertas. Baris 1 berisi 5 spasi dan 1 bintang, baris 2
+berisi 4 dan 2, baris 6 berisi 0 dan 6. Jumlah spasi dan bintang selalu 6, jadi baris
+`row` berisi `6 - row` spasi. Di dalam loop luar, pakai dua loop dalam berurutan: yang
+pertama menambahkan spasi ke `line`, yang kedua menambahkan bintang. Menyimpan tingginya
+di variabel berarti angka `6` cukup ditulis sekali.
 
 **Solusi yang dikerjakan.**
 
@@ -132,18 +139,13 @@ package main
 import "fmt"
 
 func main() {
-	// membesar
-	for row := 1; row <= 6; row++ {
-		line := ""
-		for star := 1; star <= row; star++ {
-			line += "*"
-		}
-		fmt.Println(line)
-	}
+	height := 6
 
-	// mengecil
-	for row := 6; row >= 1; row-- {
+	for row := 1; row <= height; row++ {
 		line := ""
+		for space := 1; space <= height-row; space++ {
+			line += " "
+		}
 		for star := 1; star <= row; star++ {
 			line += "*"
 		}
@@ -154,27 +156,23 @@ func main() {
 
 Output:
 
-    *
-    **
-    ***
-    ****
-    *****
+         *
+        **
+       ***
+      ****
+     *****
     ******
-    ******
-    *****
-    ****
-    ***
-    **
-    *
 
-Keduanya hanya berbeda pada arah loop luar: `for row := 1; row <= 6; row++` naik,
-`for row := 6; row >= 1; row--` turun. Loop dalamnya sama persis.
+Ganti `height` menjadi `3` dan segitiganya ikut mengecil, tetap rata di kanan.
 
 **Kesalahan umum.**
 
-- Memakai nilai akhir tetap untuk loop dalam, seperti `star <= 6`, bukan `star <=
-  row`. Nilai akhir tetap memberikan persegi panjang; segitiga datang dari mengikat
-  hitungan dalam dengan baris saat itu.
+- Menaruh loop spasi *di dalam* loop bintang. Loop itu lalu berjalan sekali untuk setiap
+  bintang, dan barisnya keluar dengan spasi di antara bintang.
+- Memulai spasi dari `row`, bukan `height - row`. Spasinya lalu bertambah seiring
+  bintangnya, dan tepi kanannya tidak lurus.
+- Lupa bahwa spasi sebelum bintang adalah karakter sungguhan. Baris `"*"` tanpa spasi
+  selalu rata di kiri.
 
 ## Selesai?
 

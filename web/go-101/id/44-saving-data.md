@@ -30,7 +30,7 @@ visits = visits + 1
 
 punya masalah update yang hilang dari Bab 38. Dua request sama-sama membaca 10, sama-sama menyimpan 11, dan satu kunjungan
 hilang. Dengan satu pengunjung yang mengklik, kamu tidak akan pernah melihatnya. Sebuah test dengan perlindungan di bawah ini
-dibuang, mengirim 300 request dengan 16 sekaligus, memberikan `You are visitor number 297.` padahal jawaban yang benar adalah
+dibuang, mengirim 300 request dengan 16 sekaligus lalu satu lagi untuk membaca hitungannya, memberikan `You are visitor number 297.` padahal jawaban yang benar adalah
 301, dan angkanya berbeda dari satu kali jalan ke kali berikutnya. Slice lebih parah daripada penghitung: dua pemanggilan
 `append` bisa menghilangkan satu pesan, atau hasilnya bisa berupa sesuatu yang tidak ditulis oleh keduanya.
 
@@ -105,20 +105,72 @@ Handler-nya mirip dengan yang ada di Bab 42 dan Bab 43: `POST /notes` membaca, m
 redirect. `GET /` memberikan `allNotes()` ke template. Teks dari pengunjung ditampilkan oleh `html/template`, jadi di-escape.
 Cobalah:
 
-    curl.exe -i -d "text=Buy rice" http://localhost:8080/notes
+Windows:
+
+```bash
+curl.exe -i -d "text=Buy rice" http://localhost:8080/notes
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "text=Buy rice" http://localhost:8080/notes
+```
+
+Output:
+
     HTTP/1.1 303 See Other
     Location: /
 
-    curl.exe http://localhost:8080/
+Windows:
+
+```bash
+curl.exe http://localhost:8080/
+```
+
+Ubuntu:
+
+```bash
+curl http://localhost:8080/
+```
+
+Output:
+
     <li>Buy rice</li>
 
-    curl.exe -i -d "text=" http://localhost:8080/notes
+Windows:
+
+```bash
+curl.exe -i -d "text=" http://localhost:8080/notes
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "text=" http://localhost:8080/notes
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The note is empty.
 
 Sekarang hentikan server dengan **Ctrl + C**, jalankan lagi, dan muat ulang:
 
-    curl.exe http://localhost:8080/
+Windows:
+
+```bash
+curl.exe http://localhost:8080/
+```
+
+Ubuntu:
+
+```bash
+curl http://localhost:8080/
+```
+
+Output:
+
     <li>No notes yet.</li>
 
 Catatannya hilang. Variabel tinggal di memori program yang sedang berjalan, dan ketika program berakhir, memorinya juga berakhir.
@@ -277,14 +329,24 @@ func main() {
 }
 ```
 
-Program ini membaca dan menulis `notes.json` **di folder tempat kamu menjalankannya**, yaitu `go-work` kalau kamu mengikuti perintah
+Program ini membaca dan menulis `notes.json` **di folder tempat kamu menjalankannya**, yaitu folder `Go`-mu (`C:\Workspace\Go` di Windows, `~/Workspace/Go` di Ubuntu) kalau kamu mengikuti perintah
 yang biasa. Dua kali jalan:
 
-    go run exercises/44/03-notes-file.go
+```bash
+go run exercises/44/03-notes-file.go
+```
+
+Output:
+
     Notes found: 0
     Notes saved: 1
 
-    go run exercises/44/03-notes-file.go
+```bash
+go run exercises/44/03-notes-file.go
+```
+
+Output:
+
     Notes found: 1
     Notes saved: 2
 
@@ -294,9 +356,11 @@ Tiga bagian dari ini perlu diperhatikan.
 `errors.Is(err, os.ErrNotExist)` menganggap satu kasus itu sebagai daftar kosong. Error lain, seperti tidak punya izin membaca file,
 tetap dilaporkan.
 
-**File yang rusak itu tidak normal.** Kalau file rusak, program tidak boleh melanjutkan dengan daftar kosong, karena penyimpanan berikutnya
+**File yang rusak itu tidak normal.** Kalau file rusak, misalnya hanya berisi kata `oops`, program tidak boleh melanjutkan dengan daftar kosong, karena penyimpanan berikutnya
 akan mengganti semua datamu dengan kekosongan. Jadi dia melaporkan masalahnya dan berhenti. `%w` membungkus error JSON dengan nama
-file, seperti di Bab 33:
+file, seperti di Bab 33.
+
+Output:
 
     Error: notes.json is not valid: invalid character 'o' looking for beginning of value
 
@@ -305,7 +369,7 @@ penuh, file aslinya akan tertinggal terpotong. Jadi `saveNotes` menulis semuanya
 memindahkannya menimpa nama aslinya, dalam satu langkah. Pada saat apa pun, file aslinya adalah seluruh versi lama atau seluruh versi baru.
 
 Terus terang tentang apa yang tidak dilakukan cara ini: cara ini melindungi dari crash programmu di tengah penyimpanan. Cara ini bukan jaminan
-penuh terhadap mati listrik, dan tidak mencegah program lain menulis file yang sama. Cara ini menulis ulang seluruh file setiap kali menyimpan,
+penuh terhadap mati listrik, dan tidak mencegah program lain menulis file yang sama. Di Windows, rename juga bisa gagal dengan `Access is denied` selagi program lain, seperti antivirus, sedang membuka file itu. Penyimpanan lalu mengembalikan error, dan handler membalas dengan status 500. Cara ini menulis ulang seluruh file setiap kali menyimpan,
 yang menjadi lambat kalau datanya banyak. Sistem sungguhan memakai database untuk ini. Untuk program kecil dengan satu server, ini cukup.
 
 Angka `0644` adalah izin file dari Bab 31.
@@ -357,7 +421,7 @@ func main() {
 	notes = loaded
 ```
 
-Jalankan dari `go-work`, dan tambahkan dua catatan. Hentikan, lalu jalankan lagi. Catatannya masih ada, dan `notes.json` ada di folder `go-work`-mu:
+Program ini memakai `notes.json` yang sama dengan `03-notes-file.go`, jadi hapus dulu file itu kalau kamu ingin mulai dengan daftar kosong. Jalankan dari folder `Go`-mu, dan tambahkan dua catatan. Hentikan, lalu jalankan lagi. Catatannya masih ada, dan `notes.json` ada di folder `Go`-mu-mu:
 
     [
       {
@@ -368,7 +432,9 @@ Jalankan dari `go-work`, dan tambahkan dua catatan. Hentikan, lalu jalankan lagi
       }
     ]
 
-Hasilnya ketika filenya rusak, berisi `this is not JSON`, dan ketika kosong:
+Hasilnya ketika filenya rusak, berisi `this is not JSON`, dan ketika kosong.
+
+Output:
 
     Could not load the notes: notes.json is not valid: invalid character 'h' in literal true (expecting 'r')
     Fix or remove the file, then start the server again.
@@ -383,8 +449,7 @@ juga menulis `<` di file sebagai `\u003c`, dan membacanya kembali dengan benar, 
 
 ::: note
 Bab 38 menyebut pendeteksi race, `go run -race <file>`, yang mencetak `WARNING: DATA RACE` ketika dua request menyentuh data yang sama
-tanpa lock. Di Windows, ini butuh compiler C, yang tidak dipasang oleh buku ini, jadi mungkin kamu tidak bisa memakainya. Ikuti saja
-aturan di atas. Semua program di bagian ini yang berbagi data yang berubah sudah di-test dengan pendeteksi itu di Linux, dengan banyak
+tanpa lock. Pendeteksi ini butuh compiler C. Di Ubuntu, `sudo apt install gcc` memberimu satu. Di Windows, buku ini tidak memasangnya, jadi mungkin kamu tidak bisa memakainya di sana. Bagaimanapun, ikuti aturan di atas. Semua program di bagian ini yang berbagi data yang berubah sudah di-test dengan pendeteksi itu di Ubuntu, dengan banyak
 request sekaligus, dan tidak ada race yang dilaporkan.
 :::
 
@@ -396,7 +461,7 @@ dan coba jalankan server. Perbaiki filenya lalu jalankan lagi.
 ## PR
 
 Starter PR ada di `exercises/44/homework/`. Masing-masing bisa langsung dijalankan, dengan sebuah pengganti. File data apa pun dibuat di folder tempat
-kamu menjalankannya, yaitu `go-work`. Hapus untuk memulai lagi.
+kamu menjalankannya, yaitu folder `Go`-mu. Hapus untuk memulai lagi.
 
 ::: homework
 ### Soal 1 — Hewan peliharaan dalam file
@@ -428,7 +493,7 @@ Buka `exercises/44/homework/04-todo-list.go`. Tulis route berikut:
 Kedua route POST melakukan redirect ke `/` dengan status 303. Nama yang kosong atau panjang menjawab dengan status 400. `n` yang bukan bilangan bulat menjawab
 dengan 400, dan `n` yang tidak punya tugas yang cocok menjawab dengan 404. Simpan daftar ke `todo.json`, muat di awal, dan lindungi dengan mutex. Setiap tugas
 di halaman punya form kecilnya sendiri, dengan `action`-nya sendiri, untuk menghapusnya. Di template, `{{range $i, $task := .}}` memberimu indeks sekaligus
-itemnya.
+itemnya, seperti di "Indeks di dalam range" di Bab 43.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](44-saving-data-solutions.md).
+Buntu atau sudah selesai? Buka [halaman solusi PR](44-saving-data-solutions.md).

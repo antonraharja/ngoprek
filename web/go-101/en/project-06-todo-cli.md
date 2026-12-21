@@ -1,10 +1,10 @@
 # Part 7 mini-project: To-do Tool
 
-Chapter 31 promised a to-do list tool that you run as `.\todo.exe add "buy milk"`,
-with tests that check it works. This is it. It uses every chapter of Part 7: a file
+Chapter 31 promised a to-do list tool that you run as `.\todo.exe add "buy milk"` on
+Windows or `./todo add "buy milk"` on Ubuntu, with tests that check it works. This is it. It uses every chapter of Part 7: a file
 read line by line and written back (Chapter 31), subcommands and flags (Chapter 32),
-sentinel and wrapped errors (Chapter 33), tests with `go test` and `t.TempDir`
-(Chapter 34), and dates (Chapter 35).
+sentinel and wrapped errors and an error type (Chapters 33 and 33a), tests with `go test`
+and `t.TempDir` (Chapters 34 and 34a), and dates (Chapters 35 and 35a).
 
 ## What to build
 
@@ -30,65 +30,273 @@ The rules:
   in how the tool was run, such as an unknown command, ends with exit code 2, as in
   Chapter 32. Any other problem ends with exit code 1.
 
-The finished tool, built and run in its folder on one day:
+The finished tool, built and run in its folder on one day.
 
-    go build -o todo.exe
+Windows:
 
-    .\todo.exe add "buy milk"
+```bash
+go build -o todo.exe
+.\todo.exe add "buy milk"
+```
+
+Ubuntu:
+
+```bash
+go build -o todo
+./todo add "buy milk"
+```
+
+Output:
+
     Added task 1: buy milk
 
-    .\todo.exe add "call Arif"
+Windows:
+
+```bash
+.\todo.exe add "call Arif"
+```
+
+Ubuntu:
+
+```bash
+./todo add "call Arif"
+```
+
+Output:
+
     Added task 2: call Arif
 
-    .\todo.exe add "water the plants"
+Windows:
+
+```bash
+.\todo.exe add "water the plants"
+```
+
+Ubuntu:
+
+```bash
+./todo add "water the plants"
+```
+
+Output:
+
     Added task 3: water the plants
 
-    .\todo.exe done 1
+Windows:
+
+```bash
+.\todo.exe done 1
+```
+
+Ubuntu:
+
+```bash
+./todo done 1
+```
+
+Output:
+
     Done: buy milk
 
-    .\todo.exe list
+Windows:
+
+```bash
+.\todo.exe list
+```
+
+Ubuntu:
+
+```bash
+./todo list
+```
+
+Output:
+
       2. [ ] call Arif (today)
       3. [ ] water the plants (today)
 
-    .\todo.exe list -all
+Windows:
+
+```bash
+.\todo.exe list -all
+```
+
+Ubuntu:
+
+```bash
+./todo list -all
+```
+
+Output:
+
       1. [x] buy milk (today)
       2. [ ] call Arif (today)
       3. [ ] water the plants (today)
 
-    .\todo.exe remove 1
+Windows:
+
+```bash
+.\todo.exe remove 1
+```
+
+Ubuntu:
+
+```bash
+./todo remove 1
+```
+
+Output:
+
     Removed: buy milk
 
-    .\todo.exe list
+Windows:
+
+```bash
+.\todo.exe list
+```
+
+Ubuntu:
+
+```bash
+./todo list
+```
+
+Output:
+
       1. [ ] call Arif (today)
       2. [ ] water the plants (today)
 
 Run `list` again tomorrow, and both tasks say `(yesterday)`. When every task is done,
 or there are none, `list` prints `Nothing to do.`
 
-And the mistakes:
+And the mistakes.
 
-    .\todo.exe done 7
+Windows:
+
+```bash
+.\todo.exe done 7
+```
+
+Ubuntu:
+
+```bash
+./todo done 7
+```
+
+Output:
+
     todo: task 7: no such task
 
-    $LASTEXITCODE
+Windows:
+
+```bash
+$LASTEXITCODE
+```
+
+Ubuntu:
+
+```bash
+echo $?
+```
+
+Output:
+
     1
 
-    .\todo.exe done 1
+Windows:
+
+```bash
+.\todo.exe done 1
+```
+
+Ubuntu:
+
+```bash
+./todo done 1
+```
+
+Output:
+
     Done: call Arif
 
-    .\todo.exe done 1
+Windows:
+
+```bash
+.\todo.exe done 1
+```
+
+Ubuntu:
+
+```bash
+./todo done 1
+```
+
+Output:
+
     todo: task 1 is already done
 
-    .\todo.exe done two
+Windows:
+
+```bash
+.\todo.exe done two
+```
+
+Ubuntu:
+
+```bash
+./todo done two
+```
+
+Output:
+
     todo: "two" is not a task number
 
-    .\todo.exe add buy bread
+Windows:
+
+```bash
+.\todo.exe add buy bread
+```
+
+Ubuntu:
+
+```bash
+./todo add buy bread
+```
+
+Output:
+
     todo: add needs the task text in quotes, as in: todo add "buy milk"
 
-    .\todo.exe fly
+Windows:
+
+```bash
+.\todo.exe fly
+```
+
+Ubuntu:
+
+```bash
+./todo fly
+```
+
+Output:
+
     todo: unknown command "fly" (try add, list, done or remove)
 
-    $LASTEXITCODE
+Windows:
+
+```bash
+$LASTEXITCODE
+```
+
+Ubuntu:
+
+```bash
+echo $?
+```
+
+Output:
+
     2
 
 `done 7` is a problem with the tasks, so it ends with 1. `fly` is a mistake in how
@@ -96,10 +304,25 @@ the tool was run, so it ends with 2.
 
 `add buy bread` without quotes reaches the program as two arguments, `buy` and
 `bread`, as Chapter 32 showed. The tool refuses it rather than guess.
+For a text with `$` in it, use single quotes, as Chapter 32 explained:
+`add 'pay $5 to Arif'`.
 
-With no command at all, it prints its help, and then the problem:
+With no command at all, it prints its help, and then the problem.
 
-    .\todo.exe
+Windows:
+
+```bash
+.\todo.exe
+```
+
+Ubuntu:
+
+```bash
+./todo
+```
+
+Output:
+
     Usage: todo [-file NAME] COMMAND
 
     Commands:
@@ -114,9 +337,22 @@ With no command at all, it prints its help, and then the problem:
     todo: no command given
 
 The `-file` flag comes before the command, because `flag.Parse` stops at the first
-argument that is not a flag:
+argument that is not a flag.
 
-    .\todo.exe -file work.txt add "send the report"
+Windows:
+
+```bash
+.\todo.exe -file work.txt add "send the report"
+```
+
+Ubuntu:
+
+```bash
+./todo -file work.txt add "send the report"
+```
+
+Output:
+
     Added task 1: send the report
 
 ## The file
@@ -130,7 +366,10 @@ text. After the session above, it holds two lines like these, with today's date:
 
 A tab cannot appear in a task's text, which is why `add` refuses one: it would break
 the line into too many parts. Open the file in VS Code and you can read and even edit
-it. If you break a line, the tool says where:
+it. VS Code types spaces, not a tab, when you press the Tab key, so to add a line by hand,
+copy an existing line and change only its text. If you break a line, the tool says where.
+
+Output:
 
     todo: todo.txt line 2: the state "maybe" is not todo or done
 
@@ -152,28 +391,48 @@ under `projects/06-todo-cli/`:
             tasks.go
             tasks_test.go
 
-To work on the starter, go into its folder. `go run .` runs the tool, and
+The project is a folder of several files, so get it from the zip of Chapter 6. To work
+on the starter, go into its folder. `go run .` runs the tool, and
 `go test ./...` runs the tests of every package in the module:
 
-    cd projects/06-todo-cli/starter
-    go run . list
-    go test ./...
+```bash
+cd projects/06-todo-cli/starter
+go run . list
+go test ./...
+```
 
-To run the finished version, and build it into a `.exe`:
+To run the finished version, and build it into a program file.
 
-    cd projects/06-todo-cli/finished
-    go test ./...
-    go build -o todo.exe
-    .\todo.exe list
+Windows:
 
-With no file name, `go build` builds the package in the current folder. `todo.exe` and
-`todo.txt` appear next to `main.go`. Delete `todo.txt` to start with an empty list.
+```bash
+cd projects/06-todo-cli/finished
+go test ./...
+go build -o todo.exe
+.\todo.exe list
+```
 
-To go back up to `go-work` afterwards:
+Ubuntu:
 
-    cd ../../..
+```bash
+cd projects/06-todo-cli/finished
+go test ./...
+go build -o todo
+./todo list
+```
 
-The finished tests pass:
+With no file name, `go build` builds the package in the current folder. `todo.exe` (or
+`todo` on Ubuntu) and `todo.txt` appear next to `main.go`. Delete `todo.txt` to start with an empty list.
+
+To go back up to your `Go` folder afterwards:
+
+```bash
+cd ../../..
+```
+
+The finished tests pass.
+
+Output:
 
     ?   	todoapp	[no test files]
     ok  	todoapp/tasks	0.012s
@@ -195,8 +454,8 @@ split is what makes the list testable: a test calls `Add` and `Done` directly, w
 arguments to parse and nothing printed.
 
 `main` itself only calls `run` and reports its error, so there is one place where the
-program prints a problem and exits, as Chapter 33 suggests. A usage mistake is a
-`usageError`, a small error type as in Chapter 33, and `errors.As` finds it to choose
+program prints a problem and exits, as Chapter 33a suggests. A usage mistake is a
+`usageError`, a small error type as in Chapter 33a, and `errors.As` finds it to choose
 exit code 2:
 
 ```go
@@ -262,6 +521,9 @@ func run() error {
 }
 ```
 
+`flag.Usage` gets a function literal from Chapter 31a, because the help text is needed
+only there.
+
 Each command function checks its arguments, changes the list, saves it, and prints one
 line. `add` passes `time.Now()` to `list.Add`, and `show` passes it to `tasks.Age`.
 The package never asks for the time itself, so a test can hand it any day it likes.
@@ -272,7 +534,7 @@ The package `tasks` has, already written in the starter:
 - `List`, with one unexported field, `tasks`, a slice of `Task`.
 - `ErrEmptyText` and `ErrNoTask`, two sentinel errors.
 - `(l *List) Tasks()`, which returns a copy of the tasks.
-- `calendarDay(t)`, from Chapter 35, which keeps only the date of `t`.
+- `calendarDay(t)`, from Chapter 35a, which keeps only the date of `t`.
 - `(l *List) Save(filename)` and `formatLine(task)`, which write the file.
 
 The TODOs:
@@ -290,7 +552,9 @@ The TODOs:
 `errors.Is` matches with `ErrNoTask`, that `Age` counts calendar days and not 24-hour
 periods, that each bad line is refused by `parseLine`, and that a list saved in
 `t.TempDir()` loads back the same. Read it before you start: it is the most exact
-description of what each function must do.
+description of what each function must do. `TestLoadBadFile` compares the whole error
+message, unlike the tests in Chapter 34a, because that message is what the user sees: write
+it exactly as in [The file](#the-file).
 
 ## Hints
 
@@ -304,7 +568,7 @@ description of what each function must do.
   Assign the result back to `l.tasks`.
 - `strings.ContainsAny(text, "\t\n\r")` is true if `text` holds any one of those
   characters. Check it after `strings.TrimSpace`, which removes them from the ends.
-- `Age` is the due-date label from the Chapter 35 challenge, turned around: count the
+- `Age` is the due-date label from the Chapter 35a challenge, turned around: count the
   days from `calendarDay(created)` to `calendarDay(now)`. A task added at 23:00 is
   `yesterday` at 01:00 the next morning, though only two hours have passed.
 - `Load` is `printNumbered` from Chapter 31 with a list in place of the printing.
@@ -324,7 +588,7 @@ description of what each function must do.
 - **Edit.** Add `edit N "TEXT"`, which changes a task's text with the same checks as
   `Add`.
 - **Due dates.** Add a flag `-due 2025-08-20` to `add`, store the date as a fourth part
-  on the line, and show the label from the Chapter 35 challenge in `list`. Old files
+  on the line, and show the label from the Chapter 35a challenge in `list`. Old files
   with three parts should still load. Write the tests first.
 - **A safer save.** `Save` replaces the whole file. If the computer stops halfway, the
   list is lost. Write to `todo.txt.tmp` first, and rename it over `todo.txt` with
@@ -334,6 +598,8 @@ None of these are required to finish the project.
 
 ## Done?
 
-When `go test ./...` says `ok`, and your `todo.exe` keeps your tasks from one run to the
-next, Part 7 is complete. You can copy `todo.exe` anywhere and use it for real. Move on
+When `go test ./...` says `ok`, and your built tool keeps your tasks from one run to the
+next, Part 7 is complete. You can copy `todo.exe` (or `todo`) anywhere and use it for real. It reads `todo.txt` from the
+folder you run it from, as Chapter 31a explained, so run it from the same folder each
+time, or give `-file` a full path. Move on
 to [Chapter 36 — Goroutines](36-goroutines.md), the start of Part 8.

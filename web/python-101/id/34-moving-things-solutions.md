@@ -1,6 +1,6 @@
 # 34. Menggerakkan benda: Solusi pekerjaan rumah
 
-Jalankan solusi dari folder kerjamu dengan path dari baris `Run with:`
+Jalankan solusi dari folder kerja kamu dengan path dari baris `Run with:`
 di file-nya, misalnya:
 
 ```bash
@@ -9,7 +9,7 @@ python exercises/34/homework/solutions/01-clamped-mover.py
 
 ## Coba ini: Bola memantul
 
-**Cara memikirkannya.** Bola adalah sebuah `Rect` yang bergerak sejauh
+**Cara berpikir.** Bola adalah sebuah `Rect` yang bergerak sejauh
 `dx` dan `dy` di setiap frame. Setelah bergerak, empat pemeriksaan
 pantul dari bab ini mengembalikannya ke tepi yang dilewatinya dan
 mengatur arahnya menjauhi tepi itu.
@@ -51,7 +51,7 @@ pygame.draw.circle(screen, (255, 200, 0), ball.center, 20)
 **Soal.** Sebuah kotak yang bergerak dengan tombol panah dan tidak
 pernah keluar dari jendela.
 
-**Cara memikirkannya.** Gerakkan dulu, lalu perbaiki posisinya: setelah
+**Cara berpikir.** Gerakkan dulu, lalu perbaiki posisinya: setelah
 pemeriksaan `get_pressed`, kotak mungkin sudah beberapa pixel melewati
 tepi, dan pemeriksaan itu mendorongnya kembali sebelum digambar. Empat
 pemeriksaan dan `clamp_ip` melakukan pekerjaan yang sama; solusi ini
@@ -120,7 +120,7 @@ pygame.quit()
 
 **Soal.** Dua bola yang memantul sendiri dari keempat dinding.
 
-**Cara memikirkannya.** Setiap bola punya variabel titik tengah dan
+**Cara berpikir.** Setiap bola punya variabel titik tengah dan
 kecepatannya sendiri. Pemeriksaan pantulnya sama seperti di bab ini,
 tetapi posisinya adalah titik tengah lingkaran, jadi tepi kiri bola
 adalah `ax - radius` dan tepi kanannya `ax + radius`. Tulis pemeriksaan
@@ -210,7 +210,7 @@ pygame.quit()
 **Soal.** Sebuah kotak bergerak menuju mouse, paling jauh `speed` pixel
 per frame di setiap sumbu.
 
-**Cara memikirkannya.** `gap_x = mx - rect.centerx` adalah seberapa jauh
+**Cara berpikir.** `gap_x = mx - rect.centerx` adalah seberapa jauh
 mouse berada di kanan titik tengah kotak (negatif: di kiri). Kalau
 selisihnya lebih besar dari satu langkah, ambil satu langkah menuju
 mouse. Kalau lebih kecil, satu langkah akan melewati mouse, jadi
@@ -274,7 +274,7 @@ pygame.quit()
 **Soal.** Menyentuh target mencetak `collected!` dan memindahkan target
 ke tempat yang tidak bertumpuk dengan pemain.
 
-**Cara memikirkannya.** `random.randint(a, b)` (Bab 13) memilih posisi
+**Cara berpikir.** `random.randint(a, b)` (Bab 13) memilih posisi
 baru. Target harus muat di dalam jendela, jadi x-nya dari 0 sampai
 `800 - target.width`. Untuk menghindari pemain, gunakan pola
 tanya-sampai-valid dari Bab 18: terus pilih posisi baru sampai ada yang

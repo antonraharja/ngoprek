@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>45b. Men-test handler — Go 101</title>
+  <meta name="description" content="Go 101: Bab 45a membangun API item dan mencobanya dengan curl, satu request demi satu request.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="go, golang, belajar go, tutorial go, belajar pemrograman, pemrograman untuk pemula, latihan go, server web go, alat baris perintah go, konkurensi go, api json go, testing go">
+  <link rel="canonical" href="https://ngoprek.org/go-101/id/45b-testing-handlers.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="45b. Men-test handler — Go 101">
+  <meta property="og:description" content="Go 101: Bab 45a membangun API item dan mencobanya dengan curl, satu request demi satu request.">
+  <meta property="og:url" content="https://ngoprek.org/go-101/id/45b-testing-handlers.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="45b-testing-handlers.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/go-101/en/45b-testing-handlers.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/go-101/id/45b-testing-handlers.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/go-101/en/45b-testing-handlers.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Go 101", "item": "https://ngoprek.org/go-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "45b. Men-test handler", "item": "https://ngoprek.org/go-101/id/45b-testing-handlers.html"}]}, {"@type": "TechArticle", "headline": "45b. Men-test handler", "description": "Go 101: Bab 45a membangun API item dan mencobanya dengan curl, satu request demi satu request.", "url": "https://ngoprek.org/go-101/id/45b-testing-handlers.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Go 101", "url": "https://ngoprek.org/go-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=55e60094a7">
+  <script src="../assets/reader.js?v=278b00b5c1" defer></script>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<input type="checkbox" id="nav-collapse" class="nav-toggle" hidden>
+<script>
+try {
+  if (localStorage.getItem('sidebar-collapsed') === '1') {
+    document.getElementById('nav-collapse').checked = true;
+  }
+} catch (e) {}
+</script>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" role="button" tabindex="0" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-collapse" class="nav-expand" role="button" tabindex="0" aria-label="Tampilkan menu" title="Tampilkan menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <a class="home-link" href="../../index.html">Semua buku</a>
+      <label for="nav-collapse" class="nav-collapse" role="button" tabindex="0" aria-label="Sembunyikan menu" title="Sembunyikan menu">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </label>
+    </div>
+    <p class="book-title"><a href="../index.html">Go 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Sebelum menulis kode</summary><ul>
+<li><a href="01-what-is-programming.html">01 Apa itu pemrograman?</a></li>
+<li><a href="02-solving-on-paper.html">02 Memecahkan masalah di atas kertas</a></li>
+<li><a href="03-three-building-blocks.html">03 Tiga blok bangunan</a></li>
+<li><a href="04-tracing-by-hand.html">04 Menelusuri program secara manual</a></li>
+<li><a href="05-naming-and-decomposition.html">05 Penamaan dan dekomposisi</a></li>
+<li><a href="project-00-flowchart.html">Mini-proyek: Diagram Alir</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Memulai</summary><ul>
+<li><a href="06-setup.html">06 Persiapan</a></li>
+<li><a href="07-hello-world.html">07 Halo, Dunia</a></li>
+<li><a href="08-comments.html">08 Komentar dan catatan</a></li>
+<li><a href="09-print-toolkit.html">09 Perintah cetak</a></li>
+<li><a href="10-reading-errors.html">10 Membaca pesan error</a></li>
+<li><a href="project-01-name-banner.html">Mini-proyek: Banner Nama</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dasar-dasar</summary><ul>
+<li><a href="11-variables-and-types.html">11 Variabel dan tipe</a></li>
+<li><a href="12-strings.html">12 String</a></li>
+<li><a href="13-numbers-and-math.html">13 Angka dan matematika</a></li>
+<li><a href="14-working-with-text.html">14 Bekerja dengan teks</a></li>
+<li><a href="15-getting-input.html">15 Mendapatkan input</a></li>
+<li><a href="project-02-character-sheet.html">Mini-proyek: Lembar Karakter</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Keputusan dan pengulangan</summary><ul>
+<li><a href="16-if-else-switch.html">16 if, else, dan switch</a></li>
+<li><a href="17-boolean-logic.html">17 Logika boolean secara mendalam</a></li>
+<li><a href="18-loops.html">18 Loop</a></li>
+<li><a href="19-nested-loops.html">19 Nested loop</a></li>
+<li><a href="20-loop-patterns.html">20 Pola loop</a></li>
+<li><a href="project-03-number-guess.html">Mini-proyek: Tebak Angka</a></li>
+<li><a href="project-rock-paper-scissors.html">Mini-proyek: Batu-Gunting-Kertas</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Data dan kode yang dapat digunakan ulang</summary><ul>
+<li><a href="21-functions-and-errors.html">21 Fungsi</a><ul>
+<li><a href="21a-errors-and-input.html">21a Error dan input</a></li>
+</ul></li>
+<li><a href="22-slices.html">22 Slice</a></li>
+<li><a href="23-maps.html">23 Map</a></li>
+<li><a href="24-working-with-slices.html">24 Bekerja dengan slice</a></li>
+<li><a href="25-packages-and-modules.html">25 Package dan module</a></li>
+<li><a href="project-04-text-adventure.html">Mini-proyek: Petualangan Teks</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Struct dan interface</summary><ul>
+<li><a href="26-structs-and-methods.html">26 Struct dan method</a></li>
+<li><a href="27-pointers.html">27 Pointer</a></li>
+<li><a href="28-many-structs.html">28 Banyak struct bersama</a></li>
+<li><a href="29-composition-and-interfaces.html">29 Komposisi dan interface</a><ul>
+<li><a href="29a-errors-as-interfaces.html">29a Error sebagai interface</a></li>
+</ul></li>
+<li><a href="30-designing-a-type.html">30 Merancang tipe kecil</a></li>
+<li><a href="project-05-inventory.html">Mini-proyek: Inventaris</a></li>
+<li><a href="project-monster-battle.html">Mini-proyek: Pertempuran Monster</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Program baris perintah</summary><ul>
+<li><a href="31-files-and-defer.html">31 File dan defer</a><ul>
+<li><a href="31a-paths-and-folders.html">31a Path dan folder</a></li>
+</ul></li>
+<li><a href="32-command-line-arguments.html">32 Argumen baris perintah</a></li>
+<li><a href="33-errors-in-depth.html">33 Error secara mendalam</a><ul>
+<li><a href="33a-error-types.html">33a Tipe error dan kode keluar</a></li>
+</ul></li>
+<li><a href="34-testing.html">34 Testing dengan go test</a><ul>
+<li><a href="34a-testing-errors-and-files.html">34a Men-test error dan file</a></li>
+</ul></li>
+<li><a href="35-time-and-dates.html">35 Waktu dan tanggal</a><ul>
+<li><a href="35a-waiting-measuring-testing.html">35a Menunggu, mengukur, dan men-test jam</a></li>
+</ul></li>
+<li><a href="project-06-todo-cli.html">Mini-proyek: Alat Daftar Tugas</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 8 — Mengerjakan banyak hal sekaligus</summary><ul>
+<li><a href="36-goroutines.html">36 Goroutine</a></li>
+<li><a href="37-channels.html">37 Channel</a></li>
+<li><a href="38-sharing-data.html">38 Berbagi data dengan aman</a></li>
+<li><a href="39-select-and-context.html">39 select dan timeout</a><ul>
+<li><a href="39a-stopping-with-context.html">39a Menghentikan pekerjaan dengan context</a></li>
+</ul></li>
+<li><a href="project-07-duplicate-finder.html">Mini-proyek: Pencari Duplikat</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 9 — Web</summary><ul>
+<li><a href="40-from-go-to-the-web.html">40 Dari Go ke web</a></li>
+<li><a href="41-first-web-server.html">41 Server web pertamamu</a></li>
+<li><a href="42-requests-and-forms.html">42 Request dan form</a></li>
+<li><a href="43-html-templates.html">43 Template HTML</a></li>
+<li><a href="44-saving-data.html">44 Menyimpan data</a></li>
+<li><a href="project-08-guestbook.html">Mini-proyek: Buku Tamu</a></li>
+<li><a href="project-web-scoreboard.html">Mini-proyek: Papan Skor Web</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 10 — Aplikasi sungguhan</summary><ul>
+<li><a href="45-json-api.html">45 JSON masuk dan keluar</a><ul>
+<li><a href="45a-items-api.html">45a API item</a></li>
+<li><a href="45b-testing-handlers.html" class="current">45b Men-test handler</a></li>
+</ul></li>
+<li><a href="46-calling-an-api.html">46 Memanggil API</a><ul>
+<li><a href="46a-tested-client.html">46a Banyak request dan client yang di-test</a></li>
+</ul></li>
+<li><a href="47-logging-config-shipping.html">47 Logging dan pengaturan</a><ul>
+<li><a href="47a-stopping-cleanly.html">47a Server yang berhenti dengan bersih</a></li>
+<li><a href="47b-shipping.html">47b Merilis program</a></li>
+</ul></li>
+<li><a href="48-structuring-a-program.html">48 Menyusun program yang lebih besar</a><ul>
+<li><a href="48a-interfaces-and-a-thin-main.html">48a Interface dan main yang tipis</a></li>
+</ul></li>
+<li><a href="project-09-expense-tracker.html">Proyek akhir: Pencatat Pengeluaran</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/45b-testing-handlers.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="45b-men-test-handler">45b. Men-test handler</h1>
+<p>Bab 45a membangun API item dan mencobanya dengan curl, satu request
+demi satu request. Halaman ini men-test handler yang sama dengan
+<code>go test</code>, tanpa server yang berjalan dan tanpa jaringan:
+<code>net/http/httptest</code> membuat request-nya dan menyimpan
+jawabannya, dan test-nya memeriksa status, header, dan JSON-nya.</p>
+<h2 id="men-test-handler-dengan-httptest">Men-test handler dengan
+httptest</h2>
+<p>Mencoba setiap route dengan curl setelah setiap perubahan lama-lama
+membosankan. Bab 34 men-test fungsi dengan <code>go test</code>. Handler
+juga fungsi, tetapi butuh <code>http.ResponseWriter</code> dan
+<code>*http.Request</code>. Package
+<strong><code>net/http/httptest</code></strong> membuat keduanya, tanpa
+server dan tanpa jaringan. Ini bagian atas
+<a class="src-link" href="../exercises/45/03-items-api/main_test.go" target="_blank" rel="noopener"><code>exercises/45/03-items-api/main_test.go</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// useTempStore gives the handlers an empty store in a temporary folder.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> useTempStore<span class="op">(</span>t <span class="op">*</span>testing<span class="op">.</span>T<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>	s<span class="op">,</span> err <span class="op">:=</span> openItemStore<span class="op">(</span>filepath<span class="op">.</span>Join<span class="op">(</span>t<span class="op">.</span>TempDir<span class="op">(),</span> <span class="st">&quot;items.json&quot;</span><span class="op">))</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>	<span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>		t<span class="op">.</span>Fatalf<span class="op">(</span><span class="st">&quot;openItemStore: %v&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>	store <span class="op">=</span> s</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="co">// send runs one request through the routes and returns what was written.</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> send<span class="op">(</span>method <span class="dt">string</span><span class="op">,</span> target <span class="dt">string</span><span class="op">,</span> body <span class="dt">string</span><span class="op">)</span> <span class="op">*</span>httptest<span class="op">.</span>ResponseRecorder <span class="op">{</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>	request <span class="op">:=</span> httptest<span class="op">.</span>NewRequest<span class="op">(</span>method<span class="op">,</span> target<span class="op">,</span> strings<span class="op">.</span>NewReader<span class="op">(</span>body<span class="op">))</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>	recorder <span class="op">:=</span> httptest<span class="op">.</span>NewRecorder<span class="op">()</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>	routes<span class="op">().</span>ServeHTTP<span class="op">(</span>recorder<span class="op">,</span> request<span class="op">)</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>	<span class="cf">return</span> recorder</span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<ul>
+<li><strong><code>httptest.NewRequest</code></strong> membuat request,
+seolah-olah client mengirimnya. Body-nya berupa reader, jadi
+<code>strings.NewReader</code> mengubah string menjadi reader.</li>
+<li><strong><code>httptest.NewRecorder</code></strong> membuat
+<code>ResponseWriter</code> yang tidak menulis apa pun ke jaringan. Dia
+menyimpan apa yang ditulis handler: <code>Code</code> berisi status,
+<code>Header()</code> berisi header, dan <code>Body</code> berisi
+body.</li>
+<li><strong><code>routes().ServeHTTP(recorder, request)</code></strong>
+memberikan request ke router, yang memilih handler dari method dan path,
+persis seperti server sungguhan. Pola yang salah juga tertangkap oleh
+test.</li>
+<li><strong><code>useTempStore</code></strong> mengarahkan
+<code>store</code> tingkat package ke store baru yang kosong di
+<code>t.TempDir()</code>, dari Bab 34a. Setiap test dimulai tanpa item,
+dan <code>items.json</code> yang asli tidak pernah disentuh.</li>
+</ul>
+<p>Dengan kedua helper itu, sebuah test terbaca seperti percakapan:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> TestCreateThenGet<span class="op">(</span>t <span class="op">*</span>testing<span class="op">.</span>T<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>	useTempStore<span class="op">(</span>t<span class="op">)</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>	response <span class="op">:=</span> send<span class="op">(</span><span class="st">&quot;POST&quot;</span><span class="op">,</span> <span class="st">&quot;/api/items&quot;</span><span class="op">,</span> <span class="st">`{&quot;name&quot;: &quot; Rice &quot;, &quot;quantity&quot;: 2}`</span><span class="op">)</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>	<span class="cf">if</span> response<span class="op">.</span>Code <span class="op">!=</span> http<span class="op">.</span>StatusCreated <span class="op">{</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>		t<span class="op">.</span>Fatalf<span class="op">(</span><span class="st">&quot;POST status = %d, want %d; body %s&quot;</span><span class="op">,</span> response<span class="op">.</span>Code<span class="op">,</span> http<span class="op">.</span>StatusCreated<span class="op">,</span> response<span class="op">.</span>Body<span class="op">)</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>	<span class="cf">if</span> got <span class="op">:=</span> response<span class="op">.</span>Header<span class="op">().</span>Get<span class="op">(</span><span class="st">&quot;Location&quot;</span><span class="op">);</span> got <span class="op">!=</span> <span class="st">&quot;/api/items/1&quot;</span> <span class="op">{</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>		t<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;Location = %q, want /api/items/1&quot;</span><span class="op">,</span> got<span class="op">)</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>	response <span class="op">=</span> send<span class="op">(</span><span class="st">&quot;GET&quot;</span><span class="op">,</span> <span class="st">&quot;/api/items/1&quot;</span><span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">)</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>	<span class="cf">if</span> response<span class="op">.</span>Code <span class="op">!=</span> http<span class="op">.</span>StatusOK <span class="op">{</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>		t<span class="op">.</span>Fatalf<span class="op">(</span><span class="st">&quot;GET status = %d, want %d&quot;</span><span class="op">,</span> response<span class="op">.</span>Code<span class="op">,</span> http<span class="op">.</span>StatusOK<span class="op">)</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>	<span class="kw">var</span> got item</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>	err <span class="op">:=</span> json<span class="op">.</span>Unmarshal<span class="op">(</span>response<span class="op">.</span>Body<span class="op">.</span>Bytes<span class="op">(),</span> <span class="op">&amp;</span>got<span class="op">)</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>	<span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>		t<span class="op">.</span>Fatalf<span class="op">(</span><span class="st">&quot;body is not an item: %v&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>	want <span class="op">:=</span> item<span class="op">{</span>ID<span class="op">:</span> <span class="dv">1</span><span class="op">,</span> Name<span class="op">:</span> <span class="st">&quot;Rice&quot;</span><span class="op">,</span> Quantity<span class="op">:</span> <span class="dv">2</span><span class="op">}</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>	<span class="cf">if</span> got <span class="op">!=</span> want <span class="op">{</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>		t<span class="op">.</span>Errorf<span class="op">(</span><span class="st">&quot;got %+v, want %+v&quot;</span><span class="op">,</span> got<span class="op">,</span> want<span class="op">)</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Test ini men-decode jawaban ke sebuah <code>item</code> dan
+membandingkan struct, bukan membandingkan teks. Dengan begitu, perubahan
+spasi atau urutan field tidak merusaknya. Dua struct bisa dibandingkan
+dengan <code>==</code> kalau semua field-nya bisa. Nama
+<code>" Rice "</code> sengaja diberi spasi: test ini juga memeriksa
+bahwa handler memangkasnya.</p>
+<p>Input yang buruk di-test dengan table-driven test, dengan satu
+subtest per body, seperti di Bab 34:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>tests <span class="op">:=</span> <span class="op">[]</span><span class="kw">struct</span> <span class="op">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>	name <span class="dt">string</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>	body <span class="dt">string</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>	want <span class="dt">int</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="op">}{</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>	<span class="op">{</span><span class="st">&quot;not JSON&quot;</span><span class="op">,</span> <span class="st">`hello`</span><span class="op">,</span> http<span class="op">.</span>StatusBadRequest<span class="op">},</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>	<span class="op">{</span><span class="st">&quot;unknown field&quot;</span><span class="op">,</span> <span class="st">`{&quot;name&quot;: &quot;Rice&quot;, &quot;quantity&quot;: 2, &quot;colour&quot;: &quot;white&quot;}`</span><span class="op">,</span> http<span class="op">.</span>StatusBadRequest<span class="op">},</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>	<span class="op">{</span><span class="st">&quot;empty name&quot;</span><span class="op">,</span> <span class="st">`{&quot;name&quot;: &quot;  &quot;, &quot;quantity&quot;: 2}`</span><span class="op">,</span> http<span class="op">.</span>StatusBadRequest<span class="op">},</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>	<span class="op">{</span><span class="st">&quot;no quantity&quot;</span><span class="op">,</span> <span class="st">`{&quot;name&quot;: &quot;Rice&quot;}`</span><span class="op">,</span> http<span class="op">.</span>StatusBadRequest<span class="op">},</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>	<span class="op">{</span><span class="st">&quot;two objects&quot;</span><span class="op">,</span> <span class="st">`{&quot;name&quot;: &quot;Rice&quot;, &quot;quantity&quot;: 2} {}`</span><span class="op">,</span> http<span class="op">.</span>StatusBadRequest<span class="op">},</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>	<span class="op">{</span><span class="st">&quot;too big&quot;</span><span class="op">,</span> <span class="st">`{&quot;name&quot;: &quot;`</span> <span class="op">+</span> strings<span class="op">.</span>Repeat<span class="op">(</span><span class="st">&quot;a&quot;</span><span class="op">,</span> <span class="dv">5000</span><span class="op">)</span> <span class="op">+</span> <span class="st">`&quot;}`</span><span class="op">,</span> http<span class="op">.</span>StatusRequestEntityTooLarge<span class="op">},</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Setiap subtest mengirim body-nya, memeriksa statusnya, dan memeriksa
+bahwa <code>store.All()</code> masih kosong: request yang buruk tidak
+boleh menambah apa pun. Test lainnya memeriksa daftar kosong, ID yang
+buruk dan yang tidak ada, menghapus dua kali, dan bahwa item bertahan
+ketika file dibuka untuk kedua kalinya.</p>
+<p>Jalankan dari folder server:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exercises/45/03-items-api</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">go</span> test <span class="at">-v</span></span></code></pre></div>
+<p>Output-nya dimulai seperti ini, dan diakhiri dengan baris yang
+penting.</p>
+<p>Output:</p>
+<pre><code>=== RUN   TestListEmpty
+--- PASS: TestListEmpty (0.00s)
+=== RUN   TestCreateThenGet
+--- PASS: TestCreateThenGet (0.00s)
+=== RUN   TestCreateRejectsBadInput
+=== RUN   TestCreateRejectsBadInput/not_JSON
+...
+PASS
+ok      itemsapi        0.215s</code></pre>
+<p>Waktunya berbeda dari satu kali jalan ke kali berikutnya. Go menulis
+spasi di nama subtest sebagai <code>_</code>.</p>
+<p>Semua test ini mengganti <code>store</code> tingkat package, dan itu
+tidak masalah karena test berjalan satu per satu. Test yang memanggil
+<code>t.Parallel()</code> tidak bisa berbagi seperti ini. Untuk server
+kecil, satu variabel tingkat package yang disiapkan oleh
+<code>main</code> sudah cukup.</p>
+<div class="try-this">
+<p>Rusak server dengan sengaja: di <code>handleCreateItem</code>, ubah
+<code>http.StatusCreated</code> menjadi <code>http.StatusOK</code>, lalu
+jalankan <code>go test</code>. Kemudian ubah route
+<code>"DELETE /api/items/{id}"</code> menjadi
+<code>"DELETE /api/item/{id}"</code>. Test mana yang gagal, dan apa
+katanya? Kembalikan keduanya.</p>
+</div>
+<h2 id="pr">PR</h2>
+<p>Starter PR ada di <a class="src-link" href="../exercises/45/homework/" target="_blank" rel="noopener"><code>exercises/45/homework/</code></a>. Masing-masing
+berupa folder dengan <code>go.mod</code> sendiri, jadi <code>cd</code>
+ke foldernya dan pakai <code>go run .</code> dan
+<code>go test -v</code>. Setiap starter bisa langsung dijalankan:
+test-nya dilewati sampai kamu menulisnya.</p>
+<div class="homework">
+<h3 id="soal-1--men-test-api-penghitung">Soal 1 — Men-test API
+penghitung</h3>
+<p>Buka folder <a class="src-link" href="../exercises/45/homework/03-test-counter" target="_blank" rel="noopener"><code>exercises/45/homework/03-test-counter</code></a>.
+Server-nya sudah selesai. Di <code>main_test.go</code>, tulis tiga test:
+penghitung dimulai dari 0, menambah 5 lalu 3 memberikan 8, dan sebuah
+tabel body buruk yang masing-masing mendapat status 400 dan membiarkan
+penghitung tetap 0.</p>
+<h3 id="soal-2--men-test-api-sapaan">Soal 2 — Men-test API sapaan</h3>
+<p>Buka folder <a class="src-link" href="../exercises/45/homework/07-test-greeting" target="_blank" rel="noopener"><code>exercises/45/homework/07-test-greeting</code></a>.
+Server-nya sudah selesai: <code>GET /api/greet/{name}</code> menjawab
+dengan <code>{"greeting": "Hello, Ada!"}</code>, atau dengan 400 untuk
+nama yang lebih dari 20 karakter. Di <code>main_test.go</code>, tulis
+tiga test. <code>TestGreet</code> berupa tabel dengan <code>Ada</code>
+dan <code>Ada Lovelace</code>. Spasi tidak bisa ditulis di path request,
+jadi target-nya <code>/api/greet/Ada%20Lovelace</code>, dan handler-nya
+menerima nama itu dengan spasinya. <code>TestGreetTooLong</code>
+men-decode jawaban error dan memeriksa pesannya.
+<code>TestWrongMethod</code> mengirim <code>POST</code>, lalu memeriksa
+status 405 dan bahwa header <code>Allow</code> mencantumkan
+<code>GET</code>.</p>
+<h3 id="tantangan--mengubah-item">Tantangan — Mengubah item</h3>
+<p>Buka folder <a class="src-link" href="../exercises/45/homework/04-update-items" target="_blank" rel="noopener"><code>exercises/45/homework/04-update-items</code></a>,
+salinan API dari Bab 45a. Tambahkan <code>PUT /api/items/{id}</code>,
+yang mengganti nama dan jumlah sebuah item. Body-nya sama seperti untuk
+<code>POST</code>, dan diperiksa dengan cara yang sama. Jawab dengan 200
+dan item yang sudah diubah, 400 untuk ID atau body yang buruk, dan 404
+untuk ID yang tidak punya item. Tulis method <code>Update</code> milik
+store, lalu handler-nya, lalu <code>TestUpdate</code>.</p>
+</div>
+<p>Buntu atau sudah selesai? Buka <a
+href="45b-testing-handlers-solutions.html">halaman solusi PR</a>.</p>
+<p>Itulah akhir Bab 45. Bab berikutnya, <a
+href="46-calling-an-api.html">Bab 46</a>, menulis program Go yang
+memanggil API ini.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="45a-items-api-solutions.html">45a Solusi PR</a>
+      <a class="next" href="45b-testing-handlers-solutions.html">45b Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+(function() {
+  var collapse = document.getElementById('nav-collapse');
+  collapse.addEventListener('change', function() {
+    try {
+      localStorage.setItem('sidebar-collapsed', collapse.checked ? '1' : '0');
+    } catch (e) {}
+  });
+  document.querySelectorAll('label[role="button"]').forEach(function(label) {
+    label.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        label.click();
+      }
+    });
+  });
+})();
+
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+<script type="application/json" id="reader-config">{"page": {"book": "go-101", "lang": "id", "file": "45b-testing-handlers.html", "title": "45b. Men-test handler", "bookTitle": "Go 101"}, "library": "../../id/library.html", "strings": {"library": "Pustaka", "mark_read": "Tandai sudah dibaca", "mark_unread": "Tandai belum dibaca", "bookmark": "Markah", "unbookmark": "Hapus markah", "note": "Catatan", "note_placeholder": "Catatan untuk halaman ini", "highlight_note_placeholder": "Catatan untuk sorotan ini", "saved": "Tersimpan", "save": "Simpan", "delete": "Hapus", "close": "Tutup", "remove_highlight": "Hapus sorotan", "add_note": "Catatan", "yellow": "Kuning", "green": "Hijau", "blue": "Biru", "pink": "Merah muda", "intro": "Markah, catatan, sorotan dan tanda sudah dibaca hanya disimpan di peramban ini (localStorage). Data tidak dikirim ke server dan tidak dibagikan antar peramban atau perangkat. Menghapus data situs akan menghapusnya; gunakan ekspor untuk menyimpan salinan.", "storage_unavailable": "Peramban ini tidak mengizinkan penyimpanan lokal untuk situs ini, jadi tidak ada yang bisa disimpan.", "export": "Ekspor JSON", "import_merge": "Impor dan gabungkan", "import_replace": "Impor dan ganti", "clear_all": "Hapus semua data", "confirm_clear": "Hapus semua markah, catatan, sorotan dan tanda sudah dibaca yang tersimpan di peramban ini?", "confirm_replace": "Ganti semua data yang tersimpan di peramban ini dengan isi berkas?", "import_done": "{n} halaman diimpor.", "import_failed": "Berkas bukan hasil ekspor yang valid.", "empty": "Belum ada yang disimpan.", "progress": "{read} dari {total} halaman sudah dibaca", "bookmarks": "Markah", "notes": "Catatan", "highlights": "Sorotan", "read_pages": "Halaman sudah dibaca", "not_found": "Teks ini sudah tidak ada di halaman.", "noscript": "Halaman ini memerlukan JavaScript.", "not_found_count": "{n} sorotan di halaman ini tidak bisa ditempatkan karena teksnya berubah.", "owner_label": "Nama", "owner_placeholder": "Pemilik pustaka ini"}}</script>
+</body>
+</html>

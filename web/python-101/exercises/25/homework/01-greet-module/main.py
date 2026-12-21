@@ -5,5 +5,5 @@
 
 import greet
 
-greet.hello("Keiko")
-greet.bye("Keiko")
+greet.welcome("Keiko")
+greet.farewell("Keiko", "castle")

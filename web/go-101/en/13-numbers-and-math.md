@@ -126,33 +126,41 @@ Use it for anything a person reads. `fmt.Println(1000000.0)` prints
 
 ## Random numbers
 
-Random numbers live in the `math/rand` package. Import it next to `fmt`,
-and call it by the last part of its name, `rand`:
+Random numbers live in the `math/rand/v2` package. Import it next to `fmt`.
+The `/v2` is part of the package's name, but in your code you still call it
+`rand`:
 
 ```go
 import (
 	"fmt"
-	"math/rand"
+	"math/rand/v2"
 )
 ```
 
 - `rand.Float64()` gives a float64 from `0.0` up to, but not including,
   `1.0`.
-- `rand.Intn(n)` gives a whole number from `0` to `n-1`. To get a
-  six-sided die, add one: `rand.Intn(6) + 1`.
+- `rand.IntN(n)` gives a whole number from `0` to `n-1`. To get a
+  six-sided die, add one: `rand.IntN(6) + 1`.
 
 ```go
-fmt.Println(rand.Float64())     // for example 0.6238...
-fmt.Println(rand.Intn(6) + 1)   // for example 4
-fmt.Println(rand.Intn(100) + 1) // for example 73
+fmt.Println(rand.Float64())     // a decimal from 0.0 up to, but not including, 1.0
+fmt.Println(rand.IntN(6) + 1)   // whole number from 1 to 6
+fmt.Println(rand.IntN(100) + 1) // whole number from 1 to 100
 ```
 
 These lines are in `exercises/13/03-random.go`.
 
 ::: note
-`rand.Intn(6)` never gives `6`. Its results are `0`, `1`, `2`, `3`, `4` and
+`rand.IntN(6)` never gives `6`. Its results are `0`, `1`, `2`, `3`, `4` and
 `5`, so the `+ 1` is what makes a die. Forgetting it is a common bug, and an
 easy one to miss, since the results still look random.
+:::
+
+::: note
+Go also has an older package, `math/rand`, where the same function is spelled
+`rand.Intn`. Since Go 1.22, `math/rand/v2` is the recommended one, and this
+book uses it. Older tutorials also call `rand.Seed` first; `math/rand/v2` has
+no `Seed`, and it gives different numbers on every run without one.
 :::
 
 ## Mixing int and float64
@@ -161,10 +169,15 @@ Here Go is stricter than maths. Two variables of different number types
 cannot be combined.
 
 ::: try-this
-Open `exercises/13/05-mixed-types.go`. It does not compile:
+Open `exercises/13/05-mixed-types.go` and run it. It does not compile.
+
+Output:
 
     # command-line-arguments
     exercises\13\05-mixed-types.go:12:14: invalid operation: level * bonus (mismatched types int and float64)
+
+This is the Windows form. On Ubuntu the path uses forward slashes:
+`exercises/13/05-mixed-types.go`.
 
 `level` is an int and `bonus` is a float64. Fix the line with the
 conversion explained below.
@@ -193,18 +206,23 @@ does not round, so `3.99` becomes `3`. These lines are in
 `exercises/13/04-conversions.go`.
 
 A number written directly in the code, such as `2` or `1.5`, is more
-flexible than a variable. Go calls it a **constant**, and it takes whatever
-number type the calculation needs as long as its value fits. So `bonus * 2`
-works although `bonus` is a float64 and `2` looks like an int. `level * 1.5`
-does not work, because `1.5` cannot fit in an int:
+flexible than a variable. Go calls it an **untyped constant**: a constant
+like the `const` values of Chapter 11, which has no fixed type yet. That is
+the "untyped" you see in error messages. It takes whatever number type the
+calculation needs as long as its value fits. So `bonus * 2` works although
+`bonus` is a float64 and `2` looks like an int. `level * 1.5` does not work,
+because `1.5` cannot fit in an int.
+
+Output:
 
     1.5 (untyped float constant) truncated to int
 
 ## Homework
 
 Homework starters that need another package say so in their top comment.
-Remember that the Go extension for VS Code may add the import line for you
-when you save.
+Write the code that uses the package first. When you save, the Go extension
+for VS Code adds the import line for you. An import line you add by hand
+before any code uses it is removed again when you save.
 
 ::: homework
 ### Problem 1 — Rectangle area
@@ -229,7 +247,7 @@ dice and print the results like this:
     Die 2: 6
     Total: 10
 
-Use `rand.Intn` for the rolls. Roll each die separately so the two
+Use `rand.IntN` for the rolls. Roll each die separately so the two
 values are independent.
 
 ### Challenge — Hypotenuse

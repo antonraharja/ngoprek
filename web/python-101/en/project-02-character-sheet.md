@@ -94,13 +94,15 @@ python projects/02-character-sheet/starter.py
   format spec (Chapter 12). `"| Name : "` is 9 characters and `" |"`
   is 2, so the value gets 40 - 9 - 2 = 29: `f"| Name : {name:29} |"`.
   Numbers go to the right by default; `{hp:<29}` puts them on the
-  left like the text.
+  left like the text. The title row has no label: it is `"| "` plus 36
+  plus `" |"`, so the title gets `{title:36}`.
 
 ## Extras
 
 When the sheet works, try one or more of these:
 
-- Add a **Luck** line with a random number from 1 to 6 (Chapter 13).
+- Add a **Luck** line with a random number from 1 to 6 (add
+  `import random` at the top; Chapter 13).
 - Add an **Initial** line with the first letter of the name in capital
   letters (Chapters 12 and 14).
 - Print the class in capital letters with `.upper()`.

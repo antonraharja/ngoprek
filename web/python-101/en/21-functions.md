@@ -88,6 +88,9 @@ Traceback (most recent call last):
 TypeError: add() takes 2 positional arguments but 3 were given
 ```
 
+On Windows the path starts with `C:\Workspace\Python\` instead, with
+`\` between folders.
+
 With too few arguments, `add(1)`, the message is
 `add() missing 1 required positional argument: 'b'`.
 
@@ -245,9 +248,9 @@ decomposition from Chapter 5 in code: a bigger step is written with
 smaller named steps, and each small step can be tested on its own.
 
 ::: try-this
-Open `exercises/21/05-calling-functions.py` and run it. Add a function
-`sum_of_cubes(a, b)` that uses a `cube` function, and print
-`sum_of_cubes(1, 2)`. Then add a fourth `describe` call that uses
+Open `exercises/21/05-calling-functions.py` and run it. Copy your
+`cube` function from `01-square.py` into this file, then add a function
+`sum_of_cubes(a, b)` that uses it, and print `sum_of_cubes(1, 2)`. Then add a fourth `describe` call that uses
 keyword arguments in an order of your choice.
 :::
 
@@ -276,6 +279,9 @@ Output:
 No `else` is needed. If `n >= 0`, the function returns there and the
 last line never runs. A check like this at the top of a function is
 called a **guard**.
+
+`return` on its own ends the function without handing back a value
+(the call gives `None`).
 
 Chapter 21a continues with functions that return more than one value,
 and with where variables live.

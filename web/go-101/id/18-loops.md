@@ -1,7 +1,7 @@
 # 18. Loop
 
 Cara lain untuk berhenti mengulang tulisan sendiri adalah **loop**: blok kode yang
-berjalan berulang-ulang. Bab 03 dan 04 menunjukkan bahwa Go hanya punya satu kata kunci
+berjalan berulang-ulang. Bab 3 dan 4 menunjukkan bahwa Go hanya punya satu kata kunci
 loop, yaitu `for`. `for` hadir dalam beberapa bentuk, ditambah `break` untuk
 berhenti lebih awal dan `continue` untuk melewati satu putaran. Semuanya dibahas di sini.
 
@@ -38,7 +38,7 @@ berakhir. **Infinite loop** mengunci terminal. Hentikan dengan **Ctrl + C**.
 ## Cara lebih pendek untuk mengubah variabel
 
 Loop terus-menerus mengubah variabel, jadi Go punya bentuk pendek. `i++` menambah 1
-ke `i`, yang sudah kamu lihat sejak Bab 04. `i--` mengurangi 1. `+=`, `-=`, dan `*=`
+ke `i`, yang sudah kamu lihat sejak Bab 4. `i--` mengurangi 1. `+=`, `-=`, dan `*=`
 menerapkan operasi pada variabel itu sendiri, jadi `total += 5` berarti `total = total +
 5`. `+=` juga menyambung string:
 
@@ -67,7 +67,7 @@ tidak bisa menulisnya di dalam `fmt.Println`.
 ## `for` tiga bagian: ulangi sejumlah kali yang diketahui
 
 Ini bentuk yang tepat ketika kamu tahu berapa kali harus mengulang. Kamu sudah bertemu
-dengannya di Bab 04:
+dengannya di Bab 4:
 
 ```go
 for i := 1; i <= 5; i++ {
@@ -94,7 +94,7 @@ seperti ini adalah bug loop yang paling umum, jadi baca kondisinya dengan teliti
 Untuk loop dari 1 sampai 10, tulis `i <= 10`.
 
 Variabel yang dideklarasikan di bagian pertama hanya ada di dalam loop. Memakainya
-sesudah itu berhenti dengan:
+sesudah itu berhenti dengan error:
 
 ```go
 for i := 1; i <= 3; i++ {
@@ -102,6 +102,8 @@ for i := 1; i <= 3; i++ {
 }
 fmt.Println(i)
 ```
+
+Output:
 
     undefined: i
 
@@ -229,7 +231,7 @@ dan langsung menuju putaran berikutnya:
 ```go
 for i := 1; i <= 10; i++ {
 	if i%2 == 0 {
-		continue // lewati bilangan genap
+		continue // skip even numbers
 	}
 	fmt.Println(i)
 }
@@ -272,7 +274,7 @@ Output:
     Push-up
 
 Bentuk kedua menghilangkan variabelnya, untuk saat kamu tidak butuh hitungannya. Bentuk
-ini butuh Go 1.22 atau lebih baru, yang kamu dapatkan dari pemasangan di Bab 06. Ini
+ini butuh Go 1.22 atau lebih baru, yang kamu dapatkan dari pemasangan di Bab 6. Ini
 adalah `exercises/18/07-range-number.go`. Bab 22 memakai `range` untuk menelusuri slice.
 Sisa bagian ini memakai bentuk tiga bagian, karena bentuk itu bisa mulai dari mana saja
 dan memakai langkah apa saja.
@@ -288,10 +290,11 @@ mencetak satu baris pengganti.
 Buka `exercises/18/homework/01-count-to-20.go`. Gunakan `for` yang hanya punya kondisi
 untuk mencetak 1 sampai 20, masing-masing di barisnya sendiri.
 
-### Soal 2 — Tabel perkalian 7
+### Soal 2 — Tabel perkalian apa saja
 
-Buka `exercises/18/homework/02-mult-table-7.go`. Gunakan `for` tiga bagian untuk mencetak
-tabel perkalian 7, dari `7 * 1` sampai `7 * 12`, dalam bentuk ini:
+Buka `exercises/18/homework/02-mult-table.go`. Minta sebuah bilangan bulat, seperti di
+Bab 15. Lalu gunakan `for` tiga bagian untuk mencetak tabel perkalian angka itu dari 1
+sampai 12. Untuk `7` bentuknya seperti ini:
 
     7 * 1 = 7
     7 * 2 = 14
@@ -306,8 +309,8 @@ nilai penghitung saat itu.
 
 ### Tantangan — Jumlah 1..N
 
-Buka `exercises/18/homework/04-sum-1-to-n.go`. Minta bilangan bulat positif `n`. Hitung `1
-+ 2 + 3 + ... + n` dengan loop `for` dan total berjalan. Cetak:
+Buka `exercises/18/homework/04-sum-1-to-n.go`. Minta bilangan bulat positif `n`.
+Hitung `1 + 2 + 3 + ... + n` dengan loop `for` dan total berjalan. Cetak:
 
     Sum from 1 to N is S
 
@@ -315,4 +318,4 @@ Lalu cetak rumus `n * (n + 1) / 2` di baris berikutnya, yang memberikan jawaban 
 tanpa loop. Keduanya harus cocok.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](18-loops-solutions.md).
+Buntu atau sudah selesai? Buka [halaman solusi PR](18-loops-solutions.md).

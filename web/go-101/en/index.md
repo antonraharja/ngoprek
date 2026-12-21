@@ -2,12 +2,14 @@
 
 This book teaches Go, also known as Golang, as a first programming language
 for beginner readers. Go is small and has few rules to learn, and its compiler
-points out many mistakes before the program runs. The lessons build from
-nothing, so there is no assumed background. By the end, you can write small,
-useful programs of your own: command-line tools that work with files, programs
-that do several things at the same time, and web apps and JSON services, tested
-and built into a program you can give to someone else. Everything uses only the
-standard library.
+(the tool that turns your code into a program the computer can run) points out
+many mistakes before the program runs. The lessons build from nothing, so there
+is no assumed background. By the end, you can write small, useful programs of
+your own: tools you run by typing a command that work with files, programs that
+do several things at the same time, and small web apps and services that other
+programs can talk to, tested and built into a program you can give to someone
+else. Everything uses only what comes with Go itself, with nothing extra to
+install.
 
 ## How the book is organised
 
@@ -37,7 +39,8 @@ reader is never asked to use a feature they have not seen yet.
 - **Part 9.** The web: servers, routes, forms, HTML templates, saving data,
   and two small web projects.
 - **Part 10.** Real apps: building and calling JSON APIs, logging,
-  configuration, shipping a program as a `.exe`, structuring a larger
+  configuration, shipping a program as a single file (`.exe` on Windows),
+  structuring a larger
   program, and a final project that puts it all together.
 
 ## How each chapter is laid out
@@ -58,7 +61,7 @@ Each chapter has the same shape:
 ## What you need
 
 - For Part 1: just a sheet of paper and a pencil.
-- For Parts 2 onwards: a computer running Windows 10 or 11, an
+- For Parts 2 onwards: a computer running Windows 11 or Ubuntu, an
   internet connection long enough to install Go and a text editor,
   and a keyboard.
 

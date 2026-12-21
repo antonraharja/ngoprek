@@ -1,4 +1,4 @@
-// Chapter 21 example: add up numbers until the input runs out.
+// Chapter 21a example: add up numbers until the input runs out.
 // Run with: go run exercises/21/07-read-until-end.go
 
 package main

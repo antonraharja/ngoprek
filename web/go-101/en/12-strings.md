@@ -1,6 +1,6 @@
 # 12. Strings
 
-Strings are the values you print most. Chapter 07 showed the two ways to
+Strings are the values you print most. Chapter 7 showed the two ways to
 write one: between double quotes, `"like this"`, and between backticks,
 `` `like this` ``. This chapter covers what Go gives you directly for
 strings: joining, measuring, reading a single position, cutting out a
@@ -27,9 +27,11 @@ level := 7
 fmt.Println("Level " + level)
 ```
 
+Output:
+
     invalid operation: "Level " + level (mismatched types untyped string and int)
 
-The fix for now is `fmt.Printf` from Chapter 09, which takes numbers
+The fix for now is `fmt.Printf` from Chapter 9, which takes numbers
 directly:
 
 ```go
@@ -71,7 +73,9 @@ fmt.Println(len("é")) // 2
 ```
 
 To count characters instead of bytes, use `RuneCountInString` from the
-`unicode/utf8` package. A **rune** is Go's word for one character:
+`unicode/utf8` package. A **rune** is Go's word for one character (strictly,
+one Unicode code point; a few characters, such as some emoji, are made of
+several runes):
 
 ```go
 word := "café"
@@ -116,7 +120,7 @@ This will feel wrong at first; it becomes natural quickly.
 
 ## Slicing
 
-A **slice** of a string gives you part of it, as a new string. The syntax
+**Slicing** a string gives you part of it, as a new string. The syntax
 is `s[start:stop]`, where `start` is the index of the first byte you want
 and `stop` is the index *after* the last one:
 
@@ -141,9 +145,17 @@ fmt.Println(word[len(word)-3:]) // gon
 fmt.Println(word[len(word)-1:]) // n
 ```
 
+::: note
+Chapter 22 introduces a different kind of value that is also called a
+**slice**, and it uses the same `[start:stop]` brackets. Slicing a string,
+as in this chapter, always gives back a string.
+:::
+
 Asking for a position past the end is an error the compiler usually cannot
-catch, so it happens while the program runs. The program stops and prints
-a message such as:
+catch, so it happens while the program runs. The program stops with a
+message such as the one below.
+
+Output:
 
     panic: runtime error: slice bounds out of range [:10] with length 6
 
@@ -162,13 +174,16 @@ slicing, print just its first letter, then just its last.
 ## Strings cannot be changed
 
 You can give a string variable a new string, but you cannot change a byte
-inside a string:
+inside a string. In the example below, `'D'` in single quotes is one
+character, not a string; Chapter 15 says more about single quotes.
 
 ```go
 word := "dragon"
 word[0] = 'D'
 fmt.Println(word)
 ```
+
+Output:
 
     cannot assign to word[0] (neither addressable nor a map index expression)
 

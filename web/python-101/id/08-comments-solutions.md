@@ -1,5 +1,9 @@
 # 08. Komentar dan catatan untuk dirimu sendiri — Solusi PR
 
+Coba setiap soal sendiri dulu. PR ini tentang usahanya, bukan jawabannya.
+Kalau sebuah soal tidak berhasil, baca bagian **Cara berpikir** lalu coba
+lagi *sebelum* melihat solusinya.
+
 File solusi `.py` ada di `exercises/08/homework/solutions/`. Kode di bawah
 tidak menyertakan komentar header di awal file, kecuali kalau header itu
 bagian dari jawabannya.
@@ -9,12 +13,12 @@ bagian dari jawabannya.
 **Soal.** Tulis header dan setidaknya dua komentar *mengapa* tanpa mengubah
 output.
 
-**Cara memikirkannya.** Komentar tidak pernah mengubah output, jadi soal ini
+**Cara berpikir.** Komentar tidak pernah mengubah output, jadi soal ini
 hanya tentang pembaca. Header mengatakan apa yang dilakukan file itu dan untuk
 apa. Komentar akhir baris menjawab pertanyaan yang mungkin muncul di benak
 pembaca: "mengapa baris ini ada?"
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 # Homework 8, problem 1: Annotate a program -- solution.
@@ -56,11 +60,11 @@ Scores reset every Monday.
 
 **Soal.** Matikan satu baris supaya output-nya `start` lalu `end`.
 
-**Cara memikirkannya.** Jalankan file-nya dan bandingkan output-nya dengan
+**Cara berpikir.** Jalankan file-nya dan bandingkan output-nya dengan
 output yang kamu mau. Baris lebih di output memberi tahu panggilan `print` mana
 yang harus dimatikan.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 print("start")
@@ -87,11 +91,11 @@ end
 
 **Soal.** Matikan tiga baris di tengah sekaligus.
 
-**Cara memikirkannya.** Pilih ketiga baris itu dengan mouse (atau klik baris
+**Cara berpikir.** Pilih ketiga baris itu dengan mouse (atau klik baris
 pertama, tahan **Shift**, lalu klik baris terakhir), lalu tekan **Ctrl + /**
 sekali. VS Code menambahkan `# ` ke setiap baris yang dipilih.
 
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```python
 print("first")
@@ -119,11 +123,11 @@ last
 
 **Soal.** Ganti komentar yang mengulang kode dengan komentar yang berguna.
 
-**Cara memikirkannya.** Untuk setiap komentar, tanyakan: "apakah pembaca
+**Cara berpikir.** Untuk setiap komentar, tanyakan: "apakah pembaca
 sudah tahu ini dari kodenya?" Kalau ya, komentar itu hanya gangguan. Hapus,
 atau tulis alasannya.
 
-**Solusi yang dikerjakan.** Sebelum:
+**Solusi.** Sebelum:
 
 ```python
 print("Level 3")            # print Level 3
@@ -147,7 +151,9 @@ print()                     # a gap so the boss name stands out
 print("Good luck!")         # testers said the screen felt unfriendly
 ```
 
-Output (sama sebelum dan sesudah):
+Output-nya sama sebelum dan sesudah.
+
+Output:
 
 ```text
 Level 3

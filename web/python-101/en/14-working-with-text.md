@@ -220,7 +220,7 @@ whether `filename` ends with `.wav`.
 
 ## Homework
 
-Homework files are in `exercises/14/homework/`.
+Homework starters are in `exercises/14/homework/`.
 
 ::: homework
 ### Problem 1 — Initials
@@ -229,11 +229,11 @@ Open `exercises/14/homework/01-initials.py`. Two variables hold a first
 and a last name. Using indexing, print the initials with a dot after
 each letter, like `K.R.` for "Keiko Raharja".
 
-### Problem 2 — Contains
+### Problem 2 — Starts with
 
 Open `exercises/14/homework/02-contains.py`. A variable holds a
-sentence. Print `True` if it contains the word `python` in any mix of
-upper and lower case (`Python`, `PYTHON`), and `False` if it does not.
+sentence. Print `True` if it starts with `the` in any mix of upper and
+lower case (`The`, `THE`), and `False` if it does not.
 
 ### Problem 3 — Censor
 
@@ -247,7 +247,7 @@ Open `exercises/14/homework/04-last-letter.py`. A variable holds a
 word. Print its last letter, its last three letters in upper case, the
 word without its last letter, and its length, each on its own line.
 Use negative indexes, so the program works for any word without
-counting by hand.
+counting by hand. A negative number works as `stop` in a slice too.
 :::
 
 Stuck or finished? Open the

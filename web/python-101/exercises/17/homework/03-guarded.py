@@ -1,13 +1,16 @@
-# Homework 17, problem 3: Guarded division.
+# Homework 17, problem 3: Guarded first letter.
 #
-# Print the average total / count only when count is greater than 0
-# and the average is above 20. Otherwise print "no data".
-# The division must never run when count is 0.
-# Test it with count = 0 and with count = 3.
+# name holds a player name, possibly the empty string "".
+# Print "Capital first letter" only when name is not empty and its
+# first character is an uppercase letter. Otherwise print
+# "No capital first letter".
+# name[0].isupper() is True when the first character is an uppercase
+# letter. name[0] must never run when name is "".
+# Test it with name = "", "keiko" and "Keiko".
 #
 # Run with: python exercises/17/homework/03-guarded.py
 
-total = 90
-count = 0
+name = ""
 
 # Your code goes here:
+

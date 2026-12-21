@@ -104,9 +104,24 @@ pygame-ce 2.5.8 (SDL 2.32.10, Python 3.14.11)
 ```
 
 Baris pertama adalah banner yang dicetak pygame setiap kali di-import.
-Baris kedua adalah `print` kamu. Nomor versi kamu bisa berbeda. Di
-Ubuntu banner-nya diawali `pygame 2.6.1` dan punya baris kedua,
-`Hello from the pygame community. https://www.pygame.org/contribute.html`.
+Baris kedua adalah `print` kamu. Nomor versi kamu bisa berbeda.
+
+Di Ubuntu hasilnya kira-kira seperti ini.
+
+Output:
+
+```text
+<frozen importlib._bootstrap>:491: RuntimeWarning: Your system is avx2 capable but pygame was not built with support for it. The performance of some of your blits could be adversely affected. Consider enabling compile time detection with environment variables like PYGAME_DETECT_AVX2=1 if you are compiling without cross compilation.
+pygame 2.6.1 (SDL 2.32.10, Python 3.14.4)
+Hello from the pygame community. https://www.pygame.org/contribute.html
+2.6.1
+```
+
+RuntimeWarning tentang avx2 itu tidak berbahaya. Di komputer yang
+prosesornya mendukung avx2, ia muncul setiap kali program pygame
+dijalankan di Ubuntu. Banner di sana dua baris, dan baris
+terakhir adalah `print` kamu.
+
 Kalau kamu melihat nomor versi, pygame sudah berfungsi.
 
 ### Kalau muncul ModuleNotFoundError
@@ -182,8 +197,8 @@ python exercises/31/01-minimal-window.py
 ```
 
 Sebuah jendela hitam, lebar 800 pixel dan tinggi 600 pixel, muncul.
-Tutup dengan tombol X. Terminal menampilkan banner pygame dan tidak ada
-yang lain.
+Tutup dengan tombol X. Terminal menampilkan banner pygame (di Ubuntu,
+juga peringatan avx2) dan tidak ada yang lain.
 
 ## Apa yang dilakukan setiap baris
 

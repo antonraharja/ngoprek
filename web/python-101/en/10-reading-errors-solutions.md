@@ -1,5 +1,10 @@
 # 10. Reading error messages — Homework solutions
 
+Try every problem on your own first. The homework is about the
+struggle, not the answer. If a problem won't work, read its **How to
+think about it** section and try again *before* looking at the worked
+solution.
+
 The `.py` solution files are in `exercises/10/homework/solutions/`.
 These problems practice the *loop*: run, read the error, fix one thing,
 run again. The code below leaves out the header comments the files start
@@ -18,8 +23,6 @@ message. The word before the `:` is the error type.
 ```python
 print("Hello, " + player_name)
 ```
-
-Running it gives:
 
 Output:
 
@@ -91,29 +94,47 @@ The only change is the closing `"` before the `)`.
 
 ## Problem 3 — Fix the typo
 
-**Problem.** A misspelled function name causes a `NameError`.
+**Problem.** Stray spaces at the start of a line cause an
+`IndentationError`.
 
-**How to think about it.** The message names the unknown name and
-suggests a known one.
+**How to think about it.** The message names the line, and the error
+type says the problem is the indentation: the spaces at the start of the
+line. None of these lines belongs under anything, so each one starts at
+the left edge.
 
-**Worked solution.** The starter has `prnt("Fixed!")`. The message names
-the culprit: `name 'prnt' is not defined. Did you mean: 'print'?`. Fix
-the spelling:
+**Worked solution.** Running the starter gives:
+
+Output:
+
+```text
+  File "/home/keiko/Workspace/Python/exercises/10/homework/03-fix-the-typo.py", line 12
+    print("Key found")
+IndentationError: unexpected indent
+```
+
+Line 12 starts with two spaces. Delete them:
 
 ```python
-print("Fixed!")
+print("Level 1")
+print("Key found")
+print("Door open")
 ```
 
 Output:
 
 ```text
-Fixed!
+Level 1
+Key found
+Door open
 ```
 
 **Common mistakes.**
 
-- "Fixing" it by inventing a different name. Python only knows the names
-  it knows. When the message says `Did you mean: 'print'?`, take the hint.
+- Deleting only one of the two spaces. One space is still an indent, and
+  Python reports the same error again.
+- Adding spaces to the other lines so that they all match. Then the
+  first line is indented too, and Python stops with
+  `IndentationError: unexpected indent` on line 11.
 
 ## Challenge — Three in a row
 
@@ -121,7 +142,7 @@ Fixed!
 
 **How to think about it.** Python checks the whole file for syntax
 errors before running anything. The missing quote and the missing colon
-are syntax errors, so they are reported first, top to bottom. The
+are syntax errors, so they are reported first. The
 misspelled `prnt` is a `NameError`, which only appears when that line
 runs, so it comes last, even though it is above the `if` line.
 
@@ -190,6 +211,6 @@ done
 
 That is the end of Part 2. You can install and run Python, print exactly
 what you want, comment your code, and read Python's errors. The Part 2
-mini-project, the ASCII Name Banner, puts your `print` skills to work
-building a picture out of text. Then Part 3 digs into variables,
-strings, numbers, and input.
+mini-project, the [Name Banner](project-01-name-banner.md), puts your
+`print` skills to work building a picture out of text. Then Part 3 digs
+into variables, strings, numbers, and input.

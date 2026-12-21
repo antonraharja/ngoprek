@@ -1,5 +1,10 @@
 # 08. Comments and notes to yourself — Homework solutions
 
+Try every problem on your own first. The homework is about the
+struggle, not the answer. If a problem won't work, read its **How to
+think about it** section and try again *before* looking at the worked
+solution.
+
 The `.py` solution files are in `exercises/08/homework/solutions/`.
 The code below leaves out the header comments the files start with,
 except where the header is part of the answer.
@@ -147,7 +152,9 @@ print()                     # a gap so the boss name stands out
 print("Good luck!")         # testers said the screen felt unfriendly
 ```
 
-Output (the same before and after):
+The output is the same before and after.
+
+Output:
 
 ```text
 Level 3

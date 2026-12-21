@@ -2,8 +2,8 @@
 
 Games run on numbers: hit points, scores, positions, dice. This
 chapter covers the two number types, arithmetic and the order Python
-does it in, rounding, turning text into numbers, and the `math` and
-`random` modules.
+does it in, changing a number with `+=` and `-=`, rounding, the `math`
+and `random` modules, and turning text into numbers.
 
 ## Integers and floats
 
@@ -302,6 +302,8 @@ Chapter 15 needs these conversions: whatever the user types arrives as
 a string, even digits.
 
 ## Homework
+
+Homework starters are in `exercises/13/homework/`.
 
 ::: homework
 ### Problem 1 — Rectangle area

@@ -31,7 +31,9 @@ func main() {
 }
 ```
 
-When run, the terminal prints:
+When run, the terminal prints three lines.
+
+Output:
 
     Hello there!
     Keiko
@@ -84,7 +86,7 @@ of the quote.
 
 - Writing `fmt.Println(""The best way..."")`. The first `""` is an empty
   string, then Go finds the word `The` and stops with
-  `syntax error: unexpected The in argument list; possibly missing comma or )`.
+  `syntax error: unexpected name The in argument list; possibly missing comma or )`.
 - Wrapping the string in single quotes. That works in some languages, but
   not in Go.
 - Using **smart quotes** (`“ ”`) instead of straight quotes (`"`). Word
@@ -103,9 +105,19 @@ until the file runs.
 
 Do not try to spot every mistake by eye first. Errors are free hints.
 
-**Worked solution.** The starter file looks like this:
+**Worked solution.** The starter file looks like this. The line numbers
+Go reports count the comment lines at the top.
 
 ```go
+// Homework 07, problem 3: Fix the error.
+//
+// This file does not run. There is more than one mistake.
+// Fix everything until the last line printed is exactly:
+//
+//   All good now.
+//
+// Run with: go run exercises/07/homework/03-fix-the-error.go
+
 package main
 
 import "fmt"
@@ -125,7 +137,7 @@ check names until the punctuation of the whole file is correct:
    says `syntax error: unexpected newline in argument list; possibly
    missing comma or )` on line 16.
 3. `fmt.println` should be `fmt.Println` (Go is case sensitive). Go says
-   `undefined: fmt.println`.
+   `undefined: fmt.println (but have Println)`.
 4. `fmt.Prinln` is not a real function. Go says `undefined: fmt.Prinln` in
    the same run as problem 3.
 

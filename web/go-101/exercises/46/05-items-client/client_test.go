@@ -1,4 +1,4 @@
-// Chapter 46 example: testing a client against a fake server from httptest.
+// Chapter 46a example: testing a client against a fake server from httptest.
 
 package main
 

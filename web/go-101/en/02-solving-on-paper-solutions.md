@@ -48,7 +48,7 @@ ends with *press play*.
 N s oval 0 1 Start
 N open action 1 1 Open the streaming app
 N pick action 2 1 Pick a show that looks good
-N q decision 3 1 Have I seen this episode?
+N q decision 3 1 Have I seen this show?
 N play action 4 2 Press play
 N done oval 5 2 Done
 E s open
@@ -153,8 +153,9 @@ is that picture written down.
 - Forgetting the *add 1 to the counter* box. The counter stays at 0
   forever and you do push-ups for the rest of your life — an
   **infinite loop**, a real bug in real code.
-- Checking *is the counter greater than 10* and stopping there. It
-  can work, but it is easy to be off by one. *Equal to 10*, with the
+- Checking *is the counter greater than 10* and stopping there. The
+  counter is 10 after the tenth push-up, and 10 is not greater than 10,
+  so you do an eleventh: an **off-by-one** bug. *Equal to 10*, with the
   add 1 *after* the push-up, is cleanest.
 
 ## Done?

@@ -19,7 +19,9 @@ A program that, when run:
 5. Prints each monster's final state and the total damage it dealt.
 
 The start of a game, from one real run. Yours will differ, because the damage is
-random:
+random.
+
+Output:
 
     -- Round 1 --
     Hero hits Goblin for 3. Goblin has 22 HP left.
@@ -28,7 +30,9 @@ random:
     Hero hits Goblin for 8. Goblin has 14 HP left.
     Goblin hits Hero for 1. Hero has 28 HP left.
 
-The end of a game the Hero won:
+The end of a game the Hero won.
+
+Output:
 
     -- Round 7 --
     Hero hits Goblin for 3. Goblin has 0 HP left.
@@ -36,7 +40,9 @@ The end of a game the Hero won:
     Hero: 13/30 HP, dealt 25 damage
     Goblin: 0/25 HP, dealt 17 damage
 
-And the end of a game the Goblin won:
+And the end of a game the Goblin won.
+
+Output:
 
     -- Round 7 --
     Hero hits Goblin for 4. Goblin has 4 HP left.
@@ -52,7 +58,7 @@ The `monster` type needs:
 - `newMonster(name, hp, attack)` returns a `*monster` and an error. It is an
   error if `hp` or `attack` is below 1.
 - `isAlive()` returns `true` while `hp` is above 0.
-- `hit(other)` deals `rand.Intn(m.attack) + 1` damage to the *other* monster,
+- `hit(other)` deals `rand.IntN(m.attack) + 1` damage to the *other* monster,
   never below `0`, prints the result, and returns the damage.
 - `String()` returns text like `Hero: 19/30 HP`, which makes `*monster` satisfy
   `fmt.Stringer`.
@@ -60,7 +66,9 @@ The `monster` type needs:
 The battle is a loop with the condition `hero.isAlive() && goblin.isAlive()`,
 and the win check is one `if`. The total damage goes in a `map[string]int` keyed
 by the monster's name. At the end, put both monsters in a `[]*monster`, loop
-over it, and print each one with `%v` and the damage it dealt.
+over it, and print each one with `%v` and the damage it dealt. That total adds
+up every full hit, so it can be more than the HP the other monster had, as in
+the Goblin's `34` above.
 
 ## Files
 
@@ -72,13 +80,15 @@ Both versions are in `projects/monster-battle/`:
 
 Run with:
 
-    go run projects/monster-battle/starter.go
+```bash
+go run projects/monster-battle/starter.go
+```
 
 ## Hints
 
-- Add `"math/rand"` to the imports. `rand.Intn` is the same function as in
+- Add `"math/rand/v2"` to the imports. `rand.IntN` is the same function as in
   Chapter 13.
-- `rand.Intn` crashes the program if its argument is below 1, which is one
+- `rand.IntN` crashes the program if its argument is below 1, which is one
   reason for `newMonster` to check `attack`.
 - Random damage means that each run plays out differently, but it always ends,
   because each hit lowers HP by at least 1, and HP never goes back up.
@@ -96,7 +106,7 @@ Run with:
 
 - **A party.** Put three monsters in a slice and have each attack the next,
   using the pattern from Chapter 28.
-- **Critical hits.** One time in five (`rand.Intn(5) == 0`), double the damage
+- **Critical hits.** One time in five (`rand.IntN(5) == 0`), double the damage
   and print `Critical!`.
 - **A fighter interface.** Make a second type, a `boss` that embeds `monster`
   and hits twice. Declare an interface for what the loop needs, as in

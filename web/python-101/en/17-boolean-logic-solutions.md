@@ -71,41 +71,44 @@ then comes the space that `print` puts between values.
 - Writing `print("0", bool("0"))`. `"0"` is a string with one character,
   which is truthy. The problem asks about the number `0`.
 
-## Problem 3 — Guarded division
+## Problem 3 — Guarded first letter
 
-**Problem.** Print the average only when `count` is above zero and the
-average is above `20`.
+**Problem.** Print `Capital first letter` only when `name` is not
+empty and starts with an uppercase letter.
 
 **How to think about it.** Put the safe test first. `and` stops at the
-first falsy side, so when `count > 0` is False the division is never
-worked out.
+first falsy side, so when `name != ""` is False, `name[0]` is never
+looked at and there is no `IndexError`. Only a non-empty name reaches
+`name[0].isupper()`.
 
 **Worked solution.**
 
 ```python
-total = 90
-count = 0
+name = ""
 
-if count > 0 and total / count > 20:
-    print("Average: " + str(total / count))
+if name != "" and name[0].isupper():
+    print("Capital first letter")
 else:
-    print("no data")
+    print("No capital first letter")
 ```
 
 Output:
 
 ```text
-no data
+No capital first letter
 ```
 
-With `count = 3` it prints `Average: 30.0`.
+With `name = "keiko"` it prints `No capital first letter`, and with
+`name = "Keiko"` it prints `Capital first letter`.
 
 **Common mistakes.**
 
 - Writing the tests the other way round:
-  `if total / count > 20 and count > 0:`. The division now runs first,
-  and with `count` at `0` the program stops with
-  `ZeroDivisionError: division by zero`.
+  `if name[0].isupper() and name != "":`. The index now runs first,
+  and with `name` set to `""` the program stops with
+  `IndexError: string index out of range`.
+- Writing `name.isupper()` instead of `name[0].isupper()`. That asks
+  whether *every* letter is uppercase, so `"Keiko"` gives `False`.
 
 ## Challenge — First value that exists
 

@@ -175,13 +175,14 @@ returns the display Surface, so reassigning `screen` keeps the code clear.
 
 - Not storing the return value of `set_mode` in `screen`. Always keep
   the Surface that `set_mode` returns and draw on that one.
-- Writing `width - 50` without `max`. After eight presses the size would
-  reach 100, then 50, then 0, and `set_mode` cannot make a useful
-  window that small.
+- Writing `width - 50` without `max`. After eight presses the size
+  reaches 100, then 50, then 0, and `set_mode((0, 0))` opens a window as
+  big as the screen; one more press gives -50 and the program stops with
+  `pygame.error: Cannot set negative sized display mode`.
 - Using `pygame.KEYUP` instead of `pygame.KEYDOWN`. `KEYDOWN` fires
   once when the key is pressed; `KEYUP` fires once when released. Either
   works here, but `KEYDOWN` is the natural choice for a one-shot action.
 
 ## Done?
 
-Chapter 32 draws shapes and colors inside the game loop.
+[Chapter 32](32-drawing-on-screen.md) draws shapes and colors inside the game loop.

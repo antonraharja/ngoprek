@@ -6,9 +6,9 @@
 //   go run . add "buy milk"
 //   go run . list
 //
-// Or build it once, and run the .exe:
-//   go build -o todo.exe
-//   .\todo.exe list
+// Or build it once, and run the program file:
+//   go build -o todo.exe   then   .\todo.exe list   (Windows)
+//   go build -o todo       then   ./todo list       (Ubuntu)
 
 package main
 
@@ -114,10 +114,7 @@ func add(list *tasks.List, file string, args []string) error {
 func show(list *tasks.List, args []string) error {
 	flags := flag.NewFlagSet("list", flag.ExitOnError)
 	all := flags.Bool("all", false, "show the done tasks too")
-	err := flags.Parse(args)
-	if err != nil {
-		return err
-	}
+	flags.Parse(args)
 
 	now := time.Now()
 	shown := 0

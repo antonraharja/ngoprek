@@ -8,7 +8,7 @@
 // main is finished: each run prints "This is run N." and adds "Run N" to the
 // file. The file is created in the folder you run the program from.
 //
-// You will need to add "bufio" and "errors" to the imports.
+// You will need to add "bufio", "errors" and "os" to the imports.
 //
 // Run with: go run exercises/31/homework/03-run-counter.go
 

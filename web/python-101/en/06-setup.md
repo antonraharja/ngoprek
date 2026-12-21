@@ -8,7 +8,8 @@ Before writing any Python, three things need to be on the computer:
    Visual Studio Code.
 3. **A terminal**, a window where you type commands instead of clicking.
 
-This chapter sets up all three on **Windows 11** or **Ubuntu**. Where the
+This chapter sets up all three on **Windows 11** or **Ubuntu 26.04** (or
+newer). Where the
 steps differ, each system gets its own paragraph, marked *Windows:* or
 *Ubuntu:*. Follow the one for your computer and skip the other.
 
@@ -39,13 +40,17 @@ Windows 11 comes with `winget`, a tool that installs programs from the
 terminal. Type:
 
 ```bash
-winget install 9NQ7512CXL7T
+winget install 9NQ7512CXL7T -e --accept-package-agreements --disable-interactivity
 ```
 
-`9NQ7512CXL7T` is the ID of the Python install manager in the Microsoft
-Store, as listed on python.org. The first time you use `winget`, it may
-ask `Do you agree to all the source agreements terms?`. Type `Y` and
-press **Enter**.
+This is the command python.org gives. `9NQ7512CXL7T` is the ID of the
+Python install manager in the Microsoft Store, and `-e` tells `winget` to
+use exactly that ID. `--accept-package-agreements` accepts the Store's
+license terms for the install manager, and `--disable-interactivity`
+lets the install run without stopping for questions. The first time you
+use `winget`, it may still ask
+`Do you agree to all the source agreements terms?`. Type `Y` and press
+**Enter**.
 
 Wait until `winget` says the install finished. Then **close the terminal
 and open a new one**. A terminal only finds programs that were installed
@@ -57,11 +62,20 @@ In the new terminal, type:
 python --version
 ```
 
-The first time, the install manager may ask a few questions, such as
-whether to add a folder to `PATH` (the list of folders where Windows looks
-for commands) or whether to install the latest Python. Answer each with
-`Y` and **Enter**. It then downloads Python, which can take a few
-minutes. When it is done, the version line appears (see
+The first time, the install manager may ask a few questions in the
+terminal:
+
+- When it asks whether to add a folder to `PATH` (the list of folders
+  where Windows looks for commands) or whether to install the latest
+  Python, type `Y` and press **Enter**.
+- When it asks whether to view the online help, type `N` and press
+  **Enter**.
+- Any other question can be answered with **Enter** alone, which picks
+  the default answer.
+
+A Windows window may also ask whether to allow the app to make changes to
+your device. Clicking **Yes** is fine. The install manager then downloads
+Python, which can take a few minutes. When it is done, the version line appears (see
 *Check the version* below).
 
 If the terminal says `'winget' is not recognized`, install the install
@@ -72,7 +86,7 @@ download **Python install manager**, run the downloaded file, and click
 ::: note
 python.org also offers an older kind of installer, the separate
 "Windows installer" for each Python version. It is being phased out: the
-last version that gets one is Python 3.16. Use the install manager.
+last version that gets one is Python 3.15. Use the install manager.
 :::
 
 ### Ubuntu
@@ -96,7 +110,7 @@ sudo apt install python-is-python3
 
 The first one fetches the current list of programs. The second one
 installs `python-is-python3`, which makes the command `python` start
-`python3`. When it asks `Do you want to continue? [Y/n]`, press **Enter**.
+`python3`. If it asks `Do you want to continue? [Y/n]`, press **Enter**.
 
 ### Check the version
 
@@ -111,11 +125,15 @@ Ubuntu 26.04 printed this.
 Output:
 
 ```text
-Python 3.14.3
+Python 3.14.4
 ```
 
 Your numbers can be different. What matters is that the line starts with
 `Python 3.` and the number after it is **14 or higher**.
+
+On an older Ubuntu the number is lower: Ubuntu 24.04 comes with
+Python 3.12. If yours is below 3.14, upgrade Ubuntu to 26.04 or newer
+before you go on.
 
 ::: warn
 If the terminal cannot find Python, the message names `python` and says
@@ -195,6 +213,9 @@ Ubuntu:
 mkdir -p ~/Workspace/Python
 ```
 
+On Windows, `mkdir` prints a short table that names the new folder; that
+is normal. On Ubuntu it prints nothing.
+
 Now open the folder in VS Code:
 
 1. Choose **File → Open Folder...**.
@@ -256,9 +277,8 @@ in this book runs from this folder.
 print("Hello, world!")
 ```
 
-While you type, VS Code adds the closing `)` or `"` for you as soon as
-you type the opening one. Do not type the closing one a second time. If
-you end up with two, delete one.
+VS Code adds the closing `)` or `"` for you. If you type it anyway, VS
+Code steps over it. If you still end up with two, delete one.
 
 4. Save again with **Ctrl + S**.
 
@@ -278,7 +298,7 @@ If you see that line, the whole setup is working.
 
 ::: warn
 **Save before you run.** The terminal runs the file as it is saved on the
-disk, not what you see in the editor. A white dot next to the file name
+disk, not what you see in the editor. A dot (●) next to the file name
 at the top of the editor means there are unsaved changes. Press
 **Ctrl + S** before every run, or turn on **File → Auto Save** so VS Code
 saves for you.
@@ -288,22 +308,18 @@ VS Code may also show a small ▷ (Run) button at the top right of the
 editor. It runs the file too, but this book always uses the terminal
 command, because it works the same everywhere.
 
-## Python on its own: `>>>`
+::: try-this
+Change `hello.py` so that it prints your own name, for example
+`print("Hello, Keiko!")`. Save it and run `python hello.py` again.
+:::
 
-If you type `python` without a file name, Python starts in
-**interactive mode**. It prints a line with its version number and then
-shows a `>>>` prompt, where it waits for you to type one line of Python
-at a time. It can be handy for trying things out, but this book does not
-use it. If you land there by accident, type `exit()` and press **Enter**
-to get back to the terminal.
-
-## How the example code is organized
+## 7. Get the example files
 
 The book comes with example files, homework starters and solutions for
-every chapter. The easiest way to get them is to download them all at
-once: download [`python-101-files.zip`](../python-101-files.zip). Your
-browser saves it in your **Downloads** folder. Then unpack it into the
-working folder.
+every chapter. The following chapters open them, so get them now. The
+easiest way is to download them all at once: download
+[`python-101-files.zip`](../python-101-files.zip). Your browser saves it
+in your **Downloads** folder. Then unpack it into the working folder.
 
 Windows: open **File Explorer**, go to **Downloads**, and move
 `python-101-files.zip` into `C:\Workspace\Python` (drag it there, or cut
@@ -320,13 +336,16 @@ unzip ~/Downloads/python-101-files.zip
 
 If the terminal says `Command 'unzip' not found`, install it with
 `sudo apt install unzip` and run the `unzip` command again. You can also
-open the **Files** app, right-click the zip file, choose **Extract**, and
-move the two folders it makes into `~/Workspace/Python`.
+open the **Files** app, right-click the zip file and choose **Extract**.
+It makes one folder, `python-101-files`, with `exercises` and `projects`
+inside it. Move those two folders into `~/Workspace/Python`.
 
 Your working folder now holds two folders, `exercises` and `projects`
 (plus `hello.py`). You see them in the **Explorer** panel on the left
 side of VS Code. Click a folder there to open it, and click a file to open
 it in the editor.
+
+### How the example code is organized
 
 Every chapter with code gets a matching folder under `exercises/`,
 **numbered to match the chapter**: Chapter 7's code is in
@@ -357,6 +376,15 @@ by default, and a file saved as `01-annotate.py.txt` still looks like
 `01-annotate.py`. To see the full names, open **File Explorer** and turn
 on **View → Show → File name extensions**.
 
+## Python on its own: `>>>`
+
+If you type `python` without a file name, Python starts in
+**interactive mode**. It prints a line with its version number and then
+shows a `>>>` prompt, where it waits for you to type one line of Python
+at a time. It can be handy for trying things out, but this book does not
+use it. If you land there by accident, type `exit()` and press **Enter**
+to get back to the terminal.
+
 ## What this chapter did not cover
 
 - **pygame.** The final part of the book uses pygame to make games with
@@ -366,3 +394,6 @@ on **View → Show → File name extensions**.
   but the book assumes VS Code from here on.
   With a different editor the keyboard shortcuts change, but the code is
   identical.
+
+Next is [Chapter 7](07-hello-world.md), which looks at each part of
+the `Hello, world!` program.

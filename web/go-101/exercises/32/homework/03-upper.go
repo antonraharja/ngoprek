@@ -7,7 +7,8 @@
 //
 // You will need to add "bufio", "flag", "os" and "strings" to the imports.
 //
-// Run with: Get-Content exercises/31/poem.txt | go run exercises/32/homework/03-upper.go -n
+// Run with: Get-Content exercises/31/poem.txt | go run exercises/32/homework/03-upper.go -n  (Windows)
+//       or: cat exercises/31/poem.txt | go run exercises/32/homework/03-upper.go -n          (Ubuntu)
 
 package main
 

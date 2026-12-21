@@ -1,4 +1,4 @@
-# 36. Gambar, suara, dan sprite: Solusi pekerjaan rumah
+# 36. Gambar, suara, dan game state: Solusi pekerjaan rumah
 
 Jalankan solusi dari folder kerjamu dengan path dari baris `Run with:`
 di file-nya, misalnya:
@@ -10,11 +10,48 @@ python exercises/36/homework/solutions/01-coin-row.py
 Gambar dan suara dimuat dengan path yang diawali `exercises/36/`, jadi
 perintahnya harus dijalankan di folder kerja.
 
+## Coba ini: Escape hanya di layar judul
+
+**Cara berpikir.** Arti sebuah tombol bergantung pada state,
+seperti Space. Tambahkan pemeriksaan `KEYDOWN` kedua untuk Escape di
+event loop, dan akhiri program hanya saat `state == "title"`. Di state
+lain pemeriksaan itu tidak cocok dengan apa pun, jadi Escape tidak
+melakukan apa-apa.
+
+**Salah satu jawaban** untuk langkah event:
+
+```python
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_SPACE:
+            if state == "title":
+                score = 0
+                time_left = ROUND_TIME
+                state = "play"
+            elif state == "play":
+                score += 1
+            elif state == "game_over":
+                state = "title"
+        if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+            if state == "title":
+                running = False
+```
+
+**Kesalahan umum.**
+
+- Menaruh pemeriksaan Escape di dalam pemeriksaan Space. `event.key`
+  tidak bisa bernilai kedua tombol sekaligus, jadi kodenya tidak pernah
+  berjalan.
+- Menulis `pygame.quit()` di pemeriksaan Escape. Loop lalu tetap
+  berjalan dan langkah menggambar berikutnya gagal; atur
+  `running = False` dan biarkan loop berakhir.
+
 ## Soal 1: Deretan koin
 
 **Soal.** Gambar koin 10 kali berderet, dengan jarak 10 pixel.
 
-**Cara memikirkannya.** Setiap koin dimulai selebar satu koin ditambah
+**Cara berpikir.** Setiap koin dimulai selebar satu koin ditambah
 10 pixel di sebelah kanan koin sebelumnya. Hitung langkah itu sekali
 dari `get_width()`; lalu koin nomor `i` ada di `x = 20 + i * step`,
 dengan `i` dari 0 sampai 9.
@@ -50,16 +87,16 @@ pygame.quit()
 **Kesalahan umum.**
 
 - Memuat gambar di dalam loop `for` atau game loop. Program tetap
-  jalan, tetapi membaca file 600 kali per detik.
+  jalan, tetapi membaca file sampai 600 kali per detik.
 - Menulis langkahnya 40 secara manual. Kalau `coin.png` diganti dengan
   gambar yang lebih besar, koin-koinnya saling tumpang tindih.
 
-## Soal 2: Klik untuk menaruh koin
+## Soal 2: Suara klik dan koin
 
 **Soal.** Setiap klik kiri memutar suara dan meninggalkan koin di posisi
 mouse saat itu.
 
-**Cara memikirkannya.** Klik terjadi di event loop, tetapi koin harus
+**Cara berpikir.** Klik terjadi di event loop, tetapi koin harus
 digambar di setiap frame. Jadi event loop menyimpan setiap posisi di
 sebuah list, dan langkah menggambar menelusuri list itu.
 `get_rect(center=pos)` menaruh titik tengah setiap koin di posisi
@@ -72,7 +109,7 @@ import pygame
 
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Click sound")
+pygame.display.set_caption("Click sound and coins")
 clock = pygame.time.Clock()
 
 coin_image = pygame.image.load("exercises/36/coin.png").convert_alpha()
@@ -108,7 +145,7 @@ pygame.quit()
 
 **Soal.** P berpindah antara bermain dan state baru, paused.
 
-**Cara memikirkannya.** Tambahkan state baru di tiga tempat yang
+**Cara berpikir.** Tambahkan state baru di tiga tempat yang
 dipengaruhi state: event (P saat bermain pindah ke paused, P saat
 paused pindah ke play), update (tidak ada; waktu hanya berkurang di
 state play, jadi sudah otomatis berhenti), dan langkah menggambar

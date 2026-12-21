@@ -1,4 +1,4 @@
-# Inventory System -- module (finished).
+# Inventory -- module (finished).
 # Defines the Item and Inventory classes. main.py imports them.
 # Run with: python projects/05-inventory/finished/main.py
 
@@ -13,7 +13,7 @@ class Item:
         self.value = value
 
     def describe(self):
-        return f"{self.name} ({self.weight:.1f}kg, {self.value}g)"
+        return f"{self.name} ({self.weight:.1f}kg, {self.value} gold)"
 
 
 ###################################################################
@@ -49,4 +49,4 @@ class Inventory:
         print(f"Inventory ({len(self.items)} items):")
         for item in self.items:
             print("  - " + item.describe())
-        print(f"  Totals: {self.total_weight():.2f}kg, {self.total_value()}g")
+        print(f"  Totals: {self.total_weight():.2f}kg, {self.total_value()} gold")

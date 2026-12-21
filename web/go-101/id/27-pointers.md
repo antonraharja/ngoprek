@@ -31,6 +31,11 @@ mengubah `score`. Tipe `p` ditulis `*int`, dibaca "pointer ke int". Kalau kamu m
 `p` sendiri, kamu mendapat lokasinya sebagai angka, seperti `0xc000012120`, yang berubah
 dari satu kali jalan ke kali jalan berikutnya. Angka itu jarang berguna.
 
+Gambar berikut menunjukkan kedua variabel itu setelah `*p = 20`. `p` menyimpan lokasi
+`score`, dan mengikutinya akan sampai ke nilai `20`:
+
+<div class="flowchart"><svg class="fc" width="400" height="110" viewBox="0 0 400 110" role="img" aria-label="The pointer p holds the location of score, which holds 20" xmlns="http://www.w3.org/2000/svg"><defs><marker id="dg27-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="fc-arrowhead" d="M0,0 L10,5 L0,10 z"/></marker></defs><text class="fc-text" x="70" y="20" text-anchor="middle" dominant-baseline="middle">p (*int)</text><rect class="fc-term" x="20" y="36" width="100" height="40" rx="6"/><text class="fc-text" x="70" y="56" text-anchor="middle" dominant-baseline="middle">&amp;score</text><text class="fc-text" x="310" y="20" text-anchor="middle" dominant-baseline="middle">score (int)</text><rect class="fc-action" x="260" y="36" width="100" height="40" rx="6"/><text class="fc-text" x="310" y="56" text-anchor="middle" dominant-baseline="middle">20</text><line class="fc-edge" x1="120" y1="56" x2="258" y2="56" marker-end="url(#dg27-arrow)"/></svg></div>
+
 Go tidak punya aritmetika pada pointer. Kamu bisa mengikuti dan menyalinnya, tetapi tidak
 bisa menambahkan angka ke pointer untuk mencapai lokasi di sebelahnya.
 
@@ -68,6 +73,8 @@ func main() {
 	fmt.Println(score)
 }
 ```
+
+Output:
 
     cannot use score (variable of type int) as *int value in argument to addBonus
 
@@ -129,6 +136,8 @@ func main() {
 }
 ```
 
+Output:
+
     cannot call pointer method step on counter
 
 ## Titik yang bisa berpindah
@@ -168,10 +177,10 @@ func main() {
 ```
 
 `a.distance(b)` memanggil method dengan `a` sebagai receiver dan `b` sebagai argumen.
-Hasil cetaknya `5`, karena hasilnya float64 tanpa angka di belakang koma.
+Hasilnya float64 `5.0`, dan `fmt.Println` mencetaknya sebagai `5`.
 
 `distance` tidak mengubah apa pun, jadi receiver nilai juga bisa. Tetapi titik yang
-berpindah butuh receiver pointer, dan programmer Go tidak mencampur keduanya pada satu
+berpindah butuh receiver pointer, dan biasanya keduanya tidak dicampur pada satu
 tipe. Bagian terakhir bab ini kembali membahas hal ini.
 
 ::: try-this
@@ -257,7 +266,8 @@ Map berperilaku sama, seperti yang ditunjukkan Bab 23. Jadi kamu jarang butuh po
 slice atau ke map.
 
 ::: note
-Salinan struct menyalin setiap field, dan field slice tetap mengarah ke item yang sama:
+Seperti yang diperingatkan Bab 26, salinan struct menyalin setiap field, dan field slice
+tetap mengarah ke item yang sama:
 
 ```go
 type team struct {
@@ -285,11 +295,14 @@ fmt.Println(keiko == nil) // true
 fmt.Println(keiko.hp)
 ```
 
-Program ini mencetak `true`, lalu:
+Program ini mencetak `true`, lalu crash.
 
+Output:
+
+    true
     panic: runtime error: invalid memory address or nil pointer dereference
 
-Beberapa baris lagi menyusul setelah baris ini. Di antaranya, Go memberikan file dan baris
+Beberapa baris lagi menyusul setelah baris `panic`. Di antaranya, Go memberikan file dan baris
 tempat crash terjadi. Ini crash yang paling sering akan kamu temui di Go. Artinya, ada
 pointer yang bernilai `nil` di baris yang disebutkannya. *Dereference* pointer berarti
 mengikutinya. Crash yang sama terjadi di dalam method, pada baris pertama yang membaca
@@ -380,7 +393,7 @@ func main() {
 ```
 
 Salinan pointer semuanya mengarah ke satu reader itu, jadi apa yang sudah dibacanya tidak
-hilang. Versi di Bab 21 menyimpan reader di variabel di luar fungsi. Keduanya berhasil,
+hilang. Versi di Bab 21a menyimpan reader di variabel di luar fungsi. Keduanya berhasil,
 dan yang ini menunjukkan dari pemanggilannya apa yang dipakai fungsi.
 
 ## Kapan memakai receiver pointer
@@ -404,22 +417,45 @@ mencetak satu baris pengganti. Definisikan tipe dan method-mu di luar `main`.
 ::: homework
 ### Soal 1 — Titik dengan move
 
-Buka `exercises/27/homework/01-point.go`. Buat struct `point` seperti di atas, ditambah
-method `move(dx, dy)` yang menambah posisinya. Buat dua titik, cetak jarak di antara
-keduanya, pindahkan salah satunya, cetak posisinya, lalu cetak jaraknya lagi.
+Buka `exercises/27/homework/01-point.go`. Buat struct `point` seperti di atas, dengan
+`distance` dan method `move(dx, dy)` dari Coba ini. Lalu jalankan titik `a` dari `(0, 0)`
+ke titik `b` di `(5, 5)`. Setiap langkah memindahkan `a` sejauh `(1, 1)`. Terus melangkah
+selama jarak ke `b` masih di atas 0. Setelah setiap langkah, cetak nomor langkah, posisi,
+dan jaraknya, seperti `step 1: (1, 1), distance 5.657`. Di akhir, cetak
+`Reached b in 5 steps.`, dengan angka yang dihitung loop-mu.
 
 ### Soal 2 — Karakter
 
-Buka `exercises/27/homework/02-character.go`. Buat struct `character` dengan
-`newCharacter(name, hp)`, `takeDamage(amount)`, `heal(amount)`, dan `isAlive()`. Tambahkan
-method `report()` yang mencetak baris seperti `Keiko: 70 / 100 HP (alive: true)`. Jalankan
-pertarungan kecil: report, serangan 30, report, serangan 80, report, sembuh 20, report.
+Buka `exercises/27/homework/02-character.go`. `character` dari bab tadi, dengan
+`newCharacter`, `takeDamage`, `heal`, dan `isAlive`, sudah disediakan. Tambahkan dua
+method:
 
-### Soal 3 — Persegi panjang
+- `report()`: mencetak baris seperti `Keiko: 70 / 100 HP (alive: true)`.
+- `attack(target *character, amount int)`: mencetak
+  `<name> hits <nama target> for <amount>.` lalu membuat target menerima serangan itu.
 
-Buka `exercises/27/homework/03-rectangle.go`. Buat struct `rectangle` dengan field `w` dan
-`h`, serta method `area()` dan `perimeter()`. Tentukan apakah receiver-nya sebaiknya nilai
-atau pointer. Test dengan dua persegi panjang yang ukurannya berbeda.
+Jalankan pertarungan antara Keiko dan ogre dengan 60 HP. Setiap ronde, Keiko menyerang ogre
+sebesar 25, dan kalau ogre masih hidup, ia menyerang Keiko sebesar 15. Teruskan selama
+keduanya hidup, lalu report keduanya.
+
+### Soal 3 — Stack
+
+Buka `exercises/27/homework/03-stack.go`. Buat struct `stack` yang menyimpan string dan
+berperilaku seperti stack, yaitu item terakhir yang masuk menjadi yang pertama keluar.
+Puncak stack adalah ujung slice. Beri receiver pointer, karena `push` dan `pop` mengubah
+stack-nya:
+
+- `items`: field `[]string`.
+- `push(v)`: menaruh `v` di puncak, dengan `append`.
+- `pop()`: membuang item puncak dan mengembalikannya bersama `true`, atau mengembalikan
+  `""` dan `false` kalau stack kosong, seperti bentuk `v, ok` dari Bab 23. Buang item-nya
+  dengan memotong slice, seperti di Bab 22.
+- `peek()`: seperti `pop()`, tetapi item-nya dibiarkan di tempatnya.
+- `size()`: mengembalikan jumlah item yang tersimpan.
+
+Push `"a"`, `"b"`, dan `"c"`. Cetak ukuran dan item puncaknya, pop dua item, lalu pop
+dalam loop sampai stack kosong. Pop sekali lagi, dan cetak apa yang dikembalikan stack
+kosong.
 
 ### Tantangan — Anjing dan temannya
 
@@ -434,4 +470,4 @@ lain, dan panggil `describe()` pada keduanya lagi. Lalu ubah nama temannya lewat
 lagi.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](27-pointers-solutions.md).
+Buntu atau sudah selesai? Buka [halaman solusi PR](27-pointers-solutions.md).

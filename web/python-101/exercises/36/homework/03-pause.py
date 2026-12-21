@@ -46,8 +46,7 @@ while running:
                 score += 1
             elif state == "game_over":
                 state = "title"
-
-    # Your code goes here: P switches between play and paused
+        # Your code goes here: P switches between play and paused
 
     # 2. Update: only the play state changes anything
     if state == "play":

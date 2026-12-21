@@ -15,7 +15,7 @@ game dan bukan ke terminal.
 **Soal.** Di setiap frame, cetak tombol panah dan Spasi mana yang
 sedang ditahan; cetak `no key` kalau tidak ada yang ditahan.
 
-**Cara memikirkannya.** Periksa `pygame.key.get_pressed()` untuk setiap
+**Cara berpikir.** Periksa `pygame.key.get_pressed()` untuk setiap
 tombol dari kelima tombol itu. Kumpulkan nama tombol yang ditahan di
 sebuah list; list kosong berarti tidak ada yang ditahan.
 `", ".join(held)` (Bab 22a) mengubah list itu menjadi satu string dengan
@@ -91,7 +91,7 @@ no key
 
 **Soal.** Hitung klik kiri dan cetak hitungannya setiap kali bertambah.
 
-**Cara memikirkannya.** Variabel penghitung mulai dari 0. Saat
+**Cara berpikir.** Variabel penghitung mulai dari 0. Saat
 `MOUSEBUTTONDOWN` dengan `event.button == 1`, tambahkan 1 lalu cetak.
 
 **Solusi.**
@@ -137,8 +137,10 @@ clicks: 3
 
 - Tidak menulis pemeriksaan `event.button == 1`. Klik kanan dan putaran
   roda juga membuat `MOUSEBUTTONDOWN`, dan akan ikut terhitung.
-- Menaruh pemeriksaan di luar loop `for event`. `event` lalu hanya
-  merujuk ke event terakhir di frame itu, dan ada klik yang hilang.
+- Menaruh pemeriksaan di luar loop `for event`. `event` masih
+  menyimpan event terakhir dari frame sebelumnya, jadi setelah satu klik
+  hitungannya naik di setiap frame sampai ada event lain (dan klik yang
+  diikuti gerakan mouse di frame yang sama terlewat).
 
 ## Soal 3: Penggerak dengan panah
 
@@ -146,7 +148,7 @@ clicks: 3
 mengakhiri program; cetak `moved` di setiap frame saat lingkaran
 bergerak.
 
-**Cara memikirkannya.** Pakai `get_pressed` untuk gerakan. Variabel
+**Cara berpikir.** Pakai `get_pressed` untuk gerakan. Variabel
 penanda `moving` diawali `False` di setiap frame; setiap pemeriksaan
 panah yang menggerakkan lingkaran mengaturnya menjadi `True`. Setelah
 pemeriksaan, penanda itu menentukan apakah perlu mencetak (pola
@@ -214,7 +216,7 @@ pygame.quit()
 **Soal.** Gambar lingkaran yang mengikuti mouse. Ubah warnanya selama
 tombol kiri ditahan.
 
-**Cara memikirkannya.** Catat sebuah boolean `button_held`. Atur ke
+**Cara berpikir.** Catat sebuah boolean `button_held`. Atur ke
 `True` saat `MOUSEBUTTONDOWN` dan kembali ke `False` saat
 `MOUSEBUTTONUP`. Pakai untuk memilih warna. `A if condition else B`
 adalah conditional expression dari Bab 17.
@@ -266,5 +268,5 @@ lingkaran digambar di posisi mouse di setiap frame.
 
 ## Selesai?
 
-Bab 34 membuat objek bergerak sendiri, menjaganya tetap di dalam
+[Bab 34](34-moving-things.md) membuat objek bergerak sendiri, menjaganya tetap di dalam
 jendela, dan memeriksa kapan dua objek bersentuhan.

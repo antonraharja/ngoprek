@@ -1,6 +1,6 @@
 # 09. Perintah cetak
 
-Sejak Bab 07, `fmt.Println` adalah jendela kamu ke dalam program yang sedang
+Sejak Bab 7, `fmt.Println` adalah jendela kamu ke dalam program yang sedang
 berjalan. `fmt.Println` bisa melakukan lebih dari sekadar menampilkan satu string,
 dan punya dua kerabat, `fmt.Print` dan `fmt.Printf`. Bab ini mengumpulkan trik-trik
 yang akan kamu gunakan dari sini: beberapa nilai sekaligus, mengontrol apa yang ada
@@ -47,7 +47,9 @@ Output:
 
 `+` hanya menyambung string dengan string, itulah sebabnya angkanya ditulis `"7"` dan
 `"95"` di sini, dengan tanda kutip. Tanpa tanda kutip, seperti pada `"Keiko" + 7`,
-Go berhenti dengan error ini:
+Go berhenti dengan error ini.
+
+Output:
 
     invalid operation: "Keiko" + 7 (mismatched types untyped string and untyped int)
 
@@ -57,8 +59,9 @@ harus ada di salah satu string.
 ::: try-this
 Buka `exercises/09/01-comma-vs-glue.go`. Program ini mencetak tiga nilai
 dua kali: sekali dengan koma, sekali disambung dengan `+`. Jalankan dan bandingkan
-dua outputnya. Keduanya sama, tapi hanya karena versi sambungan menuliskan setiap
-`" "` secara eksplisit. Hapus salah satunya dan jalankan lagi.
+dua output-nya. Keduanya sama, tapi hanya karena versi sambungan menuliskan setiap
+`" "` secara eksplisit. Hapus satu `+ " "` (tanda plus dan string spasi
+sesudahnya) lalu jalankan lagi.
 :::
 
 ## Mengontrol akhiran
@@ -97,7 +100,7 @@ lain.
 ## `fmt.Printf`: membangun baris dengan tepat
 
 Untuk kontrol penuh atas spasi dan tata letak, gunakan **`fmt.Printf`** (`f` berarti
-"formatted"). Argument pertama adalah string yang berisi penanda, dan nilai yang
+"formatted"). Argumen pertama adalah string yang berisi penanda, dan nilai yang
 dimasukkan mengikutinya, secara berurutan:
 
 - `%s` menandai tempat untuk string.
@@ -157,8 +160,8 @@ Output:
 Satu hal terakhir. Keduanya terlihat sama tapi adalah tipe yang berbeda:
 
 ```go
-fmt.Println(7)   // angka tujuh
-fmt.Println("7") // string yang berisi karakter 7
+fmt.Println(7)   // the number seven
+fmt.Println("7") // a string containing the character 7
 ```
 
 Keduanya menampilkan `7`, tapi yang satu adalah angka dan yang lain teks —
@@ -182,7 +185,9 @@ dan angka `95`. Jalankan dan perhatikan spasi di antara nilai-nilai.
 
 ### Soal 2 — Baris yang rapi
 
-Buka `exercises/09/homework/02-polished-line.go`. Cetak baris ini dengan tepat:
+Buka `exercises/09/homework/02-polished-line.go`. Cetak baris ini dengan tepat.
+
+Output:
 
     Keiko has 95 HP at level 7
 
@@ -201,8 +206,8 @@ Buka `exercises/09/homework/04-receipt.go`. Tiga item punya harga: apple berharg
 bread berharga 2, milk berharga 4. Cetak kwitansi: setiap item di barisnya sendiri
 menggunakan `fmt.Printf` dengan `"%s: %d\n"`, satu baris kosong, lalu baris total yang
 juga dibuat dengan `fmt.Printf`. Biarkan Go menghitung totalnya dengan menulis `3+2+4`
-sebagai argument; jangan ketik jawabannya sebagai angka.
+sebagai argumen; jangan ketik jawabannya sebagai angka.
 :::
 
-Stuck atau sudah selesai? Buka
+Buntu atau sudah selesai? Buka
 [halaman solusi PR](09-print-toolkit-solutions.md).

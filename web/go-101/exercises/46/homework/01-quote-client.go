@@ -1,6 +1,6 @@
 // Homework 46, problem 1: A quote client.
 //
-// Start the quotes server from homework 45 first, in another terminal:
+// Start the quotes server from homework 45a first, in another terminal:
 //   go run exercises/45/homework/solutions/01-quotes-api.go
 // Write getQuote, which asks for GET /api/quotes/{id} and decodes the quote.
 // Any status other than 200 is an error that names the status, such as

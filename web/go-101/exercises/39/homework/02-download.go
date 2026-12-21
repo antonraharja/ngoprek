@@ -1,4 +1,4 @@
-// Homework 39, problem 2: A download with a time limit.
+// Homework 39a, problem 1: A download with a time limit.
 //
 // download pretends to fetch a file in 8 chunks of 300 milliseconds each, 2.4
 // seconds in all. Add a -timeout flag (flag.Duration, default 1s). Make a

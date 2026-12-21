@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>39a. Menghentikan pekerjaan dengan context — Go 101</title>
+  <meta name="description" content="Go 101: Bab 39 memakai select dan time.After untuk menghentikan satu penantian.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="go, golang, belajar go, tutorial go, belajar pemrograman, pemrograman untuk pemula, latihan go, server web go, alat baris perintah go, konkurensi go, api json go, testing go">
+  <link rel="canonical" href="https://ngoprek.org/go-101/id/39a-stopping-with-context.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="39a. Menghentikan pekerjaan dengan context — Go 101">
+  <meta property="og:description" content="Go 101: Bab 39 memakai select dan time.After untuk menghentikan satu penantian.">
+  <meta property="og:url" content="https://ngoprek.org/go-101/id/39a-stopping-with-context.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="39a-stopping-with-context.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/go-101/en/39a-stopping-with-context.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/go-101/id/39a-stopping-with-context.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/go-101/en/39a-stopping-with-context.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "Go 101", "item": "https://ngoprek.org/go-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "39a. Menghentikan pekerjaan dengan context", "item": "https://ngoprek.org/go-101/id/39a-stopping-with-context.html"}]}, {"@type": "TechArticle", "headline": "39a. Menghentikan pekerjaan dengan context", "description": "Go 101: Bab 39 memakai select dan time.After untuk menghentikan satu penantian.", "url": "https://ngoprek.org/go-101/id/39a-stopping-with-context.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "Go 101", "url": "https://ngoprek.org/go-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=55e60094a7">
+  <script src="../assets/reader.js?v=278b00b5c1" defer></script>
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<input type="checkbox" id="nav-collapse" class="nav-toggle" hidden>
+<script>
+try {
+  if (localStorage.getItem('sidebar-collapsed') === '1') {
+    document.getElementById('nav-collapse').checked = true;
+  }
+} catch (e) {}
+</script>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" role="button" tabindex="0" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-collapse" class="nav-expand" role="button" tabindex="0" aria-label="Tampilkan menu" title="Tampilkan menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <div class="sidebar-head">
+      <a class="home-link" href="../../index.html">Semua buku</a>
+      <label for="nav-collapse" class="nav-collapse" role="button" tabindex="0" aria-label="Sembunyikan menu" title="Sembunyikan menu">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </label>
+    </div>
+    <p class="book-title"><a href="../index.html">Go 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Sebelum menulis kode</summary><ul>
+<li><a href="01-what-is-programming.html">01 Apa itu pemrograman?</a></li>
+<li><a href="02-solving-on-paper.html">02 Memecahkan masalah di atas kertas</a></li>
+<li><a href="03-three-building-blocks.html">03 Tiga blok bangunan</a></li>
+<li><a href="04-tracing-by-hand.html">04 Menelusuri program secara manual</a></li>
+<li><a href="05-naming-and-decomposition.html">05 Penamaan dan dekomposisi</a></li>
+<li><a href="project-00-flowchart.html">Mini-proyek: Diagram Alir</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Memulai</summary><ul>
+<li><a href="06-setup.html">06 Persiapan</a></li>
+<li><a href="07-hello-world.html">07 Halo, Dunia</a></li>
+<li><a href="08-comments.html">08 Komentar dan catatan</a></li>
+<li><a href="09-print-toolkit.html">09 Perintah cetak</a></li>
+<li><a href="10-reading-errors.html">10 Membaca pesan error</a></li>
+<li><a href="project-01-name-banner.html">Mini-proyek: Banner Nama</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Dasar-dasar</summary><ul>
+<li><a href="11-variables-and-types.html">11 Variabel dan tipe</a></li>
+<li><a href="12-strings.html">12 String</a></li>
+<li><a href="13-numbers-and-math.html">13 Angka dan matematika</a></li>
+<li><a href="14-working-with-text.html">14 Bekerja dengan teks</a></li>
+<li><a href="15-getting-input.html">15 Mendapatkan input</a></li>
+<li><a href="project-02-character-sheet.html">Mini-proyek: Lembar Karakter</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Keputusan dan pengulangan</summary><ul>
+<li><a href="16-if-else-switch.html">16 if, else, dan switch</a></li>
+<li><a href="17-boolean-logic.html">17 Logika boolean secara mendalam</a></li>
+<li><a href="18-loops.html">18 Loop</a></li>
+<li><a href="19-nested-loops.html">19 Nested loop</a></li>
+<li><a href="20-loop-patterns.html">20 Pola loop</a></li>
+<li><a href="project-03-number-guess.html">Mini-proyek: Tebak Angka</a></li>
+<li><a href="project-rock-paper-scissors.html">Mini-proyek: Batu-Gunting-Kertas</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Data dan kode yang dapat digunakan ulang</summary><ul>
+<li><a href="21-functions-and-errors.html">21 Fungsi</a><ul>
+<li><a href="21a-errors-and-input.html">21a Error dan input</a></li>
+</ul></li>
+<li><a href="22-slices.html">22 Slice</a></li>
+<li><a href="23-maps.html">23 Map</a></li>
+<li><a href="24-working-with-slices.html">24 Bekerja dengan slice</a></li>
+<li><a href="25-packages-and-modules.html">25 Package dan module</a></li>
+<li><a href="project-04-text-adventure.html">Mini-proyek: Petualangan Teks</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Struct dan interface</summary><ul>
+<li><a href="26-structs-and-methods.html">26 Struct dan method</a></li>
+<li><a href="27-pointers.html">27 Pointer</a></li>
+<li><a href="28-many-structs.html">28 Banyak struct bersama</a></li>
+<li><a href="29-composition-and-interfaces.html">29 Komposisi dan interface</a><ul>
+<li><a href="29a-errors-as-interfaces.html">29a Error sebagai interface</a></li>
+</ul></li>
+<li><a href="30-designing-a-type.html">30 Merancang tipe kecil</a></li>
+<li><a href="project-05-inventory.html">Mini-proyek: Inventaris</a></li>
+<li><a href="project-monster-battle.html">Mini-proyek: Pertempuran Monster</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Program baris perintah</summary><ul>
+<li><a href="31-files-and-defer.html">31 File dan defer</a><ul>
+<li><a href="31a-paths-and-folders.html">31a Path dan folder</a></li>
+</ul></li>
+<li><a href="32-command-line-arguments.html">32 Argumen baris perintah</a></li>
+<li><a href="33-errors-in-depth.html">33 Error secara mendalam</a><ul>
+<li><a href="33a-error-types.html">33a Tipe error dan kode keluar</a></li>
+</ul></li>
+<li><a href="34-testing.html">34 Testing dengan go test</a><ul>
+<li><a href="34a-testing-errors-and-files.html">34a Men-test error dan file</a></li>
+</ul></li>
+<li><a href="35-time-and-dates.html">35 Waktu dan tanggal</a><ul>
+<li><a href="35a-waiting-measuring-testing.html">35a Menunggu, mengukur, dan men-test jam</a></li>
+</ul></li>
+<li><a href="project-06-todo-cli.html">Mini-proyek: Alat Daftar Tugas</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 8 — Mengerjakan banyak hal sekaligus</summary><ul>
+<li><a href="36-goroutines.html">36 Goroutine</a></li>
+<li><a href="37-channels.html">37 Channel</a></li>
+<li><a href="38-sharing-data.html">38 Berbagi data dengan aman</a></li>
+<li><a href="39-select-and-context.html">39 select dan timeout</a><ul>
+<li><a href="39a-stopping-with-context.html" class="current">39a Menghentikan pekerjaan dengan context</a></li>
+</ul></li>
+<li><a href="project-07-duplicate-finder.html">Mini-proyek: Pencari Duplikat</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 9 — Web</summary><ul>
+<li><a href="40-from-go-to-the-web.html">40 Dari Go ke web</a></li>
+<li><a href="41-first-web-server.html">41 Server web pertamamu</a></li>
+<li><a href="42-requests-and-forms.html">42 Request dan form</a></li>
+<li><a href="43-html-templates.html">43 Template HTML</a></li>
+<li><a href="44-saving-data.html">44 Menyimpan data</a></li>
+<li><a href="project-08-guestbook.html">Mini-proyek: Buku Tamu</a></li>
+<li><a href="project-web-scoreboard.html">Mini-proyek: Papan Skor Web</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 10 — Aplikasi sungguhan</summary><ul>
+<li><a href="45-json-api.html">45 JSON masuk dan keluar</a><ul>
+<li><a href="45a-items-api.html">45a API item</a></li>
+<li><a href="45b-testing-handlers.html">45b Men-test handler</a></li>
+</ul></li>
+<li><a href="46-calling-an-api.html">46 Memanggil API</a><ul>
+<li><a href="46a-tested-client.html">46a Banyak request dan client yang di-test</a></li>
+</ul></li>
+<li><a href="47-logging-config-shipping.html">47 Logging dan pengaturan</a><ul>
+<li><a href="47a-stopping-cleanly.html">47a Server yang berhenti dengan bersih</a></li>
+<li><a href="47b-shipping.html">47b Merilis program</a></li>
+</ul></li>
+<li><a href="48-structuring-a-program.html">48 Menyusun program yang lebih besar</a><ul>
+<li><a href="48a-interfaces-and-a-thin-main.html">48a Interface dan main yang tipis</a></li>
+</ul></li>
+<li><a href="project-09-expense-tracker.html">Proyek akhir: Pencatat Pengeluaran</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/39a-stopping-with-context.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="39a-menghentikan-pekerjaan-dengan-context">39a. Menghentikan
+pekerjaan dengan context</h1>
+<p>Bab 39 memakai <code>select</code> dan <code>time.After</code> untuk
+menghentikan satu penantian. Halaman ini melanjutkan dari sana dengan
+<strong>context</strong>, yang membawa satu pesan ke setiap goroutine
+yang mengerjakan suatu pekerjaan: <em>berhenti sekarang</em>. Isinya:
+batas waktu untuk seluruh pekerjaan, berhenti saat diminta, worker pool
+yang berhenti lebih awal, dan Ctrl+C. Dengan semua ini, kamu punya semua
+yang dibutuhkan Pencari Duplikat di akhir bagian ini.</p>
+<h2 id="mengapa-context">Mengapa context</h2>
+<p>Timeout di satu <code>select</code>, seperti di Bab 39, sudah cukup
+untuk satu penantian. Tetapi pekerjaan yang sebenarnya biasanya berupa
+rantai: <code>main</code> memanggil sebuah fungsi, yang memulai para
+worker, yang masing-masing mengerjakan banyak langkah. Ketika pengguna
+menekan Ctrl+C, atau waktunya habis, <strong>semuanya</strong> harus
+berhenti. Meneruskan channel <code>stop</code> tersendiri ke setiap
+fungsi secara manual akan jadi berantakan.</p>
+<p>Package <code>context</code> menyelesaikan ini.
+<strong>Context</strong>, bertipe <code>context.Context</code>, adalah
+nilai yang kamu teruskan ke setiap fungsi yang mengerjakan sebagian
+pekerjaan. Dia menjawab dua pertanyaan:</p>
+<ul>
+<li><code>ctx.Done()</code> mengembalikan channel yang
+<strong>ditutup</strong> ketika pekerjaan harus berhenti. Channel yang
+tertutup langsung siap untuk menerima, seperti yang ditunjukkan Bab 37,
+jadi <code>select</code> dengan <code>case &lt;-ctx.Done():</code>
+langsung menyadarinya. Dan karena channel yang tertutup siap untuk
+<em>setiap</em> penerima, satu context bisa menghentikan goroutine
+sebanyak apa pun.</li>
+<li><code>ctx.Err()</code> mengatakan alasannya. Nilainya
+<code>nil</code> selama pekerjaan boleh berlanjut. Setelah itu, nilainya
+<code>context.DeadlineExceeded</code> (waktunya habis) atau
+<code>context.Canceled</code> (ada yang bilang berhenti). Saat dicetak,
+keduanya berbunyi <code>context deadline exceeded</code> dan
+<code>context canceled</code>.</li>
+</ul>
+<p>Kamu tidak pernah menutup channel <code>Done</code> sendiri. Kamu
+membuat context dengan aturan kapan dia selesai, dan package
+<code>context</code> yang menutup channel-nya untukmu.</p>
+<h2 id="timeout-contextwithtimeout">Timeout:
+<code>context.WithTimeout</code></h2>
+<p>Ini <a class="src-link" href="../exercises/39/05-with-timeout.go" target="_blank" rel="noopener"><code>exercises/39/05-with-timeout.go</code></a>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// countSlowly prints the numbers from 1 to n, one every 300 milliseconds. It</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// stops early, and returns ctx.Err(), if ctx is done first.</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> countSlowly<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">,</span> n <span class="dt">int</span><span class="op">)</span> <span class="dt">error</span> <span class="op">{</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>	<span class="cf">for</span> i <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> i <span class="op">&lt;=</span> n<span class="op">;</span> i<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>		<span class="cf">select</span> <span class="op">{</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>		<span class="cf">case</span> <span class="op">&lt;-</span>ctx<span class="op">.</span>Done<span class="op">():</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>			<span class="cf">return</span> ctx<span class="op">.</span>Err<span class="op">()</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>		<span class="cf">case</span> <span class="op">&lt;-</span>time<span class="op">.</span>After<span class="op">(</span><span class="dv">300</span> <span class="op">*</span> time<span class="op">.</span>Millisecond<span class="op">):</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>			fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot; &quot;</span><span class="op">,</span> i<span class="op">)</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>		<span class="op">}</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>	<span class="cf">return</span> <span class="ot">nil</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="co">// run counts to n, with limit as the time limit.</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> run<span class="op">(</span>n <span class="dt">int</span><span class="op">,</span> limit time<span class="op">.</span>Duration<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>	fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Counting to %d, with %v:</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> n<span class="op">,</span> limit<span class="op">)</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>	ctx<span class="op">,</span> cancel <span class="op">:=</span> context<span class="op">.</span>WithTimeout<span class="op">(</span>context<span class="op">.</span>Background<span class="op">(),</span> limit<span class="op">)</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>	<span class="cf">defer</span> cancel<span class="op">()</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>	err <span class="op">:=</span> countSlowly<span class="op">(</span>ctx<span class="op">,</span> n<span class="op">)</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>	<span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>		fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Stopped:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>		<span class="cf">return</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a>	fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Finished.&quot;</span><span class="op">)</span></span>
+<span id="cb1-28"><a href="#cb1-28" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-29"><a href="#cb1-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-30"><a href="#cb1-30" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb1-31"><a href="#cb1-31" aria-hidden="true" tabindex="-1"></a>	run<span class="op">(</span><span class="dv">3</span><span class="op">,</span> <span class="dv">2</span><span class="op">*</span>time<span class="op">.</span>Second<span class="op">)</span></span>
+<span id="cb1-32"><a href="#cb1-32" aria-hidden="true" tabindex="-1"></a>	run<span class="op">(</span><span class="dv">10</span><span class="op">,</span> time<span class="op">.</span>Second<span class="op">)</span></span>
+<span id="cb1-33"><a href="#cb1-33" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Counting to 3, with 2s:
+  1
+  2
+  3
+Finished.
+Counting to 10, with 1s:
+  1
+  2
+  3
+Stopped: context deadline exceeded</code></pre>
+<p>Menghitung sampai 3 butuh 900 milidetik, di dalam batas dua detik.
+Menghitung sampai 10 akan butuh tiga detik, dan setelah <code>3</code>,
+di 900 milidetik, angka berikutnya baru datang di 1,2 detik. Context-nya
+selesai di 1 detik, jadi <code>countSlowly</code> mengembalikan
+<code>context.DeadlineExceeded</code>.</p>
+<p>Langkah demi langkah:</p>
+<ul>
+<li><strong><code>context.Background()</code></strong> adalah context
+kosong, yang tidak pernah selesai. Setiap context dimulai dari sini.
+Dialah puncak rantainya.</li>
+<li><strong><code>context.WithTimeout(parent, limit)</code></strong>
+membuat context baru yang selesai setelah <code>limit</code> berlalu.
+Fungsi ini mengembalikan context-nya dan sebuah <strong>fungsi
+cancel</strong>.</li>
+<li><strong><code>defer cancel()</code></strong> memanggil fungsi cancel
+ketika <code>run</code> selesai. Itu membebaskan apa yang dipegang
+context, seperti timer-nya, bahkan ketika pekerjaannya selesai lebih
+awal. Selalu lakukan ini. <code>go vet</code> memperingatkan kalau
+fungsi cancel tidak pernah dipanggil.</li>
+<li><strong><code>countSlowly(ctx, n)</code></strong> menerima context
+sebagai <strong>parameter pertamanya</strong>, bernama <code>ctx</code>.
+Ini kebiasaan Go yang kuat: fungsi apa pun yang mungkin makan waktu,
+atau yang memanggil fungsi seperti itu, menerima
+<code>ctx context.Context</code> lebih dulu.</li>
+<li>Di dalamnya, setiap langkah adalah <code>select</code> antara
+pekerjaan dan <code>ctx.Done()</code>. Ketika context-nya selesai,
+fungsi itu mengembalikan <code>ctx.Err()</code>, sebuah
+<code>error</code> biasa yang ditangani pemanggil seperti error
+lainnya.</li>
+</ul>
+<p>Karena <code>ctx.Err()</code> mengembalikan dua nilai error ini, kamu
+bisa memeriksanya dengan <code>errors.Is</code>, seperti di Bab 33:
+<code>errors.Is(err, context.DeadlineExceeded)</code> bernilai true
+ketika waktunya habis, dan <code>errors.Is(err, context.Canceled)</code>
+ketika ada yang membatalkan.</p>
+<div class="try-this">
+<p>Buka <a class="src-link" href="../exercises/39/05-with-timeout.go" target="_blank" rel="noopener"><code>exercises/39/05-with-timeout.go</code></a>. Ubah pemanggilan
+kedua menjadi <code>run(10, 4*time.Second)</code> dan pastikan program
+itu selesai. Lalu cari batas terkecil, sampai 100 milidetik terdekat,
+yang masih membuat hitungan sampai 5 selesai.</p>
+</div>
+<h2 id="berhenti-saat-diminta-contextwithcancel">Berhenti saat diminta:
+<code>context.WithCancel</code></h2>
+<p>Kadang tidak ada jam. Kamu hanya ingin bilang "berhenti" kapan pun
+kamu memutuskan. <code>context.WithCancel</code> membuat context yang
+selesai ketika kamu memanggil fungsi cancel-nya. Ini
+<a class="src-link" href="../exercises/39/06-cancel.go" target="_blank" rel="noopener"><code>exercises/39/06-cancel.go</code></a>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">// worker does one step of work every 400 milliseconds, until ctx is cancelled.</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> worker<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">,</span> id <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>	<span class="cf">for</span> step <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> <span class="op">;</span> step<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>		<span class="cf">select</span> <span class="op">{</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>		<span class="cf">case</span> <span class="op">&lt;-</span>ctx<span class="op">.</span>Done<span class="op">():</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>			fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;worker %d: stopping (%v)</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> id<span class="op">,</span> ctx<span class="op">.</span>Err<span class="op">())</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>			<span class="cf">return</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>		<span class="cf">case</span> <span class="op">&lt;-</span>time<span class="op">.</span>After<span class="op">(</span><span class="dv">400</span> <span class="op">*</span> time<span class="op">.</span>Millisecond<span class="op">):</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>			fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;worker %d: step %d</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> id<span class="op">,</span> step<span class="op">)</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>		<span class="op">}</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>	ctx<span class="op">,</span> cancel <span class="op">:=</span> context<span class="op">.</span>WithCancel<span class="op">(</span>context<span class="op">.</span>Background<span class="op">())</span></span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>	<span class="cf">defer</span> cancel<span class="op">()</span></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>	<span class="kw">var</span> wg sync<span class="op">.</span>WaitGroup</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>	<span class="cf">for</span> id <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> id <span class="op">&lt;=</span> <span class="dv">3</span><span class="op">;</span> id<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>		wg<span class="op">.</span>Go<span class="op">(</span><span class="kw">func</span><span class="op">()</span> <span class="op">{</span></span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>			worker<span class="op">(</span>ctx<span class="op">,</span> id<span class="op">)</span></span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>		<span class="op">})</span></span>
+<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>	time<span class="op">.</span>Sleep<span class="op">(</span>time<span class="op">.</span>Second<span class="op">)</span></span>
+<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>	fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;main: cancel&quot;</span><span class="op">)</span></span>
+<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>	cancel<span class="op">()</span></span>
+<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-29"><a href="#cb3-29" aria-hidden="true" tabindex="-1"></a>	wg<span class="op">.</span>Wait<span class="op">()</span></span>
+<span id="cb3-30"><a href="#cb3-30" aria-hidden="true" tabindex="-1"></a>	fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;main: every worker has stopped&quot;</span><span class="op">)</span></span>
+<span id="cb3-31"><a href="#cb3-31" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Salah satu kemungkinan hasil jalannya.</p>
+<p>Output:</p>
+<pre><code>worker 1: step 1
+worker 3: step 1
+worker 2: step 1
+worker 2: step 2
+worker 1: step 2
+worker 3: step 2
+main: cancel
+worker 3: stopping (context canceled)
+worker 1: stopping (context canceled)
+worker 2: stopping (context canceled)
+main: every worker has stopped</code></pre>
+<p>Urutan worker-nya berbeda di setiap kali jalan, tetapi setiap worker
+mengerjakan dua langkah, di 400 dan 800 milidetik, sebelum
+<code>main</code> membatalkan di satu detik. <strong>Satu</strong>
+pemanggilan <code>cancel</code> menghentikan ketiganya, karena mereka
+semua mengawasi channel <code>ctx.Done()</code> yang sama, dan
+menutupnya membangunkan setiap worker.</p>
+<p><code>for step := 1; ; step++</code> adalah loop <code>for</code>
+tanpa kondisi, jadi dia terus berjalan sampai ada <code>return</code>.
+Memanggil <code>cancel</code> untuk kedua kalinya, seperti yang
+dilakukan <code>defer</code> di sini, tidak apa-apa.</p>
+<h2 id="worker-pool-dengan-timeout">Worker pool dengan timeout</h2>
+<p>Worker pool dari Bab 38 berjalan sampai setiap pekerjaan selesai. Ini
+pool yang sama dengan context, supaya dia berhenti ketika waktunya
+habis. Pengirim dan para worker sama-sama mengawasi context-nya. Ini
+<a class="src-link" href="../exercises/39/07-pool-with-context.go" target="_blank" rel="noopener"><code>exercises/39/07-pool-with-context.go</code></a>:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">// doJob pretends to work on job n for 200 milliseconds. It gives up if ctx is</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">// done first.</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> doJob<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">,</span> n <span class="dt">int</span><span class="op">)</span> <span class="op">(</span><span class="dt">int</span><span class="op">,</span> <span class="dt">error</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>	<span class="cf">select</span> <span class="op">{</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>	<span class="cf">case</span> <span class="op">&lt;-</span>ctx<span class="op">.</span>Done<span class="op">():</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>		<span class="cf">return</span> <span class="dv">0</span><span class="op">,</span> ctx<span class="op">.</span>Err<span class="op">()</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>	<span class="cf">case</span> <span class="op">&lt;-</span>time<span class="op">.</span>After<span class="op">(</span><span class="dv">200</span> <span class="op">*</span> time<span class="op">.</span>Millisecond<span class="op">):</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>		<span class="cf">return</span> n <span class="op">*</span> n<span class="op">,</span> <span class="ot">nil</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="co">// worker takes jobs until the channel is closed, or until ctx is done.</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> worker<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">,</span> jobs <span class="op">&lt;-</span><span class="kw">chan</span> <span class="dt">int</span><span class="op">,</span> results <span class="kw">chan</span><span class="op">&lt;-</span> <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>	<span class="cf">for</span> n <span class="op">:=</span> <span class="kw">range</span> jobs <span class="op">{</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>		square<span class="op">,</span> err <span class="op">:=</span> doJob<span class="op">(</span>ctx<span class="op">,</span> n<span class="op">)</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>		<span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>			<span class="cf">return</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>		<span class="op">}</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>		results <span class="op">&lt;-</span> square</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="co">// sendJobs sends the numbers from 1 to count, and stops early if ctx is done.</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="co">// Either way, it closes jobs.</span></span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> sendJobs<span class="op">(</span>ctx context<span class="op">.</span>Context<span class="op">,</span> count <span class="dt">int</span><span class="op">,</span> jobs <span class="kw">chan</span><span class="op">&lt;-</span> <span class="dt">int</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>	<span class="cf">defer</span> <span class="bu">close</span><span class="op">(</span>jobs<span class="op">)</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>	<span class="cf">for</span> n <span class="op">:=</span> <span class="dv">1</span><span class="op">;</span> n <span class="op">&lt;=</span> count<span class="op">;</span> n<span class="op">++</span> <span class="op">{</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>		<span class="cf">select</span> <span class="op">{</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>		<span class="cf">case</span> <span class="op">&lt;-</span>ctx<span class="op">.</span>Done<span class="op">():</span></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>			<span class="cf">return</span></span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>		<span class="cf">case</span> jobs <span class="op">&lt;-</span> n<span class="op">:</span></span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>		<span class="op">}</span></span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>main</code> membuat context dengan batas setengah detik,
+memulai tiga worker dan pengirimnya, menutup <code>results</code> ketika
+para worker selesai, lalu menghitung hasilnya:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>done <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="kw">range</span> results <span class="op">{</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>	done <span class="op">=</span> done <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Finished %d of 20 jobs.</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> done<span class="op">)</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> ctx<span class="op">.</span>Err<span class="op">()</span> <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>	fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Stopped early:&quot;</span><span class="op">,</span> ctx<span class="op">.</span>Err<span class="op">())</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Output:</p>
+<pre><code>Finished 6 of 20 jobs.
+Stopped early: context deadline exceeded</code></pre>
+<p>Tiga worker menyelesaikan tiga pekerjaan di 200 milidetik dan tiga
+lagi di 400. Putaran ketiga akan berakhir di 600, tetapi context-nya
+selesai di 500, jadi tiga pekerjaan itu menyerah di tengah jalan, dan
+worker-nya selesai. Ikuti bagaimana semuanya berhenti:</p>
+<ul>
+<li><strong>Pengirim</strong> sedang menunggu untuk mengirim pekerjaan
+10, karena tidak ada worker yang bebas. <code>select</code>-nya punya
+dua case, pengiriman dan <code>ctx.Done()</code>, jadi dia berhenti
+menunggu, selesai, dan <code>defer close(jobs)</code>-nya menutup
+channel. Pengiriman di dalam <code>select</code> sama bergunanya dengan
+penerimaan.</li>
+<li><strong>Setiap worker</strong> sedang berada di dalam
+<code>doJob</code>, yang mengembalikan <code>ctx.Err()</code>. Worker
+itu ikut selesai. Bahkan kalau dia sedang di antara pekerjaan, channel
+<code>jobs</code> yang tertutup akan mengakhiri loop-nya.</li>
+<li><strong>Penutup</strong> melihat WaitGroup mencapai nol dan menutup
+<code>results</code>, yang mengakhiri loop di <code>main</code>.</li>
+</ul>
+<p>Tidak ada yang tertinggal menunggu, dan tidak ada goroutine yang
+bocor. Setiap tempat yang mungkin menunggu lama, entah pengiriman,
+penerimaan, atau pekerjaan yang lambat, punya jalan keluar lewat
+<code>ctx.Done()</code>.</p>
+<p>Worker juga bisa memeriksa context tanpa <code>select</code>:
+<code>if ctx.Err() != nil</code> adalah cara cepat untuk bertanya
+"apakah aku masih boleh memulai pekerjaan ini?" sebelum memulai
+pekerjaan yang tidak bisa disela, seperti membaca file. Pencari Duplikat
+melakukan itu.</p>
+<div class="try-this">
+<p>Buka <a class="src-link" href="../exercises/39/07-pool-with-context.go" target="_blank" rel="noopener"><code>exercises/39/07-pool-with-context.go</code></a>. Ubah batasnya
+menjadi 2 detik. Berapa pekerjaan yang selesai sekarang? Lalu coba 5
+worker dengan batas 500 milidetik.</p>
+</div>
+<h2 id="ctrlc-signalnotifycontext">Ctrl+C:
+<code>signal.NotifyContext</code></h2>
+<p>Ketika kamu menekan Ctrl+C di terminal, sistem operasi mengirim
+<strong>sinyal interupsi</strong> ke program yang sedang berjalan.
+Biasanya, Go langsung mengakhiri program saat itu juga. Apa pun yang
+belum disimpan hilang, dan file yang sedang ditulis bisa tertinggal
+setengah jadi.</p>
+<p><code>signal.NotifyContext</code>, dari package
+<code>os/signal</code>, mengubah Ctrl+C menjadi context yang selesai.
+Programmu lalu bisa berhenti seperti saat timeout habis: dengan sopan,
+setelah membereskan semuanya. Ini
+<a class="src-link" href="../exercises/39/08-ctrl-c.go" target="_blank" rel="noopener"><code>exercises/39/08-ctrl-c.go</code></a>:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode go"><code class="sourceCode go"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">func</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>	ctx<span class="op">,</span> stop <span class="op">:=</span> signal<span class="op">.</span>NotifyContext<span class="op">(</span>context<span class="op">.</span>Background<span class="op">(),</span> os<span class="op">.</span>Interrupt<span class="op">)</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>	<span class="cf">defer</span> stop<span class="op">()</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>	fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Working. Press Ctrl+C to stop.&quot;</span><span class="op">)</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>	ticker <span class="op">:=</span> time<span class="op">.</span>NewTicker<span class="op">(</span>time<span class="op">.</span>Second<span class="op">)</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>	<span class="cf">defer</span> ticker<span class="op">.</span>Stop<span class="op">()</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>	seconds <span class="op">:=</span> <span class="dv">0</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>	<span class="cf">for</span> <span class="op">{</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>		<span class="cf">select</span> <span class="op">{</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>		<span class="cf">case</span> <span class="op">&lt;-</span>ticker<span class="op">.</span>C<span class="op">:</span></span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>			seconds <span class="op">=</span> seconds <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>			fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Still working, second&quot;</span><span class="op">,</span> seconds<span class="op">)</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>		<span class="cf">case</span> <span class="op">&lt;-</span>ctx<span class="op">.</span>Done<span class="op">():</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>			stop<span class="op">()</span> <span class="co">// a second Ctrl+C now ends the program at once</span></span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>			fmt<span class="op">.</span>Println<span class="op">(</span><span class="st">&quot;Ctrl+C pressed. Saving and closing...&quot;</span><span class="op">)</span></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>			time<span class="op">.</span>Sleep<span class="op">(</span><span class="dv">500</span> <span class="op">*</span> time<span class="op">.</span>Millisecond<span class="op">)</span> <span class="co">// pretend to save</span></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>			fmt<span class="op">.</span>Printf<span class="op">(</span><span class="st">&quot;Stopped cleanly after %d seconds.</span><span class="ch">\n</span><span class="st">&quot;</span><span class="op">,</span> seconds<span class="op">)</span></span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>			<span class="cf">return</span></span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>		<span class="op">}</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>	<span class="op">}</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Jalankan, tunggu beberapa detik, lalu tekan Ctrl+C.</p>
+<p>Output:</p>
+<pre><code>Working. Press Ctrl+C to stop.
+Still working, second 1
+Still working, second 2
+Still working, second 3
+Ctrl+C pressed. Saving and closing...
+Stopped cleanly after 3 seconds.</code></pre>
+<ul>
+<li><strong><code>signal.NotifyContext(parent, os.Interrupt)</code></strong>
+mengembalikan context yang selesai ketika program menerima interupsi,
+dan sebuah fungsi, di sini bernama <code>stop</code>.
+<code>os.Interrupt</code> adalah sinyal yang dikirim Ctrl+C, di Windows
+maupun di Ubuntu.</li>
+<li><strong><code>stop()</code></strong> mengembalikan keadaan seperti
+semula: setelahnya, Ctrl+C kembali langsung mengakhiri program.
+<code>defer stop()</code> melakukan itu di akhir. Memanggilnya begitu
+Ctrl+C pertama datang berarti pengguna yang tidak sabar bisa menekan
+Ctrl+C sekali lagi untuk keluar tanpa menunggu proses beres-beres.</li>
+<li>Sisanya adalah loop dari contoh ticker di Bab 39, dengan
+<code>ctx.Done()</code> sebagai ganti batas waktu.</li>
+</ul>
+<p>Karena hasilnya context biasa, semua yang ada di halaman ini bisa
+dipakai dengannya. Teruskan <code>ctx</code> ke para worker-mu, dan
+Ctrl+C menghentikan seluruh pool. <code>ctx.Err()</code> bernilai
+<code>context.Canceled</code> setelah Ctrl+C.</p>
+<div class="warn">
+<p><code>os.Exit</code>, dari Bab 32, mengakhiri program tanpa
+menjalankan pemanggilan yang di-<code>defer</code>. Kalau
+<code>main</code> keluar dengan kode error setelah context-nya selesai,
+panggil <code>stop()</code> (atau <code>cancel()</code>) sendiri lebih
+dulu, seperti ini:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode go"><code class="sourceCode go"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> err <span class="op">!=</span> <span class="ot">nil</span> <span class="op">{</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>	fmt<span class="op">.</span>Fprintln<span class="op">(</span>os<span class="op">.</span>Stderr<span class="op">,</span> <span class="st">&quot;Error:&quot;</span><span class="op">,</span> err<span class="op">)</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>	stop<span class="op">()</span> <span class="co">// os.Exit skips deferred calls</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>	os<span class="op">.</span>Exit<span class="op">(</span><span class="dv">1</span><span class="op">)</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Programnya toh sedang berakhir, jadi tidak ada yang rusak kalau kamu
+lupa. Tetapi aturannya jadi tetap sederhana: setiap context yang kamu
+buat dibereskan, di setiap jalan.</p>
+</div>
+<h2 id="aturannya-di-satu-tempat">Aturannya, di satu tempat</h2>
+<ul>
+<li>Fungsi yang mungkin makan waktu menerima
+<code>ctx context.Context</code> sebagai parameter
+<strong>pertama</strong>, dan meneruskannya ke fungsi-fungsi yang
+dipanggilnya.</li>
+<li>Buat context dengan <code>context.WithTimeout</code>,
+<code>context.WithCancel</code>, atau <code>signal.NotifyContext</code>,
+dan langsung panggil fungsi cancel-nya dengan <code>defer</code>.</li>
+<li>Di mana pun goroutine mungkin menunggu (pengiriman, penerimaan,
+pekerjaan yang lambat), pakai <code>select</code> dengan
+<code>case &lt;-ctx.Done():</code> sebagai jalan keluar. Sebelum memulai
+pekerjaan yang tidak bisa disela, periksa <code>ctx.Err()</code>.</li>
+<li>Ketika context-nya selesai, kembalikan <code>ctx.Err()</code>, dan
+biarkan pemanggil memutuskan apa yang dikatakan kepada pengguna.
+<code>errors.Is(err, context.Canceled)</code> membedakan Ctrl+C dari
+error lainnya.</li>
+<li>Goroutine yang mengirim hasil yang mungkin tidak ditunggu siapa pun
+mendapat channel dengan buffer satu, supaya dia selalu bisa
+selesai.</li>
+</ul>
+<h2 id="pr">PR</h2>
+<p>Starter PR ada di <a class="src-link" href="../exercises/39/homework/" target="_blank" rel="noopener"><code>exercises/39/homework/</code></a>. Jalankan dari
+folder <code>Go</code>-mu. Masing-masing bisa langsung dijalankan,
+tetapi belum ada yang bisa dihentikan lebih awal.</p>
+<div class="homework">
+<h3 id="soal-1--unduhan-dengan-timeout">Soal 1 — Unduhan dengan
+timeout</h3>
+<p>Buka <a class="src-link" href="../exercises/39/homework/02-download.go" target="_blank" rel="noopener"><code>exercises/39/homework/02-download.go</code></a>. Unduhannya
+butuh 2,4 detik. Tambahkan flag <code>-timeout</code> dengan
+<code>flag.Duration</code>, seperti di Bab 35a, dengan nilai bawaan satu
+detik. Buat context dengan timeout itu, teruskan ke
+<code>download</code> sebagai parameter pertamanya, dan berhenti ketika
+context-nya selesai. Kalau berhasil, cetak
+<code>Download complete.</code> Kalau dihentikan, cetak
+<code>Download stopped: </code> dan error-nya ke stderr, lalu keluar
+dengan kode 1.</p>
+<h3 id="soal-2--hitung-mundur-yang-bisa-dihentikan">Soal 2 — Hitung
+mundur yang bisa dihentikan</h3>
+<p>Buka <a class="src-link" href="../exercises/39/homework/03-countdown.go" target="_blank" rel="noopener"><code>exercises/39/homework/03-countdown.go</code></a>. Hitung
+mundur dari 5 sampai 1, satu angka per detik, memakai
+<code>time.NewTicker</code>, lalu cetak <code>Liftoff!</code>. Kalau
+pengguna menekan Ctrl+C selama hitung mundur, cetak
+<code>Countdown stopped at N.</code>, dengan <code>N</code> adalah angka
+terakhir yang ditampilkan.</p>
+<h3 id="tantangan--pool-dengan-baris-progres">Tantangan — Pool dengan
+baris progres</h3>
+<p>Buka <a class="src-link" href="../exercises/39/homework/04-progress.go" target="_blank" rel="noopener"><code>exercises/39/homework/04-progress.go</code></a>. Dua belas
+pekerjaan, empat worker, dan pekerjaan <code>n</code> butuh
+<code>n</code> kali 100 milidetik. Selama para worker berjalan,
+<code>main</code> mencetak baris progres setiap setengah detik, seperti
+<code>progress: 5 of 12 done</code>, lalu <code>All 12 jobs done.</code>
+di akhir. Ctrl+C menghentikan para worker, bahkan di tengah pekerjaan,
+dan <code>main</code> mencetak
+<code>Stopped by Ctrl+C after N of 12 jobs.</code></p>
+</div>
+<p>Buntu atau sudah selesai? Buka <a
+href="39a-stopping-with-context-solutions.html">halaman solusi
+PR</a>.</p>
+<p>Itulah akhir Bab 39. Berikutnya adalah <a
+href="project-07-duplicate-finder.html">Mini-proyek: Pencari
+Duplikat</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="39-select-and-context-solutions.html">39 Solusi PR</a>
+      <a class="next" href="39a-stopping-with-context-solutions.html">39a Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+(function() {
+  var collapse = document.getElementById('nav-collapse');
+  collapse.addEventListener('change', function() {
+    try {
+      localStorage.setItem('sidebar-collapsed', collapse.checked ? '1' : '0');
+    } catch (e) {}
+  });
+  document.querySelectorAll('label[role="button"]').forEach(function(label) {
+    label.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        label.click();
+      }
+    });
+  });
+})();
+
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+<script type="application/json" id="reader-config">{"page": {"book": "go-101", "lang": "id", "file": "39a-stopping-with-context.html", "title": "39a. Menghentikan pekerjaan dengan context", "bookTitle": "Go 101"}, "library": "../../id/library.html", "strings": {"library": "Pustaka", "mark_read": "Tandai sudah dibaca", "mark_unread": "Tandai belum dibaca", "bookmark": "Markah", "unbookmark": "Hapus markah", "note": "Catatan", "note_placeholder": "Catatan untuk halaman ini", "highlight_note_placeholder": "Catatan untuk sorotan ini", "saved": "Tersimpan", "save": "Simpan", "delete": "Hapus", "close": "Tutup", "remove_highlight": "Hapus sorotan", "add_note": "Catatan", "yellow": "Kuning", "green": "Hijau", "blue": "Biru", "pink": "Merah muda", "intro": "Markah, catatan, sorotan dan tanda sudah dibaca hanya disimpan di peramban ini (localStorage). Data tidak dikirim ke server dan tidak dibagikan antar peramban atau perangkat. Menghapus data situs akan menghapusnya; gunakan ekspor untuk menyimpan salinan.", "storage_unavailable": "Peramban ini tidak mengizinkan penyimpanan lokal untuk situs ini, jadi tidak ada yang bisa disimpan.", "export": "Ekspor JSON", "import_merge": "Impor dan gabungkan", "import_replace": "Impor dan ganti", "clear_all": "Hapus semua data", "confirm_clear": "Hapus semua markah, catatan, sorotan dan tanda sudah dibaca yang tersimpan di peramban ini?", "confirm_replace": "Ganti semua data yang tersimpan di peramban ini dengan isi berkas?", "import_done": "{n} halaman diimpor.", "import_failed": "Berkas bukan hasil ekspor yang valid.", "empty": "Belum ada yang disimpan.", "progress": "{read} dari {total} halaman sudah dibaca", "bookmarks": "Markah", "notes": "Catatan", "highlights": "Sorotan", "read_pages": "Halaman sudah dibaca", "not_found": "Teks ini sudah tidak ada di halaman.", "noscript": "Halaman ini memerlukan JavaScript.", "not_found_count": "{n} sorotan di halaman ini tidak bisa ditempatkan karena teksnya berubah.", "owner_label": "Nama", "owner_placeholder": "Pemilik pustaka ini"}}</script>
+</body>
+</html>

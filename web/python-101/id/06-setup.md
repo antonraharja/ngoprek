@@ -8,14 +8,15 @@ Sebelum menulis Python, ada tiga hal yang perlu ada di komputer:
    Visual Studio Code.
 3. **Terminal**, jendela tempat kamu mengetik perintah, bukan mengeklik.
 
-Bab ini memandu persiapan ketiganya di **Windows 11** atau **Ubuntu**. Kalau
+Bab ini memandu persiapan ketiganya di **Windows 11** atau **Ubuntu 26.04**
+(atau yang lebih baru). Kalau
 langkahnya berbeda, setiap sistem mendapat paragrafnya sendiri, ditandai
 *Windows:* atau *Ubuntu:*. Ikuti yang sesuai dengan komputermu dan lewati yang
 lain.
 
 ## 1. Buka terminal
 
-Perintah instalasi diketik di terminal, jadi buka terminal dulu.
+Perintah install diketik di terminal, jadi buka terminal dulu.
 
 - **Windows 11:** tekan **tombol Windows**, ketik **`Terminal`**, lalu buka
   aplikasi **Terminal**. Aplikasi ini menjalankan **PowerShell**, bahasa
@@ -27,28 +28,31 @@ Akan muncul sebaris teks dengan kursor berkedip. Itu tandanya terminal sedang
 menunggu perintah. Untuk menjalankan perintah dari buku ini, ketik perintahnya
 (atau salin dengan tombol salin di blok kode lalu tempel) dan tekan **Enter**.
 
-## 2. Instal Python
+## 2. Install Python
 
 ### Windows 11
 
-Di Windows, Python diinstal dengan **Python install manager** dari
-python.org. Alat ini menginstal Python dan menjaganya tetap terbaru, dan
+Di Windows, Python di-install dengan **Python install manager** dari
+python.org. Alat ini meng-install Python dan menjaganya tetap terbaru, dan
 memberimu perintah `python` dan `py`.
 
-Windows 11 sudah punya `winget`, alat untuk menginstal program dari terminal.
+Windows 11 sudah punya `winget`, alat untuk meng-install program dari terminal.
 Ketik:
 
 ```bash
-winget install 9NQ7512CXL7T
+winget install 9NQ7512CXL7T -e --accept-package-agreements --disable-interactivity
 ```
 
-`9NQ7512CXL7T` adalah ID Python install manager di Microsoft Store, seperti
-yang tercantum di python.org. Saat pertama kali memakai `winget`, ia mungkin
-bertanya `Do you agree to all the source agreements terms?`. Ketik `Y` lalu
-tekan **Enter**.
+Ini perintah yang diberikan python.org. `9NQ7512CXL7T` adalah ID Python
+install manager di Microsoft Store, dan `-e` menyuruh `winget` memakai persis
+ID itu. `--accept-package-agreements` menyetujui ketentuan lisensi Store untuk
+install manager, dan `--disable-interactivity` membuat proses install berjalan
+tanpa berhenti untuk bertanya. Saat pertama kali memakai `winget`, ia mungkin
+tetap bertanya `Do you agree to all the source agreements terms?`. Ketik `Y`
+lalu tekan **Enter**.
 
-Tunggu sampai `winget` menyatakan instalasi selesai. Lalu **tutup terminal dan
-buka yang baru**. Terminal hanya menemukan program yang sudah terinstal sebelum
+Tunggu sampai `winget` menyatakan install selesai. Lalu **tutup terminal dan
+buka yang baru**. Terminal hanya menemukan program yang sudah ter-install sebelum
 terminal itu dibuka, jadi jendela lama belum bisa menemukan `python`.
 
 Di terminal baru, ketik:
@@ -57,14 +61,23 @@ Di terminal baru, ketik:
 python --version
 ```
 
-Pada kali pertama, install manager mungkin mengajukan beberapa pertanyaan,
-misalnya apakah sebuah folder perlu ditambahkan ke `PATH` (daftar folder
-tempat Windows mencari perintah) atau apakah Python terbaru perlu diinstal.
-Jawab setiap pertanyaan dengan `Y` lalu **Enter**. Setelah itu ia mengunduh
-Python, yang bisa memakan waktu beberapa menit. Kalau sudah selesai, baris
+Pada kali pertama, install manager mungkin mengajukan beberapa pertanyaan di
+terminal:
+
+- Saat ia bertanya apakah sebuah folder perlu ditambahkan ke `PATH` (daftar
+  folder tempat Windows mencari perintah) atau apakah Python terbaru perlu
+  di-install, ketik `Y` lalu tekan **Enter**.
+- Saat ia bertanya apakah kamu ingin melihat bantuan online, ketik `N` lalu
+  tekan **Enter**.
+- Pertanyaan lain bisa dijawab dengan **Enter** saja, yang memilih jawaban
+  bawaannya.
+
+Sebuah jendela Windows mungkin juga bertanya apakah aplikasi ini boleh membuat
+perubahan pada perangkatmu. Mengeklik **Yes** tidak masalah. Setelah itu
+install manager mengunduh Python, yang bisa memakan waktu beberapa menit. Kalau sudah selesai, baris
 versinya muncul (lihat *Periksa versinya* di bawah).
 
-Kalau terminal berkata `'winget' is not recognized`, instal install manager
+Kalau terminal berkata `'winget' is not recognized`, install install manager
 secara manual: buka <https://www.python.org/downloads/>, unduh
 **Python install manager**, jalankan file yang diunduh, lalu klik **Install**.
 Setelah itu buka terminal baru dan ketik `python --version`.
@@ -72,7 +85,7 @@ Setelah itu buka terminal baru dan ketik `python --version`.
 ::: note
 python.org juga menyediakan installer jenis lama, "Windows installer"
 terpisah untuk setiap versi Python. Installer itu sedang dihentikan: versi
-terakhir yang masih mendapatkannya adalah Python 3.16. Pakai install manager.
+terakhir yang masih mendapatkannya adalah Python 3.15. Pakai install manager.
 :::
 
 ### Ubuntu
@@ -81,7 +94,7 @@ Ubuntu sudah dilengkapi Python. Perintahnya bernama `python3`. Buku ini
 menulis `python` di mana-mana, supaya perintah yang sama berjalan di Windows
 dan Ubuntu. Satu paket kecil membuat `python` juga berjalan di Ubuntu.
 
-Program diinstal dengan `sudo`. `sudo` menjalankan satu perintah sebagai
+Program di-install dengan `sudo`. `sudo` menjalankan satu perintah sebagai
 administrator komputer, jadi ia meminta **password login-mu sendiri**
 terlebih dahulu. Tidak ada yang muncul di layar saat kamu mengetik password,
 bahkan titik pun tidak. Itu normal: ketik saja lalu tekan **Enter**.
@@ -93,9 +106,9 @@ sudo apt update
 sudo apt install python-is-python3
 ```
 
-Perintah pertama mengambil daftar program terbaru. Perintah kedua menginstal
+Perintah pertama mengambil daftar program terbaru. Perintah kedua meng-install
 `python-is-python3`, yang membuat perintah `python` menjalankan `python3`.
-Saat muncul pertanyaan `Do you want to continue? [Y/n]`, tekan **Enter**.
+Kalau muncul pertanyaan `Do you want to continue? [Y/n]`, tekan **Enter**.
 
 ### Periksa versinya
 
@@ -110,11 +123,15 @@ Ubuntu 26.04 mencetak ini.
 Output:
 
 ```text
-Python 3.14.3
+Python 3.14.4
 ```
 
 Angkamu bisa berbeda. Yang penting barisnya dimulai dengan `Python 3.` dan
 angka sesudahnya **14 atau lebih**.
+
+Di Ubuntu yang lebih lama angkanya lebih kecil: Ubuntu 24.04 dilengkapi
+Python 3.12. Kalau punyamu di bawah 3.14, upgrade Ubuntu ke 26.04 atau yang
+lebih baru sebelum lanjut.
 
 ::: warn
 Kalau terminal tidak menemukan Python, pesannya menyebut `python` dan
@@ -135,7 +152,7 @@ Di Ubuntu pesannya berisi `Command 'python' not found`. Jalankan
 tanpa error.
 :::
 
-## 3. Instal VS Code
+## 3. Install VS Code
 
 Gunakan **Visual Studio Code** (disingkat *VS Code*). Gratis dan berjalan di
 Windows maupun Ubuntu.
@@ -158,10 +175,10 @@ membuka **App Center**, mencari **Visual Studio Code**, lalu mengeklik
 **Install**.
 
 Buka VS Code dari menu Start (Windows) atau daftar aplikasi (Ubuntu). Kalau VS
-Code sudah terbuka saat kamu menginstal Python, tutup lalu buka lagi supaya VS
+Code sudah terbuka saat kamu meng-install Python, tutup lalu buka lagi supaya VS
 Code menemukan Python.
 
-## 4. Instal ekstensi Python
+## 4. Install ekstensi Python
 
 **Ekstensi** menambahkan fitur ke VS Code. Ekstensi Python mengajari VS Code
 tentang Python:
@@ -193,6 +210,9 @@ Ubuntu:
 ```bash
 mkdir -p ~/Workspace/Python
 ```
+
+Di Windows, `mkdir` mencetak tabel pendek yang menyebut folder barunya; itu
+normal. Di Ubuntu perintah itu tidak mencetak apa-apa.
 
 Sekarang buka folder itu di VS Code:
 
@@ -255,9 +275,8 @@ perintah di buku ini dijalankan dari folder ini.
 print("Hello, world!")
 ```
 
-Saat kamu mengetik, VS Code langsung menambahkan penutup `)` atau `"` begitu
-kamu mengetik pembukanya. Jangan ketik penutupnya untuk kedua kali. Kalau jadi
-ada dua, hapus satu.
+VS Code menambahkan penutup `)` atau `"` untukmu. Kalau kamu tetap
+mengetiknya, VS Code melompatinya. Kalau tetap jadi ada dua, hapus satu.
 
 4. Simpan lagi dengan **Ctrl + S**.
 
@@ -277,7 +296,7 @@ Kalau baris itu muncul, seluruh persiapan berfungsi.
 
 ::: warn
 **Simpan sebelum menjalankan.** Terminal menjalankan file sebagaimana
-tersimpan di disk, bukan yang kamu lihat di editor. Titik putih di sebelah
+tersimpan di disk, bukan yang kamu lihat di editor. Titik (●) di sebelah
 nama file di bagian atas editor berarti ada perubahan yang belum disimpan.
 Tekan **Ctrl + S** sebelum setiap kali menjalankan, atau nyalakan
 **File → Auto Save** supaya VS Code menyimpan sendiri.
@@ -287,19 +306,16 @@ VS Code mungkin juga menampilkan tombol kecil ▷ (Run) di kanan atas editor.
 Tombol itu juga menjalankan file, tapi buku ini selalu memakai perintah di
 terminal, karena cara itu sama di mana pun.
 
-## Python saja: `>>>`
+::: try-this
+Ubah `hello.py` supaya mencetak namamu sendiri, misalnya
+`print("Hello, Keiko!")`. Simpan lalu jalankan `python hello.py` lagi.
+:::
 
-Kalau kamu mengetik `python` tanpa nama file, Python mulai dalam
-**mode interaktif**. Ia mencetak sebaris teks berisi nomor versinya lalu
-menampilkan prompt `>>>`, tempat ia menunggu kamu mengetik satu baris Python
-setiap kali. Mode ini berguna untuk mencoba-coba, tapi buku ini tidak
-memakainya. Kalau kamu tidak sengaja masuk ke sana, ketik `exit()` lalu tekan
-**Enter** untuk kembali ke terminal.
+## 7. Ambil file contoh
 
-## Bagaimana kode contoh diorganisasi
-
-Buku ini dilengkapi file contoh, starter PR, dan solusi untuk setiap bab. Cara
-paling mudah mendapatkannya adalah mengunduh semuanya sekaligus: unduh
+Buku ini dilengkapi file contoh, starter PR, dan solusi untuk setiap bab.
+Bab-bab berikutnya membuka file-file itu, jadi ambil sekarang. Cara paling
+mudah adalah mengunduh semuanya sekaligus: unduh
 [`python-101-files.zip`](../python-101-files.zip). Browser-mu menyimpannya di
 folder **Downloads**. Lalu ekstrak ke folder kerja.
 
@@ -316,15 +332,18 @@ Ubuntu: di terminal VS Code, di dalam folder kerja, ketik:
 unzip ~/Downloads/python-101-files.zip
 ```
 
-Kalau terminal berkata `Command 'unzip' not found`, instal dulu dengan
+Kalau terminal berkata `Command 'unzip' not found`, install dulu dengan
 `sudo apt install unzip` lalu jalankan perintah `unzip` itu lagi. Kamu juga
-bisa membuka aplikasi **Files**, mengeklik kanan file zip-nya, memilih
-**Extract**, lalu memindahkan dua folder hasilnya ke `~/Workspace/Python`.
+bisa membuka aplikasi **Files**, mengeklik kanan file zip-nya, lalu memilih
+**Extract**. Hasilnya satu folder, `python-101-files`, yang berisi `exercises`
+dan `projects`. Pindahkan dua folder itu ke `~/Workspace/Python`.
 
 Sekarang folder kerjamu berisi dua folder, `exercises` dan `projects` (ditambah
 `hello.py`). Kamu bisa melihatnya di panel **Explorer** di sisi kiri VS Code.
 Klik sebuah folder di sana untuk membukanya, dan klik sebuah file untuk
 membukanya di editor.
+
+### Bagaimana kode contoh diorganisasi
 
 Setiap bab yang punya kode mendapat folder tersendiri di bawah `exercises/`,
 **diberi nomor sesuai bab**: kode Bab 7 ada di `exercises/07/`, Bab 20 ada di
@@ -355,12 +374,24 @@ menyembunyikan akhiran nama file, dan file yang tersimpan sebagai
 nama lengkapnya, buka **File Explorer** dan nyalakan
 **View → Show → File name extensions**.
 
+## Python saja: `>>>`
+
+Kalau kamu mengetik `python` tanpa nama file, Python mulai dalam
+**mode interaktif**. Ia mencetak sebaris teks berisi nomor versinya lalu
+menampilkan prompt `>>>`, tempat ia menunggu kamu mengetik satu baris Python
+setiap kali. Mode ini berguna untuk mencoba-coba, tapi buku ini tidak
+memakainya. Kalau kamu tidak sengaja masuk ke sana, ketik `exit()` lalu tekan
+**Enter** untuk kembali ke terminal.
+
 ## Apa yang tidak dicakup bab ini
 
 - **pygame.** Bagian terakhir buku ini memakai pygame untuk membuat game
-  dengan grafis. Bab 31 menginstalnya. Untuk sekarang, semua berjalan sebagai
+  dengan grafis. Bab 31 meng-install-nya. Untuk sekarang, semua berjalan sebagai
   program teks di terminal.
 - **Editor lain.** Editor lain juga bisa dipakai (misalnya IDLE atau Sublime
   Text), tapi buku ini mengasumsikan
   VS Code mulai dari sini. Dengan editor berbeda, pintasan keyboard berubah,
   tapi kodenya identik.
+
+Berikutnya [Bab 7](07-hello-world.md), yang membahas setiap bagian dari
+program `Hello, world!`.

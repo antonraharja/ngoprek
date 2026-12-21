@@ -26,6 +26,8 @@ import (
 // version is set when building:
 //
 //	go build -ldflags "-X main.version=1.0.0" -o expenses.exe ./cmd/expenses
+//
+// On Ubuntu, use -o expenses.
 var version = "dev"
 
 const usage = `Usage:

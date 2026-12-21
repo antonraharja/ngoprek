@@ -1,4 +1,4 @@
-// Homework 47, problem 3: Stop cleanly.
+// Homework 47a, problem 1: Stop cleanly.
 //
 // This server uses http.HandleFunc and http.ListenAndServe, and prints with
 // fmt.Println. Change it so that:

@@ -19,6 +19,8 @@ name = input("First name: ").strip()
 print(f"Hello, {name}!")
 ```
 
+The typed line is two spaces, `Keiko`, one space.
+
 Input:
 
 ```text
@@ -116,7 +118,7 @@ Your current level: 7
 **Common mistakes.**
 
 - Writing `level - 50`. For level 7 that prints `-43`. Subtraction
-  depends on the order: the bigger number goes first.
+  depends on the order: the top level comes first, `50 - level`.
 - Forgetting `int()`. `50 - "7"` is a `TypeError`: Python cannot
   subtract a string from a number.
 

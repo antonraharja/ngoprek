@@ -1,4 +1,5 @@
 # Homework 28, problem 1 -- solution.
+# A list of three Hero objects, printed one per line.
 # Run with: python exercises/28/homework/solutions/01-party.py
 
 # A small Hero class (provided).

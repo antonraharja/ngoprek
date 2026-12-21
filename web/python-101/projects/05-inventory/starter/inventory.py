@@ -1,4 +1,4 @@
-# Inventory System -- module (starter).
+# Inventory -- module (starter).
 # Defines the Item and Inventory classes. main.py imports them.
 # Run with: python projects/05-inventory/starter/main.py
 
@@ -12,7 +12,7 @@ class Item:
         pass
 
     def describe(self):
-        # TODO: return a string like "sword (3.5kg, 50g)"
+        # TODO: return a string like "sword (3.5kg, 50 gold)"
         pass
 
 

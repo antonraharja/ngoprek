@@ -1,6 +1,7 @@
-// Homework 33, challenge: A score file checker. Solution.
+// Homework 33a, challenge: A score file checker. Solution.
 //
-// Build with: go build -o check.exe exercises/33/homework/solutions/04-check-scores.go
+// Build with: go build -o check.exe exercises/33/homework/solutions/04-check-scores.go  (Windows)
+//         or: go build -o check exercises/33/homework/solutions/04-check-scores.go      (Ubuntu)
 // Run with:   go run exercises/33/homework/solutions/04-check-scores.go exercises/33/scores.txt exercises/33/homework/messy-scores.txt
 
 package main

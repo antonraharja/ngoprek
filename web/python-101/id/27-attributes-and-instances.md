@@ -97,8 +97,8 @@ True
 False
 ```
 
-`is` (Bab 17) menanyakan apakah dua nama menunjuk ke objek yang persis
-sama. `a is c` bernilai `True`: satu objek, dua nama, jadi perubahan lewat
+Bab 17 memakai `is` dengan `None`. Secara umum, `is` menanyakan apakah
+dua nama menunjuk ke objek yang persis sama. `a is c` bernilai `True`: satu objek, dua nama, jadi perubahan lewat
 `c` terlihat lewat `a`. `a is b` bernilai `False`: dua objek yang
 kebetulan mirip. Untuk mendapat titik kedua yang terpisah, panggil kelasnya
 lagi: `Point(a.x, a.y)`.

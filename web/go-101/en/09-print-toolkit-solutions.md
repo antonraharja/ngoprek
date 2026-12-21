@@ -18,7 +18,9 @@ func main() {
 }
 ```
 
-Output (spaces between the values):
+There are spaces between the values.
+
+Output:
 
     Keiko 7 95
 

@@ -1,4 +1,4 @@
-// Homework 31, problem 2: Another port.
+// Homework 40, problem 2: Another port.
 //
 // Make the server listen on port 8081 instead of 8080. Change the two lines
 // that print the address too, so that they tell the truth.

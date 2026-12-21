@@ -1,7 +1,14 @@
-// Homework 19, challenge: Right triangle.
+// Homework 19, challenge: Right-aligned triangle.
 //
-// Print a right-angled triangle of * that is 6 rows tall, where row n
-// has n stars. Then print it upside down (6 stars first, 1 star last).
+// Print a triangle of * that is 6 rows tall, where row n has n stars, and
+// the stars line up on the RIGHT. Each row starts with spaces: 5 on the
+// first row, 0 on the last.
+//        *
+//       **
+//      ***
+//     ****
+//    *****
+//   ******
 //
 // Run with: go run exercises/19/homework/04-triangle.go
 

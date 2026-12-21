@@ -3,9 +3,9 @@
 # The game runs as it is: it describes nothing yet, and only quit
 # works. Write the functions in this order, running the game after
 # each one:
-#   1. describe(room), then the look command
+#   1. describe(room), then the look command and the empty line
 #   2. go(direction), then the go command
-#   3. show_inventory(), then the inv command
+#   3. show_inventory(), then the inv (or inventory) command
 #   4. take(item_name), then the take command and the win
 #
 # Run with: python projects/04-text-adventure/starter/main.py
@@ -41,8 +41,9 @@ def show_inventory():
 # room's items list. If it is, remove it from the room, append it to
 # inventory and print "You pick up the <item>." If not, print
 # "There is no <item> here."
-# Return True if the item was the gold coin, so the main loop can end;
-# return False in every other case.
+# If the item was the gold coin, also print
+# "You found the treasure! You win!" and return True, so the main
+# loop can end; return False in every other case.
 def take(item_name):
     print("(take is not written yet)")
     return False
@@ -67,6 +68,10 @@ while True:
         print("Goodbye.")
         break
     # Add one elif for each command: look, go, take, inv.
-    # For take: if take(arg) returns True, break out of the loop.
+    # An empty line (verb is "") prints
+    # "Type a command: look, go, take, inv or quit."
+    # For go with no direction (arg is ""), print "Go where?".
+    # For take with no item, print "Take what?". Otherwise, if
+    # take(arg) returns True, break out of the loop.
     else:
         print(f"I do not understand '{verb}'.")

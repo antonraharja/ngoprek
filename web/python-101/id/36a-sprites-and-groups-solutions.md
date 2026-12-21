@@ -12,11 +12,10 @@ python exercises/36/homework/solutions/04-coin-sprites.py
 **Soal.** Kelas sprite `Coin`, 10 koin di sebuah group, dan jumlahnya di
 layar.
 
-**Cara memikirkannya.** Sebuah sprite hanya butuh `super().__init__()`,
+**Cara berpikir.** Sebuah sprite hanya butuh `super().__init__()`,
 `self.image` dan `self.rect`; koin ini tidak bergerak, jadi tidak butuh
 `update`. Group yang mengerjakan penggambaran. `for _ in range(10)`
-mengulang sepuluh kali; `_` adalah nama untuk variabel loop yang tidak
-kamu pakai.
+mengulang sepuluh kali (`_`, Bab 18).
 
 **Solusi.**
 
@@ -79,7 +78,7 @@ tepi, dan di bawah baris teks.
 
 **Soal.** Klik pada sebuah koin menghapusnya dan memutar suara.
 
-**Cara memikirkannya.** Saat klik kiri, telusuri koin-koinnya dan
+**Cara berpikir.** Saat klik kiri, telusuri koin-koinnya dan
 tanyakan ke rect setiap koin apakah klik itu ada di dalamnya, dengan
 `collidepoint`. Koin yang memuat klik itu dihapus dengan `kill()`.
 Lakukan loop pada `coins.sprites()`, sebuah salinan list, supaya
@@ -155,7 +154,7 @@ pygame.quit()
 **Soal.** Koin yang jatuh keluar mengurangi satu nyawa; tiga nyawa, lalu
 Game Over.
 
-**Cara memikirkannya.** Di contoh, koin yang jatuh keluar memanggil
+**Cara berpikir.** Di contoh, koin yang jatuh keluar memanggil
 `kill()` di `update`-nya sendiri, dan game loop tidak pernah tahu. Pindahkan
 pengecekan itu ke game loop: setelah `coins.update(dt)`, telusuri
 `coins.sprites()`, dan untuk setiap koin yang bagian atasnya sudah di bawah
@@ -278,11 +277,12 @@ pygame.quit()
 
 **Kesalahan umum.**
 
-- Mengurangi nyawa di `FallingCoin.update`. Koin tidak bisa mengubah
-  variabel `lives` milik game loop (Bab 21: menugaskan nilai ke sebuah
-  nama di dalam method membuatnya lokal).
+- Mengurangi nyawa di `FallingCoin.update`. Menugaskan nilai ke `lives`
+  di dalam method membuat variabel lokal baru (Bab 21a), jadi `lives`
+  milik game tetap sama. Lagi pula, sebuah sprite tidak perlu tahu
+  tentang nyawa game.
 - Memeriksa `coin.rect.bottom > HEIGHT`. Pada saat itu koin masih
-  terlihat separuh; `rect.top > HEIGHT` berarti koin sudah hilang
+  terlihat hampir seluruhnya; `rect.top > HEIGHT` berarti koin sudah hilang
   seluruhnya.
 
 ## Selesai?

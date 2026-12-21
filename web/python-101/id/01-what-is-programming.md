@@ -8,7 +8,7 @@ kata-kata, kertas, dan pensil.
 ## Program adalah daftar langkah
 
 Sebuah **program** adalah daftar langkah yang harus diikuti oleh komputer. Komputer
-membaca langkah-langkah itu secara berurutan, dari atas ke bawah, dan melakukan setiap satu.
+membaca langkah-langkah itu secara berurutan, dari atas ke bawah, dan mengerjakan setiap langkah.
 
 Kamu sudah tahu cara menulis daftar langkah. Resep adalah daftar
 langkah untuk seseorang:
@@ -48,7 +48,7 @@ pekerjaan, bukan kegagalan.
 ::: try-this
 Lihat sekeliling ruangan tempat kamu berada sekarang. Pilih satu perangkat —
 ponsel, microwave, konsol game, apa saja. Coba sebutkan tiga
-langkah kecil yang dilakukannya yang tidak pernah mau ditulis oleh manusia karena
+langkah kecil yang dilakukannya, yang tidak akan repot ditulis oleh manusia karena
 terasa "sudah jelas". (Contoh untuk microwave: buka
 pintu, letakkan makanan di dalamnya, *periksa bahwa tidak ada logam di atas
 makanan*, tutup pintu, tekan start.)
@@ -80,20 +80,15 @@ contoh yang mungkin kamu anggap menarik:
 - Sebuah game pygame kecil di mana koin muncul di layar dan menghilang
   saat karaktermu mencapainya.
 
-Kamu akan membangun ketiganya di buku ini. Yang pertama dua berjalan di jendela
-terminal biasa; yang ketiga berjalan di jendela pygame.
-
-## Yang ingin disampaikan bab ini
-
-- Program adalah daftar langkah.
-- Komputer melakukan persis apa yang kamu katakan.
-- Bug adalah hal yang normal. Bukan tanda kegagalan.
-- Sisa buku ini mengajarkan langkah-langkah yang dipahami komputer.
+Kamu akan membangun ketiganya di buku ini. Dua yang pertama berjalan di
+jendela terminal, yaitu jendela teks tempat kamu mengetik perintah (Bab 6
+menunjukkan cara membukanya); yang ketiga berjalan di jendela pygame. Sisa
+buku ini mengajarkan langkah-langkah yang dipahami komputer.
 
 ## Pekerjaan Rumah
 
 Pekerjaan rumah untuk Bagian 1 ada di **kertas** — belum pakai komputer. Ambil
-selembar dan sebuah pensil. Tujuannya adalah berlatih menulis instruksi, bukan
+selembar kertas dan pensil. Tujuannya adalah berlatih menulis instruksi, bukan
 menulis kode.
 
 ::: homework
@@ -109,8 +104,8 @@ Seseorang menulis langkah-langkah ini untuk "membuat secangkir teh":
 5. Tambahkan susu jika mau.
 ```
 
-Tiga dari langkah-langkah itu terlalu tidak jelas untuk diikuti oleh komputer
-apa adanya. Tuliskan tiga nomor langkah tersebut dan, untuk setiap satu,
+Temukan tiga langkah yang terlalu tidak jelas untuk diikuti oleh komputer
+apa adanya. Tuliskan tiga nomor langkah tersebut dan, untuk masing-masing,
 jelaskan dalam satu kalimat apa yang *tidak* akan diketahui oleh komputer cara
 melakukannya.
 
@@ -121,7 +116,7 @@ langkah spesifik. Bayangkan kamu menulis untuk seseorang yang belum pernah
 melihat kamarmu. Setiap langkah harus cukup kecil sehingga orang yang berhati-hati
 bisa melakukannya tanpa bertanya.
 
-### Soal 3 — Di mana ia akan rusak?
+### Soal 3 — Di mana langkahnya gagal?
 
 Program untuk "membuat pancake" menyertakan langkah ini:
 
@@ -134,13 +129,13 @@ langkah ini masih menghasilkan jumlah adonan pancake yang tepat? Mengapa atau me
 
 ### Tantangan — Lembar sandwich
 
-Tulis daftar enam langkah bernomor untuk mendapatkan saudara, orang tua,
-atau teman untuk membuatkan kamu sandwich selai kacang dan selai buah. Tulis setiap
+Tulis daftar enam langkah bernomor agar saudara, orang tua,
+atau teman membuatkan kamu sandwich selai kacang dan selai buah. Tulis setiap
 langkah dengan sangat spesifik sehingga orang lain tidak bisa salah
 bahkan jika mereka mencoba mengambil setiap langkah dengan cara paling konyol yang mungkin
 ("tapi kamu tidak bilang sisi mana dari roti itu"). Setelah selesai,
 berikan lembar itu kepada seseorang dan minta mereka mengikutinya secara harfiah. Lihat
-di mana ia rusak.
+di mana instruksinya gagal.
 :::
 
 Bingung atau sudah selesai? Buka

@@ -1,4 +1,4 @@
-# 17. Boolean logic secara mendalam
+# 17. Logika boolean secara mendalam
 
 Bab 16 memakai `and`, `or`, dan `not` untuk menggabungkan kondisi. Bab ini
 melihat lebih dekat: nilai `None`, bagaimana `and` dan `or` melewati
@@ -9,7 +9,8 @@ memilih antara dua nilai.
 
 Ingat dari Bab 16: di dalam kondisi, **`False`**, **`None`**, **`0`**,
 **`0.0`**, dan **`""`** dihitung sebagai salah. Python menyebutnya **falsy**
-dan semua yang lain **truthy**. Fungsi bawaan `bool()` menunjukkan sebuah
+dan semua yang lain **truthy**. (List kosong `[]`, dari Bab 22, juga
+falsy.) Fungsi bawaan `bool()` menunjukkan sebuah
 nilai termasuk yang mana:
 
 ```python
@@ -66,8 +67,8 @@ cara yang sama. Ketika `0` adalah nilai yang sah (nol nyawa, skor 0), uji
 dengan `is None` supaya `0` tidak dianggap "tidak ada apa-apa".
 
 ::: try-this
-Buka `exercises/17/02-is-none.py` dan jalankan. Ada satu baris yang tidak
-pernah tercetak. Sebelum menjalankannya, tebak baris yang mana.
+Buka `exercises/17/02-is-none.py`. Baca file-nya dan tebak baris mana yang
+tidak pernah tercetak. Lalu jalankan.
 :::
 
 ## Short-circuit: sisi kedua dilewati
@@ -125,7 +126,9 @@ Hello, Keiko
 ```
 
 Tekan Enter tanpa mengetik apa pun, maka `input()` mengembalikan `""`, yang
-falsy, sehingga `name` menjadi `"stranger"`:
+falsy, sehingga `name` menjadi `"stranger"`.
+
+Output:
 
 ```text
 Name: 
@@ -222,13 +225,16 @@ Buka `exercises/17/homework/02-truthy.py`. Untuk masing-masing nilai ini,
 cetak nilainya dan `bool(value)` dalam satu baris: `0`, `""`, `None`,
 `False`, `"hi"`, `1`.
 
-### Soal 3 — Pembagian terjaga
+### Soal 3 — Huruf pertama terjaga
 
-Buka `exercises/17/homework/03-guarded.py`. Dua angka: `total` dan `count`
-(yang mungkin `0`). Cetak rata-rata `total / count` hanya ketika `count` lebih
-besar dari `0` dan rata-ratanya di atas `20`; jika tidak, cetak `no data`.
-Pembagiannya tidak boleh berjalan ketika `count` bernilai `0`. Uji dengan
-`count` bernilai `0` dan `3`.
+Buka `exercises/17/homework/03-guarded.py`. `name` menyimpan nama pemain,
+mungkin berupa string kosong `""`. Cetak `Capital first letter` hanya ketika
+`name` tidak kosong dan karakter pertamanya huruf besar; jika tidak, cetak
+`No capital first letter`. Method string `.isupper()` menjawab pertanyaan
+kedua: `"K".isupper()` bernilai `True`, `"k".isupper()` bernilai `False`.
+`name[0]` tidak boleh berjalan ketika `name` bernilai `""`, karena string
+kosong tidak punya indeks 0 (Bab 14). Uji dengan `""`, `"keiko"`, dan
+`"Keiko"`.
 
 ### Tantangan — Nilai pertama yang ada
 

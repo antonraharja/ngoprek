@@ -1,11 +1,11 @@
-# Homework 36 solution, problem 2: click to place coins.
+# Homework 36 solution, problem 2: click sound and coins.
 # Run with: python exercises/36/homework/solutions/02-click-sound.py
 
 import pygame
 
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Click sound")
+pygame.display.set_caption("Click sound and coins")
 clock = pygame.time.Clock()
 
 coin_image = pygame.image.load("exercises/36/coin.png").convert_alpha()

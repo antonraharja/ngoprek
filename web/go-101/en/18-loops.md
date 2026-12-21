@@ -1,7 +1,7 @@
 # 18. Loops
 
 The other way out of repeating yourself is the **loop**: a block of code that
-runs over and over. Chapters 03 and 04 showed that Go has one loop keyword,
+runs over and over. Chapters 3 and 4 showed that Go has one loop keyword,
 `for`, and no other. `for` comes in several forms, plus `break` for stopping
 early and `continue` for skipping a round. All are covered here.
 
@@ -38,7 +38,7 @@ ends. An **infinite loop** locks the terminal. Stop it with **Ctrl + C**.
 ## Shorter ways to change a variable
 
 Loops change variables all the time, so Go has short forms. `i++` adds 1 to
-`i`, which you have seen since Chapter 04. `i--` subtracts 1. `+=`, `-=`, and
+`i`, which you have seen since Chapter 4. `i--` subtracts 1. `+=`, `-=`, and
 `*=` apply an operation to the variable itself, so `total += 5` means
 `total = total + 5`. `+=` joins strings too:
 
@@ -67,7 +67,7 @@ cannot write it inside `fmt.Println`.
 ## The three-part `for`: repeat a known number of times
 
 This is the right form when you know how many times to repeat. You met it in
-Chapter 04:
+Chapter 4:
 
 ```go
 for i := 1; i <= 5; i++ {
@@ -94,7 +94,7 @@ wrong by one is the most common bug in loops, so read the condition carefully.
 To loop from 1 to 10, write `i <= 10`.
 
 A variable declared in the first part exists only inside the loop. Using it
-afterwards stops with:
+afterwards stops with an error:
 
 ```go
 for i := 1; i <= 3; i++ {
@@ -102,6 +102,8 @@ for i := 1; i <= 3; i++ {
 }
 fmt.Println(i)
 ```
+
+Output:
 
     undefined: i
 
@@ -273,7 +275,7 @@ Output:
     Push-up
 
 The second form leaves out the variable, for when you do not need the count.
-This form needs Go 1.22 or newer, which the setup in Chapter 06 gives you. This
+This form needs Go 1.22 or newer, which the setup in Chapter 6 gives you. This
 is `exercises/18/07-range-number.go`. Chapter 22 uses `range` to walk through
 a slice. The rest of this part uses the three-part form, because it can start
 anywhere and take any step.
@@ -289,10 +291,11 @@ prints a placeholder line.
 Open `exercises/18/homework/01-count-to-20.go`. Use a `for` with only a
 condition to print 1 to 20, each on its own line.
 
-### Problem 2 — Multiplication table of 7
+### Problem 2 — Any multiplication table
 
-Open `exercises/18/homework/02-mult-table-7.go`. Use a three-part `for` to
-print the multiplication table of 7, from `7 * 1` to `7 * 12`, in this shape:
+Open `exercises/18/homework/02-mult-table.go`. Prompt for a whole number, as
+in Chapter 15. Then use a three-part `for` to print that number's
+multiplication table from 1 to 12. For `7` it looks like this:
 
     7 * 1 = 7
     7 * 2 = 14

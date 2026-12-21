@@ -215,7 +215,7 @@ for i := range critters {
 fmt.Println("Tired critters:", tired) // Tired critters: 1
 ```
 
-`if` memanggil method, bukan mengetes variabel biasa, dan pola penghitungnya tidak berubah.
+`if` memanggil method, bukan men-test variabel biasa, dan pola penghitungnya tidak berubah.
 
 Ketika loop hanya *membaca*, salinan dari `range` tidak merugikan, dan bentuk
 pendeknya baik-baik saja kalau kamu membaca field secara langsung:
@@ -314,10 +314,15 @@ team["spark"].energy = 2
 fmt.Println(team["spark"].energy)
 ```
 
-Menjalankannya berhenti dengan:
+Menjalankannya akan berhenti.
+
+Output:
 
     # command-line-arguments
     exercises\28\06-map-field-error.go:21:2: cannot assign to struct field team["spark"].energy in map
+
+Ini bentuk path di Windows. Di Ubuntu, Go menulisnya dengan `/`, seperti
+`exercises/28/06-map-field-error.go:21:2:`.
 
 Map memberimu salinan dari yang disimpannya, dan Go menolak mengubah satu field dari
 salinan yang akan segera hilang. Dengan alasan yang sama, kamu tidak bisa memanggil method
@@ -330,6 +335,8 @@ team := map[string]critter{
 
 team["spark"].play()
 ```
+
+Output:
 
     cannot call pointer method play on critter
 
@@ -359,6 +366,9 @@ pets["bolt"].energy = 1
 fmt.Println(pets["bolt"].energy) // 1
 ```
 
+Pada literal berisi pointer seperti ini, Go mengisi `&critter` untukmu, jadi
+`{name: "Bolt", energy: 2}` berarti `&critter{name: "Bolt", energy: 2}`.
+
 Key yang tidak ada pada map berisi pointer memberikan nilai nol, yaitu `nil`, jadi
 `pets["nova"].energy` membuat crash. Periksa dulu dengan bentuk `v, ok` dari Bab 23:
 
@@ -382,31 +392,45 @@ urutkan key-nya lebih dulu, seperti di Bab 23.
 
 Starter PR ada di `exercises/28/homework/`. Setiap starter bisa langsung dijalankan dan
 mencetak satu baris pengganti. Keempatnya punya struct `hero` kecil dan fungsi `newHero`
-yang sama di bagian atas.
+yang sama di bagian atas. Soal 3 menambahkan method `takeDamage`, dan starter Tantangan
+sudah memilikinya.
 
 ::: homework
 ### Soal 1 — Regu pahlawan
 
-Buka `exercises/28/homework/01-party.go`. Buat slice berisi tiga pahlawan dengan nama dan
-hit point yang berbeda, lalu ulangi slice itu dan cetak nama serta HP setiap pahlawan di
-barisnya sendiri.
+Buka `exercises/28/homework/01-party.go`. Tambahkan method `line()` pada `hero` yang
+mengembalikan string seperti `Ada (100 HP)`, dan fungsi `rollCall(party []hero)` yang
+mencetak setiap pahlawan dengan nomor mulai dari 1, seperti `1. Ada (100 HP)`. Buat regu
+berisi tiga pahlawan dan panggil `rollCall`. Lalu tambahkan pahlawan keempat, Dan dengan
+90 HP, ke slice itu, cetak `Dan joins the party.`, dan panggil `rollCall` lagi.
 
 ### Soal 2 — Total HP
 
-Buka `exercises/28/homework/02-total-hp.go`. Pakai pola akumulasi untuk menjumlahkan HP
-semua pahlawan, dan cetak total regunya.
+Buka `exercises/28/homework/02-total-hp.go`. Regunya sudah disediakan, dan Cara sudah
+kehilangan 50 HP. Dalam satu loop, jumlahkan dua total: `hp` semua pahlawan dan `maxHP`
+semua pahlawan. Lalu cetak kesehatan regu dengan persentase sebagai bilangan bulat,
+seperti `Party HP: 250 / 300, 83 percent`.
 
 ### Soal 3 — Siapa yang terluka?
 
 Buka `exercises/28/homework/03-who-is-hurt.go`. Setiap pahlawan punya `hp` dan `maxHP`.
-Turunkan `hp` salah satu pahlawan lewat posisinya di slice, lalu ulangi regu itu dan cetak
-setiap pahlawan yang `hp`-nya di bawah `maxHP`.
+Beri `hero` method `takeDamage(amount)` dengan receiver pointer, yang menurunkan `hp` tetapi
+tidak pernah di bawah 0.
+
+Sebuah jebakan aktif. Starter-nya punya slice kedua, `damage`, berisi akibat jebakan itu
+pada setiap pahlawan sesuai urutan regu: `damage[0]` untuk `party[0]`, dan seterusnya.
+Dalam satu loop atas posisinya, buat setiap pahlawan menerima serangannya. Lalu ulangi regu
+itu sekali lagi, dan untuk setiap pahlawan yang `hp`-nya di bawah `maxHP`, cetak
+`<name> is down.` kalau `hp`-nya 0, atau `<name> is hurt: <hp> / <maxHP> HP`.
 
 ### Tantangan — Pahlawan terkuat
 
-Buka `exercises/28/homework/04-strongest.go`. Ulangi regu itu dan cetak nama pahlawan
-dengan HP terbanyak. Pakai gagasan mengakumulasi nilai maksimum: ingat yang terbaik sejauh
-ini, dan ganti kalau kamu menemukan yang lebih kuat.
+Buka `exercises/28/homework/04-strongest.go`. Pahlawan terkuat maju ke depan regu dan
+menahan serangan 50 HP untuk semuanya. Temukan pahlawan dengan HP terbanyak dan cetak
+namanya, dengan gagasan mengakumulasi nilai maksimum: ingat yang terbaik sejauh ini, dan
+ganti kalau kamu menemukan yang lebih kuat. Lalu buat pahlawan itu, yang ada di dalam
+slice, menerima 50 damage, dan cetak HP setiap pahlawan untuk memastikan serangannya kena.
+Ingat posisi pahlawan terbaik, bukan pahlawannya.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](28-many-structs-solutions.md).
+Buntu atau sudah selesai? Buka [halaman solusi PR](28-many-structs-solutions.md).

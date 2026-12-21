@@ -143,7 +143,8 @@ Strongest: Cara
 
 **Kesalahan umum.**
 
-- Memulai `strongest` dari `None`. Di putaran pertama `strongest.hp`
+- Memulai `strongest` dari `None` tapi tidak menulis tes
+  `strongest is None or` dari Bab 20. Di putaran pertama `strongest.hp`
   memunculkan `AttributeError: 'NoneType' object has no attribute 'hp'`.
 - Hanya menyimpan angka tertinggi, `best = h.hp`. Kamu tahu HP-nya, tapi
   tidak tahu milik siapa.
@@ -154,7 +155,7 @@ Strongest: Cara
 gugur.
 
 **Cara berpikir.** Ini komposisi: `Party` punya list berisi pahlawan,
-dibuat di `__init__` agar setiap party punya miliknya sendiri. Setiap
+dibuat di `__init__` agar setiap regu punya miliknya sendiri. Setiap
 method adalah salah satu loop yang sudah kamu tulis, kini bekerja pada
 `self.heroes`. `remove_fallen` tidak boleh menghapus selagi loop, jadi ia
 membuat list baru berisi pahlawan yang masih berdiri dan menyimpannya di
@@ -215,11 +216,11 @@ Output:
 
 - Memakai `self.heroes.remove(h)` di dalam `for h in self.heroes`. Dengan
   Ada dan Ben sama-sama `0` dan bersebelahan, Ben terlewat dan tetap di
-  party (Bab 28, "Menghapus objek: jebakan loop").
+  regu (Bab 28, "Menghapus objek: jebakan loop").
 - Membuat `standing` tapi lupa `self.heroes = standing`. List barunya
   dibuang saat method selesai.
 - Menulis `heroes = []` di badan kelas alih-alih `self.heroes = []` di
-  `__init__`. Semua party lalu berbagi satu list (Bab 27).
+  `__init__`. Semua regu lalu berbagi satu list (Bab 27).
 
 ## Selesai?
 

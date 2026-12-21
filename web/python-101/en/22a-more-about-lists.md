@@ -217,7 +217,8 @@ Open `exercises/22/homework/04-reverse.py`. Define a function
 `reverse(lst)` that returns a *new* list with the items in reverse
 order, built with a loop (not with `[::-1]`). The original list must
 not change. Print the original, the reversed list, and the original
-again. Finish by printing `lst[::-1]` to check your answer.
+again. Finish by printing your original list sliced with `[::-1]` to
+check your answer.
 :::
 
 Stuck or finished? Open the

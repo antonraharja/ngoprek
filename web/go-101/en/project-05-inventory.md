@@ -14,7 +14,8 @@ Two types in one package, `inventory`.
   not be empty, and the weight and the value must not be below 0.
 - Unexported fields: `name` (string), `weight` (float64), `value` (int).
 - `Name()` returns the name.
-- `Describe()` returns a one-line summary, such as `sword (3.5kg, 50g)`.
+- `Describe()` returns a one-line summary, such as `sword (3.5kg, 50g)`. The
+  `g` stands for gold coins, the item's value.
 
 **`Inventory`**, a container of items:
 
@@ -40,7 +41,9 @@ Two types in one package, `inventory`.
    weight, and adds a second potion.
 6. Prints the counts, with the names sorted.
 
-The finished program prints:
+The finished program prints the following.
+
+Output:
 
     Inventory (3 items):
       - sword (3.5kg, 50g)
@@ -80,13 +83,17 @@ under `projects/05-inventory/`:
 
 To work on the starter, go into its folder and use `go run .`:
 
-    cd projects/05-inventory/starter
-    go run .
+```bash
+cd projects/05-inventory/starter
+go run .
+```
 
 To run the finished version:
 
-    cd projects/05-inventory/finished
-    go run .
+```bash
+cd ../finished
+go run .
+```
 
 The starter runs as it is. It prints placeholder lines. `main.go` is finished,
 and the TODOs are all in `inventory/inventory.go`. Run `go vet ./...` in the

@@ -18,7 +18,9 @@ func main() {
 }
 ```
 
-Output (spasi di antara nilai):
+Ada spasi di antara nilai.
+
+Output:
 
     Keiko 7 95
 

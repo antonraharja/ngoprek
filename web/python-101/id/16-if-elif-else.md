@@ -1,6 +1,6 @@
 # 16. if / elif / else
 
-Sejauh ini, program selalu berjalan dengan cara yang sama setiap kali. Bab ini
+Sejauh ini, setiap baris program dijalankan, dari atas ke bawah. Bab ini
 menambahkan sebuah **kondisi**: sebuah pertanyaan yang dijawab `True` atau
 `False`. Jawaban itu menentukan blok kode mana yang dijalankan.
 
@@ -99,43 +99,6 @@ berikutnya langsung menjorok. **Tab** menambah empat spasi, **Shift + Tab**
 menghapus empat spasi. Pilih beberapa baris terlebih dahulu, maka Tab atau
 Shift + Tab menggeser semuanya sekaligus.
 
-### Blok di dalam blok
-
-Sebuah blok bisa berisi `if` lain. Bloknya menjorok empat spasi lagi:
-
-```python
-age = 11
-has_ticket = True
-
-if has_ticket:
-    print("Ticket checked.")
-    if age >= 13:
-        print("Enjoy the film.")
-    else:
-        print("This film is for 13 and up.")
-else:
-    print("Please buy a ticket first.")
-
-print("Next in line, please.")
-```
-
-Output:
-
-```text
-Ticket checked.
-This film is for 13 and up.
-Next in line, please.
-```
-
-`if` yang di dalam hanya berjalan ketika `has_ticket` bernilai true. Setiap
-`else` sejajar dengan `if` pasangannya. Ini disebut `if` **bersarang**
-(*nested*).
-
-::: try-this
-Buka `exercises/16/04-nested-if.py`. Jalankan, lalu ubah `has_ticket` menjadi
-`False` dan jalankan lagi. Baris mana yang masih tercetak, dan kenapa?
-:::
-
 ### IndentationError
 
 Kalau indentasinya tidak mengikuti aturan, Python sama sekali tidak
@@ -157,7 +120,8 @@ Output:
 IndentationError: expected an indented block after 'if' statement on line 8
 ```
 
-Di Windows, path-nya diawali `C:\Workspace\Python\`. Nomor barisnya ikut menghitung baris
+Di Windows, path-nya diawali `C:\Workspace\Python\`, dengan `\` di antara
+folder. Nomor barisnya ikut menghitung baris
 komentar di awal file. Dua pesan lain yang mungkin muncul: `unexpected indent`
 (sebuah baris menjorok padahal tidak ada blok yang dibuka) dan
 `unindent does not match any outer indentation level` (sebuah baris mundur,
@@ -221,6 +185,44 @@ ada yang melihat A, B, atau C.
 ::: try-this
 Buka `exercises/16/01-grade.py`. Ubah nilai `score` dan jalankan. Coba nilai
 tepat di batas (60, 70, 80, 90) untuk memastikan `>=` ikut menyertakannya.
+:::
+
+## Blok di dalam blok
+
+Sebuah blok bisa berisi `if` lain, lengkap dengan `else`-nya sendiri. Blok
+yang di dalam menjorok empat spasi lagi:
+
+```python
+age = 11
+has_ticket = True
+
+if has_ticket:
+    print("Ticket checked.")
+    if age >= 13:
+        print("Enjoy the film.")
+    else:
+        print("This film is for 13 and up.")
+else:
+    print("Please buy a ticket first.")
+
+print("Next in line, please.")
+```
+
+Output:
+
+```text
+Ticket checked.
+This film is for 13 and up.
+Next in line, please.
+```
+
+`if` yang di dalam hanya berjalan ketika `has_ticket` bernilai true. Setiap
+`else` sejajar dengan `if` pasangannya. Ini disebut `if` **bersarang**
+(*nested*).
+
+::: try-this
+Buka `exercises/16/04-nested-if.py`. Jalankan, lalu ubah `has_ticket` menjadi
+`False` dan jalankan lagi. Baris mana yang masih tercetak, dan kenapa?
 :::
 
 ## Menggabungkan kondisi dengan `and`, `or`, `not`
@@ -306,7 +308,7 @@ yang kamu harapkan.
 ### Soal 1 — Genap atau ganjil
 
 Buka `exercises/16/homework/01-even-or-odd.py`. Minta pengguna memasukkan
-sebuah angka. Cetak `even` atau `odd` berdasarkan apakah `n % 2` bernilai `0`.
+sebuah bilangan bulat (pakai `int()`, Bab 15). Cetak `even` atau `odd` berdasarkan apakah `n % 2` bernilai `0`.
 
 ### Soal 2 — Gerbang level
 
@@ -319,11 +321,20 @@ memiliki kunci. Jika tidak, cetak salah satu dari:
 - `Missing the key.` (jika level sudah cukup tapi kunci tidak ada),
 - `Level too low and missing the key.` (jika keduanya salah).
 
-### Soal 3 — Huruf nilai
+### Soal 3 — Nilai dengan plus dan minus
 
 Buka `exercises/16/homework/03-grade-letter.py`. Minta pengguna memasukkan
-nilai (0 sampai 100). Cetak huruf nilai A, B, C, D, atau F dengan batas yang
-sama seperti contoh di bab ini.
+nilai (0 sampai 100). Tentukan huruf A, B, C, D, atau F dengan batas yang
+sama seperti contoh di bab ini, lalu tambahkan tanda dari digit terakhir
+nilainya (`score % 10`):
+
+- `+` jika digit terakhirnya 7, 8, atau 9, dan selalu untuk 100,
+- `-` jika digit terakhirnya 0, 1, atau 2 (dan nilainya bukan 100),
+- tanpa tanda untuk yang lain, dan F tidak pernah diberi tanda.
+
+Cetak dalam bentuk `Grade: B+`, `Grade: C-`, `Grade: A`, dan seterusnya.
+Contohnya, 87 menghasilkan `Grade: B+`, 70 menghasilkan `Grade: C-`, dan 55
+menghasilkan `Grade: F`.
 
 ### Tantangan — Terbesar dari tiga
 

@@ -41,18 +41,57 @@ func main() {
 }
 ```
 
-Jalankan dari `go-work`. Dengan `curl.exe -i`, kamu bisa memeriksa setiap route. Mulai dari sini, buku
+Jalankan dari folder `Go`-mu. Dengan `curl.exe -i` di Windows atau `curl -i` di Ubuntu, kamu bisa memeriksa setiap route. Mulai dari sini, buku
 ini hanya menampilkan baris pertama dan body, dan melewatkan header yang tidak penting untuk contohnya.
 
-    curl.exe -i http://localhost:8080/
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/
+```
+
+Output:
+
     HTTP/1.1 200 OK
     This is the home page.
 
-    curl.exe -i http://localhost:8080/about
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/about
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/about
+```
+
+Output:
+
     HTTP/1.1 200 OK
     This server was written in Go.
 
-    curl.exe -i http://localhost:8080/nothing
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/nothing
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/nothing
+```
+
+Output:
+
     HTTP/1.1 404 Not Found
     404 page not found
 
@@ -68,9 +107,22 @@ di antaranya:
 - `/about` adalah path-nya.
 
 Kirim method lain ke path itu, dan Go memberikan status 405 dengan sendirinya. `-X POST` meminta
-`curl.exe` memakai `POST`:
+curl memakai `POST`:
 
-    curl.exe -i -X POST http://localhost:8080/about
+Windows:
+
+```bash
+curl.exe -i -X POST http://localhost:8080/about
+```
+
+Ubuntu:
+
+```bash
+curl -i -X POST http://localhost:8080/about
+```
+
+Output:
+
     HTTP/1.1 405 Method Not Allowed
     Allow: GET, HEAD
 
@@ -92,9 +144,11 @@ Dua kesalahan ini tidak menghentikan program, jadi sulit ditemukan:
 | `"GET/about"` | Tanpa spasi, Go membaca `GET` sebagai nama komputer. `/about` memberikan 404. |
 | `"get /about"` | Method membedakan huruf besar dan kecil. Browser mengirim `GET`, dan mendapat 405. |
 
-Mendaftarkan pola yang sama dua kali membuat program crash begitu dimulai:
+Mendaftarkan pola yang sama dua kali membuat program crash begitu dimulai. Di Ubuntu, path-nya diawali `/home/` dan nama penggunamu, sebagai ganti `C:/`.
 
-    panic: pattern "GET /about" (registered at C:\go-work\exercises\41\01-routes.go:22) conflicts with pattern "GET /about" (registered at C:\go-work\exercises\41\01-routes.go:21):
+Output:
+
+    panic: pattern "GET /about" (registered at C:/Workspace/Go/exercises/41/01-routes.go:22) conflicts with pattern "GET /about" (registered at C:/Workspace/Go/exercises/41/01-routes.go:21):
     GET /about matches the same requests as GET /about
 
 ::: try-this
@@ -116,18 +170,72 @@ Handler selalu punya dua parameter yang sama.
 - `w.WriteHeader(code)`, yang mengatur status. Kalau tidak dipanggil, statusnya 200.
 
 Urutannya penting, karena response keluar dari atas ke bawah: status, header, lalu body. Jadi **atur
-header dulu, lalu status, lalu tulis body.** Begitu body dimulai, sudah terlambat. Memanggil
-`WriteHeader` sesudah menulis tidak mengubah status, dan Go mengeluh di terminal:
+header dulu, lalu status, lalu tulis body.** Begitu body dimulai, sudah terlambat. Memanggil `WriteHeader` sesudah menulis tidak mengubah status, dan Go mengeluh di terminal. Kalau kamu menukar dua baris di `handleCreated` di bawah, sehingga body ditulis lebih dulu, terminal menampilkan ini.
+
+Output:
 
     2026/11/05 01:33:24 http: superfluous response.WriteHeader call from main.handleCreated (03-status-codes.go:29)
 
 Mengatur header sesudah menulis diabaikan begitu saja, tanpa pesan apa pun.
 
-## Mengirim HTML
+## Sekilas tentang HTML
 
-Browser menampilkan teks biasa apa adanya. Untuk mendapatkan judul atau tautan, kirim **HTML**, yaitu
-teks dengan tag di dalam kurung sudut. Buku ini hanya mengandaikan sedikit: `<h1>` adalah judul besar,
-`<p>` adalah paragraf, `<a href="...">` adalah tautan, dan `<ul>` serta `<li>` membuat daftar.
+Browser menampilkan teks biasa apa adanya. Untuk mendapatkan judul, daftar, atau tautan, server
+mengirim **HTML**: teks dengan **tag** yang memberi tahu browser apa setiap bagiannya. Bagian ini
+menunjukkan sedikit HTML yang dipakai buku ini.
+
+Tag adalah nama di antara kurung sudut, seperti `<p>`. Kebanyakan tag datang berpasangan. **Tag
+pembuka** `<p>` memulai paragraf, **tag penutup** `</p>`, dengan garis miring, mengakhirinya, dan
+teks di antara keduanya adalah paragrafnya. Beberapa tag berdiri sendiri dan tidak punya tag
+penutup, seperti `<meta>` di bawah.
+
+Tag pembuka bisa membawa **atribut**: fakta tambahan yang ditulis sebagai `nama="nilai"`. Di
+`<a href="/about">About</a>`, tag-nya adalah `a`, sebuah tautan. Atribut `href` mengatakan ke mana
+tautan itu menuju, dan `About` adalah teks yang diklik pengunjung.
+
+Setiap halaman di buku ini punya kerangka yang sama. Inilah kerangka itu, dengan catatan di setiap
+baris. Catatannya berupa komentar HTML, di antara `<!--` dan `-->`, yang tidak ditampilkan browser:
+
+```html
+<!DOCTYPE html>                <!-- this is an HTML page -->
+<html>                         <!-- the whole page starts -->
+<head>                         <!-- facts about the page, not shown in it -->
+<meta charset="utf-8">         <!-- how the characters are stored -->
+<title>Home</title>            <!-- the text on the browser tab -->
+</head>
+<body>                         <!-- what the visitor sees -->
+<h1>Welcome</h1>               <!-- a big heading -->
+<p>A paragraph of text.</p>    <!-- a paragraph -->
+<p><a href="/about">About this server</a></p>   <!-- a link inside a paragraph -->
+<ul>                           <!-- a list with bullets -->
+<li>First item</li>            <!-- one item of the list -->
+<li>Second item</li>
+</ul>
+</body>
+</html>                        <!-- the whole page ends -->
+```
+
+Tag berada di dalam tag lain seperti kotak: item `<li>` ada di dalam `<ul>`, dan semua yang dilihat
+pengunjung ada di dalam `<body>`. Tutup tag dengan urutan kebalikan dari urutan kamu membukanya.
+`<h2>` adalah judul yang lebih kecil daripada `<h1>`, untuk satu bagian halaman.
+
+Mini-proyek Papan Skor Web di akhir bagian ini menampilkan pemainnya dalam sebuah **tabel**. `<table>` memuat
+tabelnya, `<tr>` adalah satu baris, `<th>` adalah sel judul, dan `<td>` adalah sel biasa:
+
+```html
+<table>
+<tr><th>Name</th><th>Score</th></tr>
+<tr><td>Ada</td><td>90</td></tr>
+<tr><td>Keiko</td><td>40</td></tr>
+</table>
+```
+
+Ada dua hal lagi yang muncul di halaman-halaman buku ini. Atribut `class="error"` memberi sebuah tag
+nama untuk tampilannya, misalnya teks merah. Blok `<style>` di dalam `<head>` mengatur tampilan itu,
+dengan bahasa yang disebut CSS. Buku ini tidak mengajarkan CSS. Beberapa baris CSS di proyek-proyek
+sudah ditulis untukmu.
+
+## Mengirim HTML
 
 Browser perlu diberi tahu bahwa dia menerima HTML. Itulah gunanya header `Content-Type`. Ini bagian
 penting dari `exercises/41/02-html-page.go`:
@@ -164,7 +272,8 @@ tebakan bukan sesuatu yang bisa diandalkan, jadi aturlah sendiri.
 
 ::: try-this
 Buka `exercises/41/02-html-page.go`. Jalankan, dan klik tautannya. Ubah `text/html` menjadi `text/plain`
-di satu handler, lalu mulai ulang. Apa yang ditampilkan browser sekarang?
+di satu handler, lalu mulai ulang. Apa yang ditampilkan browser sekarang? Kembalikan lagi, lalu tempel
+tabel dari bagian di atas ke `homePage`, sesudah paragraf terakhir, dan mulai ulang untuk melihatnya.
 :::
 
 ## Status code
@@ -192,19 +301,71 @@ func handleCreated(w http.ResponseWriter, r *http.Request) {
 
 Hasilnya:
 
-    curl.exe -i http://localhost:8080/old
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/old
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/old
+```
+
+Output:
+
     HTTP/1.1 404 Not Found
     404 page not found
 
-    curl.exe -i http://localhost:8080/private
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/private
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/private
+```
+
+Output:
+
     HTTP/1.1 403 Forbidden
     You may not see this page.
 
-    curl.exe -i http://localhost:8080/broken
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/broken
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/broken
+```
+
+Output:
+
     HTTP/1.1 500 Internal Server Error
     Something went wrong on the server.
 
-    curl.exe -i http://localhost:8080/created
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/created
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/created
+```
+
+Output:
+
     HTTP/1.1 201 Created
     This reply has the status 201 Created.
 
@@ -245,22 +406,52 @@ didaftarkan dengan `http.Handle` dan bukan `http.HandleFunc`.
 
 Nama foldernya relatif terhadap tempat program berjalan, jadi jalankan dari foldernya sendiri:
 
-    cd exercises/41/04-static-files
-    go run .
+```bash
+cd exercises/41/04-static-files
+go run .
+```
 
-Untuk kembali ke `go-work` sesudahnya:
+Untuk kembali ke folder `Go`-mu sesudahnya:
 
-    cd ../../..
+```bash
+cd ../../..
+```
 
 Buka `http://localhost:8080`, dan judulnya biru karena file itu. Halaman itu menautkan stylesheet-nya
 lewat path lokal. Semua yang dibutuhkan halaman berasal dari servermu sendiri. Request untuk file di
 luar folder itu tidak berhasil:
 
-    curl.exe -i http://localhost:8080/static/notes.txt
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/static/notes.txt
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/static/notes.txt
+```
+
+Output:
+
     HTTP/1.1 200 OK
     These notes are a file in the static folder.
 
-    curl.exe -i http://localhost:8080/main.go
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/main.go
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/main.go
+```
+
+Output:
+
     HTTP/1.1 404 Not Found
     404 page not found
 
@@ -295,7 +486,7 @@ Buka `exercises/41/homework/03-status-codes.go`. Tambahkan tiga route:
 - `GET /gone` menjawab dengan `http.NotFound`.
 - `GET /locked` menjawab dengan `http.Error`, teks `Locked.`, dan status 403.
 
-Periksa status masing-masing dengan `curl.exe -i`.
+Periksa status masing-masing dengan `curl.exe -i` (`curl -i` di Ubuntu).
 
 ### Tantangan — Situs kecil
 
@@ -312,4 +503,4 @@ path GET apa pun yang tidak cocok dengan route lain, jadi handler di sana bisa m
 dengan `http.StatusNotFound`.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](41-first-web-server-solutions.md).
+Buntu atau sudah selesai? Buka [halaman solusi PR](41-first-web-server-solutions.md).

@@ -158,8 +158,8 @@ Prints a short welcome banner.
 ```
 
 That is a **docstring**: a string at the very top of a file (or, later, of
-a function) that describes it. It is not a comment, but Python does
-nothing with it when it runs the file. This book uses `#` lines. Do not
+a function) that describes it. It is not a comment: Python keeps it as
+a description, but it does not change what the program does. This book uses `#` lines. Do not
 use `"""` to switch code off: use `#` and **Ctrl + /**.
 :::
 
@@ -174,7 +174,7 @@ Chapter 9 explains it.
 
 Open `exercises/08/homework/01-annotate.py`. It prints a small high-score
 table. Replace the header comment with your own: what the file prints
-and what it is for. Then add at least two end-of-line comments that
+and what it is for. Keep the `Run with:` line. Then add at least two end-of-line comments that
 explain *why* a line is there (not *what* it does). The output must not
 change.
 

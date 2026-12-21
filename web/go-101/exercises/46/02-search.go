@@ -1,5 +1,5 @@
 // Chapter 46 example: building a URL with a query safely, using net/url.
-// Start the Chapter 45 server first, in another terminal.
+// Start the Chapter 45a server first, in another terminal.
 // Run with: go run exercises/46/02-search.go green tea
 
 package main

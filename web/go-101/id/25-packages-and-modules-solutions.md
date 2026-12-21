@@ -3,8 +3,10 @@
 Setiap soal punya foldernya sendiri di `exercises/25/homework/solutions/`. Untuk
 menjalankannya, masuk ke foldernya:
 
-    cd exercises/25/homework/solutions/01-greet-module
-    go run .
+```bash
+cd exercises/25/homework/solutions/01-greet-module
+go run .
+```
 
 ## Soal 1 — Package greet
 
@@ -214,7 +216,7 @@ func main() {
 ```
 
 `for range n` adalah loop "lakukan ini n kali" dari Bab 18. Bentuk ini butuh Go
-1.22, dan `go.mod` menyatakannya di baris terakhir.
+1.22 atau yang lebih baru, dan baris `go 1.25` di `go.mod` sudah memenuhinya.
 
 **Kesalahan umum.**
 

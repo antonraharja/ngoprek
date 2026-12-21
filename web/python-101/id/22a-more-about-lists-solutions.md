@@ -131,7 +131,8 @@ dipakai adalah `0`.
 
 - Mengubah `lst` itu sendiri, misalnya dengan `lst.pop()` di dalam
   loop. Parameternya adalah nama lain untuk list si pemanggil
-  (Bab 22a), jadi `fruits` milik si pemanggil ikut kosong.
+  (lihat "Dua nama, satu list"), jadi `fruits` milik si pemanggil ikut
+  kosong.
 - Menulis `result = lst` lalu mengubah `result`. Itu alias, bukan list
   baru, jadi list aslinya juga berubah.
 

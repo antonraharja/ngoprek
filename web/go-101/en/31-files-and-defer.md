@@ -5,11 +5,12 @@ knew was gone the moment they stopped. Part 7 is about the small tools that peop
 actually use every day: programs that read a file, change or count what is in it,
 write the result to another file, and take their instructions from the command line.
 By the end of the part you will have built a to-do list tool that you run as
-`.\todo.exe add "buy milk"`, with tests that check it works.
+`.\todo.exe add "buy milk"` on Windows or `./todo add "buy milk"` on Ubuntu, with tests
+that check it works.
 
-This chapter covers files: reading them, writing them, adding to them, and finding
-them in folders. It starts with `defer`, a small Go feature that makes working with
-files safe.
+This chapter covers files: reading them, writing them and adding to them. It starts
+with `defer`, a small Go feature that makes working with files safe. Chapter 31a then
+shows where Go looks for files, and how to find them in folders.
 
 ## defer
 
@@ -59,6 +60,8 @@ func stack() {
 }
 ```
 
+Output:
+
     The body is done
     Deferred third
     Deferred second
@@ -75,6 +78,8 @@ func valueNow() {
 	fmt.Println("x at the end:", x)
 }
 ```
+
+Output:
 
     x at the end: 2
     Deferred x: 1
@@ -117,15 +122,24 @@ error. The content has the type `[]byte`, a slice of **bytes**. Chapter 12 showe
 that a string is made of bytes. A file is made of bytes too, and it does not have
 to be text: a photo is also a file. Go therefore hands you the raw bytes, and
 `string(data)` turns them into a string you can print and search. The poem has
-199 bytes, counting the line endings.
+199 bytes, counting the line endings. A copy of the file saved with Windows line
+endings (`\r\n`) has one more byte per line, so the byte counts in this chapter come
+out a little higher.
 
-Change the name to `poem.tx` and run it again. On Windows you get:
+Change the name to `poem.tx` and run it again. On Windows the program prints this.
+
+Output:
 
     Error: open exercises/31/poem.tx: The system cannot find the file specified.
 
-The error says what Go tried (`open`), which file, and what went wrong. On Linux or
-macOS the last part reads `no such file or directory` instead. Either way, the
-program did not crash: it checked `err` and stopped politely.
+On Ubuntu the last part is worded differently.
+
+Output:
+
+    Error: open exercises/31/poem.tx: no such file or directory
+
+The error says what Go tried (`open`), which file, and what went wrong. Either way,
+the program did not crash: it checked `err` and stopped politely.
 
 `os.ReadFile` is the simplest way to read a file, and the right one for small
 files. It holds the whole file in memory at once, so for a file of several
@@ -148,7 +162,9 @@ if err != nil {
 fmt.Println("Wrote greeting.txt")
 ```
 
-It then reads the file back and prints it:
+It then reads the file back and prints it.
+
+Output:
 
     Wrote greeting.txt
     Hello from Go!
@@ -159,12 +175,12 @@ Three things to notice:
 - `[]byte(text)` turns a string into bytes, because that is what `os.WriteFile`
   takes. It is the opposite of `string(data)`.
 - `0644` is the file's **permissions**: who may read and write it. They matter on
-  Linux and macOS, where `0644` means "I can read and write it, everyone else can
-  only read it". On Windows they have almost no effect. Write `0644` for ordinary
-  files and move on.
+  Ubuntu, where `0644` means "I can read and write it, everyone else can only read
+  it". On Windows they have almost no effect. Write `0644` for ordinary files and
+  move on.
 - The function returns only an `error`, since there is nothing else to give back.
 
-Look in your `go-work` folder: `greeting.txt` is there. Open it in VS Code to see
+Look in your `Go` folder: `greeting.txt` is there. Open it in VS Code to see
 that it is an ordinary text file.
 
 ::: try-this
@@ -224,7 +240,7 @@ Step by step:
 - **`scanner.Scan()`** reads the next line and returns `true`, or returns `false`
   when there is nothing more. That makes it a perfect `for` condition.
 - **`scanner.Text()`** gives the line that was just read, without its line ending.
-  Windows line endings (`\r\n`) and Linux ones (`\n`) are both removed.
+  Windows line endings (`\r\n`) and Ubuntu ones (`\n`) are both removed.
 - **`scanner.Err()`** is checked after the loop. `Scan` returns `false` both at
   the end of the file and when something went wrong, and `Err` tells the two
   apart: it is `nil` at a normal end.
@@ -327,7 +343,7 @@ func appendLine(name string, line string) error {
 ```
 
 `os.OpenFile` takes the name, a set of **flags** that say how to open the file, and
-the permissions. The flags are joined with `|`:
+the permissions. The flags are joined with `|`, which here means "all of these together":
 
 | Flag | Meaning |
 |------|---------|
@@ -340,7 +356,9 @@ there is only one line. It returns two values: the number of bytes written, whic
 is not needed, and an error.
 
 `main` adds `The program ran.` to `log.txt`, then prints the file. Run it three
-times, and the last run prints:
+times, and the last run prints the file like this.
+
+Output:
 
     The program ran.
     The program ran.
@@ -368,7 +386,7 @@ func loadName() (string, error) {
 `errors.Is(err, os.ErrNotExist)` asks: does this error mean "the file does not
 exist"? If so, the function returns the default with no error. Any other problem,
 such as not being allowed to read the file, is still returned as an error. Run it,
-and it prints `Hello, World!`. Make a file `name.txt` in `go-work` that holds your
+and it prints `Hello, World!`. Make a file `name.txt` in your `Go` folder that holds your
 name, and run it again.
 
 Why `errors.Is` and not a comparison with `==`? The error from `os.ReadFile` holds
@@ -376,176 +394,11 @@ more than "does not exist": it also holds the operation and the file name. Chapt
 33 explains how errors can carry other errors inside them, and how `errors.Is` looks
 inside. For now, use the line as it is.
 
-## Where files are found
-
-`"greeting.txt"` and `"exercises/31/poem.txt"` are **relative paths**. They do not
-start at the top of a drive, like `C:\`. Go looks for them starting from the
-**working directory**: the folder that the terminal is in when you run the program.
-You run every program from `C:\go-work`, so `greeting.txt` means
-`C:\go-work\greeting.txt`, and `exercises/31/poem.txt` means
-`C:\go-work\exercises\31\poem.txt`.
-
-This means the *same program* finds different files depending on where you run it.
-If you `cd exercises` first and then run `go run 31/02-read-file.go`, it looks for
-`C:\go-work\exercises\exercises\31\poem.txt`, which does not exist. When a program
-cannot find a file that you can see, check the folder you ran it from first.
-
-To build a path from parts, use `filepath.Join` from the `path/filepath` package. It
-puts the right separator between the parts: `\` on Windows and `/` on Linux and
-macOS. Go accepts `/` on Windows too, which is why `"exercises/31/poem.txt"` worked
-above, but `filepath.Join` gives the form the user expects to see. This is
-`exercises/31/08-paths.go`, inside `main`:
-
-```go
-dir, err := os.Getwd()
-if err != nil {
-	fmt.Println("Error:", err)
-	return
-}
-fmt.Println("Working directory:", dir)
-
-path := filepath.Join("exercises", "31", "poem.txt")
-fmt.Println("Path:", path)
-fmt.Println("Base:", filepath.Base(path))
-fmt.Println("Dir: ", filepath.Dir(path))
-fmt.Println("Ext: ", filepath.Ext(path))
-
-data, err := os.ReadFile(path)
-if err != nil {
-	fmt.Println("Error:", err)
-	return
-}
-fmt.Println("Bytes:", len(data))
-```
-
-Output on Windows:
-
-    Working directory: C:\go-work
-    Path: exercises\31\poem.txt
-    Base: poem.txt
-    Dir:  exercises\31
-    Ext:  .txt
-    Bytes: 199
-
-`os.Getwd` ("get working directory") tells you where the program is running.
-`filepath.Base` gives the last part of a path, `filepath.Dir` everything before it,
-and `filepath.Ext` the extension, with its dot.
-
-## Listing a folder
-
-`os.ReadDir` lists what is inside one folder. This is
-`exercises/31/09-list-folder.go`, inside `main`:
-
-```go
-folder := filepath.Join("exercises", "31", "sample")
-
-entries, err := os.ReadDir(folder)
-if err != nil {
-	fmt.Println("Error:", err)
-	return
-}
-
-for _, entry := range entries {
-	if entry.IsDir() {
-		fmt.Println("[folder]", entry.Name())
-	} else {
-		fmt.Println("        ", entry.Name())
-	}
-}
-```
-
-Output:
-
-             readme.txt
-    [folder] recipes
-             shopping.txt
-
-The entries come back sorted by name. Each has a `Name` method and an `IsDir`
-method, which says whether it is a folder. `os.ReadDir` does not look *inside*
-`recipes`. For that, you walk.
-
-## Walking a folder tree
-
-`filepath.WalkDir` visits a folder, every file in it, every folder in it, every file
-in those, and so on, all the way down. For each one, it calls a function that you
-give it. This is `exercises/31/10-walk.go`, inside `main`:
-
-```go
-root := filepath.Join("exercises", "31", "sample")
-files := 0
-var total int64
-
-err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
-	if err != nil {
-		return err
-	}
-	if d.IsDir() {
-		fmt.Println("[folder]", path)
-		return nil
-	}
-
-	info, err := d.Info()
-	if err != nil {
-		return err
-	}
-	fmt.Printf("%8d %s\n", info.Size(), path)
-	files++
-	total += info.Size()
-	return nil
-})
-if err != nil {
-	fmt.Println("Error:", err)
-	return
-}
-
-fmt.Printf("%d files, %d bytes\n", files, total)
-```
-
-Output on Windows:
-
-    [folder] exercises\31\sample
-          85 exercises\31\sample\readme.txt
-    [folder] exercises\31\sample\recipes
-          80 exercises\31\sample\recipes\rice.txt
-          39 exercises\31\sample\recipes\soup.txt
-          14 exercises\31\sample\shopping.txt
-    4 files, 218 bytes
-
-There is something new in the middle of this code. Chapter 24 passed a named
-function to `slices.SortFunc`. Here the function is written right where it is
-needed, with `func` and no name. This is a **function literal**. It is a whole
-function, with parameters, a body and `return`, used as a value. A function literal
-can use the variables of the function around it, so it can add to `files` and
-`total`, which belong to `main`. A named function at the top level could not.
-
-`WalkDir` calls your function once for every file and folder, with three
-arguments:
-
-- `path`: the path of this file or folder, starting with `root`.
-- `d`: an `fs.DirEntry`, the same kind of entry `os.ReadDir` gives, from the
-  `io/fs` package. It has `Name`, `IsDir` and `Info`.
-- `err`: not `nil` if `WalkDir` could not read this entry, for example a folder you
-  have no permission to open.
-
-What your function returns tells `WalkDir` what to do next. `nil` means "carry on".
-An error stops the walk at once, and `WalkDir` returns that same error to `main`.
-
-`d.Info()` gives more details about the file, including `Size()`, the size in bytes.
-The size has the type `int64`, a whole number that can hold much larger values than
-you would ever count by hand, because files can be huge. `total` is declared as an
-`int64` so that the two can be added; Go does not mix number types, as Chapter 13
-showed.
-
-::: try-this
-Change `exercises/31/10-walk.go` to walk `"exercises"` instead, and print only the
-files whose name ends in `.go`. `strings.HasSuffix` from Chapter 14 will help.
-:::
-
 ## Homework
 
 Homework starters are in `exercises/31/homework/`. Each one runs as it is, with a
-placeholder. Files the programs write are created in `go-work`. Delete them to start
-again.
+placeholder. Files the programs write are created in your `Go` folder. Delete them to
+start again.
 
 ::: homework
 ### Problem 1 — A shopping list file
@@ -567,12 +420,8 @@ Open `exercises/31/homework/03-run-counter.go`. Write `countLines`, which counts
 lines in a file, where a missing file has 0 lines and is not an error. Then write
 `appendLine`, which adds one line to the end of a file. `main` is finished: each run
 prints `This is run N.` and adds `Run N` to `runs.txt`.
-
-### Challenge — A folder report
-
-Open `exercises/31/homework/04-folder-report.go`. Walk `exercises/31/sample` with
-`filepath.WalkDir`. Count the files (not the folders), add up their sizes, and find
-the largest file. Print the three results.
 :::
 
 Stuck or done? Open the [homework solutions page](31-files-and-defer-solutions.md).
+
+The chapter continues in [31a. Paths and folders](31a-paths-and-folders.md).

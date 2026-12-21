@@ -66,7 +66,7 @@ try {
 <li><a href="03-three-building-blocks.html">03 Tiga blok bangunan</a></li>
 <li><a href="04-tracing-by-hand.html">04 Menelusuri program secara manual</a></li>
 <li><a href="05-naming-and-decomposition.html">05 Penamaan dan dekomposisi</a></li>
-<li><a href="project-00-flowchart.html">Mini-proyek: Diagram Alir</a></li>
+<li><a href="project-00-flowchart.html">Mini-proyek: Flowchart</a></li>
 </ul></details>
 <details class="nav-section"><summary>Bagian 2 — Memulai</summary><ul>
 <li><a href="06-setup.html">06 Persiapan</a></li>
@@ -123,10 +123,10 @@ try {
 </ul></li>
 <li><a href="35-score-and-text.html">35 Skor dan teks</a></li>
 <li><a href="project-06-coin-collector.html">Mini-proyek: Pengumpul Koin</a></li>
-<li><a href="36-images-sound-and-sprites.html">36 Gambar, suara, dan sprite</a><ul>
+<li><a href="36-images-sound-and-sprites.html">36 Gambar, suara, dan game state</a><ul>
 <li><a href="36a-sprites-and-groups.html">36a Sprite dan group</a></li>
 </ul></li>
-<li><a href="project-06a-collect-all-coins.html">Mini-proyek: Kumpulkan Semua Koin</a></li>
+<li><a href="project-06a-collect-all-coins.html">Proyek akhir: Kumpulkan Semua Koin</a></li>
 </ul></details>
     <div class="lang-switcher"><a href="../en/34a-delta-time-and-a-player-class.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
   </aside>
@@ -147,7 +147,7 @@ dalam gerak lambat.</p>
 <p>Kamu bisa melihatnya sendiri: di
 <a class="src-link" href="../exercises/34/03-touch-block.py" target="_blank" rel="noopener"><code>exercises/34/03-touch-block.py</code></a>, ubah
 <code>clock.tick(60)</code> menjadi <code>clock.tick(30)</code> lalu
-jalankan. Kotak bergerak setengah lebih lambat.</p>
+jalankan. Kotak bergerak dengan setengah kecepatan.</p>
 <h2 id="delta-time">Delta time</h2>
 <p>Solusinya adalah mengukur berapa lama setiap frame berlangsung dan
 bergerak sejauh <strong>kecepatan x waktu</strong>.
@@ -191,10 +191,18 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="
 0.016
 0.016</code></pre>
 <p>Setiap frame berlangsung sekitar 16 milidetik, karena 1 / 60 adalah
-0.0166... detik. Angkamu mungkin sedikit berbeda.</p>
+0.0166... detik. Angka kamu mungkin sedikit berbeda.</p>
 <p><code>clock.tick</code> sekarang ada di <strong>awal</strong> loop,
 jadi <code>dt</code> sudah siap sebelum langkah update memakainya. Loop
 tetap berjalan 60 frame per detik.</p>
+<div class="note">
+<p>Di Windows, menyeret jendela lewat title bar-nya menghentikan loop
+sementara. Saat kamu melepasnya, <code>dt</code> berikutnya sepanjang
+jeda itu, dan semuanya melompat maju. Satu baris tepat setelah
+<code>clock.tick</code>, <code>dt = min(dt, 0.05)</code>, membatasi
+<code>dt</code> paling banyak 0.05 detik, jadi pemain tidak bisa
+melompat lebih dari satu langkah kecil.</p>
+</div>
 <p>Dengan <code>dt</code>, kecepatan dinyatakan dalam <strong>pixel per
 detik</strong>:</p>
 <div class="sourceCode" id="cb4"><pre
@@ -204,79 +212,136 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb4-1"><a hr
 Pada 30 fps, <code>dt</code> sekitar 0.033 dan langkahnya 10 pixel.
 Bagaimanapun, objek bergerak 300 pixel dalam satu detik.</p>
 <p><code>speed * dt</code> hampir tidak pernah bilangan bulat (300 x
-0.017 = 5.1). <code>Rect</code> akan kehilangan desimalnya (Bab 34),
-jadi simpan posisi di variabelmu sendiri <code>x</code> dan
-<code>y</code> dan salin ke rect dengan <code>round()</code> di setiap
-frame.</p>
+0.017 = 5.1). Itu masalah untuk <code>Rect</code>.</p>
+<h3 id="rect-menyimpan-bilangan-bulat">Rect menyimpan bilangan
+bulat</h3>
+<p><code>Rect</code> hanya menyimpan bilangan bulat. Desimal yang kamu
+berikan hilang. Ini <a class="src-link" href="../exercises/34/02-whole-numbers.py" target="_blank" rel="noopener"><code>exercises/34/02-whole-numbers.py</code></a>:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pygame</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>rect <span class="op">=</span> pygame.Rect(<span class="dv">100</span>, <span class="dv">100</span>, <span class="dv">40</span>, <span class="dv">40</span>)</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>rect.x <span class="op">+=</span> <span class="fl">0.5</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(rect.x)</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>rect.x <span class="op">+=</span> <span class="fl">0.5</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(rect.x)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>rect.x <span class="op">+=</span> <span class="fl">2.7</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(rect.x)</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="co"># A plain variable keeps the decimals</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>x <span class="op">=</span> <span class="dv">100</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>x <span class="op">+=</span> <span class="fl">0.5</span></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>x <span class="op">+=</span> <span class="fl">0.5</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>x <span class="op">+=</span> <span class="fl">2.7</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(x)</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="bu">round</span>(x))</span></code></pre></div>
+<p>Di Windows (pygame-ce) program ini mencetak ini setelah banner.</p>
+<p>Output:</p>
+<pre class="text"><code>100
+100
+102
+103.7
+104</code></pre>
+<p>Di Ubuntu (pygame 2.6.1) program ini mencetak ini setelah peringatan
+dan banner.</p>
+<p>Output:</p>
+<pre class="text"><code>101
+102
+105
+103.7
+104</code></pre>
+<p>Kedua versi membuang desimal dengan cara yang berbeda:</p>
+<ul>
+<li>pygame-ce <strong>memotong</strong> desimalnya: 100.5 menjadi 100,
+dan 102.7 menjadi 102. Menambahkan 0.5 dua kali membuat rect tetap di
+tempatnya, jadi kecepatan 0.5 pixel per frame tidak pernah menggerakkan
+<code>Rect</code> sama sekali.</li>
+<li>pygame di Ubuntu <strong>membulatkan</strong> ke bilangan bulat
+terdekat: 100.5 menjadi 101, 101.5 menjadi 102, dan 104.7 menjadi 105.
+Kecepatan 0.5 yang sama menggerakkan rect satu pixel penuh setiap frame,
+dua kali lebih cepat dari seharusnya.</li>
+</ul>
+<p>Keduanya tidak tepat. Variabel biasa <code>x</code> menyimpan semua
+desimal dan berakhir di 103.7, dan <code>round(x)</code> memberi 104 di
+kedua sistem.</p>
+<div class="warn">
+<p>Kalau sebuah posisi bisa punya desimal, simpan di variabel kamu
+sendiri, yang menyimpan desimal, lalu salin ke <code>Rect</code> setiap
+frame dengan <code>rect.x = round(x)</code> dan
+<code>rect.y = round(y)</code>.</p>
+</div>
+<p>Jadi pemain menyimpan posisinya di variabelnya sendiri <code>x</code>
+dan <code>y</code> dan menyalinnya ke rect dengan <code>round()</code>
+di setiap frame.</p>
 <h2 id="kelas-player">Kelas Player</h2>
 <p>Sekarang pemain punya posisi yang tepat, kecepatan, rect dan warna,
 ditambah kode untuk menggerakkan dan menggambarnya. Bagian 6 menunjukkan
 bagaimana sebuah kelas menyatukan data dan kode yang memakainya.
 <a class="src-link" href="../exercises/34/05-player-class.py" target="_blank" rel="noopener"><code>exercises/34/05-player-class.py</code></a>:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pygame</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Player:</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, x, y):</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.x <span class="op">=</span> x              <span class="co"># exact position, can have decimals</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.y <span class="op">=</span> y</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.speed <span class="op">=</span> <span class="dv">300</span>        <span class="co"># pixels per second</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.rect <span class="op">=</span> pygame.Rect(<span class="bu">round</span>(x), <span class="bu">round</span>(y), <span class="dv">40</span>, <span class="dv">40</span>)</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.color <span class="op">=</span> (<span class="dv">80</span>, <span class="dv">160</span>, <span class="dv">255</span>)</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> update(<span class="va">self</span>, dt, keys, area):</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> keys[pygame.K_LEFT]:</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.x <span class="op">-=</span> <span class="va">self</span>.speed <span class="op">*</span> dt</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> keys[pygame.K_RIGHT]:</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.x <span class="op">+=</span> <span class="va">self</span>.speed <span class="op">*</span> dt</span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> keys[pygame.K_UP]:</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.y <span class="op">-=</span> <span class="va">self</span>.speed <span class="op">*</span> dt</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> keys[pygame.K_DOWN]:</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.y <span class="op">+=</span> <span class="va">self</span>.speed <span class="op">*</span> dt</span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.rect.x <span class="op">=</span> <span class="bu">round</span>(<span class="va">self</span>.x)</span>
-<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.rect.y <span class="op">=</span> <span class="bu">round</span>(<span class="va">self</span>.y)</span>
-<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Keep the player inside area, and copy the fixed position back</span></span>
-<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> area.contains(<span class="va">self</span>.rect):</span>
-<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.rect.clamp_ip(area)</span>
-<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.x <span class="op">=</span> <span class="va">self</span>.rect.x</span>
-<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.y <span class="op">=</span> <span class="va">self</span>.rect.y</span>
-<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> draw(<span class="va">self</span>, surface):</span>
-<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>        pygame.draw.rect(surface, <span class="va">self</span>.color, <span class="va">self</span>.rect)</span>
-<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a>pygame.init()</span>
-<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>screen <span class="op">=</span> pygame.display.set_mode((<span class="dv">800</span>, <span class="dv">600</span>))</span>
-<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>pygame.display.set_caption(<span class="st">&quot;Player class&quot;</span>)</span>
-<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>clock <span class="op">=</span> pygame.time.Clock()</span>
-<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>player <span class="op">=</span> Player(<span class="dv">380</span>, <span class="dv">280</span>)</span>
-<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>running <span class="op">=</span> <span class="va">True</span></span>
-<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> running:</span>
-<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>    dt <span class="op">=</span> clock.tick(<span class="dv">60</span>) <span class="op">/</span> <span class="dv">1000</span>   <span class="co"># seconds since the last frame</span></span>
-<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 1. Events</span></span>
-<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> event <span class="kw">in</span> pygame.event.get():</span>
-<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> pygame.QUIT:</span>
-<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>            running <span class="op">=</span> <span class="va">False</span></span>
-<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 2. Update</span></span>
-<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>    keys <span class="op">=</span> pygame.key.get_pressed()</span>
-<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>    player.update(dt, keys, screen.get_rect())</span>
-<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 3. Draw</span></span>
-<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a>    screen.fill((<span class="dv">30</span>, <span class="dv">30</span>, <span class="dv">30</span>))</span>
-<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>    player.draw(screen)</span>
-<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 4. Show</span></span>
-<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>    pygame.display.flip()</span>
-<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>pygame.quit()</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pygame</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Player:</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, x, y):</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.x <span class="op">=</span> x              <span class="co"># exact position, can have decimals</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.y <span class="op">=</span> y</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.speed <span class="op">=</span> <span class="dv">300</span>        <span class="co"># pixels per second</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.rect <span class="op">=</span> pygame.Rect(<span class="bu">round</span>(x), <span class="bu">round</span>(y), <span class="dv">40</span>, <span class="dv">40</span>)</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.color <span class="op">=</span> (<span class="dv">80</span>, <span class="dv">160</span>, <span class="dv">255</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> update(<span class="va">self</span>, dt, keys, area):</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> keys[pygame.K_LEFT]:</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.x <span class="op">-=</span> <span class="va">self</span>.speed <span class="op">*</span> dt</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> keys[pygame.K_RIGHT]:</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.x <span class="op">+=</span> <span class="va">self</span>.speed <span class="op">*</span> dt</span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> keys[pygame.K_UP]:</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.y <span class="op">-=</span> <span class="va">self</span>.speed <span class="op">*</span> dt</span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> keys[pygame.K_DOWN]:</span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.y <span class="op">+=</span> <span class="va">self</span>.speed <span class="op">*</span> dt</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.rect.x <span class="op">=</span> <span class="bu">round</span>(<span class="va">self</span>.x)</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.rect.y <span class="op">=</span> <span class="bu">round</span>(<span class="va">self</span>.y)</span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Keep the player inside area, and copy the fixed position back</span></span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="kw">not</span> area.contains(<span class="va">self</span>.rect):</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.rect.clamp_ip(area)</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.x <span class="op">=</span> <span class="va">self</span>.rect.x</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.y <span class="op">=</span> <span class="va">self</span>.rect.y</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> draw(<span class="va">self</span>, surface):</span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>        pygame.draw.rect(surface, <span class="va">self</span>.color, <span class="va">self</span>.rect)</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a>pygame.init()</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>screen <span class="op">=</span> pygame.display.set_mode((<span class="dv">800</span>, <span class="dv">600</span>))</span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>pygame.display.set_caption(<span class="st">&quot;Player class&quot;</span>)</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>clock <span class="op">=</span> pygame.time.Clock()</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>player <span class="op">=</span> Player(<span class="dv">380</span>, <span class="dv">280</span>)</span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-40"><a href="#cb8-40" aria-hidden="true" tabindex="-1"></a>running <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb8-41"><a href="#cb8-41" aria-hidden="true" tabindex="-1"></a><span class="cf">while</span> running:</span>
+<span id="cb8-42"><a href="#cb8-42" aria-hidden="true" tabindex="-1"></a>    dt <span class="op">=</span> clock.tick(<span class="dv">60</span>) <span class="op">/</span> <span class="dv">1000</span>   <span class="co"># seconds since the last frame</span></span>
+<span id="cb8-43"><a href="#cb8-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-44"><a href="#cb8-44" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 1. Events</span></span>
+<span id="cb8-45"><a href="#cb8-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> event <span class="kw">in</span> pygame.event.get():</span>
+<span id="cb8-46"><a href="#cb8-46" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> event.<span class="bu">type</span> <span class="op">==</span> pygame.QUIT:</span>
+<span id="cb8-47"><a href="#cb8-47" aria-hidden="true" tabindex="-1"></a>            running <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb8-48"><a href="#cb8-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-49"><a href="#cb8-49" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 2. Update</span></span>
+<span id="cb8-50"><a href="#cb8-50" aria-hidden="true" tabindex="-1"></a>    keys <span class="op">=</span> pygame.key.get_pressed()</span>
+<span id="cb8-51"><a href="#cb8-51" aria-hidden="true" tabindex="-1"></a>    player.update(dt, keys, screen.get_rect())</span>
+<span id="cb8-52"><a href="#cb8-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-53"><a href="#cb8-53" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 3. Draw</span></span>
+<span id="cb8-54"><a href="#cb8-54" aria-hidden="true" tabindex="-1"></a>    screen.fill((<span class="dv">30</span>, <span class="dv">30</span>, <span class="dv">30</span>))</span>
+<span id="cb8-55"><a href="#cb8-55" aria-hidden="true" tabindex="-1"></a>    player.draw(screen)</span>
+<span id="cb8-56"><a href="#cb8-56" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-57"><a href="#cb8-57" aria-hidden="true" tabindex="-1"></a>    <span class="co"># 4. Show</span></span>
+<span id="cb8-58"><a href="#cb8-58" aria-hidden="true" tabindex="-1"></a>    pygame.display.flip()</span>
+<span id="cb8-59"><a href="#cb8-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-60"><a href="#cb8-60" aria-hidden="true" tabindex="-1"></a>pygame.quit()</span></code></pre></div>
 <p>Jalankan:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> exercises/34/05-player-class.py</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> exercises/34/05-player-class.py</span></code></pre></div>
 <p>Cara kerjanya:</p>
 <ul>
 <li><code>self.x</code> dan <code>self.y</code> adalah posisi yang
@@ -295,8 +360,8 @@ melewati tepi dan frame berikutnya akan menempatkan rect di luar
 lagi.</li>
 <li>Game loop sekarang pendek: membaca <code>dt</code>, memberikannya ke
 <code>player.update</code>, dan memanggil <code>player.draw</code>.
-Pemain kedua cukup satu baris lagi,
-<code>player2 = Player(100, 100)</code>, bukan dua puluh.</li>
+Pemain kedua cukup tiga baris lagi (membuat, update, menggambar), bukan
+dua puluh.</li>
 </ul>
 <div class="try-this">
 <p>Di <a class="src-link" href="../exercises/34/05-player-class.py" target="_blank" rel="noopener"><code>exercises/34/05-player-class.py</code></a>, ubah
@@ -304,8 +369,8 @@ Pemain kedua cukup satu baris lagi,
 jalankan. Tahan satu tombol panah: pemain menyeberangi jendela dalam
 waktu yang sama seperti sebelumnya, tetapi gerakannya terlihat kurang
 halus, karena frame-nya lebih sedikit. Lalu coba
-<code>self.speed = 600</code>. Kembalikan kedua nilai itu setelah
-selesai.</p>
+<code>self.speed = 600</code>: sekarang pemain menyeberangi jendela
+dalam setengah waktunya. Kembalikan kedua nilai itu setelah selesai.</p>
 </div>
 <h2 id="pekerjaan-rumah">Pekerjaan Rumah</h2>
 <div class="homework">
@@ -321,13 +386,15 @@ keempat tepi.</p>
 <code>Ball</code> dengan
 <code>__init__(self, x, y, vx, vy, color)</code>, method
 <code>update(self, dt)</code> yang menggerakkan dan memantulkan bola,
-dan method <code>draw(self, surface)</code>. Masukkan tiga bola ke
-sebuah list lalu update dan gambar masing-masing di setiap frame.</p>
+dan method <code>draw(self, surface)</code>. <code>x</code>,
+<code>y</code> adalah titik tengahnya; pakai radius 20. Masukkan tiga
+bola ke sebuah list lalu update dan gambar masing-masing di setiap
+frame.</p>
 <h3 id="tantangan-lari-cepat">Tantangan: Lari cepat</h3>
 <p>Buka <a class="src-link" href="../exercises/34/homework/07-sprint.py" target="_blank" rel="noopener"><code>exercises/34/homework/07-sprint.py</code></a>. Selama tombol
 Shift kiri (<code>pygame.K_LSHIFT</code>) ditahan, pemain bergerak dua
-kali kecepatannya dan punya warna berbeda. Ubah hanya kelas
-<code>Player</code>.</p>
+kali kecepatannya dan punya warna berbeda. Saat Shift dilepas, kecepatan
+dan warnanya kembali normal. Ubah hanya kelas <code>Player</code>.</p>
 </div>
 <p>Buntu atau sudah selesai? Buka <a
 href="34a-delta-time-and-a-player-class-solutions.html">halaman solusi

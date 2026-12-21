@@ -1,7 +1,8 @@
-// Homework 47, problem 3: Stop cleanly. (solution)
+// Homework 47a, problem 1: Stop cleanly. (solution)
 //
 // Run with: go run exercises/47/homework/solutions/03-clean-stop.go
-// Then run curl.exe http://localhost:8080/wait and press Ctrl+C while it waits.
+// Then run curl.exe http://localhost:8080/wait (curl on Ubuntu) and press
+// Ctrl+C while it waits.
 
 package main
 

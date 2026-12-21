@@ -1,4 +1,4 @@
-// Homework 32, problem 2: An HTML page.
+// Homework 41, problem 2: An HTML page.
 //
 // Reply at / with an HTML page that has a heading, a paragraph, and a list of
 // three things you like. Set the Content-Type header so that the browser reads

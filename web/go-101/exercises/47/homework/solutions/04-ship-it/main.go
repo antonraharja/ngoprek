@@ -1,4 +1,4 @@
-// Homework 47, challenge: Ship it. (solution)
+// Homework 47b, challenge: Ship it. (solution)
 //
 // Run from this folder:
 //   cd exercises/47/homework/solutions/04-ship-it
@@ -6,6 +6,7 @@
 //
 // Build it:
 //   go build -ldflags "-X main.version=1.0.0" -o hello.exe .
+//   (on Ubuntu: -o hello)
 
 package main
 

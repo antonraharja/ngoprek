@@ -24,5 +24,5 @@ Animal("Thing").describe()
 Dog("Rex").describe()
 Cat("Tom").describe()
 
-# Try this: add a Bird class whose describe() first runs Animal's
-# describe() and then prints "  It can fly."
+# Try this: swap the two lines inside Cat's describe(), so the print
+# comes before super().describe(), and run the file again.

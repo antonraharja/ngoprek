@@ -2,8 +2,7 @@
 
 Every game object so far has been a class with an image or shape, a
 rect, and the methods `update` and `draw`. pygame has classes for exactly
-this: **sprites** and **groups**. This page uses them, then points to
-what comes after this book.
+this: **sprites** and **groups**. This page uses them.
 
 ## Sprites
 
@@ -184,43 +183,15 @@ How it works:
 
 ::: try-this
 In `exercises/36/04-falling-coins.py`, change `spawn_timer = 0.6` to
-`0.2` and the coin speed to `random.randint(300, 500)`. Then change
-`spritecollide(player, coins, True)` to `False` and watch the score
-when you catch a coin. Put the values back when you are done.
+`spawn_timer = 0.2`. How many coins fall now? Put the value back when
+you are done.
 :::
 
-## Where next
-
-You have the tools every pygame game uses: the game loop, events,
-`Rect`, delta time, classes, text, images, sound, states, sprites and
-groups. Bigger games use more of the same.
-
-The documentation describes every function and class:
-
-- pygame-ce (what Windows readers installed): <https://pyga.me/docs/>
-- pygame (Ubuntu's `python3-pygame`): <https://www.pygame.org/docs/>
-
-The two are almost the same. If a function from the pygame-ce
-documentation is missing on Ubuntu, it is new in pygame-ce; check the
-pygame documentation for what to use there. Code in this book uses only
-what both have. For example, pygame-ce has `pygame.FRect`, a rect that
-keeps decimals, but pygame 2.6 does not, so this book copies exact
-positions into a `Rect` instead.
-
-Ideas for your own games, roughly from easy to hard:
-
-- **Catch and dodge.** Falling coins and falling rocks; rocks cost a life.
-- **Snake.** The snake is a list of rects on a grid. It grows by one
-  square for each piece of food.
-- **Breakout.** A ball bounces off a paddle and breaks a wall of bricks;
-  the bricks are a group, and `spritecollide` with `True` removes them.
-- **Shooter.** The player fires bullets (a group) at enemies (another
-  group). `pygame.sprite.groupcollide` checks one group against another.
-- **Platformer.** Gravity adds to the player's speed in every frame;
-  the player stands on platforms and jumps with `KEYDOWN`.
-
-Start small, run the program after each step, and add one thing at a
-time, the way the projects in this book did.
+::: try-this
+In the same file, change `spritecollide(player, coins, True)` to
+`spritecollide(player, coins, False)` and watch the score while a coin
+touches the player. Put `True` back when you are done.
+:::
 
 ## Homework
 
@@ -242,7 +213,9 @@ removes it with `kill()` and plays `coin.wav`. When no coin is left, show
 Open `exercises/36/homework/06-missed-coins.py`, a copy of the falling
 coins example. The player has 3 lives. Each coin that falls out of the
 bottom costs a life. Show `Lives: N`. At 0 lives, the game stops and
-shows `Game Over`.
+shows `Game Over`. Remove the `kill()` lines from `FallingCoin.update`
+first: a coin that removes itself cannot tell the game loop that it was
+missed, so check for missed coins in the game loop.
 :::
 
 Stuck or finished? Open the
@@ -250,4 +223,5 @@ Stuck or finished? Open the
 
 The book's last project is
 [Collect-All-Coins](project-06a-collect-all-coins.md). It uses
-sprites, pictures, a sound, game states and delta time together.
+sprites, pictures, a sound, game states and delta time together. Its
+last section lists what to learn and build after this book.

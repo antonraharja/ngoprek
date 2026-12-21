@@ -111,9 +111,9 @@ hand. `counter.step()` passes it for you, and `step` now lives inside the
 class it belongs to.
 
 ::: try-this
-Open `exercises/26/01-counter.py`. Add a `reset` method that sets
-`self.count` back to `0`. Call it at the bottom of the file, then print
-`counter.count` again.
+Open `exercises/26/01-counter.py`. Add a `step_by(self, n)` method that
+adds `n` to `self.count`. Call `counter.step_by(10)` at the bottom of the
+file, then print `counter.count` again. It should print `13`.
 :::
 
 ## Attributes: the data an object holds
@@ -343,6 +343,9 @@ Open `exercises/26/homework/04-stack.py`. Build a `Stack` class with:
 
 Use the end of the list as the top: `self.items.append(v)` and
 `self.items.pop()` without an index both work there (Chapter 22).
+
+Push three values, then print the results of `size()`, `peek()`,
+`pop()`, `pop()` and `size()`, in that order.
 :::
 
 Stuck or finished? Open the

@@ -6,7 +6,7 @@ the last tool before the Part 7 mini-project.
 
 This chapter shows how to get the current time, make dates of your own, turn them into
 text and back, work with amounts of time, add to dates and count the days between them,
-wait and measure, and test code that depends on the clock.
+and find the day of the week.
 
 ## The time now
 
@@ -25,7 +25,9 @@ fmt.Printf("Time:    %02d:%02d\n", now.Hour(), now.Minute())
 ```
 
 The output depends on when you run it. On a Sunday afternoon in August 2025, in Jakarta,
-it printed:
+it printed this.
+
+Output:
 
     2025-08-17 14:05:09.4515339 +0700 +07 m=+0.000519801
     Year:    2025
@@ -37,7 +39,7 @@ it printed:
 The first line is the whole value: the date, the time down to a tiny part of a second,
 and the **time zone**, here 7 hours ahead of UTC. The zone's name at the end depends on
 your computer's settings. The `m=` part is something Go keeps for measuring time, shown
-later in this chapter. You never need to read it.
+in Chapter 35a. You never need to read it.
 
 A `time.Time` has a method for each part: `Year`, `Month`, `Day`, `Hour`, `Minute`,
 `Second` and `Weekday`. `Year`, `Day`, `Hour` and `Minute` give an `int`. `Month` and
@@ -372,156 +374,10 @@ Change `exercises/35/07-weekdays.go` to print the whole of August 2025 and count
 days. Start on August 1, and loop while `day.Month() == time.August`.
 :::
 
-## Waiting
-
-`time.Sleep` pauses the program for a duration. The `flag` package from Chapter 32 has a
-flag for durations, so the user can type `2s` or `1m30s`. This is
-`exercises/35/08-timer.go`, inside `main`:
-
-```go
-wait := flag.Duration("wait", 3*time.Second, "how long to wait, such as 90s or 2m")
-flag.Parse()
-
-fmt.Printf("Waiting %v...\n", *wait)
-time.Sleep(*wait)
-fmt.Println("Time is up!")
-```
-
-    go run exercises/35/08-timer.go -wait 2s
-    Waiting 2s...
-    Time is up!
-
-The second line comes two seconds after the first. `flag.Duration` reads the value with
-`time.ParseDuration`, so `-wait 2 seconds` is refused with the same kind of help as
-`-times abc` was in Chapter 32.
-
-## Measuring
-
-To find out how long some work takes, note the time before, and ask how much has passed
-after. This is `exercises/35/09-measure.go`. `isPrime` checks every possible divisor, so
-it is slow on purpose. `main` counts the primes below two million:
-
-```go
-start := time.Now()
-
-count := 0
-for n := range 2_000_000 {
-	if isPrime(n) {
-		count++
-	}
-}
-
-elapsed := time.Since(start)
-fmt.Println("Primes below 2,000,000:", count)
-fmt.Println("That took", elapsed)
-fmt.Println("Rounded: ", elapsed.Round(time.Millisecond))
-```
-
-Output on one computer:
-
-    Primes below 2,000,000: 148933
-    That took 287.4519ms
-    Rounded:  287ms
-
-The count is always the same. The time is different on every run, and on every computer.
-
-- `time.Since(start)` is short for `time.Now().Sub(start)`: the duration since `start`.
-  This is where the `m=` reading is used. It is a clock that only ever moves forward, so
-  the measurement stays right even if the computer's clock is changed in the middle.
-- `Round` rounds a duration to the nearest whole unit you give it, which is easier to
-  read.
-- `2_000_000` is two million. Go lets you put `_` between digits to make long numbers
-  readable. It changes nothing else.
-
-## Testing code that uses the clock
-
-A function that calls `time.Now()` itself is hard to test: its answer changes with the
-time of day, so a test that passes in the morning fails in the evening. The fix is the
-habit from Chapter 34: **take the time as a parameter**. The program passes in
-`time.Now()`, and the test passes in any time it likes.
-
-This is `exercises/35/10-greeting/`, a module with a package `greeting`. In
-`greeting/greeting.go`:
-
-```go
-// For returns a greeting that suits the time now. It takes the time as a
-// parameter, so that a test can pass in any time it likes.
-func For(now time.Time) string {
-	hour := now.Hour()
-	switch {
-	case hour < 5:
-		return "Good night"
-	case hour < 12:
-		return "Good morning"
-	case hour < 18:
-		return "Good afternoon"
-	default:
-		return "Good evening"
-	}
-}
-```
-
-`main.go` is one line of work:
-
-```go
-func main() {
-	fmt.Println(greeting.For(time.Now()))
-}
-```
-
-And `greeting/greeting_test.go` makes fixed times with `time.Date`, one per row, on both
-sides of every edge:
-
-```go
-	tests := []struct {
-		hour int
-		want string
-	}{
-		{0, "Good night"},
-		{4, "Good night"},
-		{5, "Good morning"},
-		{11, "Good morning"},
-		{12, "Good afternoon"},
-		{17, "Good afternoon"},
-		{18, "Good evening"},
-		{23, "Good evening"},
-	}
-
-	for _, tc := range tests {
-		now := time.Date(2025, time.August, 17, tc.hour, 30, 0, 0, time.UTC)
-		got := For(now)
-		if got != tc.want {
-			t.Errorf("For(%s) = %q, want %q", now.Format("15:04"), got, tc.want)
-		}
-	}
-```
-
-The rows have no names, so this test uses no `t.Run`. The message shows the time with
-`Format`, which is easier to read than the whole time value.
-
-Run the program and the tests from the module's folder. The tests are in a subfolder, so
-use `./...`, as Chapter 34 mentioned:
-
-    cd exercises/35/10-greeting
-    go run .
-    go test ./...
-
-`go run .` prints a greeting for the time you run it, such as `Good afternoon`. `go test`
-prints one line per package:
-
-    ?   	greetingapp	[no test files]
-    ok  	greetingapp/greeting	0.177s
-
-`?` means the `main` package has no tests, which is fine: it only passes the time in. The
-tests pass at any time of day, which is the whole point. Go back with `cd ../../..`.
-
-The to-do list in the mini-project works the same way. Its `tasks` package never calls
-`time.Now()`. `main.go` does, and passes the time in.
-
 ## Homework
 
-Homework starters are in `exercises/35/homework/`. The first three are single files that
-run from `go-work`, as usual. The challenge is a module with tests: `cd` into its folder.
+Homework starters are in `exercises/35/homework/`. Both are single files that run from
+your `Go` folder, as usual.
 
 ::: homework
 ### Problem 1 — Date formats
@@ -530,33 +386,21 @@ Open `exercises/35/homework/01-formats.go`. Print the time `t` in five ways, one
 `2025-08-17`, `17/08/2025`, `Sunday, 17 August 2025`, `14:05` and `2:05 PM`. Use
 `t.Format` with a layout for each, and do not type the numbers yourself.
 
-### Problem 2 — Countdown
-
-Open `exercises/35/homework/02-countdown.go`. Add a flag `-from`, a duration with a default
-of 5 seconds. Count down from it, one line per second, then print `Go!`. For `-from 3s`,
-it prints `3s`, `2s`, `1s` and `Go!`. If `-from` is 0 or less, print an error to standard
-error and exit with code 1.
-
-### Problem 3 — Days between
+### Problem 2 — Days between
 
 Open `exercises/35/homework/03-days-between.go`. Take two dates from the command line, such
 as `2025-08-17 2025-12-25`, and print the number of days between them, with their
-weekdays:
+weekdays. For those two dates, the program prints this.
+
+Output:
 
     From Sunday 2025-08-17 to Thursday 2025-12-25: 130 days
 
 The answer is never negative: swap the dates if the second one comes first. With the wrong
-number of arguments, or a date that does not parse, print a clear message to standard
-error and exit with code 1.
-
-### Challenge — Due label
-
-Folder: `exercises/35/homework/04-due-label/`. Write `Label(due, now)` in `due.go`, which
-describes a due date as seen from `now`: `due today`, `due tomorrow`, `due in 5 days`,
-`overdue by 1 day` or `overdue by 3 days`. It counts calendar days, so the time of day
-does not matter. Two rows in `due_test.go` fail until it works. Then add rows for "due
-today", "overdue by 1 day", "overdue by 3 days", and a due date at 01:00 when `now` is
-23:00 the night before.
+number of arguments, print a usage line to standard error and exit with code 2. For a
+date that does not parse, print a clear message to standard error and exit with code 1.
 :::
 
 Stuck or done? Open the [homework solutions page](35-time-and-dates-solutions.md).
+
+The chapter continues in [35a. Waiting, measuring and testing the clock](35a-waiting-measuring-testing.md).

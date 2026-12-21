@@ -80,15 +80,10 @@ examples you might find interesting:
 - A small pygame game where coins appear on the screen and disappear
   when your character reaches them.
 
-You will build all three in this book. The first two run in a normal
-terminal window; the third runs in a pygame window.
-
-## What this chapter wanted you to take away
-
-- A program is a list of steps.
-- The computer does exactly what you say.
-- Bugs are normal. They are not a sign of failure.
-- The rest of this book teaches you the steps a computer understands.
+You will build all three in this book. The first two run in a
+terminal window, a text window where you type commands (Chapter 6
+shows you how to open one); the third runs in a pygame window. The
+rest of this book teaches you the steps a computer understands.
 
 ## Homework
 
@@ -109,7 +104,7 @@ A person wrote these steps for "make a cup of tea":
 5. Add milk if you want.
 ```
 
-Three of those steps are too vague for a computer to follow as
+Find the three steps that are too vague for a computer to follow as
 written. Write the three step numbers down and, for each one,
 explain in one sentence what the computer would *not* know how to
 do.

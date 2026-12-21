@@ -45,16 +45,16 @@ projects/06-coin-collector/
     coin_collector.py
 ```
 
-`coin_collector.py` adalah versi jadi untuk pembanding. Tidak ada file
-awal. Tulis versimu sendiri di folder kerjamu sebagai
-`my_coin_collector.py`, supaya tidak menimpa versi jadi, lalu jalankan
+`coin_collector.py` adalah versi selesai untuk pembanding. Tidak ada
+starter. Tulis versimu sendiri di folder kerjamu sebagai
+`my_coin_collector.py`, supaya tidak menimpa versi selesai, lalu jalankan
 dengan:
 
 ```bash
 python my_coin_collector.py
 ```
 
-Untuk menjalankan versi jadi:
+Untuk menjalankan versi selesai:
 
 ```bash
 python projects/06-coin-collector/coin_collector.py
@@ -81,8 +81,8 @@ Buat secara bertahap, dan jalankan program setelah setiap langkah:
   lingkarannya: untuk radius 15, `pygame.Rect(0, 0, 30, 30)`. Gambar
   lingkarannya di `self.rect.center`.
 - Memindahkan koin: pilih `self.rect.x` dari 0 sampai `WIDTH -
-  self.rect.width` dan `self.rect.y` dengan cara yang sama, memakai
-  `random.randint`. Ulangi selama rect koin bersentuhan dengan rect
+  self.rect.width` dan `self.rect.y` dari 40 (di bawah baris teks)
+  sampai `HEIGHT - self.rect.height`, memakai `random.randint`. Ulangi selama rect koin bersentuhan dengan rect
   pemain (tantangan Bab 34).
 - `screen.get_rect()` adalah area untuk `player.update`.
 - Tampilkan detiknya dengan `math.ceil(time_left)` (Bab 35, Soal 2).

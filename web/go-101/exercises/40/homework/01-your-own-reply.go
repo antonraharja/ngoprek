@@ -1,4 +1,4 @@
-// Homework 31, problem 1: Your own reply.
+// Homework 40, problem 1: Your own reply.
 //
 // Make the server reply with two lines of text: your name on the first line,
 // and your favourite food on the second.

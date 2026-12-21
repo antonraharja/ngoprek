@@ -4,9 +4,10 @@
 # lives. Each coin that falls out of the bottom of the window costs a life
 # (and is removed from the group). Show "Lives: N" next to the score. At 0
 # lives, stop the game: no new coins, nothing moves, and "Game Over" shows
-# in the center. Hint: a coin that removes itself with kill() in its own
-# update cannot tell the game loop that it was missed. Check for missed
-# coins in the game loop instead.
+# in the center. First remove the kill() lines from FallingCoin.update:
+# a coin that removes itself with kill() in its own update cannot tell
+# the game loop that it was missed. Check for missed coins in the game
+# loop instead.
 #
 # Run with: python exercises/36/homework/06-missed-coins.py
 
@@ -97,12 +98,15 @@ while running:
         score += 1
         coin_sound.play()
 
+    # Your code goes here: check for missed coins; stop everything when game_over
+
     screen.fill((20, 20, 40))
     coins.draw(screen)
     players.draw(screen)
+    # Your code goes here: show the lives in this text
     text = font.render(f"Score: {score}   Coins falling: {len(coins)}", True, (255, 255, 255))
     screen.blit(text, (10, 10))
-    # Your code goes here: lives, missed coins and Game Over
+    # Your code goes here: Game Over in the center
     pygame.display.flip()
 
 pygame.quit()

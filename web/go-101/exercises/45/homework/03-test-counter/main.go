@@ -1,4 +1,4 @@
-// Homework 45, problem 3: Test a counter API.
+// Homework 45b, problem 1: Test a counter API.
 //
 // This server is finished. Write the tests in main_test.go.
 //

@@ -1,4 +1,4 @@
-// Chapter 21 example: check the error from strconv.Atoi, so that a real 0
+// Chapter 21a example: check the error from strconv.Atoi, so that a real 0
 // and bad text are no longer the same thing.
 // Run with: go run exercises/21/05-check-atoi.go
 

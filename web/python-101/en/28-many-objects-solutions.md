@@ -143,7 +143,9 @@ Strongest: Cara
 
 **Common mistakes.**
 
-- Starting `strongest` at `None`. On the first turn `strongest.hp` raises
+- Starting `strongest` at `None` but leaving out the
+  `strongest is None or` test from Chapter 20. On the first turn
+  `strongest.hp` raises
   `AttributeError: 'NoneType' object has no attribute 'hp'`.
 - Keeping only the highest number, `best = h.hp`. Then you know the HP
   but not whose it is.

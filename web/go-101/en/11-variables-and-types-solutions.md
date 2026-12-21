@@ -53,8 +53,8 @@ fmt.Printf("Alive: %v\n", alive)
 
 **Common mistakes.**
 
-- Quoting `true` or `false`. That makes them strings, so `%T` reports
-  `string` instead of `bool`.
+- Quoting `true` or `false`. The output looks the same, but `"true"` is now
+  a string, not a bool, so it cannot be used later where Go needs a bool.
 - Writing `True` or `False` with a capital. Go stops with
   `undefined: True` because `True` is not a name it knows.
 
@@ -114,7 +114,7 @@ item name, so rename it `itemName`. Then reassign with `=` and print.
 a := "Sword of Light"
 b := 12
 c := true
-fmt.Println(a, b, c)
+fmt.Println("TODO: replace this line", a, b, c)
 ```
 
 A reasonable rewrite:

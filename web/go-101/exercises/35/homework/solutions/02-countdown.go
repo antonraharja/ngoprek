@@ -1,4 +1,4 @@
-// Homework 35, problem 2: Countdown. Solution.
+// Homework 35a, problem 1: Countdown. Solution.
 //
 // Run with: go run exercises/35/homework/solutions/02-countdown.go -from 3s
 
@@ -17,7 +17,7 @@ func main() {
 
 	if *from <= 0 {
 		fmt.Fprintln(os.Stderr, "countdown: -from must be more than 0")
-		os.Exit(1)
+		os.Exit(2)
 	}
 
 	for left := *from; left > 0; left -= time.Second {

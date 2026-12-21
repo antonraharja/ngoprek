@@ -17,10 +17,15 @@ Sebuah program yang, ketika dijalankan:
         - `look`: deskripsikan ruangan saat ini lagi.
         - `go <direction>`: bergerak lewat sebuah exit (north, south,
           east, west, up, down) dan deskripsikan ruangan baru.
-        - `take <item>`: ambil sebuah item di ruangan.
-        - `inv`: tampilkan apa yang dibawa pemain.
+        - `take <item>`: ambil sebuah item di ruangan. `take` tanpa
+          item mencetak `Take what?`.
+        - `inv` atau `inventory`: tampilkan apa yang dibawa pemain.
         - `quit`: hentikan game.
-3. Berakhir dengan kemenangan ketika pemain mengambil `gold coin`.
+        - Baris kosong mencetak
+          `Type a command: look, go, take, inv or quit.`
+        - Kata lain apa pun mencetak `I do not understand '<word>'.`
+3. Berakhir dengan kemenangan ketika pemain mengambil `gold coin`:
+   cetak `You found the treasure! You win!` lalu berhenti.
 
 Perintah bekerja dengan campuran huruf kapital dan huruf kecil apa pun:
 `Go East` sama dengan `go east`.
@@ -159,14 +164,18 @@ langkah.
 
 1. **`describe(room)`**, lalu tambahkan `elif verb == "look":` ke loop.
    Sekarang game menampilkan ruangan pertama di awal, dan `look`
-   bekerja.
+   bekerja. Tambahkan juga `elif verb == "":` untuk baris kosong, yang
+   mencetak `Type a command: look, go, take, inv or quit.`
 2. **`go(direction)`**, lalu perintah `go`. Kalau pemain mengetik `go`
    tanpa arah, `arg` bernilai `""`: cetak `Go where?`.
-3. **`show_inventory()`**, lalu perintah `inv`. Tes sekarang: hasilnya
-   harus mengatakan kamu tidak membawa apa-apa.
-4. **`take(item_name)`**, lalu perintah `take`. Tes `take torch` di
-   clearing, lalu `inv`. Terakhir, kemenangan: ketika `take`
-   mengembalikan `True`, keluar dari loop dengan `break`.
+3. **`show_inventory()`**, lalu perintah `inv`. Terima juga
+   `inventory`: `verb == "inv" or verb == "inventory"`. Tes sekarang:
+   hasilnya harus mengatakan kamu tidak membawa apa-apa.
+4. **`take(item_name)`**, lalu perintah `take`. Tanpa item, `arg`
+   bernilai `""`: cetak `Take what?`. Tes `take torch` di clearing,
+   lalu `inv`. Terakhir, kemenangan: ketika item-nya gold coin, `take`
+   mencetak `You found the treasure! You win!` dan mengembalikan
+   `True`, lalu loop berakhir dengan `break`.
 
 ## Petunjuk
 

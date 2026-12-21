@@ -2,8 +2,8 @@
 #
 # Run with: python exercises/25/homework/solutions/01-greet-module/main.py
 
-def hello(name):
-    print(f"Hello, {name}!")
+def welcome(name):
+    print(f"Welcome, {name}!")
 
-def bye(name):
-    print(f"Goodbye, {name}.")
+def farewell(name, place):
+    print(f"Goodbye, {name}. See you at the {place}.")

@@ -6,8 +6,10 @@ import (
 )
 
 func main() {
-	message := "meet me at noon"
+	message := "this level is darn hard and darn long"
+	banned := "darn"
 
-	dashed := strings.ReplaceAll(message, " ", "-")
-	fmt.Println(dashed)
+	stars := strings.Repeat("*", len(banned))
+	censored := strings.ReplaceAll(message, banned, stars)
+	fmt.Println(censored)
 }

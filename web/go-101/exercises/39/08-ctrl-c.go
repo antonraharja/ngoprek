@@ -1,4 +1,4 @@
-// Chapter 39 example: stopping cleanly when you press Ctrl+C.
+// Chapter 39a example: stopping cleanly when you press Ctrl+C.
 // Run with: go run exercises/39/08-ctrl-c.go
 // Then press Ctrl+C after a few seconds.
 

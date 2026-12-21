@@ -100,9 +100,23 @@ pygame-ce 2.5.8 (SDL 2.32.10, Python 3.14.11)
 ```
 
 The first line is a banner pygame prints whenever it is imported. The
-second line is your `print`. Your version numbers may be different. On
-Ubuntu the banner starts with `pygame 2.6.1` and has a second line,
-`Hello from the pygame community. https://www.pygame.org/contribute.html`.
+second line is your `print`. Your version numbers may be different.
+
+On Ubuntu it prints something like this.
+
+Output:
+
+```text
+<frozen importlib._bootstrap>:491: RuntimeWarning: Your system is avx2 capable but pygame was not built with support for it. The performance of some of your blits could be adversely affected. Consider enabling compile time detection with environment variables like PYGAME_DETECT_AVX2=1 if you are compiling without cross compilation.
+pygame 2.6.1 (SDL 2.32.10, Python 3.14.4)
+Hello from the pygame community. https://www.pygame.org/contribute.html
+2.6.1
+```
+
+The RuntimeWarning about avx2 is harmless. On a computer whose processor
+supports avx2, it appears every time a pygame program starts on Ubuntu. The banner there is two lines, and the
+last line is your `print`.
+
 If you see a version number, pygame works.
 
 ### If you get ModuleNotFoundError
@@ -176,8 +190,8 @@ python exercises/31/01-minimal-window.py
 ```
 
 A black window, 800 pixels wide and 600 pixels tall, appears. Close it
-with the X button. The terminal shows the pygame banner and nothing
-else.
+with the X button. The terminal shows the pygame banner (on Ubuntu,
+also the avx2 warning) and nothing else.
 
 ## What each line does
 

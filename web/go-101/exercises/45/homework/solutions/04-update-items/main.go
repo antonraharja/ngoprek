@@ -1,4 +1,4 @@
-// Homework 45, challenge: Update an item. Solution.
+// Homework 45b, challenge: Update an item. Solution.
 //
 // Run from this folder:
 //   cd exercises/45/homework/solutions/04-update-items

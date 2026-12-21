@@ -1,4 +1,4 @@
-// Homework 45, problem 2: A temperature API. Solution.
+// Homework 45a, problem 2: A temperature API. Solution.
 //
 // Run with: go run exercises/45/homework/solutions/02-convert-api.go
 

@@ -134,7 +134,7 @@ type hashResult struct {
 func hashAll(ctx context.Context, paths []string, workers int) (map[string]string, []error) {
 	// TODO: a worker pool, as in Chapter 38, with the given number of workers.
 	//   - A goroutine sends each path on a jobs channel, and stops early if
-	//     ctx is done (use select, as in Chapter 39). Then it closes jobs.
+	//     ctx is done (use select, as in Chapter 39a). Then it closes jobs.
 	//   - Each worker takes paths from jobs, checks ctx.Err() first, calls
 	//     HashFile, and sends a hashResult on a results channel.
 	//   - Close results once every worker has finished.

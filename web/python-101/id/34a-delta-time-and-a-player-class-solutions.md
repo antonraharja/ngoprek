@@ -1,6 +1,6 @@
 # 34a. Delta time dan kelas Player: Solusi pekerjaan rumah
 
-Jalankan solusi dari folder kerjamu dengan path dari baris `Run with:`
+Jalankan solusi dari folder kerja kamu dengan path dari baris `Run with:`
 di file-nya, misalnya:
 
 ```bash
@@ -12,7 +12,7 @@ python exercises/34/homework/solutions/05-dt-ball.py
 **Soal.** Sebuah bola yang bergerak dalam pixel per detik dan memantul
 dari tepi.
 
-**Cara memikirkannya.** Kerjakan semuanya dengan posisi tepat `x`, `y`:
+**Cara berpikir.** Kerjakan semuanya dengan posisi tepat `x`, `y`:
 gerakkan sejauh `vx * dt` dan `vy * dt`, periksa tepinya, dan baru di
 akhir salin ke rect. `x` dan `y` adalah sudut kiri atas bola 40x40, jadi
 tepi kanan tercapai ketika `x` lebih besar dari `800 - 40`.
@@ -82,7 +82,7 @@ pygame.quit()
 **Soal.** Kelas `Ball` dengan `update` dan `draw`, dan tiga bola dalam
 sebuah list.
 
-**Cara memikirkannya.** Semua yang di solusi dua bola Bab 34 disimpan di
+**Cara berpikir.** Semua yang di solusi dua bola Bab 34 disimpan di
 variabel terpisah (`ax`, `ay`, `adx`, ...) menjadi attribute: `self.x`,
 `self.y`, `self.vx`, `self.vy`. Kode pantul ditulis sekali, di `update`,
 dan berlaku untuk setiap bola, karena `self` adalah bola mana pun yang
@@ -165,8 +165,8 @@ diubah.
 - Lupa `self.` di dalam method, misalnya `x += vx * dt`. Itu memberi
   `UnboundLocalError` atau `NameError`, karena `x` bukan variabel di
   dalam method itu.
-- Menggambar di dalam `update`. Memang jalan, tetapi layar diisi warna
-  setelah langkah update dan bola-bolanya tertimpa. Pisahkan
+- Menggambar di dalam `update`. Layar diisi warna setelah langkah
+  update, jadi bola-bolanya tertimpa dan tidak ada yang terlihat. Pisahkan
   menggerakkan dan menggambar ke method yang berbeda, dipanggil di
   langkah update dan langkah draw.
 
@@ -175,7 +175,7 @@ diubah.
 **Soal.** Tahan Shift kiri untuk bergerak dua kali lebih cepat dengan
 warna berbeda.
 
-**Cara memikirkannya.** `update` sudah menerima `keys`, jadi kelas itu
+**Cara berpikir.** `update` sudah menerima `keys`, jadi kelas itu
 bisa memeriksa `keys[pygame.K_LSHIFT]` sendiri. Jangan ubah
 `self.speed`: itu kecepatan normal dan harus tetap sama. Hitung
 kecepatan untuk frame ini di variabel lokal `speed` dan pakai itu untuk

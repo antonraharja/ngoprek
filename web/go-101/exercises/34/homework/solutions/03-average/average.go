@@ -1,4 +1,4 @@
-// Homework 34, problem 3: Average. Solution.
+// Homework 34a, problem 1: Average. Solution.
 //
 // Run the tests from this folder:
 //   cd exercises/34/homework/solutions/03-average

@@ -17,7 +17,9 @@ stats := map[string]int{
 
 Read `map[string]int` as "a map from strings to ints". The keys are all strings,
 and the values are all ints. On several lines, every pair needs a comma after
-it, even the last one. Without that last comma, Go stops:
+it, even the last one. Without that last comma, Go stops.
+
+Output:
 
     syntax error: unexpected newline in composite literal; possibly missing comma or }
 
@@ -46,6 +48,8 @@ player := map[string]int{
 fmt.Println(player)
 ```
 
+Output:
+
     cannot use "Keiko" (untyped string constant) as int value in map literal
 
 For now, keep values of different types in different variables or different
@@ -62,7 +66,9 @@ fmt.Println(len(stats)) // 1
 ```
 
 There is no dot notation for maps. `stats.level` does not compile, and you
-always write `stats["level"]`:
+always write `stats["level"]`.
+
+Output:
 
     stats.level undefined (type map[string]int has no field or method level)
 
@@ -105,10 +111,13 @@ for key, value := range stats {
 ```
 
 ::: warn
-**A map has no order.** Go visits the keys in a random order, and the order
-changes from one loop to the next. `exercises/23/04-random-order.go` loops over
-the same map three times, then prints the sorted names. The first three lines of
-the following output come from one real run, and yours will differ:
+**A map has no order.** Go visits the keys in a random order, and the order may
+change from one loop, or one run, to the next. `exercises/23/04-random-order.go`
+loops over the same map three times, then prints the sorted names. The first
+three lines of the following output come from one real run, and yours will
+differ.
+
+Output:
 
     Ada Ben Cara Dan Eve
     Eve Ada Ben Cara Dan
@@ -136,7 +145,9 @@ for _, key := range keys {
 }
 ```
 
-Output, which is the same on every run:
+This output is the same on every run.
+
+Output:
 
     hp 100
     level 7
@@ -165,7 +176,7 @@ fmt.Println(stats["hp"])    // 0
 fmt.Println(stats["email"]) // 0
 ```
 
-This is the same problem as bad text and `strconv.Atoi` in Chapter 21, and the
+This is the same problem as bad text and `strconv.Atoi` in Chapter 21a, and the
 answer has the same shape. Ask for two values. The second is a bool, usually
 called `ok`, that says whether the key is there:
 
@@ -217,6 +228,13 @@ func main() {
 	fmt.Println(stats["coins"]) // 15
 }
 ```
+
+::: try-this
+Open `exercises/23/01-map.go`. Add a key `"xp"` with the value `250`, and
+delete `"mana"`. Run it again: the sorted loop at the end shows the new keys
+with no other change. Then look up `"coins"` with the `v, ok` form and print
+both values. The key was deleted, so you get `0 false`.
+:::
 
 ## Nested maps
 

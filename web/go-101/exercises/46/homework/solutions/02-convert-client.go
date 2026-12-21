@@ -1,6 +1,6 @@
 // Homework 46, problem 2: A temperature client. Solution.
 //
-// Start the temperature server from homework 45 first, in another terminal:
+// Start the temperature server from homework 45a first, in another terminal:
 //   go run exercises/45/homework/solutions/02-convert-api.go
 //
 // Run with: go run exercises/46/homework/solutions/02-convert-client.go

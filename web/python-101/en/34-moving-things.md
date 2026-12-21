@@ -56,8 +56,10 @@ The arguments are x, y, width and height, as in `pygame.draw.rect`.
 | `rect.centery` | y of the center                        |
 | `rect.center`  | `(centerx, centery)` as a tuple        |
 
-You can read all of them and assign to all of them. Assigning to any
-one moves the whole rectangle and keeps its size:
+You can read all of them and assign to all of them. Assigning to a
+position attribute (`x`, `y`, `left`, `right`, `top`, `bottom`,
+`centerx`, `centery`, `center`) moves the rectangle and keeps its size;
+assigning to `width` or `height` changes its size:
 
 ```python
 rect.x += 3              # move 3 pixels right
@@ -74,53 +76,8 @@ pygame.draw.rect(screen, (255, 0, 0), rect)
 `screen.get_rect()` gives a `Rect` the size of the window:
 `Rect(0, 0, 800, 600)` for an 800x600 window.
 
-### A Rect stores whole numbers
-
-A `Rect` keeps only whole numbers. Decimals you give it are lost. This
-is `exercises/34/02-whole-numbers.py`:
-
-```python
-import pygame
-
-rect = pygame.Rect(100, 100, 40, 40)
-rect.x += 0.5
-print(rect.x)
-rect.x += 0.5
-print(rect.x)
-rect.x += 2.7
-print(rect.x)
-
-# A plain variable keeps the decimals
-x = 100
-x += 0.5
-x += 0.5
-x += 2.7
-print(x)
-print(round(x))
-```
-
-On Windows (pygame-ce) it prints this after the banner.
-
-Output:
-
-```text
-100
-100
-102
-103.7
-104
-```
-
-pygame-ce cuts the decimals off, so adding 0.5 twice leaves the rect
-where it was. Ubuntu's pygame rounds instead, so its first three numbers
-are different, but the decimals are lost there too. A speed of 0.5
-pixels per frame never moves a `Rect` at all on Windows.
-
-::: warn
-When a position can have decimals, keep it in your own variables, which
-keep decimals, and copy it into the `Rect` every frame with
-`rect.x = round(x)` and `rect.y = round(y)`. Chapter 34a uses this.
-:::
+A `Rect` stores only whole numbers. Chapter 34a shows what happens to
+decimals and how to keep them.
 
 ## Staying inside the window
 
@@ -261,7 +218,8 @@ Open `exercises/34/01-bouncing-ball.py`. Make a ball bounce around the
 window on its own. Keep a `pygame.Rect` of 40x40 for the ball and start
 with `dx = 3` and `dy = 2`. In every frame, add `dx` and `dy` to the
 rect's position, then use the bounce pattern from this chapter. Draw the
-ball with `pygame.draw.circle(screen, color, ball.center, 20)`.
+ball with `pygame.draw.circle(screen, color, ball.center, 20)`, using a
+color of your choice for `color`, for example `(255, 200, 0)`.
 :::
 
 ## Homework
@@ -279,7 +237,8 @@ behaves the same.
 Open `exercises/34/homework/02-two-balls.py`. Two balls start at
 different positions with different velocities. Both bounce off all four
 walls on their own. Each ball has a different color. The balls are
-circles stored as a center and a radius, not as `Rect`s.
+circles stored as a center and a radius, not as `Rect`s. Hint: the
+ball's left edge is `x - radius`, its right edge `x + radius`.
 
 ### Problem 3: Follow the mouse
 

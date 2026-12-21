@@ -1,4 +1,4 @@
-// Chapter 34 example: t.TempDir gives each test a fresh, empty folder.
+// Chapter 34a example: t.TempDir gives each test a fresh, empty folder.
 
 package notes
 

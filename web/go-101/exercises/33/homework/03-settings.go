@@ -1,4 +1,4 @@
-// Homework 33, problem 3: An error type of your own.
+// Homework 33a, problem 1: An error type of your own.
 //
 // settings.txt has one "key = value" setting per line. Empty lines and lines
 // that start with # are skipped. Finish loadSettings:

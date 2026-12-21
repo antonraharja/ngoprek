@@ -7,7 +7,8 @@ pemborosan, dan keduanya bisa menjadi tidak selaras, seperti dua map di Bab 23.
 Go memberimu dua alat untuk ini. **Embedding** menaruh satu struct di dalam struct lain,
 sehingga yang di luar bisa memakai field dan method yang di dalam. **Interface**
 memungkinkan tipe yang berbeda diperlakukan sama, karena punya method yang sama. Bab ini
-membahas keduanya.
+membahas keduanya. Bab 29a melanjutkan dengan `error`, interface yang sudah kamu pakai
+sejak Bab 21a.
 
 ## Bagian yang sama
 
@@ -172,10 +173,15 @@ func main() {
 }
 ```
 
-Menjalankannya berhenti dengan:
+Menjalankannya akan berhenti.
+
+Output:
 
     # command-line-arguments
-    exercises\29\02-not-a-parent.go:25:7: cannot use rex (variable of type dog) as animal value in argument to show
+    exercises\29\02-not-a-parent.go:25:7: cannot use rex (variable of struct type dog) as animal value in argument to show
+
+Ini bentuk path di Windows. Di Ubuntu, Go menulisnya dengan `/`, seperti
+`exercises/29/02-not-a-parent.go:25:7:`.
 
 Kamu bisa memberikan hewan yang ada di dalam: `show(rex.animal)`. Tetapi `show` lalu hanya
 melihat hewan, dan anjingnya hilang. Dengan alasan yang sama, satu `[]animal` tidak bisa
@@ -240,10 +246,12 @@ tetap kecil. Banyak yang hanya punya satu method.
 
 Kalau suatu tipe kekurangan method, Go berhenti sebelum program berjalan, dan menyebutkan
 apa yang kurang. `exercises/29/04-missing-method.go` memberikan `rock`, yang tidak bisa
-mendeskripsikan dirinya:
+mendeskripsikan dirinya.
+
+Output:
 
     # command-line-arguments
-    exercises\29\04-missing-method.go:33:12: cannot use rock{…} (value of type rock) as describer value in argument to introduce: rock does not implement describer (missing method describe)
+    exercises\29\04-missing-method.go:33:12: cannot use rock{…} (value of struct type rock) as describer value in argument to introduce: rock does not implement describer (missing method describe)
 
 ::: warn
 Method dengan receiver pointer adalah milik pointernya. Kalau `describe` punya receiver
@@ -269,7 +277,9 @@ func main() {
 }
 ```
 
-    cannot use tom (variable of type cat) as describer value in array or slice literal: cat does not implement describer (method describe has pointer receiver)
+Output:
+
+    cannot use tom (variable of struct type cat) as describer value in array or slice literal: cat does not implement describer (method describe has pointer receiver)
 
 Perbaikannya adalah memberikan pointernya: `[]describer{&tom}`.
 :::
@@ -328,70 +338,6 @@ harus persis `String`, dengan huruf kapital, karena `fmt` adalah package lain, d
 menjelaskan bahwa package lain hanya bisa melihat nama yang diekspor. Method bernama
 `string` diabaikan.
 
-## `error` adalah interface
-
-Bab 21 mengatakan bahwa `error` menyimpan `nil` atau deskripsi masalahnya. Sekarang kamu
-bisa melihat apa itu sebenarnya. Dia dideklarasikan seperti ini:
-
-```go
-type error interface {
-	Error() string
-}
-```
-
-Jadi tipe apa pun yang punya method `Error() string` adalah error, dan `nil` berarti
-interface itu tidak menyimpan apa-apa. Itulah sebabnya `fmt.Println(err)` mencetak
-pesannya: `fmt` juga memeriksa method ini. Tipemu sendiri bisa menyimpan lebih dari
-sekadar pesan. Ini `checkLevel` dari Bab 21 dengan tipe seperti itu, di
-`exercises/29/06-custom-error.go`:
-
-```go
-type levelError struct {
-	level int
-}
-
-func (e levelError) Error() string {
-	return fmt.Sprintf("level %d is not from 1 to 99", e.level)
-}
-
-func checkLevel(level int) error {
-	if level < 1 || level > 99 {
-		return levelError{level: level}
-	}
-	return nil
-}
-
-func main() {
-	err := checkLevel(7)
-	fmt.Println(err) // <nil>
-
-	err = checkLevel(150)
-	if err != nil {
-		fmt.Println("Error:", err) // Error: level 150 is not from 1 to 99
-	}
-}
-```
-
-Pemanggil memeriksa `err != nil` seperti biasa. Untuk sebagian besar program, `errors.New`
-dan `fmt.Errorf` sudah cukup.
-
-## Meminta tipe yang sebenarnya
-
-Kadang kamu butuh nilai di dalam sebuah interface. **Type assertion** memintanya, dengan
-bentuk `v, ok` yang sama seperti mencari di map:
-
-```go
-bad, ok := err.(levelError)
-if ok {
-	fmt.Println("The level was", bad.level) // The level was 150
-}
-```
-
-`ok` bernilai `false` kalau interface itu menyimpan tipe lain. **Type switch** melakukan
-hal yang sama untuk beberapa tipe sekaligus, dan kamu akan melihatnya di kode orang lain.
-Jarang-jarang saja memakai keduanya. Kalau kamu sampai bertanya tipe apa yang kamu pegang,
-method pada interface biasanya jawaban yang lebih baik.
-
 ## PR
 
 Starter PR ada di `exercises/29/homework/`. Setiap starter bisa langsung dijalankan dan
@@ -401,29 +347,57 @@ mencetak satu baris pengganti.
 ### Soal 1 — Kendaraan dan mobil
 
 Buka `exercises/29/homework/01-vehicle.go`. File ini punya struct `vehicle` dengan field
-`name` dan method `describe()` yang mencetak `<name> is a vehicle.`, dan `car` yang
-meng-embed-nya. Buat sebuah mobil di `main` dan panggil `describe()`. Method yang dipakai
-seharusnya method yang dipromosikan.
+`name` dan `km` serta method `describe()` yang mencetak `<name> has driven <km> km.`, dan
+`car` yang meng-embed-nya. Beri `vehicle` method `drive(km)` yang menambah field `km`-nya.
+Method ini mengubah kendaraannya, jadi butuh receiver pointer, seperti `describe`.
+
+Buat mobil bernama Beetle dan panggil `describe()`. Kendarai sejauh 120 km lalu 30 km,
+dengan memanggil `drive` pada mobilnya, panggil `describe()` lagi, dan cetak `beetle.km`.
 
 ### Soal 2 — Mengganti method
 
-Buka `exercises/29/homework/02-override.go`. Beri `car` method `describe()` sendiri yang
-mencetak `<name> is a car.` Pastikan `vehicle` tetap mengatakan "vehicle", dan `car`
-mengatakan "car".
+Buka `exercises/29/homework/02-override.go`. `vehicle` di file ini punya `describe()`, dan
+juga `intro()`, yang mencetak `Here comes <name>.` lalu memanggil `v.describe()`. `car`
+meng-embed `vehicle` dan menambah field `doors`. Beri `car` method `describe()` sendiri
+yang mencetak `<name> is a car with <doors> doors.`
 
-### Soal 3 — Memperluas method yang di-embed
+Buat vehicle bernama Cart dan mobil bernama Beetle dengan 2 pintu. Panggil `describe()`
+pada keduanya, lalu `intro()` pada keduanya. Sebelum menjalankannya, tulis apa yang kamu
+perkirakan dicetak `beetle.intro()`. Jalankan, lalu tambahkan komentar di `main` yang
+menjelaskan kenapa baris terakhir berbunyi seperti itu.
 
-Buka `exercises/29/homework/03-extend.go`. Beri `car` method `describe()` yang lebih dulu
-memanggil `describe()` milik `vehicle` yang di-embed, lalu mencetak
-`  It has four wheels.` Kedua baris harus muncul.
+### Soal 3 — Memperluas String
+
+Buka `exercises/29/homework/03-extend.go`. Isinya `vehicle` dengan `name`, dan `car` yang
+meng-embed `vehicle` dan menambah field `seats`.
+
+1. Beri `vehicle` method `String()` yang mengembalikan `<name>, a vehicle`, sehingga
+   memenuhi `fmt.Stringer`. Cetak bike dan beetle dengan `fmt.Println`. Mobilnya tercetak
+   dengan teks milik vehicle, karena `String` dipromosikan.
+2. Beri `car` method `String()` sendiri. Method ini mengembalikan teks dari `String()`
+   milik vehicle yang di-embed, diikuti ` with <seats> seats`.
+
+Cetak keduanya lagi. Baris mobilnya sekarang harus berbunyi
+`Beetle, a vehicle with 4 seats`.
 
 ### Tantangan — Dua jenis
 
 Buka `exercises/29/homework/04-two-kinds.go`. Buat struct `animal` dengan `name`, dan dua
-struct yang meng-embed-nya, `bird` dan `fish`. Masing-masing punya `move()` sendiri yang
-mencetak caranya bergerak (`flies`, `swims`). Deklarasikan interface `mover`, taruh satu
-dari masing-masing dalam `[]mover`, dan ulangi slice itu sambil memanggil `move()`.
+struct yang meng-embed-nya, `bird` dan `fish`.
+
+- Beri `animal` method `label()` yang mengembalikan namanya. Tulis sekali saja, hanya pada
+  `animal`.
+- Beri `bird` dan `fish` masing-masing method `move()` sendiri, yang mengembalikan `flies`
+  atau `swims` sebagai string.
+- Deklarasikan interface `mover` dengan kedua method itu.
+- Tulis fungsi `parade(creatures []mover)` yang mencetak `<label> <move>.` untuk setiap
+  makhluk.
+
+Taruh satu burung dan dua ikan dalam `[]mover`, lalu panggil `parade`. Burung memenuhi
+`mover` dengan satu method miliknya sendiri dan satu yang dipromosikan dari `animal`.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi
+Buntu atau sudah selesai? Buka [halaman solusi
 PR](29-composition-and-interfaces-solutions.md).
+
+Bab ini berlanjut di [Bab 29a — Error sebagai interface](29a-errors-as-interfaces.md).

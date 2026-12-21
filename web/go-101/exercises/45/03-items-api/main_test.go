@@ -1,4 +1,4 @@
-// Chapter 45 example: testing handlers with net/http/httptest.
+// Chapter 45b example: testing handlers with net/http/httptest.
 
 package main
 

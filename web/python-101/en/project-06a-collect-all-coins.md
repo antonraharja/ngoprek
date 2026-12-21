@@ -1,4 +1,4 @@
-# Part 7 mini-project: Collect-All-Coins
+# Final project: Collect-All-Coins
 
 The book's last project uses all of Part 7: sprites and groups, pictures
 and a sound, game states, and delta time. Five coins lie on the screen.
@@ -104,8 +104,12 @@ Run the program after each step:
 - `coins.empty()` removes every sprite from the group. Call it before
   placing the coins of a new round.
 - The number of coins collected is `5 - len(coins)`.
+- Keep the round length in a constant, `TIME_LIMIT = 30`, at the top of
+  the file, like `WIDTH` and `HEIGHT`. The title screen and the timer
+  both use it.
 - Start a round in one place, the Space handler of the title state: a
-  new `Player`, new coins, `time_left = 30`, then `state = "play"`.
+  new `Player`, new coins, `time_left = TIME_LIMIT`, then
+  `state = "play"`.
 - The one-second wait is a number that `dt` counts down in the
   `"game_over"` state, like the timer. Space works only when it is 0 or
   less. Because the game loop keeps running, Escape and the X button
@@ -128,6 +132,10 @@ same way.
   out and turns red in the last 10 seconds.
 - **Moving coins.** Give each coin a speed and an `update(dt)` method
   that bounces it off the walls; call `coins.update(dt)`.
+- **Animation.** Give the player a list of two or three pictures and a
+  timer that `dt` counts down. When the timer reaches 0, switch
+  `self.image` to the next picture in the list and start the timer
+  again.
 - **Your own pictures and sounds.** Draw new PNG files, or record short
   WAV files, and load those instead.
 
@@ -139,6 +147,53 @@ When you can win, lose, and play again from the title screen, the
 project and the book are done.
 
 You started with `print("Hello")` and ended with a game with pictures,
-sound and several screens. Chapter 36a lists documentation and ideas for
-what to build next. Pick a small game, build it one step at a time, and
-run it after every step.
+sound and several screens. You have the tools every pygame game uses:
+the game loop, events, `Rect`, delta time, classes, text, images, sound,
+states, sprites and groups. Bigger games use more of the same.
+
+### Where next
+
+The documentation describes every function and class:
+
+- pygame-ce (what Windows readers installed): <https://pyga.me/docs/>
+- pygame (Ubuntu's `python3-pygame`): <https://www.pygame.org/docs/>
+
+The two are almost the same. If a function from the pygame-ce
+documentation is missing on Ubuntu, it is new in pygame-ce; check the
+pygame documentation for what to use there. Code in this book uses only
+what both have. For example, pygame-ce has `pygame.FRect`, a rect that
+keeps decimals, but pygame 2.6 does not, so this book copies exact
+positions into a `Rect` instead.
+
+Next things to learn, each one small:
+
+- **Flipping and resizing pictures.** `pygame.transform.flip(image,
+  True, False)` returns the picture mirrored left to right, for a player
+  that faces the way it walks. `pygame.transform.scale(image, (80, 80))`
+  returns it at a new size.
+- **Simple animation.** A list of pictures and a timer counted down with
+  `dt`; when the timer runs out, show the next picture (the Animation
+  stretch goal above).
+- **Background music.** `pygame.mixer.music.load("music.ogg")` once
+  before the game loop, then `pygame.mixer.music.play(-1)`; `-1` repeats
+  the music forever. Music plays from the file while the game runs,
+  unlike a `Sound`, which is loaded whole.
+- **Saving the best score.** The best score is lost when the program
+  ends. Python's `open()` reads and writes files, so the game can save
+  the best score and read it back at the next start. Files are the next
+  Python topic to learn.
+
+Ideas for your own games, roughly from easy to hard:
+
+- **Catch and dodge.** Falling coins and falling rocks; rocks cost a life.
+- **Snake.** The snake is a list of rects on a grid. It grows by one
+  square for each piece of food.
+- **Breakout.** A ball bounces off a paddle and breaks a wall of bricks;
+  the bricks are a group, and `spritecollide` with `True` removes them.
+- **Shooter.** The player fires bullets (a group) at enemies (another
+  group). `pygame.sprite.groupcollide` checks one group against another.
+- **Platformer.** Gravity adds to the player's speed in every frame;
+  the player stands on platforms and jumps with `KEYDOWN`.
+
+Pick a small game, build it one step at a time, and run it after every
+step, the way the projects in this book did.

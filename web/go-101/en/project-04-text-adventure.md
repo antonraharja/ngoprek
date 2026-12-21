@@ -23,7 +23,7 @@ A program that, when run:
 3. Wins when the player picks up the `gold coin`: prints a victory message and
    exits.
 
-Sample session:
+A sample session.
 
 Input:
 
@@ -54,7 +54,16 @@ Output:
     > quit
     Goodbye.
 
-A win, from the Cave Entrance:
+A win, continuing from the Cave Entrance.
+
+Input:
+
+```text
+go down
+take gold coin
+```
+
+Output:
 
     > go down
     -- Treasure Chamber --
@@ -83,13 +92,17 @@ holds the game. Both versions live under `projects/04-text-adventure/`:
 
 To play the finished version, go into its folder and use `go run .`:
 
-    cd projects/04-text-adventure/finished
-    go run .
+```bash
+cd projects/04-text-adventure/finished
+go run .
+```
 
 To work on the starter:
 
-    cd projects/04-text-adventure/starter
-    go run .
+```bash
+cd ../starter
+go run .
+```
 
 The starter runs as it is. It prints placeholder lines, and `quit` stops it. Its
 `world/world.go` is already finished, and the TODOs are all in `main.go`. Run
@@ -128,7 +141,7 @@ The starter runs as it is. It prints placeholder lines, and `quit` stops it. Its
 - The win check after a successful `take` is one `if`: was it the `gold coin`?
   If so, print the win message and return `true`, so that the main loop can
   `break`.
-- `readLine` from Chapter 21 is written for you, so the game stops properly when
+- `readLine` from Chapter 21a is written for you, so the game stops properly when
   the input runs out.
 
 ## What you cannot use yet

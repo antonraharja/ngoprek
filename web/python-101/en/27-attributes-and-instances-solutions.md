@@ -122,7 +122,8 @@ Keiko: 20 / 100 HP (alive: True)
   second hit.
 - Writing `is_alive()` instead of `self.is_alive()` inside `report`.
   `is_alive` is a method, not a normal function, so Python raises
-  `NameError: name 'is_alive' is not defined`.
+  `NameError: name 'is_alive' is not defined. Did you mean: 'self.is_alive'?`
+  The hint at the end of the message is the fix.
 
 ## Problem 3 — Rectangle class
 
@@ -206,6 +207,9 @@ print(p.x, r.x)
 
 print(p is q)
 print(p is r)
+
+# q = p creates no object: p and q are two names for one Point.
+# copy() calls Point(...), which creates a second, separate Point.
 ```
 
 Output:
@@ -224,8 +228,8 @@ Changing `q.x` changed `p.x`, because they are one object. Changing
 
 - Writing `return self` in `copy`. That hands back the same object, so
   `r` behaves exactly like `q`.
-- Copying before the change you want to keep: `p.copy()` copies the
-  values at that moment. Later changes to `p` do not reach the copy.
+- Expecting the copy to follow later changes: `p.copy()` copies the
+  values at that moment; changes to `p` afterwards do not reach `r`.
 
 ## A related mistake: a list in the class body
 

@@ -1,6 +1,6 @@
 # 20. Pola loop
 
-Hampir setiap loop berbentuk salah satu dari empat pola. Kenali namanya dan kamu
+Sebagian besar loop di buku ini berbentuk salah satu dari empat pola. Kenali namanya dan kamu
 tidak perlu lagi menciptakan setiap loop dari nol; kamu tinggal memilih yang
 cocok. Keempatnya adalah **akumulasi**, **penghitungan**, **pencarian**, dan
 **penanda**, masing-masing mengerjakan satu tugas kecil. Contoh-contohnya
@@ -68,6 +68,12 @@ Largest: 17
 terlihat", jadi angka pertama selalu menjadi `biggest`. Kalau dimulai dari `0`,
 jawabannya salah ketika semua angka yang diketik negatif. Variabel loop-nya `_`
 karena bloknya tidak memakainya (Bab 18).
+
+Tes `biggest is None or n > biggest` bergantung pada `or` yang melewati sisi
+keduanya (Bab 17). Pada putaran pertama `biggest is None` bernilai True, jadi
+`n > biggest` tidak pernah dijalankan. Itu penting: Python tidak bisa
+membandingkan angka dengan `None`, dan `n > None` menghentikan program dengan
+`TypeError: '>' not supported between instances of 'int' and 'NoneType'`.
 
 ::: try-this
 Buka `exercises/20/02-max.py`. Jalankan dengan lima angka negatif. Lalu ubah
@@ -139,14 +145,15 @@ Output:
 True
 ```
 
-7 dan 14 ada di range itu. Kalau kamu hanya peduli *apakah* ada, tambahkan
-`break` setelah `found = True`; maka pola ini menjadi pencarian. Penanda dan
+7 dan 14 ada di range itu. Begitu `found` bernilai `True`, jawabannya tidak
+bisa berubah lagi, jadi `break` setelahnya menghemat putaran yang tersisa;
+maka pola penanda ini menjadi pencarian. Penanda dan
 pencarian bersaudara dekat.
 
 ::: try-this
 Buka `exercises/20/01-patterns.py`. Program itu mengakumulasi jumlah 1 sampai
 20. Tambahkan pola penghitungan di bawahnya untuk mencetak berapa banyak angka
-genap di range itu.
+di range itu yang habis dibagi 3.
 :::
 
 Untuk melewati sebagian nilai di dalam pola mana pun, `continue` (Bab 18)
@@ -202,17 +209,41 @@ karena apa pun dikali nol hasilnya nol.)
 Buka `exercises/20/homework/02-count-multiples.py`. Dengan pola penghitungan,
 cetak berapa banyak angka dari 1 sampai 50 yang habis dibagi 7.
 
-### Soal 3 — Kuadrat besar pertama
+### Soal 3 — Kelipatan persekutuan pertama
 
 Buka `exercises/20/homework/03-first-big.py`. Gunakan pola pencarian untuk
-menemukan dan mencetak angka pertama yang kuadratnya di atas 200, memeriksa
-dari 1 ke atas dan berhenti dengan `break`.
+menemukan dan mencetak angka pertama dari 1 ke atas yang habis dibagi 6 dan
+juga habis dibagi 8, berhenti dengan `break`.
 
-### Tantangan — Statistik range dalam satu loop
+### Tantangan — Statistik lima angka yang diketik
 
-Buka `exercises/20/homework/04-stats.py`. Dalam satu loop di atas 1 sampai 20,
-hitung dan cetak tiga hal: totalnya (akumulasi), berapa yang genap
-(penghitungan), dan apakah ada angka yang habis dibagi 9 (penanda).
+Buka `exercises/20/homework/04-stats.py`. Baca lima bilangan bulat dengan
+`int(input("Number: "))`. Dalam satu loop, hitung tiga hal: totalnya
+(akumulasi), berapa yang negatif (penghitungan), dan apakah ada yang bernilai
+`0` (penanda). Cetak ketiganya setelah loop:
+
+Input:
+
+```text
+4
+-2
+0
+-7
+10
+```
+
+Output:
+
+```text
+Number: 4
+Number: -2
+Number: 0
+Number: -7
+Number: 10
+total 5
+negative 2
+any zero True
+```
 :::
 
 Buntu atau sudah selesai? Buka

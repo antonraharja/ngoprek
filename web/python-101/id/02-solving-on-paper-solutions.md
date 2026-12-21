@@ -1,12 +1,17 @@
-# 02. Menyelesaikan masalah di atas kertas terlebih dahulu — Solusi pekerjaan rumah
+# 02. Memecahkan masalah di atas kertas — Solusi pekerjaan rumah
 
 Flowchart di bawah ini adalah contoh jawaban. Milikmu bisa digambar dengan tangan
-dengan bentuk yang sama — oval, persegi panjang, berlian, panah.
+dengan bentuk yang sama — oval, persegi panjang, belah ketupat, panah.
 
 ## Soal 1 — Sikat gigi
 
 **Soal.** Flowchart garis lurus tanpa pertanyaan dan tanpa
 loop.
+
+**Cara berpikir.** Lakukan rutinitasnya di kepalamu, atau sungguhan,
+lalu catat apa yang dikerjakan tanganmu, berurutan. Setiap hal yang
+dikerjakan tanganmu adalah satu kotak. Kalau sebuah kotak butuh kata
+*dan*, pecah menjadi dua.
 
 **Contoh jawaban.**
 
@@ -39,15 +44,19 @@ E g h
 
 ## Soal 2 — Apa yang akan ditonton
 
-**Soal.** Satu berlian. Cabang ya-loop kembali; cabang tidak-berakhir dengan *tekan play*.
+**Soal.** Satu belah ketupat. Cabang ya kembali ke atas (loop); cabang tidak berakhir dengan *tekan play*.
+
+**Cara berpikir.** Tanyakan langkah mana yang harus terjadi lagi saat
+jawabannya *ya*. Kamu tidak membuka aplikasinya lagi; kamu memilih
+episode lain. Ke langkah itulah panah balik menunjuk.
 
 **Contoh jawaban.**
 
 ```flowchart
 N s oval 0 1 Mulai
 N open action 1 1 Buka aplikasi streaming
-N pick action 2 1 Pilih acara yang terlihat bagus
-N q decision 3 1 Sudahkah saya menonton|episode ini?
+N pick action 2 1 Pilih sebuah episode
+N q decision 3 1 Sudahkah saya|menonton episode|ini sebelumnya?
 N play action 4 2 Tekan play
 N done oval 5 2 Selesai
 E s open
@@ -58,18 +67,22 @@ E play done
 E q pick label=ya route=back
 ```
 
-Cabang `ya` loop kembali ke *pilih acara*, sehingga program mencoba
+Cabang `ya` kembali ke *pilih sebuah episode*, sehingga program mencoba
 lagi.
 
 **Kesalahan umum.**
 
 - Loop kembali ke *buka aplikasi*. Aplikasinya sudah terbuka. Loop seharusnya
-  kembali ke langkah pertama yang *berubah* — memilih acara, bukan
+  kembali ke langkah pertama yang *berubah* — memilih episode, bukan
   membuka aplikasi.
 
 ## Soal 3 — Apa yang akan dipakai
 
-**Soal.** Setidaknya dua berlian. Jalur-jalur bergabung di akhir.
+**Soal.** Setidaknya dua belah ketupat. Jalur-jalur bergabung di akhir.
+
+**Cara berpikir.** Setiap belah ketupat memecah jalur menjadi dua.
+Kedua jalur harus bergabung lagi sebelum pertanyaan berikutnya, supaya
+pertanyaan kedua tetap ditanyakan ke mana pun jawaban pertama mengarah.
 
 **Contoh jawaban.**
 
@@ -100,8 +113,8 @@ hangat + kering. Setiap jalur membuat pilihan yang berbeda, lalu keempat jalur b
 
 **Kesalahan umum.**
 
-- Lupa bahwa jalur berlian kedua bergabung kembali. Jika tidak,
-  setengah waktu program tidak pernah mencapai *kenakan dan pergi*.
+- Lupa bahwa jalur belah ketupat kedua bergabung kembali. Jika tidak,
+  dalam separuh kasus program tidak pernah mencapai *kenakan dan pergi*.
   Periksa bahwa setiap panah akhirnya mencapai ujung.
 
 ## Tantangan — Loop dengan penghitung
@@ -122,7 +135,7 @@ pertanyaan.
 ```flowchart
 N s oval 0 1 Mulai
 N set action 1 1 Set penghitung ke 0
-N q decision 2 1 Apakah penghitung|sama dengan 10?
+N q decision 2 1 Apakah penghitung 10?
 N done oval 2 2 Selesai
 N do action 3 1 Lakukan satu push-up
 N add action 4 1 Tambah 1 ke penghitung
@@ -134,7 +147,7 @@ E do add
 E add q route=back
 ```
 
-Lacak: penghitung mulai di 0. Apakah 10? Tidak. Push-up 1, penghitung
+Telusuri: penghitung mulai di 0. Apakah 10? Tidak. Push-up 1, penghitung
 menjadi 1. Apakah 10? Tidak. Push-up 2, penghitung menjadi 2. ... Setelah
 push-up ke-10 penghitung menjadi 10, jawabannya ya, dan kita berhenti
 tepat di sepuluh.
@@ -154,7 +167,7 @@ gambar itu yang dituliskan.
   Setelah push-up kesepuluh penghitung bernilai 10, yang tidak lebih
   besar dari 10, jadi kamu melakukan push-up kesebelas sebelum loop
   berhenti. Loop yang berjalan satu kali terlalu banyak (atau terlalu
-  sedikit) punya bug **off-by-one**. *Sama dengan 10*, dengan tambah 1
+  sedikit) punya bug **off-by-one**. *Apakah penghitung 10?*, dengan tambah 1
   *setelah* push-up, berhenti tepat di sepuluh.
 
 ## Selesai?

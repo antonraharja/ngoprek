@@ -21,4 +21,7 @@ func main() {
 
 	c := a + b
 	fmt.Printf("%d + %d = %d\n", a, b, c)
+
+	average := float64(c) / 2
+	fmt.Printf("Average: %.1f\n", average)
 }

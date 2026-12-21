@@ -5,7 +5,10 @@
 //   2. in upper case,
 //   3. in lower case.
 //
-// You need the strings package. Change the import line to:
+// You need the strings package.
+// Write the code that uses it first. When you save, VS Code adds the
+// import for you. An import added by hand before any code uses it is
+// removed again when you save. The import block should end up as:
 //   import (
 //       "fmt"
 //       "strings"

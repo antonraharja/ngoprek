@@ -9,8 +9,8 @@ A **test** is a small piece of code that does the checking for you. It calls you
 function with an input, compares the answer with the one you expect, and complains if
 they differ. Go has testing built in: the `testing` package to write tests, and the
 command `go test` to run them. This chapter shows how to write tests, how to run them,
-and how to test the cases that matter most: the edges, the errors, and code that writes
-files.
+and how to check many cases with one table. Chapter 34a then tests the cases that matter
+most: the errors, and code that writes files.
 
 ## A first test
 
@@ -89,11 +89,15 @@ puts quotes around strings, so that a stray space or an empty string is easy to 
 
 ## Running the tests
 
-`go test` works on a module, like `go run .` in Chapter 25, so go into the folder first.
-From `go-work`:
+`go test` works on the package in the current folder, which must be inside a module, like
+`go run .` in Chapter 25. So go into the folder first. Each example is a folder with
+several files and a `go.mod`, so the easiest way to have them is the zip from Chapter 6.
+From your `Go` folder:
 
-    cd exercises/34/examples/01-first-test
-    go test
+```bash
+cd exercises/34/examples/01-first-test
+go test
+```
 
 Output:
 
@@ -105,7 +109,11 @@ it took. That time is different on every run, and on your computer.
 
 When everything passes, `go test` says little. To see each test, add `-v` ("verbose"):
 
-    go test -v
+```bash
+go test -v
+```
+
+Output:
 
     === RUN   TestCount
     --- PASS: TestCount (0.00s)
@@ -118,14 +126,12 @@ When everything passes, `go test` says little. To see each test, add `-v` ("verb
 by their names: every `Test` function in every `_test.go` file of the folder. You never
 call them yourself.
 
-When you are done in this folder, go back up to `go-work`. The folder is four levels down:
-
-    cd ../../../..
-
 ## A failing test
 
 A test is only useful if it fails when the code is wrong. Make it wrong on purpose. In
-`words.go`, change `"!"` to `"?"` in `Shout`, and run `go test` again:
+`words.go`, change `"!"` to `"?"` in `Shout`, and run `go test` again.
+
+Output:
 
     --- FAIL: TestShout (0.00s)
         words_test.go:22: Shout("hello") = "HELLO?", want "HELLO!"
@@ -148,6 +154,13 @@ Break `Count` instead: change it to return `len(strings.Split(s, " "))`. Run `go
 Which of the two checks in `TestCount` fails, and why does the other one pass? Put it back
 afterwards.
 :::
+
+When you are done in this folder, go back up to your `Go` folder. The folder is four
+levels down:
+
+```bash
+cd ../../../..
+```
 
 ## Table-driven tests
 
@@ -213,11 +226,15 @@ order: `{"lowest A", 90, "A"}` sets `name`, `score` and `want`. The loop variabl
 usually called `tc`, for "test case".
 
 **`t.Run`** runs one row as a **subtest**, with its own name. The test itself is a
-function literal, as in Chapter 31. Its parameter is also called `t`: inside, `t` means
+function literal, as in Chapter 31a. Its parameter is also called `t`: inside, `t` means
 the subtest. Each row passes or fails on its own, and its name shows up in the output:
 
-    cd exercises/34/examples/02-table-test
-    go test -v
+```bash
+cd exercises/34/examples/02-table-test
+go test -v
+```
+
+Output:
 
     === RUN   TestLetter
     === RUN   TestLetter/top_score
@@ -251,7 +268,11 @@ sides, plus the very top and bottom.
 `-run` picks which tests to run. It takes part of a test's name, and runs the tests whose
 name contains it. For a subtest, give the test's name, a `/`, and part of the row's name:
 
-    go test -v -run TestLetter/lowest
+```bash
+go test -v -run TestLetter/lowest
+```
+
+Output:
 
     === RUN   TestLetter
     === RUN   TestLetter/lowest_A
@@ -273,255 +294,7 @@ tests at all, prints `testing: warning: no tests to run`, and still says `ok`. U
 with `-run`, so that you can see what really ran.
 :::
 
-Go back up to `go-work` with `cd ../../../..` before the next example.
-
-## Errorf and Fatalf
-
-`t.Errorf` marks the test as failed and **carries on**. That is usually what you want: if
-several checks are wrong, you see all of them in one run.
-
-Sometimes carrying on makes no sense. `exercises/34/examples/03-testing-errors/` has a
-function that reads a percentage, such as `"85"` or `"85%"`, and returns an error for bad
-text. In `percent.go`:
-
-```go
-// ErrOutOfRange means the number was not from 0 to 100.
-var ErrOutOfRange = errors.New("percent must be from 0 to 100")
-
-// Parse turns text such as "85" or "85%" into a number from 0 to 100.
-func Parse(text string) (int, error) {
-	text = strings.TrimSpace(text)
-	text = strings.TrimSuffix(text, "%")
-
-	number, err := strconv.Atoi(text)
-	if err != nil {
-		return 0, fmt.Errorf("%q is not a number", text)
-	}
-	if number < 0 || number > 100 {
-		return 0, fmt.Errorf("%d: %w", number, ErrOutOfRange)
-	}
-	return number, nil
-}
-```
-
-`ErrOutOfRange` is a sentinel error, and the `%w` wraps it, as Chapter 33 showed.
-`strings.TrimSuffix` removes `%` from the end, if it is there.
-
-The test for good input, in `percent_test.go`:
-
-```go
-	for _, tc := range tests {
-		t.Run(tc.text, func(t *testing.T) {
-			got, err := Parse(tc.text)
-			if err != nil {
-				t.Fatalf("Parse(%q) gave the error %v", tc.text, err)
-			}
-			if got != tc.want {
-				t.Errorf("Parse(%q) = %d, want %d", tc.text, got, tc.want)
-			}
-		})
-	}
-```
-
-If `Parse` returns an error, the number next to it means nothing, as Chapter 21 said.
-Comparing it with `want` would only add a second, confusing message. `t.Fatalf` marks
-the test as failed and **stops it** right there. In a subtest, only that subtest stops:
-the other rows still run.
-
-The rule of thumb:
-
-- **`t.Errorf`** when the next checks still make sense.
-- **`t.Fatalf`** when they do not: an error you did not expect, a file that could not be
-  written, a slice too short to index.
-
-`t.Error` and `t.Fatal`, without the `f`, do the same with a plain message, as
-`fmt.Println` does compared with `fmt.Printf`.
-
-## Testing errors
-
-Good tests check the bad cases too. A function that should refuse bad input, but
-quietly accepts it, is a bug. There are three things a test can want from an error, and
-`percent_test.go` has one of each.
-
-**No error.** That is `TestParseGood` above: `err != nil` is a failure.
-
-**Some error, any kind.** Text that is not a number must give an error. Which message it
-is does not matter here:
-
-```go
-func TestParseNotANumber(t *testing.T) {
-	_, err := Parse("abc")
-	if err == nil {
-		t.Fatal("Parse(\"abc\") gave no error")
-	}
-}
-```
-
-**A particular error.** A number outside 0 to 100 must give `ErrOutOfRange`, and nothing
-else. `errors.Is` from Chapter 33 checks that, and it looks through the wrapping:
-
-```go
-func TestParseOutOfRange(t *testing.T) {
-	for _, text := range []string{"-1", "101", "150%"} {
-		t.Run(text, func(t *testing.T) {
-			_, err := Parse(text)
-			if !errors.Is(err, ErrOutOfRange) {
-				t.Errorf("Parse(%q) error = %v, want ErrOutOfRange", text, err)
-			}
-		})
-	}
-}
-```
-
-The table here is just a slice of strings, since each row needs nothing else. For
-`"150%"`, the error's text is `150: percent must be from 0 to 100`, yet `errors.Is` still
-finds `ErrOutOfRange` inside it. You could compare the error's text instead, but then the
-test breaks whenever someone rewords the message. The sentinel is what callers check, so
-it is what the test checks.
-
-Now break `Parse`: delete the line with `strings.TrimSuffix`, and run `go test` from the
-folder:
-
-    --- FAIL: TestParseGood (0.00s)
-        --- FAIL: TestParseGood/85% (0.00s)
-            percent_test.go:25: Parse("85%") gave the error "85%" is not a number
-    --- FAIL: TestParseOutOfRange (0.00s)
-        --- FAIL: TestParseOutOfRange/150% (0.00s)
-            percent_test.go:46: Parse("150%") error = "150%" is not a number, want ErrOutOfRange
-    FAIL
-    exit status 1
-    FAIL	percent	0.226s
-
-Two rows fail, each with one clear line. `t.Fatalf` stopped the `85%` row before it could
-add `Parse("85%") = 0, want 85`. The `150%` row shows why checking the kind of error
-matters: it still got *an* error, just the wrong one. Put the line back before moving on.
-
-## Tests that use files
-
-Code that reads and writes files needs files to test with. Writing them into your own
-folder is a bad idea: a test could overwrite something you care about, and leftover files
-from the last run could make the next one pass when it should not.
-
-`t.TempDir()` gives the test a new, empty folder of its own, somewhere in your computer's
-temporary folder. Go deletes it, and everything in it, when the test ends. Every call gives
-a different folder, so tests never see each other's files.
-
-`exercises/34/examples/04-temp-dir/notes.go` saves notes to a file and loads them back:
-
-```go
-// Save writes the notes to a file, one per line.
-func Save(filename string, notes []string) error {
-	text := strings.Join(notes, "\n") + "\n"
-	return os.WriteFile(filename, []byte(text), 0644)
-}
-
-// Load reads the notes back. Empty lines are skipped.
-func Load(filename string) ([]string, error) {
-	data, err := os.ReadFile(filename)
-	if err != nil {
-		return nil, err
-	}
-
-	notes := []string{}
-	for _, line := range strings.Split(string(data), "\n") {
-		line = strings.TrimSpace(line)
-		if line != "" {
-			notes = append(notes, line)
-		}
-	}
-	return notes, nil
-}
-```
-
-The tests in `notes_test.go`:
-
-```go
-func TestSaveThenLoad(t *testing.T) {
-	filename := filepath.Join(t.TempDir(), "notes.txt")
-	want := []string{"buy milk", "call Arif"}
-
-	err := Save(filename, want)
-	if err != nil {
-		t.Fatalf("Save: %v", err)
-	}
-
-	got, err := Load(filename)
-	if err != nil {
-		t.Fatalf("Load: %v", err)
-	}
-	if !slices.Equal(got, want) {
-		t.Errorf("Load gave %q, want %q", got, want)
-	}
-}
-
-func TestLoadMissingFile(t *testing.T) {
-	filename := filepath.Join(t.TempDir(), "missing.txt")
-
-	_, err := Load(filename)
-	if !errors.Is(err, os.ErrNotExist) {
-		t.Errorf("Load of a missing file: error = %v, want os.ErrNotExist", err)
-	}
-}
-```
-
-- `filepath.Join` from Chapter 31 builds a path inside the temporary folder.
-- `TestSaveThenLoad` checks the two functions together: what `Save` writes, `Load` must
-  read back the same. This **round trip** is the natural test for any pair of functions
-  that write and read a format.
-- Slices cannot be compared with `==`. `slices.Equal` from the `slices` package (Chapter
-  24) says whether two slices have the same length and the same items in the same order.
-  `%q` on a slice of strings prints each one in quotes: `["buy milk" "call Arif"]`.
-- `TestLoadMissingFile` uses a name inside an empty folder, so the file is certain not
-  to exist. The `os.ErrNotExist` check is the one from Chapter 31.
-
-Run them from the folder:
-
-    cd exercises/34/examples/04-temp-dir
-    go test -v
-
-    === RUN   TestSaveThenLoad
-    --- PASS: TestSaveThenLoad (0.00s)
-    === RUN   TestLoadMissingFile
-    --- PASS: TestLoadMissingFile (0.00s)
-    PASS
-    ok  	notes	0.241s
-
-Look in the folder afterwards: no `notes.txt` was left behind.
-
-## How much is tested?
-
-`-cover` adds one more number to the result: how much of the code the tests ran.
-
-    go test -cover
-
-    PASS
-    coverage: 100.0% of statements
-    ok  	notes	0.219s	coverage: 100.0% of statements
-
-100% means every line of `Save` and `Load` ran at least once during the tests. A lower
-number points at code no test reached, often the error handling. But a line that ran is
-not a line that was checked: a test with no `if` at all can reach 100%. Use the number to
-find what you forgot, not as a score.
-
-## Writing code that is easy to test
-
-Some code is easy to test, and some is not. Compare two versions of a word counter:
-
-- One reads a file name from `os.Args`, opens the file, counts the words, and prints the
-  count.
-- The other is a function `Count(s string) int`.
-
-The second is easy: give it a string, check the number. To test the first, you would have
-to run the whole program and read its output. So the habit is: **put the work in
-functions that take values and return values**, and keep `main` thin. `main` reads the
-arguments, calls the functions, and prints. The functions do the thinking, and the tests
-check the functions. Packages help, as in this chapter: the work lives in a package with
-tests, and `package main` only uses it.
-
-The Part 7 mini-project is built this way. Its `tasks` package does all the work and has
-the tests, and its `main.go` only handles the command line. When a module has packages
-in several folders, run `go test ./...` from its top folder to test them all, the same way
-`go vet ./...` checks them all in Chapter 25.
+Go back up to your `Go` folder with `cd ../../../..` before the next example.
 
 ## Homework
 
@@ -544,22 +317,8 @@ Folder: `exercises/34/homework/02-leap-table/`. `leap.go` is finished. Turn the 
 check in `leap_test.go` into a table-driven test with `t.Run`. Each row has a name, a
 year, and the answer. Cover at least 2024 (leap), 2023 (not), 1900 (not, divides by
 100) and 2000 (leap, divides by 400). Then use `-run` to run only the row for 1900.
-
-### Problem 3 — Average
-
-Folder: `exercises/34/homework/03-average/`. Run `go test`: one row of the table fails.
-Read the message, find the bug in `average.go`, and fix it. Then write `TestOfEmpty`,
-which calls `Of` with an empty slice and uses `errors.Is` to check that the error is
-`ErrEmpty`.
-
-### Challenge — Visit counter
-
-Folder: `exercises/34/homework/04-visit-counter/`. `counter.go` is finished: `Next`
-reads a number from a file, adds 1, writes it back, and returns it. A missing file counts
-as 0. Write the tests in `counter_test.go`, with every file inside `t.TempDir()`: the
-first call returns 1 and the next ones count up, two files count separately, and a file
-that holds `abc` gives an error. Then run `go test -cover`, and work out which lines no
-test reached.
 :::
 
 Stuck or done? Open the [homework solutions page](34-testing-solutions.md).
+
+The chapter continues in [34a. Testing errors and files](34a-testing-errors-and-files.md).

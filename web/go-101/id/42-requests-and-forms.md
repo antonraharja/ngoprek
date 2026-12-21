@@ -8,7 +8,7 @@ menunjukkan satu kesalahan yang tidak boleh dilakukan programmer web.
 
 Semua isi request datang dari luar programmu. Pengunjung bisa mengetik apa saja ke form, mengubah
 alamat dengan tangan, atau mengirim request tanpa browser sama sekali, seperti yang sudah kamu lakukan
-dengan `curl.exe`. Batasan di HTML-mu, seperti daftar pilihan, tidak membatasi apa yang bisa sampai.
+dengan curl. Batasan di HTML-mu, seperti daftar pilihan, tidak membatasi apa yang bisa sampai.
 
 Jadi setiap handler mengikuti langkah yang sama:
 
@@ -84,28 +84,80 @@ func main() {
 
 `Get` mengembalikan string kosong untuk nama yang tidak ada, sama seperti untuk nilai kosong, jadi
 pemeriksaan pada `name` mencakup keduanya. Angka butuh `strconv.Atoi` dan pemeriksaan error-nya, seperti
-di Bab 21, dan teks yang buruk menjadi status 400. Pengunjung yang membuat kesalahan, jadi kodenya 4xx.
+di Bab 21a, dan teks yang buruk menjadi status 400. Pengunjung yang membuat kesalahan, jadi kodenya 4xx.
 Hasilnya:
 
-    curl.exe -i "http://localhost:8080/hello?name=Keiko"
+Windows:
+
+```bash
+curl.exe -i "http://localhost:8080/hello?name=Keiko"
+```
+
+Ubuntu:
+
+```bash
+curl -i "http://localhost:8080/hello?name=Keiko"
+```
+
+Output:
+
     HTTP/1.1 200 OK
     Hello, Keiko!
 
-    curl.exe -i http://localhost:8080/hello
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/hello
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/hello
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     Please give a name, as in /hello?name=Keiko
 
-    curl.exe -i "http://localhost:8080/add?a=2&b=3"
+Windows:
+
+```bash
+curl.exe -i "http://localhost:8080/add?a=2&b=3"
+```
+
+Ubuntu:
+
+```bash
+curl -i "http://localhost:8080/add?a=2&b=3"
+```
+
+Output:
+
     HTTP/1.1 200 OK
     2 + 3 = 5
 
-    curl.exe -i "http://localhost:8080/add?a=abc&b=3"
+Windows:
+
+```bash
+curl.exe -i "http://localhost:8080/add?a=abc&b=3"
+```
+
+Ubuntu:
+
+```bash
+curl -i "http://localhost:8080/add?a=abc&b=3"
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     a must be a whole number.
 
 ::: warn
-Di PowerShell, beri tanda kutip ganda pada URL yang memuat `&`. Tanpa itu, PowerShell berhenti dengan
-error tentang `&`, bahkan sebelum `curl.exe` berjalan.
+Beri tanda kutip ganda pada URL yang memuat `&`. Tanpa itu, PowerShell berhenti dengan
+error tentang `&`, bahkan sebelum `curl.exe` berjalan. Di Ubuntu, bash membaca `&` sebagai "jalankan di latar belakang", dan curl hanya mendapat sebagian URL.
 :::
 
 Spasi tidak bisa muncul begitu saja di URL, jadi ditulis sebagai `%20` atau `+`:
@@ -156,23 +208,88 @@ func main() {
 
 Hasilnya:
 
-    curl.exe -i http://localhost:8080/players/Keiko
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/players/Keiko
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/players/Keiko
+```
+
+Output:
+
     HTTP/1.1 200 OK
     This is the page of Keiko.
 
-    curl.exe -i http://localhost:8080/players/a/b
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/players/a/b
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/players/a/b
+```
+
+Output:
+
     HTTP/1.1 404 Not Found
     404 page not found
 
-    curl.exe -i http://localhost:8080/square/12
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/square/12
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/square/12
+```
+
+Output:
+
     HTTP/1.1 200 OK
     12 squared is 144
 
-    curl.exe -i http://localhost:8080/square/abc
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/square/abc
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/square/abc
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The path must end in a whole number.
 
-    curl.exe -i http://localhost:8080/square/99999
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/square/99999
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/square/99999
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The number must be from -1000 to 1000.
 
@@ -197,6 +314,19 @@ menginginkannya.
 - `method` adalah `get` atau `post`.
 - `name` pada setiap input adalah nama nilainya. Pengunjung tidak pernah melihatnya, dan handlermu
   memintanya dengan nama ini.
+
+Inilah semua elemen form yang dipakai bagian buku ini:
+
+| Elemen | Apa gunanya | Dipakai di |
+|---|---|---|
+| `<form action="..." method="...">` | Memuat field-field, dan mengirimnya ke `action` dengan `method` ketika pengunjung menekan kirim | Bab ini dan seterusnya |
+| `<label>` | Teks di sebelah field. Mengkliknya menaruh kursor di field itu | Bab ini dan seterusnya |
+| `<input type="text" name="...">` | Kotak teks satu baris. `size="6"` membuatnya selebar 6 karakter | Bab ini dan seterusnya |
+| `<input type="number" name="...">` | Kotak teks yang di browser hanya menerima angka. Handlermu tetap harus memeriksa nilainya, karena request tidak harus datang dari form itu | Tidak dipakai; boleh kamu pakai di form-mu sendiri |
+| `<input type="hidden" name="..." value="...">` | Nilai yang tidak dilihat pengunjung, ikut dikirim bersama yang lain | Mini-proyek Papan Skor Web, untuk mengirim nama pemain bersama poinnya |
+| `<button type="submit">` | Tombol yang mengirim form | Bab ini dan seterusnya |
+| `<select name="...">` dengan `<option>` | Daftar untuk memilih satu item. `value` dari `<option>` yang dipilih yang dikirim | Tantangan di akhir bab ini |
+| `<textarea name="...">` | Kotak teks dengan beberapa baris | Mini-proyek Buku Tamu |
 
 ## GET atau POST
 
@@ -305,7 +435,9 @@ func main() {
 ```
 
 Jalankan, dan buka `http://localhost:8080`. Ketik pesan dan kirim. Browser berakhir di halaman terima
-kasih, dan terminal menampilkan:
+kasih, dan terminal menampilkan baris ini.
+
+Output:
 
     Received: "Hello there"
 
@@ -317,24 +449,81 @@ berisi spasi dihitung kosong. Lalu dua pemeriksaan, masing-masing diakhiri `retu
 karakter dan bukan byte, dia memakai `utf8.RuneCountInString` dari Bab 12. Baru sesudah itu dia mengerjakan
 tugasnya, yang di sini berupa satu baris pencetakan.
 
-`curl.exe -d` mengirim POST dengan nilai yang kamu berikan. Inilah tiga jalur melalui handler itu. Pesan
-panjang di bawah adalah hasil nyata dengan 101 karakter, yang dipendekkan di sini:
+`curl.exe -d` (`curl -d` di Ubuntu) mengirim POST dengan nilai yang kamu berikan. Inilah tiga
+jalur melalui handler itu:
 
-    curl.exe -i -d "message=Hello there" http://localhost:8080/message
+Windows:
+
+```bash
+curl.exe -i -d "message=Hello there" http://localhost:8080/message
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "message=Hello there" http://localhost:8080/message
+```
+
+Output:
+
     HTTP/1.1 303 See Other
     Location: /thanks
 
-    curl.exe -i -d "message=" http://localhost:8080/message
+Windows:
+
+```bash
+curl.exe -i -d "message=" http://localhost:8080/message
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "message=" http://localhost:8080/message
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The message is empty.
 
-    curl.exe -i -d "message=xxxxx...xxxxx" http://localhost:8080/message
+Untuk pesan yang terlalu panjang, tidak ada yang mau mengetik 101 karakter. Setiap shell bisa
+mengulang satu karakter untukmu. Di PowerShell, `"x" * 101` adalah teks `x` sebanyak 101 kali. Di
+terminal Ubuntu, `$(printf 'x%.0s' {1..101})` mencetak `x` sekali untuk setiap angka dari 1 sampai
+101, dan memasukkan hasilnya ke perintah:
+
+Windows:
+
+```bash
+curl.exe -i -d ("message=" + "x" * 101) http://localhost:8080/message
+```
+
+Ubuntu:
+
+```bash
+curl -i -d "message=$(printf 'x%.0s' {1..101})" http://localhost:8080/message
+```
+
+Output:
+
     HTTP/1.1 400 Bad Request
     The message is too long.
 
 Dan method yang salah:
 
-    curl.exe -i http://localhost:8080/message
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/message
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/message
+```
+
+Output:
+
     HTTP/1.1 405 Method Not Allowed
     Allow: POST
 
@@ -374,7 +563,9 @@ Kalau kamu setuju, terminal menampilkan pesan itu untuk kedua kalinya. Kembalika
 ## Lupa `return`
 
 `http.Error` menulis response, tetapi tidak mengakhiri fungsimu. Hilangkan `return` dari `handleHello`, dan
-kodenya berlanjut. Request tanpa nama mendapat ini:
+kodenya berlanjut. Request tanpa nama mendapat body ini.
+
+Output:
 
     Please give a name, as in /hello?name=Keiko
     Hello, !
@@ -399,9 +590,21 @@ func handleEcho(w http.ResponseWriter, r *http.Request) {
 Dengan `?text=hello`, halamannya berbunyi `You said: hello`. Sekarang minta ini, dengan sepotong HTML
 sebagai teksnya. `-G` menaruh nilainya di query string, dan `--data-urlencode` mengodekannya:
 
-    curl.exe -i -G --data-urlencode "text=<script>alert('hello')</script>" http://localhost:8080/echo
+Windows:
 
-Body response-nya:
+```bash
+curl.exe -i -G --data-urlencode "text=<script>alert('hello')</script>" http://localhost:8080/echo
+```
+
+Ubuntu:
+
+```bash
+curl -i -G --data-urlencode "text=<script>alert('hello')</script>" http://localhost:8080/echo
+```
+
+Body response-nya berisi baris ini.
+
+Output:
 
     <p>You said: <script>alert('hello')</script></p>
 
@@ -463,4 +666,4 @@ tidak berada di antara `-1000000` sampai `1000000`, `op` bukan salah satu dari k
 dengan 0. Pikirkan mengapa form ini memakai GET dan bukan POST.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](42-requests-and-forms-solutions.md).
+Buntu atau sudah selesai? Buka [halaman solusi PR](42-requests-and-forms-solutions.md).

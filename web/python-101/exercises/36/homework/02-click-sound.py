@@ -1,4 +1,4 @@
-# Homework 36, problem 2: click to place coins.
+# Homework 36, problem 2: click sound and coins.
 #
 # Each left click plays exercises/36/coin.wav and leaves a coin picture
 # centered where the mouse was. Keep the click positions in a list and
@@ -10,7 +10,7 @@ import pygame
 
 pygame.init()
 screen = pygame.display.set_mode((800, 600))
-pygame.display.set_caption("Click sound")
+pygame.display.set_caption("Click sound and coins")
 clock = pygame.time.Clock()
 
 coin_image = pygame.image.load("exercises/36/coin.png").convert_alpha()

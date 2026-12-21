@@ -34,7 +34,7 @@ Sebuah persegi panjang di layar butuh empat angka: x, y, lebar dan
 tinggi. Untuk tahu di mana tepi kanannya atau titik tengahnya, kamu
 harus menjumlahkannya sendiri. Untuk tahu apakah dua persegi panjang
 bertumpuk, kamu harus membandingkan keempat sisinya. pygame mengerjakan
-itu untukmu dengan **`pygame.Rect`**, sebuah objek yang menyimpan empat
+itu untuk kamu dengan **`pygame.Rect`**, sebuah objek yang menyimpan empat
 angka itu dan menghitung sisanya.
 
 ```python
@@ -44,7 +44,7 @@ rect = pygame.Rect(100, 200, 60, 60)
 Argumennya adalah x, y, lebar dan tinggi, sama seperti di
 `pygame.draw.rect`.
 
-| Atribut        | Arti                                   |
+| Attribute      | Arti                                   |
 |----------------|----------------------------------------|
 | `rect.x`       | x tepi kiri                            |
 | `rect.y`       | y tepi atas                            |
@@ -58,8 +58,10 @@ Argumennya adalah x, y, lebar dan tinggi, sama seperti di
 | `rect.centery` | y titik tengah                         |
 | `rect.center`  | `(centerx, centery)` sebagai tuple     |
 
-Semuanya bisa dibaca dan semuanya bisa diisi nilai baru. Mengisi salah
-satunya memindahkan seluruh persegi panjang dan ukurannya tetap:
+Semuanya bisa dibaca dan semuanya bisa diisi nilai baru. Mengisi
+attribute posisi (`x`, `y`, `left`, `right`, `top`, `bottom`,
+`centerx`, `centery`, `center`) memindahkan persegi panjang dan
+ukurannya tetap; mengisi `width` atau `height` mengubah ukurannya:
 
 ```python
 rect.x += 3              # move 3 pixels right
@@ -76,53 +78,8 @@ pygame.draw.rect(screen, (255, 0, 0), rect)
 `screen.get_rect()` memberi `Rect` seukuran jendela:
 `Rect(0, 0, 800, 600)` untuk jendela 800x600.
 
-### Rect menyimpan bilangan bulat
-
-`Rect` hanya menyimpan bilangan bulat. Desimal yang kamu berikan hilang.
-Ini `exercises/34/02-whole-numbers.py`:
-
-```python
-import pygame
-
-rect = pygame.Rect(100, 100, 40, 40)
-rect.x += 0.5
-print(rect.x)
-rect.x += 0.5
-print(rect.x)
-rect.x += 2.7
-print(rect.x)
-
-# A plain variable keeps the decimals
-x = 100
-x += 0.5
-x += 0.5
-x += 2.7
-print(x)
-print(round(x))
-```
-
-Di Windows (pygame-ce) program ini mencetak ini setelah banner.
-
-Output:
-
-```text
-100
-100
-102
-103.7
-104
-```
-
-pygame-ce memotong desimalnya, jadi menambahkan 0.5 dua kali membuat
-rect tetap di tempatnya. pygame di Ubuntu membulatkan, jadi tiga angka
-pertamanya berbeda, tetapi desimalnya juga hilang di sana. Kecepatan 0.5
-pixel per frame tidak pernah menggerakkan `Rect` sama sekali di Windows.
-
-::: warn
-Kalau sebuah posisi bisa punya desimal, simpan di variabelmu sendiri,
-yang menyimpan desimal, lalu salin ke `Rect` setiap frame dengan
-`rect.x = round(x)` dan `rect.y = round(y)`. Bab 34a memakai cara ini.
-:::
+`Rect` hanya menyimpan bilangan bulat. Bab 34a menunjukkan apa yang
+terjadi pada desimal dan cara menyimpannya.
 
 ## Tetap di dalam jendela
 
@@ -265,7 +222,8 @@ Buka `exercises/34/01-bouncing-ball.py`. Buat sebuah bola memantul
 sendiri di dalam jendela. Simpan sebuah `pygame.Rect` 40x40 untuk bola
 dan mulai dengan `dx = 3` dan `dy = 2`. Di setiap frame, tambahkan `dx`
 dan `dy` ke posisi rect, lalu gunakan pola pantul dari bab ini. Gambar
-bola dengan `pygame.draw.circle(screen, color, ball.center, 20)`.
+bola dengan `pygame.draw.circle(screen, color, ball.center, 20)`, dengan
+warna pilihan kamu untuk `color`, misalnya `(255, 200, 0)`.
 :::
 
 ## Pekerjaan Rumah
@@ -284,7 +242,8 @@ Buka `exercises/34/homework/02-two-balls.py`. Dua bola mulai di posisi
 berbeda dengan kecepatan berbeda. Keduanya memantul sendiri dari
 keempat dinding. Setiap bola punya warna berbeda. Bola-bola itu adalah
 lingkaran yang disimpan sebagai titik tengah dan jari-jari, bukan
-sebagai `Rect`.
+sebagai `Rect`. Petunjuk: tepi kiri bola adalah `x - radius`, tepi
+kanannya `x + radius`.
 
 ### Soal 3: Ikuti mouse
 

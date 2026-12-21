@@ -1,8 +1,8 @@
 # 36. Goroutines — Homework solutions
 
-The `.go` solution files are in `exercises/36/homework/solutions/`. Run each one from the
-`go-work` folder. The output of a program with goroutines is one possible run. Yours
-may come in a different order.
+The `.go` solution files are in `exercises/36/homework/solutions/`. Run each one from
+your `Go` folder. The output of a program with goroutines is one possible run. Yours may
+come in a different order.
 
 ## Problem 1 — Three greeters
 
@@ -40,7 +40,9 @@ func main() {
 }
 ```
 
-One run printed:
+One possible run.
+
+Output:
 
     Hello from goroutine 3
     Hello from goroutine 1
@@ -93,7 +95,9 @@ func main() {
 }
 ```
 
-One run printed:
+One possible run.
+
+Output:
 
     Bathroom is clean
     Kitchen is clean
@@ -243,9 +247,10 @@ Output:
     exercises/36/missing.go: open exercises/36/missing.go: The system cannot find the file specified.
     Total: 95 lines
 
-The counts are for the files as they come with the book. If you changed a file in a
-"Try this", your count for it will differ. The output is in the same order on every
-run, even though the goroutines finish in any order.
+On Ubuntu, the line for the missing file ends in `no such file or directory`. The counts
+are for the files as they come with the book. If you changed a file in a "Try this",
+your count for it will differ. The output is in the same order on every run, even though
+the goroutines finish in any order.
 
 **Common mistakes.**
 

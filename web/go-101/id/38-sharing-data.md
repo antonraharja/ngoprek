@@ -33,7 +33,9 @@ func main() {
 }
 ```
 
-Satu kali jalan mencetak:
+Salah satu kemungkinan hasil jalannya.
+
+Output:
 
     Expected: 1000000
     Got:      418273
@@ -67,32 +69,39 @@ output-nya kebetulan tampak benar.
 Go punya alat yang menemukan data race untukmu: **pendeteksi race** (*race detector*).
 Tambahkan `-race` ke `go run`:
 
-    go run -race exercises/38/01-lost-updates.go
+```bash
+go run -race exercises/38/01-lost-updates.go
+```
 
 Programnya berjalan lebih lambat, dan Go mengawasi setiap pembacaan dan penulisan. Ketika
 dua goroutine menyentuh memori yang sama tanpa perlindungan, Go mencetak laporan.
-Laporannya panjang, tetapi awalnya kira-kira seperti ini:
+Laporannya panjang, tetapi awalnya kira-kira seperti ini.
+
+Output:
 
     ==================
     WARNING: DATA RACE
     Read at 0x00c000012108 by goroutine 8:
       main.main.func1()
-          C:/go-work/exercises/38/01-lost-updates.go:20 +0x84
+          C:/Workspace/Go/exercises/38/01-lost-updates.go:20 +0x84
     ...
     Previous write at 0x00c000012108 by goroutine 7:
       main.main.func1()
-          C:/go-work/exercises/38/01-lost-updates.go:20 +0x96
+          C:/Workspace/Go/exercises/38/01-lost-updates.go:20 +0x96
     ...
 
-dan akhirnya:
+Laporannya berakhir seperti ini.
 
-    Found 1 data race(s)
+Output:
+
+    Found 2 data race(s)
     exit status 66
 
-`WARNING: DATA RACE` mengatakan apa yang ditemukan. Baris-baris di bawahnya mengatakan di
+Jumlahnya bisa berbeda di setiap kali jalan: di sini satu goroutine membaca `count`
+sementara goroutine lain menulisnya, dan dua goroutine juga menulisnya bersamaan, jadi
+pendeteksi melaporkan dua race. `WARNING: DATA RACE` mengatakan apa yang ditemukan. Baris-baris di bawahnya mengatakan di
 mana: dua goroutine yang berbeda memakai memori yang sama, keduanya di baris 20, baris
-`count = count + 1`. `main.main.func1` adalah nama yang diberikan Go untuk function literal
-pertama di dalam `main`.
+`count = count + 1`. `main.main.func1` adalah nama yang diberikan Go untuk function literal pertama di dalam `main`. Di Ubuntu, path-nya diawali `/home/` dan nama penggunamu, sebagai ganti `C:/`.
 
 Pendeteksi ini hanya menemukan race yang benar-benar terjadi selama dia mengawasi, jadi
 jalankan program seperti cara program itu sungguh dipakai. Kalau tidak ada yang
@@ -100,10 +109,9 @@ dilaporkan, itu kabar baik, tetapi bukan bukti.
 
 ::: note
 Di Windows, `-race` butuh compiler C, seperti gcc dari MinGW-w64, dan installer Go dari
-Bab 06 tidak menyertakannya. Tanpa compiler itu, Go berhenti dengan error yang menyebut
+Bab 6 tidak menyertakannya. Tanpa compiler itu, Go berhenti dengan error yang menyebut
 `cgo`, alih-alih menjalankan programnya. Kamu tidak butuh pendeteksi ini untuk mengikuti
-bab ini: aturan-aturan di bawah menjaga programmu bebas dari race. Kalau kamu punya
-komputer Linux atau macOS, atau nanti memasang compiler C, cobalah di sana.
+bab ini: aturan-aturan di bawah menjaga programmu bebas dari race. Di Ubuntu, pasang compiler C dengan `sudo apt install gcc`, dan `-race` pun berfungsi. Tanpa compiler itu, Go berhenti dengan `-race requires cgo; enable cgo by setting CGO_ENABLED=1`.
 :::
 
 ## `sync.Mutex`: satu per satu
@@ -143,7 +151,9 @@ func main() {
 }
 ```
 
-Output, di setiap kali jalan:
+Output-nya sama di setiap kali jalan.
+
+Output:
 
     Expected: 1000000
     Got:      1000000
@@ -192,7 +202,9 @@ func main() {
 }
 ```
 
-Program ini hampir selalu berhenti dengan:
+Program ini hampir selalu berhenti dengan error ini.
+
+Output:
 
     fatal error: concurrent map writes
 
@@ -269,7 +281,9 @@ wg.Wait()
 fmt.Println("the:", words.count("the"))
 ```
 
-Lalu `main` mengurutkan key dari snapshot dan mencetaknya. Output:
+Lalu `main` mengurutkan key dari snapshot dan mencetaknya.
+
+Output:
 
     the: 4
     a    2
@@ -444,7 +458,9 @@ func main() {
 }
 ```
 
-Satu kali jalan mencetak:
+Salah satu kemungkinan hasil jalannya.
+
+Output:
 
     worker 3: 1 squared is 1
     worker 1: 3 squared is 9
@@ -495,7 +511,7 @@ berapa lama waktunya?
 
 ## PR
 
-Starter PR ada di `exercises/38/homework/`. Jalankan semuanya dari folder `go-work`.
+Starter PR ada di `exercises/38/homework/`. Jalankan semuanya dari folder `Go`-mu.
 Masing-masing bisa langsung dijalankan, tetapi Soal 1 memberi jawaban yang salah sampai
 kamu memperbaikinya.
 
@@ -531,4 +547,4 @@ Lalu cetak lima kata yang paling sering muncul, yang paling sering lebih dulu, d
 dengan hitungan yang sama dalam urutan abjad.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](38-sharing-data-solutions.md).
+Buntu atau sudah selesai? Buka [halaman solusi PR](38-sharing-data-solutions.md).

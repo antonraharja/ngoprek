@@ -1,4 +1,4 @@
-# Mini-proyek Bagian 6: Sistem Inventori
+# Mini-proyek Bagian 6: Inventaris
 
 Proyek ini memakai bab 26 sampai 30: kelas, `__init__`, method, list
 berisi objek di dalam objek lain, dan, sebagai langkah terakhir yang tidak
@@ -14,7 +14,7 @@ Dua kelas dalam satu file module:
 - Attribute: `name` (string), `weight` (angka, dalam kg), `value` (angka,
   dalam emas).
 - `describe()`: mengembalikan ringkasan satu baris seperti
-  `"sword (3.5kg, 50g)"`.
+  `"sword (3.5kg, 50 gold)"`.
 
 **`Inventory`**: wadah untuk item.
 
@@ -31,8 +31,8 @@ Dua kelas dalam satu file module:
 `main.py`:
 
 1. Membuat beberapa item.
-2. Membuat inventori dan menambahkan item-item itu.
-3. Menampilkan inventori.
+2. Membuat inventaris dan menambahkan item-item itu.
+3. Menampilkan inventaris.
 4. Menghapus satu item berdasarkan nama.
 5. Menampilkannya lagi.
 
@@ -42,17 +42,17 @@ Output:
 
 ```text
 Inventory (3 items):
-  - sword (3.5kg, 50g)
-  - shield (5.0kg, 30g)
-  - potion (0.2kg, 5g)
-  Totals: 8.70kg, 85g
+  - sword (3.5kg, 50 gold)
+  - shield (5.0kg, 30 gold)
+  - potion (0.2kg, 5 gold)
+  Totals: 8.70kg, 85 gold
 
 (removed sword)
 
 Inventory (2 items):
-  - shield (5.0kg, 30g)
-  - potion (0.2kg, 5g)
-  Totals: 5.20kg, 35g
+  - shield (5.0kg, 30 gold)
+  - potion (0.2kg, 5 gold)
+  Totals: 5.20kg, 35 gold
 ```
 
 ## File
@@ -79,11 +79,18 @@ wajar: `show()` belum melakukan apa-apa, dan `remove()` mengembalikan
 `None`, jadi `(removed sword)` tidak tercetak. Saat kamu mengisi
 method-nya, output-nya tumbuh menjadi seperti di atas.
 
-Bangun dengan urutan ini, dan jalankan `main.py` setelah setiap langkah:
+Bangun dengan urutan ini, dan jalankan `main.py` setelah setiap langkah.
+Langkah 1 sampai 3 tidak mengubah apa pun di layar, karena hanya `show`
+yang mencetak. Untuk langkah-langkah itu, tambahkan satu baris sementara
+di akhir `main.py` untuk memeriksa hasilmu, lalu hapus setelah `show`
+bekerja:
 
-1. `Item.__init__` dan `Item.describe`.
-2. `Inventory.__init__` dan `Inventory.add`.
-3. `total_weight` dan `total_value`.
+1. `Item.__init__` dan `Item.describe`. Baris sementara:
+   `print(sword.describe())`, yang mencetak `sword (3.5kg, 50 gold)`.
+2. `Inventory.__init__` dan `Inventory.add`. Baris sementara:
+   `print(len(bag.items))`, yang mencetak `3`.
+3. `total_weight` dan `total_value`. Baris sementara:
+   `print(bag.total_weight(), bag.total_value())`, yang mencetak `8.7 85`.
 4. `show`.
 5. `remove`.
 
@@ -96,7 +103,7 @@ Bangun dengan urutan ini, dan jalankan `main.py` setelah setiap langkah:
   `print("  - " + item.describe())`.
 - `{self.weight:.1f}` menampilkan satu angka di belakang koma (Bab 12).
 - Baris total:
-  `f"  Totals: {self.total_weight():.2f}kg, {self.total_value()}g"`.
+  `f"  Totals: {self.total_weight():.2f}kg, {self.total_value()} gold"`.
 - `Inventory.remove(name)` memakai loop
   `for i, item in enumerate(self.items):`. Saat `item.name == name`,
   `return self.items.pop(i)` menghapus sekaligus mengembalikannya dalam
@@ -129,10 +136,10 @@ Output:
 
 ```text
 Inventory (3 items):
-  - sword (3.5kg, 50g), 8 damage
-  - shield (5.0kg, 30g)
-  - potion (0.2kg, 5g)
-  Totals: 8.70kg, 85g
+  - sword (3.5kg, 50 gold), 8 damage
+  - shield (5.0kg, 30 gold)
+  - potion (0.2kg, 5 gold)
+  Totals: 8.70kg, 85 gold
 ```
 
 ## Yang boleh digunakan
@@ -143,4 +150,4 @@ list, dictionary, kelas, method, dan inheritance.
 ## Selesai?
 
 Ketika skenarionya berjalan lancar dari `main.py`, kamu selesai.
-Selanjutnya: [Mini-proyek: Monster Battle](project-05a-monster-battle.md).
+Selanjutnya: [Mini-proyek: Pertempuran Monster](project-05a-monster-battle.md).

@@ -63,7 +63,9 @@ func main() {
 }
 ```
 
-Buka `http://localhost:8080`, dan halaman menampilkan judul `Keiko` dan baris `Level 7`. Body response memuat:
+Buka `http://localhost:8080`, dan halaman menampilkan judul `Keiko` dan baris `Level 7`. Body response memuat baris-baris ini.
+
+Output:
 
     <title>Keiko</title>
     <h1>Keiko</h1>
@@ -79,7 +81,9 @@ template dan error. `template.Must` menerima keduanya, dan membuat program crash
 Crash terdengar kasar, tetapi ini berjalan sekali, ketika program dimulai, pada teks yang kamu tulis. Kesalahan
 di sana tidak mungkin disebabkan pengunjung, dan lebih baik segera ditemukan. Jadi variabel di luar `main` bisa
 menyimpan hasilnya. Misalnya, `}` yang hilang di baris `<h1>`, seperti pada `{{.Name}`, langsung
-menghentikan program:
+menghentikan program.
+
+Output:
 
     panic: template: player:8: bad character U+007D '}'
 
@@ -89,12 +93,16 @@ menghentikan program:
 
 Package template berbeda dari package-mu, jadi aturan Bab 25 berlaku: dia hanya bisa melihat nama yang diawali
 huruf kapital. Dengan field bernama `name` dan `{{.name}}` di template, halamannya berhenti di tengah, dan
-terminal mengatakan:
+terminal mengatakan ini.
+
+Output:
 
     Template error: template: player:5:9: executing "player" at <.name>: name is an unexported field of struct type main.playerPage
 
 Kalau kamu mengubah field menjadi `name` dan membiarkan template dengan `{{.Name}}`, pesannya berbeda, tetapi
-penyebabnya sama:
+penyebabnya sama.
+
+Output:
 
     Template error: template: player:5:9: executing "player" at <.Name>: can't evaluate field Name in type main.playerPage
 
@@ -107,7 +115,20 @@ Error itu punya jebakan. `Execute` menulis sambil berjalan, jadi ketika dia gaga
 dengan status 200. Sudah terlambat untuk mengubah status. `exercises/43/02-execute-error.go` menunjukkan ini,
 dengan template yang meminta field yang tidak ada:
 
-    curl.exe -i http://localhost:8080/direct
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/direct
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/direct
+```
+
+Output:
+
     HTTP/1.1 200 OK
     <h1>Keiko</h1>
     <p>
@@ -135,17 +156,34 @@ func handleBuffered(w http.ResponseWriter, r *http.Request) {
 `bytes.Buffer` dari package `bytes` adalah tempat di memori untuk ditulisi. `Execute` menerimanya dengan alasan
 yang sama seperti dia menerima `w`. Parameter pertamanya adalah interface, `io.Writer`, dan tipe apa pun dengan
 method `Write` yang tepat memenuhinya, seperti di Bab 29. `Write` punya receiver pointer pada buffer, jadi kamu
-memberikan `&page`. Lupa `&` menghentikan compiler:
+memberikan `&page`. Lupa `&` menghentikan compiler.
 
-    cannot use page (variable of type bytes.Buffer) as io.Writer value in argument to brokenTemplate.Execute: bytes.Buffer does not implement io.Writer (method Write has pointer receiver)
+Output:
+
+    cannot use page (variable of struct type bytes.Buffer) as io.Writer value in argument to brokenTemplate.Execute: bytes.Buffer does not implement io.Writer (method Write has pointer receiver)
 
 `page.WriteTo(w)` mengirim isi buffer. Sekarang hasilnya jujur:
 
-    curl.exe -i http://localhost:8080/buffered
+Windows:
+
+```bash
+curl.exe -i http://localhost:8080/buffered
+```
+
+Ubuntu:
+
+```bash
+curl -i http://localhost:8080/buffered
+```
+
+Output:
+
     HTTP/1.1 500 Internal Server Error
     The page could not be built.
 
-Terminal mendapat rinciannya, dan pengunjung mendapat pesan pendek:
+Terminal mendapat rinciannya, dan pengunjung mendapat pesan pendek.
+
+Output:
 
     Template error: template: broken:2:5: executing "broken" at <.Missing>: can't evaluate field Missing in type main.pageData
 
@@ -186,9 +224,22 @@ type listPage struct {
 - **`{{if .Rare}}`** menampilkan isinya ketika nilainya true. Untuk string, angka, dan slice, nilai kosong dianggap
   false, jadi `{{if .Error}}` bertanya apakah ada pesan error yang perlu ditampilkan.
 
-Kedua route di program ini memakai template yang sama. Baris kosong dilewatkan di sini:
+Kedua route di program ini memakai template yang sama. Yang ditampilkan hanya judul dan daftarnya, tanpa baris kosong:
 
-    curl.exe http://localhost:8080/
+Windows:
+
+```bash
+curl.exe http://localhost:8080/
+```
+
+Ubuntu:
+
+```bash
+curl http://localhost:8080/
+```
+
+Output:
+
     <h1>My bag</h1>
     <ul>
     <li>sword</li>
@@ -196,7 +247,20 @@ Kedua route di program ini memakai template yang sama. Baris kosong dilewatkan d
     <li>potion</li>
     </ul>
 
-    curl.exe http://localhost:8080/empty
+Windows:
+
+```bash
+curl.exe http://localhost:8080/empty
+```
+
+Ubuntu:
+
+```bash
+curl http://localhost:8080/empty
+```
+
+Output:
+
     <h1>An empty bag</h1>
     <ul>
     <li>Nothing here yet.</li>
@@ -209,6 +273,49 @@ Browser mengabaikannya, jadi tidak ada ruginya.
 Buka `exercises/43/03-range-and-if.go`. Tambahkan field `Weight int` ke `item`, beri berat pada setiap item, dan
 tampilkan di daftar. Ingat untuk memakai huruf kapital.
 :::
+
+### Indeks di dalam range
+
+Di dalam `{{range}}`, titik adalah item yang sedang diproses. Kadang kamu juga butuh posisinya,
+misalnya untuk memberi setiap baris tombol yang menghapus baris itu. Titik hanya bisa memuat satu
+nilai sekaligus, jadi template butuh nama kedua untuk posisinya. Itulah gunanya **variabel
+template**. Variabel di template diawali `$`:
+
+```html
+<ul>
+{{range $i, $task := .}}<li>{{$i}}: {{$task.Name}}
+<form action="/delete/{{$i}}" method="post"><button type="submit">Delete</button></form></li>
+{{end}}</ul>
+```
+
+`{{range $i, $task := .}}` bekerja seperti `for i, task := range tasks` di Go. Di sini titiknya
+adalah seluruh slice tugas. Di setiap putaran, `$i` adalah indeksnya, dihitung dari 0, dan `$task`
+adalah itemnya, jadi `{{$task.Name}}` adalah namanya. Titik tetap berubah menjadi item itu juga,
+jadi `{{.Name}}` akan mencetak hal yang sama, tetapi `$task.Name` menyatakan dengan jelas nilai mana
+yang kamu maksud. Variabel berlaku sampai `{{end}}` dari `range`-nya.
+
+`exercises/43/07-range-variables.go` menjalankan template ini pada tiga tugas, dan menulis halamannya
+ke terminal, bukan ke browser, supaya kamu bisa langsung membacanya:
+
+```bash
+go run exercises/43/07-range-variables.go
+```
+
+Output:
+
+    <ul>
+    <li>0: Buy milk
+    <form action="/delete/0" method="post"><button type="submit">Delete</button></form></li>
+    <li>1: Call Grandma
+    <form action="/delete/1" method="post"><button type="submit">Delete</button></form></li>
+    <li>2: Water the plants
+    <form action="/delete/2" method="post"><button type="submit">Delete</button></form></li>
+    </ul>
+
+Sekarang setiap form mengirim indeksnya sendiri di path, yang bisa dibaca handler `POST /delete/{n}`
+dengan `r.PathValue("n")`, seperti di Bab 42. Untuk menampilkan posisi mulai dari 1, seperti di
+peringkat, template tidak bisa menambahkan 1 ke `$i`. Taruh angkanya di field struct dari kode Go-mu,
+sebelum kamu memanggil `Execute`.
 
 ## Escape otomatis
 
@@ -279,9 +386,21 @@ func main() {
 
 Kirim serangan yang sama seperti tadi, dengan perintah yang sejenis:
 
-    curl.exe -G --data-urlencode "text=<script>alert('hello')</script>" http://localhost:8080/echo
+Windows:
 
-Dua baris body yang memuat teks itu adalah:
+```bash
+curl.exe -G --data-urlencode "text=<script>alert('hello')</script>" http://localhost:8080/echo
+```
+
+Ubuntu:
+
+```bash
+curl -G --data-urlencode "text=<script>alert('hello')</script>" http://localhost:8080/echo
+```
+
+Inilah dua baris body yang memuat teks itu.
+
+Output:
 
     <p>You said: &lt;script&gt;alert(&#39;hello&#39;)&lt;/script&gt;</p>
     <p><input type="text" name="text" value="&lt;script&gt;alert(&#39;hello&#39;)&lt;/script&gt;"></p>
@@ -293,21 +412,23 @@ sebagai teks biasa, dan tidak ada kotak yang muncul. Buka
 
 Package ini juga tahu di mana posisi setiap celah pada halaman. Lihat baris kedua di atas: nilainya berada di dalam
 atribut, di antara `"` dan `"`, tempat `"` akan mengakhirinya. Serangan yang mencoba keluar dari atribut itu juga
-di-escape tanda kutipnya:
+di-escape tanda kutipnya.
+
+Output:
 
     <p><input type="text" name="text" value="&#34; onmouseover=&#34;alert(1)"></p>
 
 ## Mengapa bukan text/template
 
 Go punya package kedua dengan fungsi yang hampir sama, `text/template`. Package itu tidak meng-escape apa pun,
-karena ditujukan untuk teks yang bukan HTML. `exercises/43/06-text-template-danger.go` memasukkan input yang sama
+karena ditujukan untuk teks yang bukan HTML. `exercises/43/05-text-template-danger.go` memasukkan input yang sama
 ke keduanya. Program ini tidak punya server, dan memakai alias import dari Bab 25 karena kedua package bernama
 `template`:
 
 ```go
 // Chapter 43 example: the same input through text/template and html/template.
 // This program has no server. It prints both results and stops.
-// Run with: go run exercises/43/06-text-template-danger.go
+// Run with: go run exercises/43/05-text-template-danger.go
 
 package main
 
@@ -353,9 +474,9 @@ import: untuk halaman web, harus `html/template`.** Import otomatis di editor bi
 ## Template dalam file
 
 Template yang lebih dari beberapa baris lebih mudah disunting dalam file tersendiri. File itu harus bisa ditemukan
-ketika program berjalan, jadi contoh ini berupa module dengan foldernya sendiri, `exercises/43/05-template-file/`:
+ketika program berjalan, jadi contoh ini berupa module dengan foldernya sendiri, `exercises/43/06-template-file/`:
 
-    05-template-file/
+    06-template-file/
         go.mod
         main.go
         templates/
@@ -389,7 +510,7 @@ Di dalam `{{range .Scores}}`, setiap item adalah int biasa, jadi `{{.}}` berarti
 // Chapter 43 example: a template in its own file.
 //
 // Run from this folder, because the template path is relative to it:
-//   cd exercises/43/05-template-file
+//   cd exercises/43/06-template-file
 //   go run .
 
 package main
@@ -449,31 +570,39 @@ terjadi karena alasan di luar kode, jadi `main` memeriksanya, mencetak pesan yan
 memakai `template.Must`, karena crash adalah cara yang buruk untuk memberi tahu orang bahwa dia berada di folder
 yang salah.
 
-**Path-nya relatif terhadap folder tempat program berjalan**, sama seperti file di Bab 31. Jadi jalankan dari foldernya sendiri:
+**Path-nya relatif terhadap folder tempat program berjalan**, sama seperti file di Bab 31a. Jadi jalankan dari foldernya sendiri:
 
-    cd exercises/43/05-template-file
-    go run .
+```bash
+cd exercises/43/06-template-file
+go run .
+```
 
-Untuk kembali ke `go-work` sesudahnya:
+Untuk kembali ke folder `Go`-mu sesudahnya:
 
-    cd ../../..
+```bash
+cd ../../..
+```
 
-Coba jalankan dari `go-work` dengan menyebut nama filenya. Program bisa dikompilasi, karena hanya punya satu file
+Coba jalankan dari folder `Go`-mu dengan menyebut nama filenya. Program bisa dikompilasi, karena hanya punya satu file
 `.go`, lalu tidak bisa menemukan templatenya:
 
-    go run exercises/43/05-template-file/main.go
-    Could not read the template: open templates/scores.html: no such file or directory
+```bash
+go run exercises/43/06-template-file/main.go
+```
+
+Output:
+
+    Could not read the template: open templates/scores.html: The system cannot find the path specified.
     Run this program from its own folder, and check the template.
 
-Di Windows, akhir baris pertama berbeda susunan katanya: pesan itu mengatakan bahwa sistem tidak bisa menemukan path
-yang ditentukan.
+Di Ubuntu, baris pertama diakhiri dengan `no such file or directory`.
 
 Halaman di file ini, seperti semua halaman di buku ini, tidak memakai apa pun dari server lain. Tidak ada stylesheet,
 skrip, atau font dari luar. Masing-masing akan berarti satu request ke komputer lain setiap kali seseorang membuka
 halamanmu.
 
 ::: try-this
-Masuk ke `exercises/43/05-template-file`. Tambahkan judul ke `templates/scores.html`, lalu mulai ulang server. File
+Masuk ke `exercises/43/06-template-file`. Tambahkan judul ke `templates/scores.html`, lalu mulai ulang server. File
 itu dibaca sekali, di awal, jadi perubahannya tidak muncul sampai kamu memulai ulang.
 :::
 
@@ -499,7 +628,7 @@ selesai, dan tampilkan `Nothing to do.` ketika slice kosong. Slice itu sendiri y
 ### Soal 3 — Sapaan yang aman
 
 Buka `exercises/43/homework/03-safe-greeting.go`. `GET /greet?name=Keiko` menampilkan `Hello, Keiko!` di halaman HTML.
-Pakai template, supaya nama seperti `<b>Keiko</b>` tampil sebagai teks dan bukan tebal. Periksa dengan `curl.exe`, dan
+Pakai template, supaya nama seperti `<b>Keiko</b>` tampil sebagai teks dan bukan tebal. Periksa dengan curl, dan
 cari `&lt;` di jawabannya. Nama yang tidak ada atau kosong menjawab dengan status 400.
 
 ### Tantangan — Pemain dari file template
@@ -512,4 +641,4 @@ atau lebih. `min` yang bukan bilangan bulat menjawab dengan status 400. Form di 
 diminta.
 :::
 
-Stuck atau sudah selesai? Buka [halaman solusi PR](43-html-templates-solutions.md).
+Buntu atau sudah selesai? Buka [halaman solusi PR](43-html-templates-solutions.md).

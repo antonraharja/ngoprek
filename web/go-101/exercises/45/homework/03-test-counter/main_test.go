@@ -1,4 +1,4 @@
-// Homework 45, problem 3: Test a counter API.
+// Homework 45b, problem 1: Test a counter API.
 //
 // Write the three tests below. Each one starts with a fresh counter.
 

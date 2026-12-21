@@ -1,8 +1,7 @@
-# 39. select, timeout, dan context — Solusi PR
+# 39. select dan timeout — Solusi PR
 
 File solusi `.go` ada di `exercises/39/homework/solutions/`. Jalankan masing-masing dari
-folder `go-work`. Kalau program mencetak dari beberapa goroutine, atau bergantung pada kapan
-kamu menekan Ctrl+C, output yang ditampilkan adalah salah satu kemungkinan hasil.
+folder `Go`-mu.
 
 ## Soal 1 — Mirror tercepat
 
@@ -54,247 +53,64 @@ Mirror B menjawab setelah 150 milidetik. Dengan batas satu detik, dia menang. De
   lambat lainnya. Jamnya mulai ketika `time.After` dipanggil. Di sini dia dipanggil saat
   `select` dimulai, dan itu sudah benar.
 
-## Soal 2 — Unduhan dengan timeout
+## Soal 2 — Bekerja sampai bel berbunyi
 
-**Soal.** Beri unduhan sebuah context dengan timeout, yang dipilih lewat flag, dan
-berhenti ketika context itu selesai.
+**Soal.** Terus kerjakan langkah-langkah sebuah pekerjaan, dan berhenti pada pemeriksaan
+pertama sesudah bel berbunyi.
 
-**Cara berpikir.** Tiga perubahan, masing-masing dari bab tadi. Flag-nya adalah
-`flag.Duration`, seperti di Bab 35. Context-nya berasal dari `context.WithTimeout`, dengan
-`defer cancel()` tepat sesudahnya. Dan `download` menerima `ctx` sebagai parameter
-pertamanya, dan `time.Sleep`-nya menjadi `select` antara `ctx.Done()` dan `time.After`,
-persis seperti `countSlowly` di `exercises/39/05-with-timeout.go`. Error-nya ditulis ke
-stderr dengan kode keluar 1, seperti di Bab 32. `os.Exit` melewatkan `cancel` yang
-di-`defer`, jadi panggil fungsi itu lebih dulu.
+**Cara memikirkannya.** Program tidak boleh menunggu bel, karena dengan begitu dia sama sekali
+tidak bekerja. Dia hanya boleh *melihat* apakah bel sudah berbunyi, dan lanjut kalau belum. Itu
+adalah `select` dengan case `default`: case bel berjalan kalau bel sudah siap, dan `default`
+langsung berjalan kalau belum. Taruh pemeriksaan itu di awal loop `for` tanpa kondisi, dan
+kerjakan satu langkah sesudahnya. Loop berakhir dengan `return` di case bel. `bell` dibuat
+sekali, sebelum loop, supaya 500 milidetik itu mulai dihitung dari awal, bukan di setiap
+pemeriksaan.
 
-**Solusi yang dikerjakan.**
-
-```go
-// download fetches the chunks one after another, and stops early if ctx is
-// done.
-func download(ctx context.Context) error {
-	for i := 1; i <= chunks; i++ {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(300 * time.Millisecond):
-			fmt.Printf("chunk %d of %d\n", i, chunks)
-		}
-	}
-	return nil
-}
-
-func main() {
-	timeout := flag.Duration("timeout", time.Second, "how long to wait for the download")
-	flag.Parse()
-
-	ctx, cancel := context.WithTimeout(context.Background(), *timeout)
-	defer cancel()
-
-	err := download(ctx)
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "Download stopped:", err)
-		cancel() // os.Exit skips deferred calls
-		os.Exit(1)
-	}
-	fmt.Println("Download complete.")
-}
-```
-
-Dengan nilai bawaan satu detik:
-
-    chunk 1 of 8
-    chunk 2 of 8
-    chunk 3 of 8
-    Download stopped: context deadline exceeded
-    exit status 1
-
-Dengan `-timeout 3s`, kedelapan potongan tiba dalam 2,4 detik, dan baris terakhirnya
-`Download complete.`
-
-**Kesalahan umum.**
-
-- Membuat context di dalam `download`. Pemanggil lalu tidak bisa memilih batasnya, dan
-  tidak bisa menghentikan unduhan karena alasan lain, seperti Ctrl+C. Context dibuat di
-  atas, di `main`, lalu diteruskan ke bawah.
-- Tetap memakai `time.Sleep` dan memeriksa `ctx.Err()` sesudahnya. Itu berfungsi, tetapi
-  unduhan baru menyadari deadline-nya di akhir satu potongan. Dengan potongan yang panjang,
-  program akan terus berjalan jauh melewati batasnya. `select` langsung berhenti.
-- Menulis `-timeout 3` tanpa satuan. `flag.Duration` butuh satuan, seperti `3s`, dan
-  berhenti dengan `invalid value "3" for flag -timeout`.
-
-## Soal 3 — Hitung mundur yang bisa dihentikan
-
-**Soal.** Hitung mundur yang digerakkan oleh ticker, dan bisa dihentikan dengan Ctrl+C.
-
-**Cara berpikir.** Pertahankan loop `for` dari starter-nya, yang menghitung dari 5
-sampai 1. Hanya cara menunggunya yang berubah: sebagai ganti `time.Sleep(time.Second)`,
-`select` menunggu detak berikutnya atau context-nya selesai. Angkanya sudah dicetak ketika
-penantian dimulai, jadi saat Ctrl+C, `n` adalah angka terakhir yang ditampilkan.
-Context-nya berasal dari `signal.NotifyContext`, seperti di `exercises/39/08-ctrl-c.go`.
-
-**Solusi yang dikerjakan.**
+**Solusi.**
 
 ```go
 func main() {
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
-	defer stop()
+	bell := time.After(500 * time.Millisecond)
+	steps := 0
 
-	ticker := time.NewTicker(time.Second)
-	defer ticker.Stop()
-
-	for n := 5; n >= 1; n-- {
-		fmt.Println(n)
-
+	for {
 		select {
-		case <-ctx.Done():
-			fmt.Printf("Countdown stopped at %d.\n", n)
+		case <-bell:
+			fmt.Printf("Bell! Stopped after %d steps.\n", steps)
 			return
-		case <-ticker.C:
+		default:
+			// The bell has not rung yet: go on working.
 		}
+
+		work()
+		steps++
+		fmt.Println("step", steps)
 	}
-	fmt.Println("Liftoff!")
 }
 ```
 
-Kalau dibiarkan, program mencetak `5` sampai `1` dengan jarak satu detik, lalu `Liftoff!`.
-Dengan Ctrl+C ditekan setelah `3`:
+Output:
 
-    5
-    4
-    3
-    Countdown stopped at 3.
+    step 1
+    step 2
+    step 3
+    Bell! Stopped after 3 steps.
 
-`case <-ticker.C:` punya badan yang kosong. Menerima detaknya itulah intinya: artinya satu
-detik sudah berlalu, dan loop lanjut ke angka berikutnya.
+Pemeriksaan terjadi pada 0, 200, dan 400 milidetik, sebelum bel, jadi tiga langkah berjalan.
+Pemeriksaan sesudah langkah 3, pada 600 milidetik, mendapati bel sudah siap. Langkah yang sudah
+dimulai selalu diselesaikan: bel hanya diperhatikan di antara langkah.
 
 **Kesalahan umum.**
 
-- Tetap memakai `time.Sleep(time.Second)` dan menambahkan `select` dengan `default`.
-  `select` itu tidak pernah menunggu, jadi Ctrl+C hanya disadari di antara tidur, dan
-  program baru bereaksi setelah sampai satu detik.
-- Mencetak `n` setelah `select`. Ctrl+C setelah `3` lalu akan melaporkan angka yang salah,
-  atau angka pertama baru muncul setelah satu detik.
-
-## Tantangan — Pool dengan baris progres
-
-**Soal.** Worker pool yang bisa dihentikan dengan Ctrl+C, dengan `main` mencetak progres
-dua kali per detik.
-
-**Cara berpikir.** Sebagian besar ini adalah `exercises/39/07-pool-with-context.go`, dengan
-`signal.NotifyContext` sebagai ganti `WithTimeout`. `doJob` menunggu `n` kali 100 milidetik
-atau sampai context-nya selesai. Worker selesai ketika `doJob` gagal. Pengirim punya
-`select` supaya dia berhenti ketika context-nya selesai, dan selalu menutup `jobs`. Sebuah
-goroutine penutup menutup `results` setelah para worker selesai.
-
-Bagian yang baru ada di `main`. Ada dua hal yang ditunggunya, hasil dan detak, jadi dia
-berputar dengan `select` atas keduanya. Dia menghitung hasilnya, dan loop-nya berakhir
-ketika kedua belas hasil sudah masuk. Bagaimana `main` tahu tentang Ctrl+C? Dia tidak perlu
-mengawasi `ctx.Done()` sendiri. Setelah Ctrl+C, setiap worker selesai, jadi penutup
-menutup `results`, dan penerimaan dari channel yang tertutup memberi `ok == false`. Kalau
-itu terjadi sebelum kedua belas pekerjaan selesai, pool-nya dihentikan.
-
-**Solusi yang dikerjakan.**
-
-```go
-// doJob pretends to work for n times 100 milliseconds, and gives up if ctx is
-// done first.
-func doJob(ctx context.Context, n int) error {
-	select {
-	case <-ctx.Done():
-		return ctx.Err()
-	case <-time.After(time.Duration(n) * 100 * time.Millisecond):
-		return nil
-	}
-}
-
-func worker(ctx context.Context, jobs <-chan int, results chan<- int) {
-	for n := range jobs {
-		err := doJob(ctx, n)
-		if err != nil {
-			return
-		}
-		results <- n
-	}
-}
-
-func sendJobs(ctx context.Context, jobs chan<- int) {
-	defer close(jobs)
-	for n := 1; n <= jobCount; n++ {
-		select {
-		case <-ctx.Done():
-			return
-		case jobs <- n:
-		}
-	}
-}
-```
-
-dan `main`, setelah memulai empat worker, pengirim, dan penutup:
-
-```go
-ticker := time.NewTicker(500 * time.Millisecond)
-defer ticker.Stop()
-
-done := 0
-for done < jobCount {
-	select {
-	case _, ok := <-results:
-		if !ok {
-			// Every worker has stopped before all the jobs were done.
-			fmt.Printf("Stopped by Ctrl+C after %d of %d jobs.\n", done, jobCount)
-			return
-		}
-		done = done + 1
-	case <-ticker.C:
-		fmt.Printf("progress: %d of %d done\n", done, jobCount)
-	}
-}
-
-fmt.Printf("All %d jobs done.\n", jobCount)
-fmt.Println("Took about", time.Since(start).Round(100*time.Millisecond))
-```
-
-Kalau dibiarkan, satu kali jalan mencetak:
-
-    progress: 4 of 12 done
-    progress: 6 of 12 done
-    progress: 8 of 12 done
-    progress: 10 of 12 done
-    All 12 jobs done.
-    Took about 2.4s
-
-Keempat worker memulai pekerjaan 1 sampai 4. Setiap worker yang selesai mengambil pekerjaan
-berikutnya, dan yang terakhir, pekerjaan 12, berakhir di 2,4 detik. Beberapa pekerjaan
-berakhir tepat bersamaan dengan sebuah detak, seperti pekerjaan 7 di satu detik, jadi baris
-progres di komputermu bisa lebih tinggi satu. Dengan Ctrl+C ditekan setelah sekitar 1,3
-detik:
-
-    progress: 4 of 12 done
-    progress: 6 of 12 done
-    Stopped by Ctrl+C after 8 of 12 jobs.
-
-`case _, ok := <-results:` adalah penerimaan dua nilai dari Bab 37, di dalam `select`.
-Nilainya, nomor pekerjaan, tidak dibutuhkan, jadi dibuang ke `_`.
-
-**Kesalahan umum.**
-
-- Menulis `case r := <-results:` tanpa `ok`. Setelah Ctrl+C, `results` tertutup, dan
-  channel yang tertutup selalu siap, jadi `select` mengambil case itu lagi dan lagi,
-  menghitung nol-nol, sampai `done` mencapai 12. Program lalu mengaku `All 12 jobs done.`
-- Menambahkan `case <-ctx.Done():` di `main` dan langsung `return`. Itu berfungsi, tetapi
-  hitungannya mungkin belum mutakhir, karena sebuah worker bisa saja masih menyerahkan
-  pekerjaan yang sudah selesai. Menunggu `results` ditutup berarti setiap worker benar-benar
-  sudah berhenti.
-- Tidak memakai `select` di `sendJobs`. Setelah Ctrl+C, para worker berhenti mengambil
-  pekerjaan, pengirimnya menunggu di pengirimannya selamanya, dan `jobs` tidak pernah
-  ditutup. Di sini programnya tetap berakhir, tetapi di program yang lebih panjang goroutine
-  itu akan bocor.
+- Tidak menulis `default`. Maka `select` menunggu bel pada pemeriksaan pertama, dan program
+  mencetak `Bell! Stopped after 0 steps.`
+- Menulis `case <-time.After(500 * time.Millisecond):` di dalam loop alih-alih memakai `bell`.
+  Setiap pemeriksaan lalu memulai jam baru, yang tidak pernah siap karena `default` berjalan
+  lebih dulu, dan loop-nya tidak pernah berakhir. Hentikan dengan Ctrl+C.
 
 ## Selesai?
 
 Sekarang kamu bisa menunggu beberapa channel sekaligus, menyerah pada pekerjaan yang lambat,
-dan menghentikan sekelompok goroutine dengan satu context, entah dari timer atau dari Ctrl+C.
-Itu bagian terakhir dari Bagian 8. [Pencari Duplikat](project-07-duplicate-finder.md)
-menyatukan semuanya: dia menelusuri folder, membandingkan file dengan pool berisi para
-worker, dan berhenti dengan rapi ketika kamu menekan Ctrl+C.
+memeriksa channel tanpa menunggu, dan menjaga ketukan tetap dengan ticker. Bab 39 berlanjut di
+[39a. Menghentikan pekerjaan dengan context](39a-stopping-with-context.md), yang menghentikan
+sekelompok goroutine sekaligus.

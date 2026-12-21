@@ -1,17 +1,18 @@
 # 04. Menelusuri program secara manual — Solusi pekerjaan rumah
 
-Ini adalah soal-soal di atas kertas, jadi "solusi" adalah tracing yang selesai dan
-keluarannya. Bandingkan tabelmu dengan yang ini. Keluaran yang salah hampir selalu
-merupakan satu baris dengan nilai baru di kolom yang salah, atau satu putaran loop yang dilewati.
+Ini adalah soal-soal di atas kertas, jadi "solusi"-nya adalah penelusuran yang
+sudah selesai dan keluarannya. Bandingkan tabelmu dengan yang ini. Keluaran yang
+salah hampir selalu berasal dari satu baris dengan nilai baru di kolom yang salah,
+atau satu putaran loop yang terlewat.
 
 ## Soal 1 — Jumlah hitungan mundur
 
-**Soal.** Lacak loop yang menghitung mundur dan berikan nilai yang dicetak.
+**Soal.** Telusuri loop yang menghitung mundur dan tuliskan nilai yang dicetak.
 
 **Cara berpikir.** `i` dimulai dari 5 dan turun 1 setiap putaran
-sampai 1, menambahkan `i` saat ini ke `s`.
+sampai 1, dan setiap putaran menambahkan `i` saat itu ke `s`.
 
-**Tracing yang dikerjakan.**
+**Penelusuran.**
 
 | Putaran (`i`) | s sebelum | s sesudah |
 |---------------|-----------|-----------|
@@ -29,14 +30,23 @@ Output:
 
 Itu hanyalah 5 + 4 + 3 + 2 + 1.
 
+**Kesalahan umum.**
+
+- Berhenti di 0, atau menambahkan 0 sebagai putaran keenam.
+  `range(5, 0, -1)` berhenti *sebelum* 0, jadi di putaran terakhir `i`
+  bernilai 1. Menambahkan 0 tidak mengubah apa-apa di sini, tapi di loop
+  lain putaran tambahan itu adalah bug sungguhan.
+- Mulai dari 4. Angka pertama di `range` ikut dihitung: di putaran
+  pertama `i` bernilai 5.
+
 ## Soal 2 — Membangun string
 
-**Soal.** Lacak string yang digabungkan tiga kali.
+**Soal.** Telusuri string yang digabungkan tiga kali.
 
 **Cara berpikir.** `out` dimulai kosong (`""`). Setiap putaran menempelkan
-`"ha"` ke akhir apa yang dipegang `out`.
+`"ha"` ke akhir isi `out`.
 
-**Tracing yang dikerjakan.**
+**Penelusuran.**
 
 | Putaran (`i`) | out sebelum | out sesudah |
 |---------------|-------------|-------------|
@@ -50,17 +60,21 @@ Output:
 hahaha
 ```
 
-**Kesalahan umum.** Menulis `ha ha ha` dengan spasi. Program tidak punya
-satu pun — `+` menggabungkan potongan-potongan tanpa apa pun di antara keduanya.
+**Kesalahan umum.**
+
+- Menulis `ha ha ha` dengan spasi. Programnya tidak menambahkan spasi
+  — `+` menggabungkan potongan-potongan tanpa apa pun di antaranya.
+- Menulis `hahahaha` (empat kali). `range(3)` memberi tiga putaran: 0, 1
+  dan 2.
 
 ## Soal 3 — Pertukaran
 
-**Soal.** Lacak pertukaran tiga baris dan berikan keluaran akhir.
+**Soal.** Telusuri pertukaran tiga baris dan tuliskan keluaran akhirnya.
 
 **Cara berpikir.** `temp` menyimpan salinan `a` sehingga nilai lamanya tidak
-hilang saat `a` ditimpa berikutnya.
+hilang saat `a` ditimpa di baris berikutnya.
 
-**Tracing yang dikerjakan.**
+**Penelusuran.**
 
 | Baris         | a | b | temp |
 |---------------|---|---|------|
@@ -79,39 +93,56 @@ Output:
 `print(a, b)` menaruh spasi di antara kedua nilai.
 
 **Apa yang dilakukan `temp`.** Ia adalah tempat penyimpanan sementara. Tanpanya, `a = b`
-menimpa `a` sebelum nilai lama `a` mencapai `b`, sehingga keduanya berakhir sebagai 7.
+menimpa `a` sebelum nilai lama `a` sampai ke `b`, sehingga keduanya berakhir sebagai 7.
+
+**Kesalahan umum.**
+
+- Mengerjakan baris dengan urutan yang salah, misalnya `a = b` sebelum
+  `temp = a`. Maka `temp` menyalin `a` yang baru (7), angka 2 hilang, dan
+  keluarannya `7 7`.
+- Menjawab `2 7`. Pertukaran itu memang mengubah kedua nilai: baca dua
+  baris terakhir tabelnya.
 
 ## Tantangan — Temukan kejutannya
 
-**Soal.** Lacak program diskon.
+**Soal.** Telusuri program diskon, di mana `price` dan `discount`
+masing-masing berubah lebih dari sekali.
 
-**Cara berpikir.** `final` dihitung pada barisnya sendiri, menggunakan
-nilai `discount` pada *saat itu* (20). Mengubah `discount` nanti
-tidak mengulang `final`.
+**Cara berpikir.** Setiap baris memakai nilai yang dipegang nama-nama itu
+*pada saat itu*, yaitu nilai terakhir yang tertulis di kolomnya.
+`price = price - discount` membaca `price` saat ini, mengurangkan, lalu
+menulis hasilnya kembali ke `price`.
 
-**Tracing yang dikerjakan.**
+**Penelusuran.**
 
-| Baris                      | price | discount | final |
-|----------------------------|-------|----------|-------|
-| `price = 100`              | 100   |          |       |
-| `discount = 20`            | 100   | 20       |       |
-| `final = price - discount` | 100   | 20       | 80    |
-| `discount = 50`            | 100   | 50       | 80    |
+| Baris                        | price | discount |
+|------------------------------|-------|----------|
+| `price = 100`                | 100   |          |
+| `discount = 20`              | 100   | 20       |
+| `price = price - discount`   | 80    | 20       |
+| `discount = discount + 10`   | 80    | 30       |
+| `price = price - discount`   | 50    | 30       |
 
 Output:
 
 ```text
-80
+50
 ```
 
-**Mengapa.** `final` ditetapkan sekali, ketika `discount` adalah 20, sehingga menjadi 80
-dan tetap di sana. `discount = 50` hanya mengubah `discount`. Sebuah variabel
-tidak mengingat rumus yang membuatnya, hanya nilainya. Jebakan yang sama seperti
-contoh yang dikerjakan di bagian atas bab, kostum baru.
+**Mengapa.** Pengurangan kedua memakai 30, karena `discount` sudah
+menjadi 30 di baris sebelumnya. Pengurangan itu juga dimulai dari 80,
+bukan 100, karena pengurangan pertama sudah mengubah `price`.
+
+**Kesalahan umum.**
+
+- Menjawab 70: mengurangkan 30 dari 100, lupa bahwa `price` sudah
+  turun menjadi 80.
+- Menjawab 60: mengurangkan 20 dua kali, lupa bahwa `discount` sudah
+  berubah menjadi 30.
 
 ## Selesai?
 
-Sekarang kamu bisa membaca program dan mengatakan apa yang akan dilakukannya sebelum menjalankannya.
-Bab berikutnya — **Penamaan dan dekomposisi** — mencakup setengah lainnya
-dari membaca dengan baik: nama-nama yang jelas, dan memotong pekerjaan besar menjadi yang kecil, sehingga
-tracing mudah dari awal.
+Sekarang kamu bisa membaca program dan mengatakan apa yang akan dilakukannya
+sebelum menjalankannya. Bab berikutnya — **Penamaan dan dekomposisi** — membahas
+separuh lainnya dari membaca dengan baik: nama-nama yang jelas, dan memecah
+pekerjaan besar menjadi pekerjaan kecil, sehingga penelusurannya mudah sejak awal.

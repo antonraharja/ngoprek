@@ -32,31 +32,72 @@ func main() {
   Press **Ctrl + C** to stop it.
 - Using `i < 20`, then missing 20. `<=` includes the endpoint.
 
-## Problem 2 — Multiplication table of 7
+## Problem 2 — Any multiplication table
 
-**Problem.** Print `7 * i = result` for `i` from 1 to 12.
+**Problem.** Read a number, then print its table from `n * 1` to `n * 12`.
 
-**How to think about it.** A three-part `for` from 1 to 12. Each round prints a
-line from `i` and `7*i`.
+**How to think about it.** Two jobs, in order. First read the number once,
+with the reading lines from Chapter 15. Then loop: a three-part `for` from 1
+to 12, where each round prints one line built from `n`, `i` and `n*i`. The
+read goes before the loop, because the table needs only one number.
 
 **Worked solution.**
 
 ```go
 package main
 
-import "fmt"
+import (
+	"bufio"
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+)
 
 func main() {
+	reader := bufio.NewReader(os.Stdin)
+
+	fmt.Print("Which table? ")
+	text, _ := reader.ReadString('\n')
+	n, _ := strconv.Atoi(strings.TrimSpace(text))
+
 	for i := 1; i <= 12; i++ {
-		fmt.Printf("7 * %d = %d\n", i, 7*i)
+		fmt.Printf("%d * %d = %d\n", n, i, n*i)
 	}
 }
 ```
 
+This run types `9`.
+
+Input:
+
+```text
+9
+```
+
+Output:
+
+    Which table? 9
+    9 * 1 = 9
+    9 * 2 = 18
+    9 * 3 = 27
+    9 * 4 = 36
+    9 * 5 = 45
+    9 * 6 = 54
+    9 * 7 = 63
+    9 * 8 = 72
+    9 * 9 = 81
+    9 * 10 = 90
+    9 * 11 = 99
+    9 * 12 = 108
+
 **Common mistakes.**
 
+- Putting the read inside the loop. The program then asks for a number twelve
+  times, once per line.
 - Writing `i < 12`. That stops at 11 and misses the last line.
-- Confusing `7*i` (printed) with `i` (the counter).
+- Printing `7` in place of `n`. The table is then always the table of 7,
+  whatever the user types.
 
 ## Problem 3 — Stop at the threshold
 
@@ -91,7 +132,9 @@ func main() {
 }
 ```
 
-The sum `1+2+...+14 = 105` is the first total over 100, so the output is:
+The sum `1+2+...+14 = 105` is the first total over 100.
+
+Output:
 
     Stopped at i = 14 with total = 105
 
@@ -99,8 +142,8 @@ The sum `1+2+...+14 = 105` is the first total over 100, so the output is:
 
 - Writing `i++` *before* adding to `total`. That adds the *next* `i`, not the
   current one. Order them on purpose.
-- Putting the `break` after `i++`. Then the printed `i` is one past the value
-  that pushed the total over 100. Either works; be deliberate.
+- Putting the `break` after `i++`. Then the printed `i` is `15`, one past the
+  `14` that pushed the total over 100, and the task asks for the `14`.
 - Writing `for i := 1; ; i++` and then printing `i` after the loop. A variable
   declared in the `for` line does not exist after the loop, and Go stops with
   `undefined: i`.
@@ -144,7 +187,15 @@ func main() {
 }
 ```
 
-Output, typing `10`:
+This run types `10`.
+
+Input:
+
+```text
+10
+```
+
+Output:
 
     Enter a positive whole number n: 10
     Sum from 1 to 10 is 55
@@ -152,7 +203,15 @@ Output, typing `10`:
 
 Both numbers are ints, so `/` is whole number division. Here that is safe,
 because `n * (n + 1)` is always even. Typing text gives `0`, as Chapter 15
-warned, and the loop does not run at all:
+warned, and the loop does not run at all.
+
+Input:
+
+```text
+abc
+```
+
+Output:
 
     Enter a positive whole number n: abc
     Sum from 1 to 0 is 0

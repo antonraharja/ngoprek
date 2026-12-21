@@ -77,14 +77,19 @@ Bab 16 memakai bool seperti ini untuk memilih apa yang dilakukan program berikut
 
 **Kesalahan umum.**
 
-- Menukar argument. `strings.Contains("go", sentence)` bertanya apakah `"go"` berisi
+- Menukar argumen. `strings.Contains("go", sentence)` bertanya apakah `"go"` berisi
   seluruh kalimat, dan jawabannya `false`. String yang dicari isinya ditulis lebih dulu.
 - Mengira fungsi ini mencari kata utuh. `strings.Contains("dragon", "go")` hasilnya
   `true`, karena huruf-huruf itu ada di dalam katanya.
 
 ## Soal 3 — Sensor
 
-**Soal.** Ganti setiap spasi dengan tanda hubung.
+**Soal.** Ganti setiap salinan kata terlarang dengan satu `*` per huruf.
+
+**Cara berpikir.** Dua langkah. Pertama, buat penggantinya: deretan `*` sepanjang kata
+terlarang, yaitu `strings.Repeat("*", len(banned))`. Lalu tukar setiap salinan kata itu
+dengan deretan tersebut memakai `strings.ReplaceAll`. Kedua fungsi mengembalikan string
+baru, jadi simpan setiap hasilnya di variabel.
 
 **Solusi yang dikerjakan.**
 
@@ -97,19 +102,28 @@ import (
 )
 
 func main() {
-	message := "meet me at noon"
+	message := "this level is darn hard and darn long"
+	banned := "darn"
 
-	dashed := strings.ReplaceAll(message, " ", "-")
-	fmt.Println(dashed)
+	stars := strings.Repeat("*", len(banned))
+	censored := strings.ReplaceAll(message, banned, stars)
+	fmt.Println(censored)
 }
 ```
 
 Output:
 
-    meet-me-at-noon
+    this level is **** hard and **** long
+
+Ganti `banned` menjadi `"hard"` dan output-nya menjadi
+`this level is darn **** and darn long`, tanpa mengubah baris lain.
 
 **Kesalahan umum.**
 
+- Mengetik `"****"` sendiri. Itu bekerja untuk `darn`, tapi kata terlarang dengan
+  panjang lain mendapat jumlah bintang yang salah.
+- Menukar urutan argumen, seperti `strings.ReplaceAll(message, stars, banned)`. Itu
+  mencari `****` di pesan, tidak menemukannya, dan mencetak pesan tanpa perubahan.
 - Mengira `strings.ReplaceAll` mengubah `message`. String di Go tidak bisa diubah;
   fungsi ini memberikan string baru. Simpan hasilnya di variabel untuk memakainya.
 
@@ -147,7 +161,9 @@ func main() {
 }
 ```
 
-Output untuk `title := "INVENTORY"`:
+Run ini memakai `title := "INVENTORY"`.
+
+Output:
 
     ---------------
     -- INVENTORY --

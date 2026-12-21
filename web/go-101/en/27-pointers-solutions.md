@@ -4,12 +4,15 @@ The `.go` solution files are in `exercises/27/homework/solutions/`.
 
 ## Problem 1 — Point with move
 
-**Problem.** A `point` with `distance` and `move`.
+**Problem.** Walk a point toward another one step at a time, printing where it
+is, until it gets there.
 
-**How to think about it.** Start from the chapter's `point`. `move` changes the
-fields, so it needs a pointer receiver, and `distance` gets one too, to match.
-`a.move(1, 1)` works because `a` is a variable, and Go takes its location for
-you.
+**How to think about it.** `move` changes the fields, so it needs a pointer
+receiver, and `distance` gets one too, to match. The walk is a `for` with a
+condition, from Chapter 18, and the condition calls a method:
+`a.distance(b) > 0`. Every `a.move(1, 1)` changes `a`, so the next check sees
+the new position, and the loop ends when `a` sits on `b`. A counter, `steps`,
+goes up by one each round. `%.3f` prints the distance with three decimals.
 
 **Worked solution.**
 
@@ -39,28 +42,49 @@ func (p *point) move(dx float64, dy float64) {
 
 func main() {
 	a := point{x: 0, y: 0}
-	b := point{x: 3, y: 4}
-	fmt.Println(a.distance(b)) // 5
+	b := point{x: 5, y: 5}
 
-	a.move(1, 1)
-	fmt.Println(a.x, a.y)               // 1 1
-	fmt.Printf("%.3f\n", a.distance(b)) // 3.606
+	steps := 0
+	for a.distance(b) > 0 {
+		a.move(1, 1)
+		steps++
+		fmt.Printf("step %d: (%v, %v), distance %.3f\n", steps, a.x, a.y, a.distance(b))
+	}
+	fmt.Printf("Reached b in %d steps.\n", steps)
 }
 ```
+
+Output:
+
+    step 1: (1, 1), distance 5.657
+    step 2: (2, 2), distance 4.243
+    step 3: (3, 3), distance 2.828
+    step 4: (4, 4), distance 1.414
+    step 5: (5, 5), distance 0.000
+    Reached b in 5 steps.
 
 **Common mistakes.**
 
 - Writing `func (p point) move(...)` with no `*`. It compiles, but the move
-  changes a copy, and `a` stays where it was.
+  changes a copy, `a` never gets closer, and the loop never ends. Stop it with
+  Ctrl + C.
+- Moving by a step that never lands on `b`, such as `(1, 2)`. The distance goes
+  down, then up again, but is never exactly 0, so the loop runs forever. A walk
+  with another target needs another stopping rule, such as `distance < 1`.
 - Forgetting to add `"math"` to the imports. Go stops with `undefined: math`.
 
 ## Problem 2 — Character
 
-**Problem.** A character with damage, healing and a report line.
+**Problem.** Two characters, a method that lets one hurt the other, and a fight
+that runs until one of them is down.
 
-**How to think about it.** Two rules go with `hp`: never below 0, and never
-above `maxHP`. Each one has a single place to live, an `if` at the end of the
-method that changes `hp`. `report` calls `isAlive` on the same receiver.
+**How to think about it.** `attack` changes the target, not the attacker, so the
+target comes in as a `*character`. `keiko` and `ogre` are already pointers,
+because `newCharacter` returns one, so `keiko.attack(ogre, 25)` passes the ogre
+itself. Inside, `target.takeDamage(amount)` reuses the rule that keeps `hp` at 0
+or above. The fight is a `for` with the condition
+`keiko.isAlive() && ogre.isAlive()`, and the `if` stops a beaten ogre from
+hitting back in the same round.
 
 **Worked solution.**
 
@@ -101,42 +125,58 @@ func (c *character) report() {
 	fmt.Printf("%s: %d / %d HP (alive: %v)\n", c.name, c.hp, c.maxHP, c.isAlive())
 }
 
+func (c *character) attack(target *character, amount int) {
+	fmt.Printf("%s hits %s for %d.\n", c.name, target.name, amount)
+	target.takeDamage(amount)
+}
+
 func main() {
 	keiko := newCharacter("Keiko", 100)
-	keiko.report()
+	ogre := newCharacter("Ogre", 60)
 
-	keiko.takeDamage(30)
-	keiko.report()
+	for keiko.isAlive() && ogre.isAlive() {
+		keiko.attack(ogre, 25)
+		if ogre.isAlive() {
+			ogre.attack(keiko, 15)
+		}
+	}
 
-	keiko.takeDamage(80)
-	keiko.report()
-
-	keiko.heal(20)
-	keiko.report()
+	keiko.report() // Keiko: 70 / 100 HP (alive: true)
+	ogre.report()  // Ogre: 0 / 60 HP (alive: false)
 }
 ```
 
 Output:
 
-    Keiko: 100 / 100 HP (alive: true)
+    Keiko hits Ogre for 25.
+    Ogre hits Keiko for 15.
+    Keiko hits Ogre for 25.
+    Ogre hits Keiko for 15.
+    Keiko hits Ogre for 25.
     Keiko: 70 / 100 HP (alive: true)
-    Keiko: 0 / 100 HP (alive: false)
-    Keiko: 20 / 100 HP (alive: true)
+    Ogre: 0 / 60 HP (alive: false)
 
 **Common mistakes.**
 
-- Letting `hp` go below 0 or above `maxHP`. The two `if` checks in `takeDamage`
-  and `heal` hold the value in range.
-- Setting `hp` in `newCharacter` and forgetting `maxHP`. Its zero value is `0`,
-  so the first `heal` drops `hp` to `0`.
+- Writing `attack(target character, amount int)`, without the `*`. `ogre` and
+  `keiko` are pointers, so Go stops at the call with
+  `cannot use keiko (variable of type *character) as character value in argument to ogre.attack`.
+  Writing `*ogre` and `*keiko` at the calls would compile, but then the method
+  damages a copy, and the fight never ends. Keep the `*` in the parameter.
+- Leaving out `if ogre.isAlive()`. The ogre at 0 HP still hits back once, and
+  Keiko ends with 55 HP.
 
-## Problem 3 — Rectangle
+## Problem 3 — Stack
 
-**Problem.** A rectangle with `area` and `perimeter`.
+**Problem.** A stack of strings with `push`, `pop`, `peek` and `size`, where
+`pop` and `peek` report an empty stack instead of crashing.
 
-**How to think about it.** No method changes the rectangle, and it has only two
-small fields. Rule 3 from the chapter applies, so value receivers fit. Pointer
-receivers would also work, and the output would be the same.
+**How to think about it.** `push` and `pop` change `items`, so by rule 1 they
+need pointer receivers, and by rule 2 `peek` and `size` get them too. The top is
+the last item, at index `len(s.items) - 1`. To pop, keep that item, then cut it
+off with `s.items[:last]`, which is everything before the last index. Check the
+length first: with no items, `last` would be `-1`, and `s.items[-1]` stops the
+program. The `bool` tells the caller whether there was an item at all.
 
 **Worked solution.**
 
@@ -145,34 +185,77 @@ package main
 
 import "fmt"
 
-type rectangle struct {
-	w int
-	h int
+type stack struct {
+	items []string
 }
 
-func (r rectangle) area() int {
-	return r.w * r.h
+func (s *stack) push(v string) {
+	s.items = append(s.items, v)
 }
 
-func (r rectangle) perimeter() int {
-	return 2 * (r.w + r.h)
+func (s *stack) pop() (string, bool) {
+	if len(s.items) == 0 {
+		return "", false
+	}
+	last := len(s.items) - 1
+	top := s.items[last]
+	s.items = s.items[:last]
+	return top, true
+}
+
+func (s *stack) peek() (string, bool) {
+	if len(s.items) == 0 {
+		return "", false
+	}
+	return s.items[len(s.items)-1], true
+}
+
+func (s *stack) size() int {
+	return len(s.items)
 }
 
 func main() {
-	r1 := rectangle{w: 3, h: 4}
-	r2 := rectangle{w: 10, h: 2}
+	s := stack{}
+	s.push("a")
+	s.push("b")
+	s.push("c")
 
-	fmt.Println(r1.area())      // 12
-	fmt.Println(r1.perimeter()) // 14
-	fmt.Println(r2.area())      // 20
-	fmt.Println(r2.perimeter()) // 24
+	fmt.Println("size:", s.size()) // size: 3
+	top, _ := s.peek()
+	fmt.Println("top:", top) // top: c
+
+	v, _ := s.pop()
+	fmt.Println("popped:", v) // popped: c
+	v, _ = s.pop()
+	fmt.Println("popped:", v) // popped: b
+
+	for s.size() > 0 {
+		v, _ := s.pop()
+		fmt.Println("popped:", v) // popped: a
+	}
+
+	v, ok := s.pop()
+	fmt.Printf("empty pop: %q %v\n", v, ok) // empty pop: "" false
 }
 ```
 
+Output:
+
+    size: 3
+    top: c
+    popped: c
+    popped: b
+    popped: a
+    empty pop: "" false
+
 **Common mistakes.**
 
-- Keeping `w` and `h` in variables outside the functions. With two rectangles,
-  the second would overwrite the first. The fields belong to each value.
+- Giving `push` a value receiver, `func (s stack) push(v string)`. It appends to
+  a copy, and `s.size()` in `main` stays `0`.
+- Writing `s.items[:last-1]`. The end of a slice range is not included, so
+  `[:last]` already leaves out the top item; `last-1` removes two.
+- Reading `s.items[len(s.items)-1]` before checking the length. On an empty
+  stack that is index `-1`, and the program stops with `index out of range [-1]`.
 
 ## Challenge — Dog and friend
 
