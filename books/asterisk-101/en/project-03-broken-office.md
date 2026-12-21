@@ -77,8 +77,10 @@ problems.
 This small office has no call forwarding. Install the files from Chapter 13
 again before you go on:
 
-    $ sudo install -o asterisk -g asterisk -m 640 ~/exercises/13/extensions.d/*.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 ~/exercises/13/extensions.d/*.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 Part 5 leaves the office:
 [Chapter 17](17-trunk-between-two-servers.html).

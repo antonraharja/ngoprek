@@ -8,10 +8,12 @@ nobody can come to the phone.
 The files are `exercises/26/practice/26b-queues.conf` and
 `exercises/26/practice/26b-members.conf`:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26b-queues.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26b-members.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "queue reload all"
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26b-queues.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26b-members.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "queue reload all"
+sudo asterisk -rx "dialplan reload"
+```
 
 `queues.conf` needs the line `#include "26?-queues.conf"` from
 [26a](26a-strategies-and-timing.html). The new queue is called `helpdesk`. It
@@ -106,7 +108,12 @@ exten = 4269,1,Answer()
 The line with `Log` only runs if nobody talked to the caller. So
 `messages.log` becomes a list of everybody who was turned away:
 
-    $ sudo grep "Queue helpdesk ended" /var/log/asterisk/messages.log
+```bash
+sudo grep "Queue helpdesk ended" /var/log/asterisk/messages.log
+```
+
+Output:
+
     ... NOTICE[3797][C-0000001b] Ext. 4269: Queue helpdesk ended for 5501: JOINEMPTY
     ... NOTICE[4093][C-0000002c] Ext. 4269: Queue helpdesk ended for 5501: LEAVEEMPTY
 
@@ -129,7 +136,12 @@ exten = 0,1,Goto(internal,5501,1)
 
 1 stores the number with the time as the key, 0 goes to the front desk.
 
-    $ sudo asterisk -rx "database show callback"
+```bash
+sudo asterisk -rx "database show callback"
+```
+
+Output:
+
     /callback/20261212-152730                         : 5501
 
 Two conditions: the caller must know about the keys, so mention them in
@@ -161,12 +173,16 @@ The time counts seconds since 1970. `date -d @1797132994` translates it.
 Here, 084000000001 waited for four seconds and talked to the store for 31.
 Everything that belongs to one caller has the same second field:
 
-    $ sudo grep 1797132994.401 /var/log/asterisk/queue_log
+```bash
+sudo grep 1797132994.401 /var/log/asterisk/queue_log
+```
 
 Count what you want to know:
 
-    $ sudo grep "|helpdesk|" /var/log/asterisk/queue_log | grep -c "|ABANDON|"
-    $ sudo grep "|RINGNOANSWER|" /var/log/asterisk/queue_log | cut -d'|' -f4 | sort | uniq -c
+```bash
+sudo grep "|helpdesk|" /var/log/asterisk/queue_log | grep -c "|ABANDON|"
+sudo grep "|RINGNOANSWER|" /var/log/asterisk/queue_log | cut -d'|' -f4 | sort | uniq -c
+```
 
 The second command shows who lets the phone ring, and how often. Look for a
 reason before you look for a culprit.

@@ -54,7 +54,9 @@ panggilan, filter yang menyisakan satu baris, lalu pengulangannya.
 
 **Solusi yang dikerjakan.**
 
-    $ sudo watch -n 2 'asterisk -rx "core show channels" | grep "active call"'
+```bash
+sudo watch -n 2 'asterisk -rx "core show channels" | grep "active call"'
+```
 
 **Kesalahan umum.** Lupa tanda kutip luarnya. Tanpa tanda kutip itu, `watch`
 hanya menerima bagian sebelum `|`, dan filter-nya diterapkan pada tampilan

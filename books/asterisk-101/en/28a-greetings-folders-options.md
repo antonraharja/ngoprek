@@ -18,10 +18,15 @@ a practice mailbox.
 The fifth field has options for this mailbox only, with `|` between them. They
 replace the values from `[general]`. Choose a PIN, then install both files:
 
-    $ nano exercises/28/practice/28a-voicemail.conf
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/28/practice/28a-voicemail.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/28/practice/28a-numbers.conf /etc/asterisk/extensions.d/
-    $ sudo nano /etc/asterisk/voicemail.conf
+```bash
+nano exercises/28/practice/28a-voicemail.conf
+```
+
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/28/practice/28a-voicemail.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/28/practice/28a-numbers.conf /etc/asterisk/extensions.d/
+sudo nano /etc/asterisk/voicemail.conf
+```
 
 Add one line at the end of `voicemail.conf`:
 
@@ -29,8 +34,10 @@ Add one line at the end of `voicemail.conf`:
 
 Then reload:
 
-    $ sudo asterisk -rx "voicemail reload"
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo asterisk -rx "voicemail reload"
+sudo asterisk -rx "dialplan reload"
+```
 
 4280 leaves a message there, 4281 opens it.
 
@@ -210,9 +217,11 @@ directory of the mailbox with `sudo ls`. Delete the greeting and call again.
 The [Part 6 project](project-05-support-desk.html) has its own menu, queue and
 mailbox. Before you start it, remove the practice files of this part:
 
-    $ sudo sh -c 'rm -f /etc/asterisk/extensions.d/26?-*.conf /etc/asterisk/extensions.d/27?-*.conf /etc/asterisk/extensions.d/28?-*.conf'
-    $ sudo sh -c 'rm -f /etc/asterisk/extensions.d/hw26*.conf /etc/asterisk/extensions.d/hw27*.conf /etc/asterisk/extensions.d/hw28*.conf'
-    $ sudo rm -f /etc/asterisk/26a-queues.conf /etc/asterisk/26b-queues.conf /etc/asterisk/28a-voicemail.conf
+```bash
+sudo sh -c 'rm -f /etc/asterisk/extensions.d/26?-*.conf /etc/asterisk/extensions.d/27?-*.conf /etc/asterisk/extensions.d/28?-*.conf'
+sudo sh -c 'rm -f /etc/asterisk/extensions.d/hw26*.conf /etc/asterisk/extensions.d/hw27*.conf /etc/asterisk/extensions.d/hw28*.conf'
+sudo rm -f /etc/asterisk/26a-queues.conf /etc/asterisk/26b-queues.conf /etc/asterisk/28a-voicemail.conf
+```
 
 Delete the two lines with `#include` at the end of `queues.conf` and
 `voicemail.conf` as well. Then run `core reload`.

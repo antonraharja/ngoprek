@@ -7,8 +7,10 @@ mem-backup-nya.
 
 Contoh-contohnya ada di `exercises/13/practice/13c-astdb.conf`:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/13/practice/13c-astdb.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/13/practice/13c-astdb.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ## Di mana menyimpan sebuah nilai
 
@@ -36,11 +38,19 @@ pun.
 
 Hal yang sama dari console:
 
-    $ sudo asterisk -rx "database put office closed 5502"
-    $ sudo asterisk -rx "database show office"
+```bash
+sudo asterisk -rx "database put office closed 5502"
+sudo asterisk -rx "database show office"
+```
+
+Output:
+
     /office/closed                                    : 5502
     1 results found.
-    $ sudo asterisk -rx "database del office closed"
+
+```bash
+sudo asterisk -rx "database del office closed"
+```
 
 Di dialplan, family dan key dipisahkan garis miring. Di console, dipisahkan
 spasi.
@@ -112,7 +122,12 @@ Key-nya punya dua bagian, `short/5501/1`: siapa, dan angka yang mana. Karena nom
 penelepon ada di dalam key, dua orang bisa memakai angka yang sama tanpa saling
 mengganggu:
 
-    $ sudo asterisk -rx "database show short"
+```bash
+sudo asterisk -rx "database show short"
+```
+
+Output:
+
     /short/5501/1                                     : 5503
 
 Potong `*7515503` menjadi beberapa bagian untuk melihat dari mana key-nya
@@ -169,10 +184,12 @@ pada telepon 102. Tebak keluaran `database show short`, lalu periksa.
 
 Hapus file latihan dari bab ini sebelum memulai proyek:
 
-    $ sudo sh -c 'rm -f /etc/asterisk/extensions.d/13?-*.conf /etc/asterisk/extensions.d/hw13*.conf'
-    $ sudo asterisk -rx "database deltree office"
-    $ sudo asterisk -rx "database deltree short"
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo sh -c 'rm -f /etc/asterisk/extensions.d/13?-*.conf /etc/asterisk/extensions.d/hw13*.conf'
+sudo asterisk -rx "database deltree office"
+sudo asterisk -rx "database deltree short"
+sudo asterisk -rx "dialplan reload"
+```
 
 Kalau kamu ingin tetap memakai sakelar malam atau nomor singkat, salin ke sebuah
 file dengan namamu sendiri, misalnya `office-extras.conf`.

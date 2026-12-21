@@ -110,14 +110,21 @@ it after a restart.
 
 ## Install and watch
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/26/queues.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/26/extensions.d/queues.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "queue reload all"
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/26/queues.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/26/extensions.d/queues.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "queue reload all"
+sudo asterisk -rx "dialplan reload"
+```
 
 Call 2100 from 103 without answering on 101 and 102:
 
-    $ sudo asterisk -rx "queue show support"
+```bash
+sudo asterisk -rx "queue show support"
+```
+
+Output:
+
     support has 2 calls (max 4) in 'rrmemory' strategy (0s holdtime, 0s talktime), ...
        Members:
           Office Two (PJSIP/102) (ringinuse disabled) (Ringing) has taken no calls yet
@@ -148,8 +155,10 @@ Somebody who gets a coffee should not have to leave the queue.
 `PauseQueueMember` and `UnpauseQueueMember` stop the calls for a while. From
 the console:
 
-    $ sudo asterisk -rx "queue pause member PJSIP/102 queue support reason coffee"
-    $ sudo asterisk -rx "queue unpause member PJSIP/102 queue support"
+```bash
+sudo asterisk -rx "queue pause member PJSIP/102 queue support reason coffee"
+sudo asterisk -rx "queue unpause member PJSIP/102 queue support"
+```
 
 ## How many people do you need?
 

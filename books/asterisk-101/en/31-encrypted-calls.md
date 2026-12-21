@@ -27,8 +27,13 @@ certificate from a public CA, so you make your own:
 
 `exercises/31/make-certs.sh` does both with `openssl`:
 
-    $ sudo bash exercises/31/make-certs.sh 192.168.1.12
-    $ sudo openssl x509 -in /etc/asterisk/keys/asterisk.crt -noout -subject -issuer -ext subjectAltName
+```bash
+sudo bash exercises/31/make-certs.sh 192.168.1.12
+sudo openssl x509 -in /etc/asterisk/keys/asterisk.crt -noout -subject -issuer -ext subjectAltName
+```
+
+Output:
+
     subject=CN=192.168.1.12
     issuer=CN=Office Phone CA
     X509v3 Subject Alternative Name:
@@ -74,9 +79,11 @@ encrypt get no call any more. The trunk to the provider is not based on
 
 The firewall does not know the new port yet:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/31/pjsip.conf /etc/asterisk/
-    $ sudo ufw allow from 192.168.1.0/24 to any port 5061 proto tcp comment 'SIP over TLS from the office'
-    $ sudo systemctl restart asterisk
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/31/pjsip.conf /etc/asterisk/
+sudo ufw allow from 192.168.1.0/24 to any port 5061 proto tcp comment 'SIP over TLS from the office'
+sudo systemctl restart asterisk
+```
 
 If you added settings to your own `pjsip.conf`, for NAT or video, put them
 into the new file as well.
@@ -102,7 +109,11 @@ On each phone:
 
 Check on the server:
 
-    $ sudo asterisk -rx "pjsip show contacts"
+```bash
+sudo asterisk -rx "pjsip show contacts"
+```
+
+Output:
 
       Contact:  101/sip:ph101@192.168.1.101:48505;transport=TL e722db11f9 Avail        10.678
 
@@ -112,7 +123,9 @@ encrypted door.
 When all phones use TLS, close the old door for them. The provider keeps
 its own rule:
 
-    $ sudo ufw delete allow from 192.168.1.0/24 to any port 5060 proto udp
+```bash
+sudo ufw delete allow from 192.168.1.0/24 to any port 5060 proto udp
+```
 
 ::: note
 `transport=transport-tls` in the endpoint does not forbid a phone to

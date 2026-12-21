@@ -66,7 +66,12 @@ dengan baris di bawahnya.
 
 **Solusi yang dikerjakan.**
 
-    $ sudo asterisk -rx "pjsip show endpoints" | grep -A 1 'Endpoint:  [0-9]'
+```bash
+sudo asterisk -rx "pjsip show endpoints" | grep -A 1 'Endpoint:  [0-9]'
+```
+
+Output:
+
      Endpoint:  111/111                                  Unavailable   0 of inf
          InAuth:  111/111
     --
@@ -75,7 +80,12 @@ dengan baris di bawahnya.
 
 Dengan 80 akun, kamu tidak mau membaca berpasang-pasang. `awk` bisa mengingat baris sebelumnya:
 
-    $ sudo asterisk -rx "pjsip show endpoints" | awk '/Endpoint:  [0-9]/ { e = $2; next } e { if ($1 != "InAuth:") print e; e = "" }'
+```bash
+sudo asterisk -rx "pjsip show endpoints" | awk '/Endpoint:  [0-9]/ { e = $2; next } e { if ($1 != "InAuth:") print e; e = "" }'
+```
+
+Output:
+
     112/112
 
 **Kesalahan umum.** Mencari akun tanpa `password=` di file-nya. 112 punya password. Hanya saja tidak ada

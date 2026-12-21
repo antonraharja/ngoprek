@@ -6,8 +6,10 @@ answer for each result of `Dial`, and a loop that stops by itself.
 
 The examples are in `exercises/09/practice/09a-jumps.conf`:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/09/practice/09a-jumps.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/09/practice/09a-jumps.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ::: note
 Extensions that start with 4 are for practice: 4, the chapter, a number.
@@ -18,7 +20,12 @@ Extensions that start with 4 are for practice: 4, the chapter, a number.
 
 You write `n`, Asterisk counts. `dialplan show` prints the result:
 
-    $ sudo asterisk -rx "dialplan show 4092@office"
+```bash
+sudo asterisk -rx "dialplan show 4092@office"
+```
+
+Output:
+
       '4092' =>         1. Set(TRY=1)
          [ring]         2. NoOp(Attempt ${TRY} of 3)
                         3. Dial(PJSIP/102,8)

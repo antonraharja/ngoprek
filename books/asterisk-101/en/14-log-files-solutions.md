@@ -12,7 +12,12 @@ lines. Print only the numbers, remove repetitions, count.
 
 **Worked solution.**
 
-    $ grep -o 'C-[0-9a-f]*' exercises/14/sample-full.log | sort -u | wc -l
+```bash
+grep -o 'C-[0-9a-f]*' exercises/14/sample-full.log | sort -u | wc -l
+```
+
+Output:
+
     6
 
 **Common mistakes.** Leaving out `sort -u`. That counts lines, not calls.
@@ -27,7 +32,9 @@ The number is hexadecimal, so `[0-9]*` alone would cut off `C-0000000a`.
 
 **Worked solution.**
 
-    $ grep 'may not dial' exercises/14/sample-full.log
+```bash
+grep 'may not dial' exercises/14/sample-full.log
+```
 
 There are two: 5503 dialled 9084000000001, and 5504 dialled 88.
 
@@ -44,8 +51,10 @@ you find the rest.
 
 **Worked solution.**
 
-    $ grep from-provider exercises/14/sample-full.log
-    $ grep C-00000006 exercises/14/sample-full.log | grep Playing
+```bash
+grep from-provider exercises/14/sample-full.log
+grep C-00000006 exercises/14/sample-full.log | grep Playing
+```
 
 The caller was 084000000001. At 08:25:09 they heard
 `recordings/prompt-01`, the greeting of the voice menu.
@@ -63,7 +72,9 @@ still running at that time, and its lines are in between.
 
 **Worked solution.**
 
-    $ grep -E '@(office|store|warehouse|from-provider):1\]' exercises/14/sample-full.log | cut -c2-20,55-
+```bash
+grep -E '@(office|store|warehouse|from-provider):1\]' exercises/14/sample-full.log | cut -c2-20,55-
+```
 
 `-E` allows `(a|b)`, and `\]` is a literal bracket. `cut` keeps the time
 and leaves out the middle.

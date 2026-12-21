@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-21
+
+### Changed
+
+- Terminal examples are split into copyable blocks: commands in `bash`
+  blocks without the `$ ` prompt, so they can be pasted and run as they
+  are, and what they print in a separate block under "Output:".
+- Commands typed into the Asterisk console are shown without the
+  `pbx*CLI>` prompt, under "Input:".
+- Chapter 02 explains the Output: and Input: labels instead of the `$`
+  prompt; Chapter 04 no longer refers to it.
+- Chapter 15: "make the call, then press Ctrl+C" is text, not output.
+- Chapter 17: the netplan address change is text after the command, not
+  a note inside the command.
+
 ## [1.1.0] - 2026-12-13
 
 ### Added

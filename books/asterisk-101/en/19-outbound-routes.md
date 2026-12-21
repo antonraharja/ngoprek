@@ -162,9 +162,14 @@ Compare it with the table of the [Part 1 project](project-00-office-plan.html).
 
 Set the PIN, then:
 
-    $ nano exercises/19/extensions.d/outbound.conf
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/19/extensions.d/*.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+nano exercises/19/extensions.d/outbound.conf
+```
+
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/19/extensions.d/*.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 The practice provider answers every number and reads it back:
 
@@ -185,7 +190,9 @@ provider.
 
 Nobody has to make a call to check the permissions:
 
-    $ sudo asterisk -rx "dialplan show 9084000000001@store"
+```bash
+sudo asterisk -rx "dialplan show 9084000000001@store"
+```
 
 The first entry must be the one from `[invalid]`.
 

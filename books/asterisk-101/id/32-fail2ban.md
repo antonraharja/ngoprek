@@ -19,7 +19,9 @@ mana.
 
 ## Jail
 
-    $ sudo apt install fail2ban
+```bash
+sudo apt install fail2ban
+```
 
 **Jail** menghubungkan file log, filter yang mengenali kegagalan, dan sebuah
 tindakan. Fail2ban membawa filter untuk Asterisk. Contoh jail bawaannya
@@ -61,10 +63,12 @@ port untuk alamat lain.
 
 Pasang dan periksa filter-nya dengan log-mu sendiri:
 
-    $ sudo install -m 644 exercises/32/asterisk.local /etc/fail2ban/jail.d/
-    $ sudo systemctl restart fail2ban
-    $ sudo fail2ban-client status asterisk
-    $ sudo fail2ban-regex /var/log/asterisk/security.log asterisk
+```bash
+sudo install -m 644 exercises/32/asterisk.local /etc/fail2ban/jail.d/
+sudo systemctl restart fail2ban
+sudo fail2ban-client status asterisk
+sudo fail2ban-regex /var/log/asterisk/security.log asterisk
+```
 
 Perintah terakhir menguji filter tanpa memblokir siapa pun. Hasilnya
 menunjukkan berapa baris yang cocok.
@@ -75,7 +79,12 @@ Untuk uji coba ini, hapus `192.168.1.0/24` dari `ignoreip`, restart fail2ban,
 lalu coba registrasi dari perangkat *selain yang kamu pakai untuk SSH*, lima
 kali dengan password yang salah:
 
-    $ sudo fail2ban-client status asterisk
+```bash
+sudo fail2ban-client status asterisk
+```
+
+Output:
+
     Status for the jail: asterisk
     |- Filter
     |  |- Currently failed: 0
@@ -94,7 +103,9 @@ kali dengan password yang salah:
 
 Lepaskan alamat itu dan masukkan kembali jaringan kantor ke `ignoreip`:
 
-    $ sudo fail2ban-client set asterisk unbanip 192.168.1.66
+```bash
+sudo fail2ban-client set asterisk unbanip 192.168.1.66
+```
 
 ## Lima kegagalan bukan lima percobaan
 
@@ -163,7 +174,9 @@ sampai ke Asterisk, dan `core show channels` terus menampilkan panggilan itu:
 Jadi pemblokiran tidak mengakhiri panggilan penipuan. Kalau kamu melihatnya,
 akhiri sendiri:
 
-    $ sudo asterisk -rx "channel request hangup all"
+```bash
+sudo asterisk -rx "channel request hangup all"
+```
 
 Ini mengakhiri **semua** panggilan. Dengan nama channel dari
 `core show channels` sebagai ganti `all`, hanya channel itu yang diakhiri.
@@ -190,7 +203,9 @@ menampilkan semua jail yang aktif.
 
 Laporan singkat setiap pagi membantumu melihat perubahan:
 
-    $ sudo zgrep -h '\] Ban' /var/log/fail2ban.log* | awk '{print $NF}' | sort | uniq -c | sort -rn | head
+```bash
+sudo zgrep -h '\] Ban' /var/log/fail2ban.log* | awk '{print $NF}' | sort | uniq -c | sort -rn | head
+```
 
 `\] Ban` melewatkan baris `Restore Ban`. Fail2ban mengingat blokirnya dan
 menuliskannya lagi setelah setiap restart, jadi tanpa ini akan terhitung dua

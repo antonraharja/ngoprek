@@ -119,16 +119,23 @@ That is why the templates are in `pjsip.conf`, above the `#include`.
 
 ## Install it
 
-    $ nano exercises/11/pjsip.d/phones.conf
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/11/pjsip.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/11/pjsip.d/phones.conf /etc/asterisk/pjsip.d/
-    $ sudo asterisk -rx "pjsip reload"
-    $ sudo asterisk -rx "pjsip show endpoints"
+```bash
+nano exercises/11/pjsip.d/phones.conf
+```
+
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/11/pjsip.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/11/pjsip.d/phones.conf /etc/asterisk/pjsip.d/
+sudo asterisk -rx "pjsip reload"
+sudo asterisk -rx "pjsip show endpoints"
+```
 
 Set the passwords to the ones your phones use already. Then compare what
 Asterisk made of it:
 
-    $ sudo asterisk -rx "pjsip show endpoint 103"
+```bash
+sudo asterisk -rx "pjsip show endpoint 103"
+```
 
 `direct_media`, `allow` and the others appear there, although the section
 `[103]` does not mention them.

@@ -60,8 +60,10 @@ namanya sebelum panggilan: `Set(CALLERID(name)=)`.
 Nomor yang sama bisa ditulis dengan tiga cara: 02100001000, 622100001000 dan
 +622100001000. Provider latihan bisa mengirim semuanya. Di **server kedua**:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/18/practice/18a-provider-calls.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/18/practice/18a-provider-calls.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 Hubungi 4181 dari telepon 201. Nomor itu menghubungi kantor pusat dengan `+62`. Di
 server pusat:

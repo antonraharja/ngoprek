@@ -59,12 +59,19 @@ password. The password does not appear while you type.
 
 Install the updates:
 
-    $ sudo apt update
-    $ sudo apt upgrade
+```bash
+sudo apt update
+sudo apt upgrade
+```
 
 ## Look at the network
 
-    $ ip -br address
+```bash
+ip -br address
+```
+
+Output:
+
     lo               UNKNOWN        127.0.0.1/8 ::1/128
     enp0s3           UP             192.168.1.107/24 ...
 
@@ -76,7 +83,12 @@ same.
 
 Find the address of the router:
 
-    $ ip route | grep default
+```bash
+ip route | grep default
+```
+
+Output:
+
     default via 192.168.1.1 dev enp0s3 proto dhcp src 192.168.1.107 metric 100
 
 The number after `via` is the **gateway**, the way out of your network.
@@ -107,7 +119,9 @@ Ubuntu keeps its network settings in `/etc/netplan/`. Files there are read
 in alphabetical order, and a later file overrides an earlier one. The
 installer wrote one that starts with `50-cloud-init`. Create a second one:
 
-    $ sudo nano /etc/netplan/50-office.yaml
+```bash
+sudo nano /etc/netplan/50-office.yaml
+```
 
 Type this, with your own card name and addresses. The file is also in
 `exercises/03/50-office.yaml`.
@@ -134,8 +148,10 @@ as `ubuntu.com` to addresses. At home the router does that.
 
 Only root may read the file, otherwise `netplan` complains. Then try it:
 
-    $ sudo chmod 600 /etc/netplan/50-office.yaml
-    $ sudo netplan try
+```bash
+sudo chmod 600 /etc/netplan/50-office.yaml
+sudo netplan try
+```
 
 `netplan try` switches to the new settings and waits 120 seconds. Press
 Enter to keep them. If you do nothing, for example because the connection
@@ -143,9 +159,11 @@ is gone, it returns to the old ones.
 
 Check the result:
 
-    $ ip -br address
-    $ ping -c 3 192.168.1.1
-    $ ping -c 3 ubuntu.com
+```bash
+ip -br address
+ping -c 3 192.168.1.1
+ping -c 3 ubuntu.com
+```
 
 The first `ping` tests your own network, the second tests the way to the
 internet and the translation of names.
@@ -161,9 +179,11 @@ The server's clock ends up in call records, voicemail messages and log
 files, and the dialplan uses it to decide whether the office is open. Set
 your time zone:
 
-    $ timedatectl list-timezones | grep Asia
-    $ sudo timedatectl set-timezone Asia/Jakarta
-    $ timedatectl
+```bash
+timedatectl list-timezones | grep Asia
+sudo timedatectl set-timezone Asia/Jakarta
+timedatectl
+```
 
 Look for `System clock synchronized: yes` in the output. The server
 compares its clock with time servers on the internet, so you do not have

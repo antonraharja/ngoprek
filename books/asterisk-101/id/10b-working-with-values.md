@@ -8,8 +8,10 @@ kesalahan dengan nilai, jadi setiap bagian juga menunjukkan bentuk yang salah.
 Contoh-contohnya ada di `exercises/10/practice/10b-variables.conf`.
 Sebagian besar hanya mencetak ke console:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/10/practice/10b-variables.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/10/practice/10b-variables.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ## Potong sebuah nomor
 
@@ -160,7 +162,9 @@ Setiap extension lalu bisa memakainya:
 Supaya berdering 25 detik, kamu mengubah satu baris lalu reload. Cetak semua
 variabel global dengan:
 
-    $ sudo asterisk -rx "dialplan show globals"
+```bash
+sudo asterisk -rx "dialplan show globals"
+```
 
 Pakai huruf besar dan nama yang menjelaskan arti angkanya. `RING_SECONDS`
 menjelaskan dirinya sendiri, `T1` tidak.

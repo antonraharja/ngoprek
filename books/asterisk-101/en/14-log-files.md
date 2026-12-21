@@ -58,13 +58,17 @@ on the console.
 
 Install it and reload the logger:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/14/logger.conf /etc/asterisk/
-    $ sudo asterisk -rx "logger reload"
-    $ sudo asterisk -rx "logger show channels"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/14/logger.conf /etc/asterisk/
+sudo asterisk -rx "logger reload"
+sudo asterisk -rx "logger show channels"
+```
 
 The last command lists the files and their levels. Make a call, then look:
 
-    $ sudo tail /var/log/asterisk/full.log
+```bash
+sudo tail /var/log/asterisk/full.log
+```
 
 ::: warn
 `full.log` contains who called whom, at what time, and every key that was
@@ -98,9 +102,11 @@ weeks, one file per week. Replace it with one that rotates daily:
 After renaming the files, it tells Asterisk to open new ones. Otherwise
 Asterisk would keep writing to the old file.
 
-    $ sudo install -m 644 exercises/14/asterisk.logrotate /etc/logrotate.d/asterisk
-    $ sudo logrotate --force /etc/logrotate.d/asterisk
-    $ ls /var/log/asterisk
+```bash
+sudo install -m 644 exercises/14/asterisk.logrotate /etc/logrotate.d/asterisk
+sudo logrotate --force /etc/logrotate.d/asterisk
+ls /var/log/asterisk
+```
 
 You should see `full.log` and, next to it, one with a date. `install -m
 644` is important: `logrotate` ignores rules that everybody may write to.
@@ -132,13 +138,20 @@ extension is 5502."
 
 First find a line of the call:
 
-    $ grep 5502 exercises/14/sample-full.log | head -n 1
+```bash
+grep 5502 exercises/14/sample-full.log | head -n 1
+```
+
+Output:
+
     [2026-12-12 08:24:39] VERBOSE[7600][C-00000003] pbx.c: Executing [s@dial-out:1]
     NoOp("PJSIP/102-00000003", "Outside call from 5502 to 02100009999") in new stack
 
 Then take the whole call:
 
-    $ grep C-00000003 exercises/14/sample-full.log
+```bash
+grep C-00000003 exercises/14/sample-full.log
+```
 
 Near the end it says:
 
@@ -153,7 +166,9 @@ the caller and the number: it is the line you search for later.
 
 ## Follow a file
 
-    $ sudo tail -f /var/log/asterisk/full.log | grep --line-buffered 5503
+```bash
+sudo tail -f /var/log/asterisk/full.log | grep --line-buffered 5503
+```
 
 shows new lines that contain 5503 while they are written. Ctrl+C stops
 it.

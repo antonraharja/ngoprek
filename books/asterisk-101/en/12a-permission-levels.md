@@ -8,8 +8,10 @@ that nested includes invite, and checks the result with a script.
 Everything is in `exercises/12/practice/12a-levels.conf`. No phone
 uses it yet:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/12/practice/12a-levels.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/12/practice/12a-levels.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ## Start with a table
 
@@ -106,7 +108,12 @@ include = services
 
 Ask for 88:
 
-    $ sudo asterisk -rx "dialplan show 88@wrong-office"
+```bash
+sudo asterisk -rx "dialplan show 88@wrong-office"
+```
+
+Output:
+
     [ Included context 'invalid' created by 'pbx_config' ]
       '_X.' =>          1. NoOp(${CALLERID(num)} may not dial ${EXTEN}, or it does not exist)
     ...
@@ -178,7 +185,12 @@ does the work:
 takes the text between the quotes. The C is missing on purpose: the
 output contains both `Context` and `Included context`.
 
-    $ sudo bash exercises/12/check-plan.sh exercises/12/plan.txt
+```bash
+sudo bash exercises/12/check-plan.sh exercises/12/plan.txt
+```
+
+Output:
+
     ok     big-lobby 5501 front-desk
     ok     big-lobby 5502 invalid
     ok     big-lobby 88 invalid

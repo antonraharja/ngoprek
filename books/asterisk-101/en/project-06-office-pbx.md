@@ -52,7 +52,12 @@ In `projects/06-office-pbx/`:
 
 Run the check on the server:
 
-    $ sudo bash projects/06-office-pbx/check.sh
+```bash
+sudo bash projects/06-office-pbx/check.sh
+```
+
+Output:
+
     --- Services
     ok    asterisk is running
     ok    asterisk starts after a reboot

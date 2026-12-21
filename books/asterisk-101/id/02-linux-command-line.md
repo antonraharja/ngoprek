@@ -9,8 +9,9 @@ Kamu bisa berlatih di terminal Linux mana pun. Kalau belum punya, baca bab
 ini sekali lalu lanjutkan. Kembali untuk mengerjakan PR-nya setelah Bab 4, saat
 server sudah siap dan file latihannya sudah ada di sana.
 
-Baris yang diawali `$ ` adalah perintah. Ketik tanpa `$`. Baris tanpa `$`
-adalah output.
+Perintah ada di blok yang bisa kamu salin dan tempel apa adanya. Yang
+dicetak perintah itu ada di bawah **Output:**. Yang kamu ketik ke program
+yang sudah berjalan, misalnya console Asterisk, ada di bawah **Input:**.
 
 ## File dan direktori
 
@@ -50,14 +51,21 @@ apa yang akan kamu hapus.
 Pengguna biasa tidak boleh mengubah sistem. Taruh `sudo` di depan perintah
 untuk menjalankannya sebagai administrator, yang disebut **root**:
 
-    $ sudo systemctl restart asterisk
+```bash
+sudo systemctl restart asterisk
+```
 
 Pertama kali, kamu diminta password-mu sendiri. Pakai `sudo` hanya untuk
 perintah yang membutuhkannya.
 
 Setiap file punya pemilik, grup, dan izin:
 
-    $ ls -l /etc/asterisk/pjsip.conf
+```bash
+ls -l /etc/asterisk/pjsip.conf
+```
+
+Output:
+
     -rw-r----- 1 asterisk root 90196 Aug 29  2025 /etc/asterisk/pjsip.conf
 
 Baca kolom pertama per tiga karakter, setelah karakter pertamanya. Pemilik
@@ -77,7 +85,9 @@ berisi password.
 `nano` adalah editor kecil yang menampilkan daftar tombolnya di bagian bawah
 layar:
 
-    $ sudo nano /etc/asterisk/pjsip.conf
+```bash
+sudo nano /etc/asterisk/pjsip.conf
+```
 
 | Tombol | Yang dilakukan |
 |---|---|
@@ -113,19 +123,34 @@ File `exercises/02/calls.log` punya satu baris per panggilan: tanggal dan
 jam, penelepon, nomor yang dihubungi, hasil, dan lama bicara dalam detik,
 dipisahkan dengan `;`.
 
-    $ head -n 3 exercises/02/calls.log
+```bash
+head -n 3 exercises/02/calls.log
+```
+
+Output:
+
     2026-12-07 08:03:23;5502;5501;BUSY;0
     2026-12-07 08:12:00;5502;5503;ANSWERED;383
     2026-12-07 08:24:07;5503;5501;ANSWERED;142
 
 Berapa panggilan yang dijawab?
 
-    $ grep -c ANSWERED exercises/02/calls.log
+```bash
+grep -c ANSWERED exercises/02/calls.log
+```
+
+Output:
+
     25
 
 Siapa yang paling banyak menelepon?
 
-    $ cut -d';' -f2 exercises/02/calls.log | sort | uniq -c | sort -rn
+```bash
+cut -d';' -f2 exercises/02/calls.log | sort | uniq -c | sort -rn
+```
+
+Output:
+
          14 5503
          12 5502
           9 5501
@@ -155,8 +180,10 @@ berjalan tanpa jendela. `systemctl` mengendalikan service:
 
 ## Menginstal software
 
-    $ sudo apt update
-    $ sudo apt install unzip
+```bash
+sudo apt update
+sudo apt install unzip
+```
 
 `apt update` mengunduh daftar paket terbaru. `apt install` menginstal sebuah
 paket. `sudo apt upgrade` menginstal versi lebih baru dari semua yang sudah

@@ -65,7 +65,9 @@ lewat NAT.
 **Solusi yang dikerjakan.** Nyalakan log SIP, buat panggilannya lagi, dan pakai
 ladder:
 
-    $ sudo bash exercises/15/ladder.sh /var/log/asterisk/full.log | tail -n 20
+```bash
+sudo bash exercises/15/ladder.sh /var/log/asterisk/full.log | tail -n 20
+```
 
 Dengan `ACK` yang hilang, kamu melihat `200 OK` berkali-kali dengan nomor yang
 sama, tanpa `ACK` setelahnya, dan di akhir `BYE` dengan panah *menjauh* dari

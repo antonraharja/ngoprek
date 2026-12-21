@@ -6,11 +6,15 @@ change how much it tells you.
 
 ## Two ways in
 
-    $ sudo asterisk -rvvv
+```bash
+sudo asterisk -rvvv
+```
 
 opens the console and stays there until you type `exit`.
 
-    $ sudo asterisk -rx "pjsip show contacts"
+```bash
+sudo asterisk -rx "pjsip show contacts"
+```
 
 runs one command and returns. This is the form for scripts and for a
 quick look. Inside the console you type only the part between the quotes.
@@ -50,7 +54,12 @@ what Asterisk *uses*, not what you think you typed.
 
 While 101 is talking to 102:
 
-    $ sudo asterisk -rx "core show channels"
+```bash
+sudo asterisk -rx "core show channels"
+```
+
+Output:
+
     Channel              Location             State   Application(Data)
     PJSIP/102-00000003   (None)               Up      AppDial((Outgoing Line))
     PJSIP/101-00000002   102@office:1         Up      Dial(PJSIP/102,20)
@@ -73,7 +82,12 @@ playing. How many channels do you see, and why?
 
 ## What does it read from my files?
 
-    $ sudo asterisk -rx "dialplan show store"
+```bash
+sudo asterisk -rx "dialplan show store"
+```
+
+Output:
+
     [ Context 'store' created by 'pbx_config' ]
       '101' =>          1. Dial(PJSIP/101,20)              [extensions.conf:27]
                         2. Hangup()                        [extensions.conf:28]
@@ -96,7 +110,12 @@ dialplan:
 | `core show function CALLERID` | One function. |
 | `config show help res_pjsip endpoint` | All settings of an endpoint in `pjsip.conf`. |
 
-    $ sudo asterisk -rx "core show application Playback"
+```bash
+sudo asterisk -rx "core show application Playback"
+```
+
+Output:
+
     ...
     [Synopsis]
     Play a file.
@@ -113,8 +132,12 @@ internet often do not.
 
 The **verbose** level decides how much the console says about calls:
 
-    pbx*CLI> core set verbose 3
-    pbx*CLI> core set verbose 0
+Input:
+
+```text
+core set verbose 3
+core set verbose 0
+```
 
 Level 3 shows every step of every call and is what this book uses. On a
 busy server, set it to 0 when you are done. Besides verbose messages there
@@ -135,7 +158,9 @@ moment, and you still know what you changed. But `asterisk -rx` does not show
 the warning: it may say `reloaded successfully` while half of the phones are
 gone. So keep a console open in a second window, or look after each reload:
 
-    $ sudo tail /var/log/asterisk/messages.log
+```bash
+sudo tail /var/log/asterisk/messages.log
+```
 
 ## Homework
 

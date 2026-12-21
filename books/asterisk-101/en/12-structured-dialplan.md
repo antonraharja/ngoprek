@@ -111,7 +111,12 @@ nothing below it is ever reached.
 
 Ask Asterisk in which order it looks:
 
-    $ sudo asterisk -rx "dialplan show 88@office"
+```bash
+sudo asterisk -rx "dialplan show 88@office"
+```
+
+Output:
+
     [ Included context 'services' created by 'pbx_config' ]
       '88' =>           1. Answer()                        [services.conf:74]
                         2. Wait(1)                         [services.conf:75]
@@ -126,14 +131,18 @@ The first match is the one that will run.
 
 ## Install it
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/12/extensions.d/*.conf /etc/asterisk/extensions.d/
-    $ sudo rm /etc/asterisk/extensions.d/10-patterns.conf
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/12/extensions.d/*.conf /etc/asterisk/extensions.d/
+sudo rm /etc/asterisk/extensions.d/10-patterns.conf
+sudo asterisk -rx "dialplan reload"
+```
 
 If homework or practice files from Chapters 9 and 10 are still there, remove
 them too:
 
-    $ sudo sh -c 'cd /etc/asterisk/extensions.d && rm -f hw*.conf 09?-*.conf 10?-*.conf'
+```bash
+sudo sh -c 'cd /etc/asterisk/extensions.d && rm -f hw*.conf 09?-*.conf 10?-*.conf'
+```
 
 They add extensions to
 `[office]` directly, which is the thing this chapter avoids. The

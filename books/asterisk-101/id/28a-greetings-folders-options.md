@@ -18,10 +18,15 @@ rekan-rekanmu, kamu mendapat mailbox latihan.
 Kolom kelima berisi opsi untuk mailbox ini saja, dengan `|` di antaranya. Opsi ini
 menggantikan nilai dari `[general]`. Pilih sebuah PIN, lalu pasang kedua file-nya:
 
-    $ nano exercises/28/practice/28a-voicemail.conf
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/28/practice/28a-voicemail.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/28/practice/28a-numbers.conf /etc/asterisk/extensions.d/
-    $ sudo nano /etc/asterisk/voicemail.conf
+```bash
+nano exercises/28/practice/28a-voicemail.conf
+```
+
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/28/practice/28a-voicemail.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/28/practice/28a-numbers.conf /etc/asterisk/extensions.d/
+sudo nano /etc/asterisk/voicemail.conf
+```
 
 Tambahkan satu baris di akhir `voicemail.conf`:
 
@@ -29,8 +34,10 @@ Tambahkan satu baris di akhir `voicemail.conf`:
 
 Lalu muat ulang:
 
-    $ sudo asterisk -rx "voicemail reload"
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo asterisk -rx "voicemail reload"
+sudo asterisk -rx "dialplan reload"
+```
 
 4280 meninggalkan pesan di sana, 4281 membukanya.
 
@@ -208,9 +215,11 @@ mailbox-nya dengan `sudo ls`. Hapus salamnya dan hubungi lagi.
 [Proyek Bagian 6](project-05-support-desk.html) punya menu, queue dan mailbox-nya sendiri.
 Sebelum memulainya, hapus file latihan dari bagian ini:
 
-    $ sudo sh -c 'rm -f /etc/asterisk/extensions.d/26?-*.conf /etc/asterisk/extensions.d/27?-*.conf /etc/asterisk/extensions.d/28?-*.conf'
-    $ sudo sh -c 'rm -f /etc/asterisk/extensions.d/hw26*.conf /etc/asterisk/extensions.d/hw27*.conf /etc/asterisk/extensions.d/hw28*.conf'
-    $ sudo rm -f /etc/asterisk/26a-queues.conf /etc/asterisk/26b-queues.conf /etc/asterisk/28a-voicemail.conf
+```bash
+sudo sh -c 'rm -f /etc/asterisk/extensions.d/26?-*.conf /etc/asterisk/extensions.d/27?-*.conf /etc/asterisk/extensions.d/28?-*.conf'
+sudo sh -c 'rm -f /etc/asterisk/extensions.d/hw26*.conf /etc/asterisk/extensions.d/hw27*.conf /etc/asterisk/extensions.d/hw28*.conf'
+sudo rm -f /etc/asterisk/26a-queues.conf /etc/asterisk/26b-queues.conf /etc/asterisk/28a-voicemail.conf
+```
 
 Hapus juga kedua baris `#include` di akhir `queues.conf` dan `voicemail.conf`. Lalu
 jalankan `core reload`.

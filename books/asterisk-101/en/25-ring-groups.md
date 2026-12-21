@@ -47,8 +47,10 @@ and the others stop ringing:
 
 Install it and try all three:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/25/extensions.d/ringgroups.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/25/extensions.d/ringgroups.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ::: try-this
 Call 2002 and reject the call on one of the two phones. Does the other one
@@ -61,8 +63,10 @@ Two phones ring, one is busy and one is not answered. What does `DIALSTATUS` say
 `exercises/25/practice/25-results.conf` rings both phones for eight seconds and shows the
 result:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/25/practice/25-results.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/25/practice/25-results.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 We tried every combination:
 

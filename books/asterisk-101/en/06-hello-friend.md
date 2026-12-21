@@ -88,7 +88,9 @@ second, play a sound file, hang up. Chapter 9 explains every word of it.
 Choose a password first. Open the file in your home directory and replace
 `CHANGE-ME-101`:
 
-    $ nano exercises/06/pjsip.conf
+```bash
+nano exercises/06/pjsip.conf
+```
 
 ::: warn
 Never use a short password or one like `101` for a phone account.
@@ -100,17 +102,23 @@ computer choose one: `openssl rand -base64 18`.
 Every password in this book's files starts with `CHANGE-ME`. That way you
 can find the ones you forgot with one command:
 
-    $ sudo grep -rn CHANGE-ME /etc/asterisk
+```bash
+sudo grep -rn CHANGE-ME /etc/asterisk
+```
 
 Now install both files and restart Asterisk. A restart is the
 safe choice when ports and transports change:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/06/*.conf /etc/asterisk/
-    $ sudo asterisk -rx "core restart now"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/06/*.conf /etc/asterisk/
+sudo asterisk -rx "core restart now"
+```
 
 Check that the account exists:
 
-    $ sudo asterisk -rx "pjsip show endpoints"
+```bash
+sudo asterisk -rx "pjsip show endpoints"
+```
 
 Below a long header, it says:
 
@@ -147,7 +155,11 @@ A mobile phone must use the Wi-Fi of your network, not mobile data.
 
 The phone should say that it is connected or registered. Ask the server:
 
-    $ sudo asterisk -rx "pjsip show contacts"
+```bash
+sudo asterisk -rx "pjsip show contacts"
+```
+
+Output:
 
       Contact:  101/sip:101@192.168.1.101:5060     0cd72af27e Avail         0.550
 
@@ -158,7 +170,9 @@ time that took in milliseconds.
 
 Open the Asterisk console, so that you can see what happens:
 
-    $ sudo asterisk -rvvv
+```bash
+sudo asterisk -rvvv
+```
 
 Dial **1000** on the phone. You hear "Hello, world", and the console
 shows every step:

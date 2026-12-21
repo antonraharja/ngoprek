@@ -8,8 +8,13 @@ one file, and you copy that file to another computer.
 
 A shell script that is called with the name of a folder:
 
-    $ cd ~/projects/01-config-backup
-    $ sudo bash starter.sh /var/backups/asterisk
+```bash
+cd ~/projects/01-config-backup
+sudo bash starter.sh /var/backups/asterisk
+```
+
+Output:
+
     wrote /var/backups/asterisk/asterisk-2026-12-12-0830.tar.gz: 109 files, 176K
 
 Requirements:
@@ -34,7 +39,9 @@ In `projects/01-config-backup/`:
 
 Create the folder for the backups first:
 
-    $ sudo install -d -m 700 /var/backups/asterisk
+```bash
+sudo install -d -m 700 /var/backups/asterisk
+```
 
 ## Hints
 
@@ -54,8 +61,10 @@ Create the folder for the backups first:
 `cron` starts programs at fixed times. Put the script in its place and
 open root's table:
 
-    $ sudo install -m 700 starter.sh /usr/local/sbin/asterisk-backup
-    $ sudo crontab -e
+```bash
+sudo install -m 700 starter.sh /usr/local/sbin/asterisk-backup
+sudo crontab -e
+```
 
 Add one line. It means: at minute 30 of hour 2, every day.
 
@@ -78,10 +87,12 @@ folder.
 
 A backup is proven when you have restored it:
 
-    $ sudo systemctl stop asterisk
-    $ sudo mv /etc/asterisk /etc/asterisk.broken
-    $ sudo tar -xzf /var/backups/asterisk/asterisk-2026-12-12-0830.tar.gz -C /
-    $ sudo systemctl start asterisk
+```bash
+sudo systemctl stop asterisk
+sudo mv /etc/asterisk /etc/asterisk.broken
+sudo tar -xzf /var/backups/asterisk/asterisk-2026-12-12-0830.tar.gz -C /
+sudo systemctl start asterisk
+```
 
 Make a call. If it works, delete `/etc/asterisk.broken`.
 

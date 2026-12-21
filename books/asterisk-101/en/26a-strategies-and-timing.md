@@ -9,9 +9,11 @@ same calls through different queues and looks at who rings at which second.
 `exercises/26/practice/26a-queues.conf` defines one queue for each strategy.
 Their members are 102, 103 and 104, so you call from 101.
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26a-queues.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26a-strategies.conf /etc/asterisk/extensions.d/
-    $ sudo nano /etc/asterisk/queues.conf
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26a-queues.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/26/practice/26a-strategies.conf /etc/asterisk/extensions.d/
+sudo nano /etc/asterisk/queues.conf
+```
 
 Add one line at the end of `queues.conf`:
 
@@ -19,8 +21,10 @@ Add one line at the end of `queues.conf`:
 
 Then reload:
 
-    $ sudo asterisk -rx "queue reload all"
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo asterisk -rx "queue reload all"
+sudo asterisk -rx "dialplan reload"
+```
 
 4261 is `linear`, 4262 `rrmemory`, 4263 `leastrecent`, 4264 `fewestcalls` and
 4265 `ringall`.

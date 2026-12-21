@@ -112,13 +112,20 @@ number that was dialled, unless there is a forwarding.
 
 ## Install and try
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/13/extensions.d/*.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/13/extensions.d/*.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 From 102, dial `*725503`. You hear "call forwarding is set to", and the
 number. Look into the database:
 
-    $ sudo asterisk -rx "database show forward"
+```bash
+sudo asterisk -rx "database show forward"
+```
+
+Output:
+
     /forward/5502                                     : 5503
     1 results found.
 

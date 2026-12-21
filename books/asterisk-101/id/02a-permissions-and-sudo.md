@@ -9,7 +9,12 @@ Kamu bisa mencoba semuanya di sistem Ubuntu mana pun. Asterisk belum diperlukan.
 
 ## Siapa kamu?
 
-    $ id
+```bash
+id
+```
+
+Output:
+
     uid=1000(budi) gid=1000(budi) groups=1000(budi),27(sudo)
 
 `budi` adalah seorang user dan juga sebuah group dengan nama yang sama. Group `sudo`
@@ -58,22 +63,39 @@ menulis untuk group, `chmod o-r file` mencabut hak membaca dari semua orang lain
 Buat sebuah direktori di luar home-mu, dan salin log panggilannya ke sana. Lalu lihat
 sebagai user lain. `sudo -u www-data` menjalankan satu perintah sebagai `www-data`:
 
-    $ sudo mkdir /srv/office
-    $ sudo install -o budi -g www-data -m 640 exercises/02/calls.log /srv/office/
-    $ ls -l /srv/office
+```bash
+sudo mkdir /srv/office
+sudo install -o budi -g www-data -m 640 exercises/02/calls.log /srv/office/
+ls -l /srv/office
+```
+
+Output:
+
     -rw-r----- 1 budi www-data 1668 Dec 12 19:04 calls.log
 
-    $ sudo -u www-data wc -l /srv/office/calls.log
+```bash
+sudo -u www-data wc -l /srv/office/calls.log
+```
+
+Output:
+
     40 /srv/office/calls.log
 
-    $ sudo -u nobody wc -l /srv/office/calls.log
+```bash
+sudo -u nobody wc -l /srv/office/calls.log
+```
+
+Output:
+
     wc: /srv/office/calls.log: Permission denied
 
 `www-data` ada di group-nya dan boleh membaca. `nobody` adalah orang lain. Pengujian ini
 pantas diingat. Setelah Bab 5, perintah berikut memberi tahu apakah Asterisk bisa membaca
 sebuah file:
 
-    $ sudo -u asterisk cat /etc/asterisk/pjsip.conf
+```bash
+sudo -u asterisk cat /etc/asterisk/pjsip.conf
+```
 
 Kalau isi file-nya tercetak, masalahnya bukan di permission.
 
@@ -90,17 +112,27 @@ Untuk direktori, huruf-hurufnya berarti lain:
 Jadi hak untuk *menghapus* sebuah file berasal dari direktorinya, bukan dari file-nya. Dan
 tanpa `x`, tidak ada yang bisa sampai ke file-filenya. Kami mencabutnya:
 
-    $ sudo chgrp www-data /srv/office
-    $ sudo chmod 640 /srv/office
-    $ sudo -u www-data cat /srv/office/calls.log
+```bash
+sudo chgrp www-data /srv/office
+sudo chmod 640 /srv/office
+sudo -u www-data cat /srv/office/calls.log
+```
+
+Output:
+
     cat: /srv/office/calls.log: Permission denied
 
 File-nya sendiri masih punya permission yang benar. Kalau sebuah file terlihat benar tapi
 tidak bisa dibuka, periksa setiap direktori di atasnya. `namei` melakukannya dengan satu
 perintah:
 
-    $ sudo chmod 750 /srv/office
-    $ namei -l ~/exercises/02/calls.log
+```bash
+sudo chmod 750 /srv/office
+namei -l ~/exercises/02/calls.log
+```
+
+Output:
+
     f: /home/budi/exercises/02/calls.log
     dr-xr-xr-x root root /
     drwxr-xr-x root root home
@@ -118,28 +150,51 @@ sebagian pekerjaan sebelum `sudo` mulai, dan shell itu masih kamu.
 
 **Menulis dengan `>`.**
 
-    $ sudo echo hello > /srv/office/note.txt
+```bash
+sudo echo hello > /srv/office/note.txt
+```
+
+Output:
+
     -bash: /srv/office/note.txt: Permission denied
 
 `echo` berjalan sebagai root. Tapi file setelah `>` dibuka oleh shell-mu. `tee` menulis apa
 yang ia terima ke sebuah file, dan ia bisa berjalan sebagai root:
 
-    $ echo hello | sudo tee /srv/office/note.txt
+```bash
+echo hello | sudo tee /srv/office/note.txt
+```
 
 `sudo tee -a` menambahkan di akhir, seperti `>>`.
 
 **Tanda bintang.** Direktorinya sekarang tertutup untukmu:
 
-    $ sudo ls /srv/office
+```bash
+sudo ls /srv/office
+```
+
+Output:
+
     calls.log  note.txt
-    $ sudo ls /srv/office/*.log
+
+```bash
+sudo ls /srv/office/*.log
+```
+
+Output:
+
     ls: cannot access '/srv/office/*.log': No such file or directory
 
 Shell-mu mengganti `*.log` dengan nama-nama file, tapi ia tidak boleh melihat isi
 direktorinya. Jadi ia meneruskan tanda bintangnya begitu saja, dan tidak ada file dengan
 nama itu. Berikan seluruh perintahnya kepada shell yang berjalan sebagai root:
 
-    $ sudo sh -c 'ls /srv/office/*.log'
+```bash
+sudo sh -c 'ls /srv/office/*.log'
+```
+
+Output:
+
     /srv/office/calls.log
 
 Kamu akan membutuhkan ini untuk direktori voicemail Asterisk, yang tertutup dengan cara
@@ -164,15 +219,22 @@ sebelumnya.
 
 Untuk menemukan file yang tidak cocok, tanya `find`:
 
-    $ sudo cp exercises/02/calls.log /srv/office/copy.log
-    $ sudo find /srv/office -type f ! -group www-data
+```bash
+sudo cp exercises/02/calls.log /srv/office/copy.log
+sudo find /srv/office -type f ! -group www-data
+```
+
+Output:
+
     /srv/office/note.txt
     /srv/office/copy.log
 
 `!` berarti *bukan*. `-perm /o=r` mencari file yang boleh dibaca semua orang. Untuk
 konfigurasi Asterisk, hasilnya seharusnya kosong:
 
-    $ sudo find /etc/asterisk -type f -perm /o=r
+```bash
+sudo find /etc/asterisk -type f -perm /o=r
+```
 
 ::: warn
 Di internet, `chmod 777` adalah jawaban yang umum untuk `Permission denied`. Perintah itu

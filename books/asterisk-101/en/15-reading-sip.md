@@ -6,17 +6,29 @@ chapter shows three ways to see them and explains the parts that matter.
 
 ## Switch on the SIP log
 
-    pbx*CLI> pjsip set logger on
+Input:
+
+```text
+pjsip set logger on
+```
 
 Now every message appears in the console. On a busy server, choose one
 phone. Switch the log off first, otherwise it still shows everybody:
 
-    pbx*CLI> pjsip set logger off
-    pbx*CLI> pjsip set logger host 192.168.1.101
+Input:
+
+```text
+pjsip set logger off
+pjsip set logger host 192.168.1.101
+```
 
 and switch it off when you are done:
 
-    pbx*CLI> pjsip set logger off
+Input:
+
+```text
+pjsip set logger off
+```
 
 ## Requests and responses
 
@@ -144,8 +156,10 @@ in common, the answer is `488 Not Acceptable Here`.
 Reading long texts in the console is tiring. `sngrep` shows SIP as a list
 of calls with arrows:
 
-    $ sudo apt install sngrep
-    $ sudo sngrep
+```bash
+sudo apt install sngrep
+sudo sngrep
+```
 
 Each line is one conversation. Choose an `INVITE` with the arrow keys and
 press Enter. You see the messages as arrows between the two addresses, and
@@ -159,10 +173,16 @@ that Asterisk never saw or ignored.
 
 `tcpdump` writes the network traffic to a file:
 
-    $ sudo apt install tcpdump
-    $ sudo tcpdump -i any -w call.pcap udp port 5060
-    (make the call, then press Ctrl+C)
-    $ sudo sngrep -I call.pcap
+```bash
+sudo apt install tcpdump
+sudo tcpdump -i any -w call.pcap udp port 5060
+```
+
+Make the call, then press Ctrl+C to stop `tcpdump`. Open the file:
+
+```bash
+sudo sngrep -I call.pcap
+```
 
 The program Wireshark on your own computer opens the same file. This is
 also the format a provider asks for when you report a problem.

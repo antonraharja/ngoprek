@@ -61,8 +61,10 @@ The same number can be written in three ways: 02100001000, 622100001000
 and +622100001000. The practice provider can send all of them. On the
 **second server**:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/18/practice/18a-provider-calls.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/18/practice/18a-provider-calls.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 Dial 4181 on phone 201. It calls the main office with `+62`. On the main
 server:

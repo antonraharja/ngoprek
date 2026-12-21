@@ -30,14 +30,28 @@ semuanya dalam satu langkah.
 
 **Solusi yang dikerjakan.**
 
-    $ nano plan.txt
-    $ sudo chmod 755 /srv/office
-    $ sudo install -o budi -g www-data -m 640 plan.txt /srv/office/plan.txt
-    $ echo "my line" >> /srv/office/plan.txt
-    $ sudo -u www-data cat /srv/office/plan.txt
-    $ echo "one more line" | sudo -u www-data tee -a /srv/office/plan.txt
+```bash
+nano plan.txt
+```
+
+```bash
+sudo chmod 755 /srv/office
+sudo install -o budi -g www-data -m 640 plan.txt /srv/office/plan.txt
+echo "my line" >> /srv/office/plan.txt
+sudo -u www-data cat /srv/office/plan.txt
+echo "one more line" | sudo -u www-data tee -a /srv/office/plan.txt
+```
+
+Output:
+
     /srv/office/plan.txt: Permission denied (os error 13)
-    $ sudo -u nobody cat /srv/office/plan.txt
+
+```bash
+sudo -u nobody cat /srv/office/plan.txt
+```
+
+Output:
+
     cat: /srv/office/plan.txt: Permission denied
 
 Kenapa ada perintah kedua? Setelah contoh-contoh tadi, direktorinya punya
@@ -58,7 +72,12 @@ dan `!` membalik sebuah syarat.
 
 **Solusi yang dikerjakan.**
 
-    $ sudo find /etc -type f ! -perm /o=r
+```bash
+sudo find /etc -type f ! -perm /o=r
+```
+
+Output:
+
     /etc/gshadow
     /etc/shadow
     /etc/sudoers

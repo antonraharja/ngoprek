@@ -67,7 +67,12 @@ Now try something that happens in every office. Record prompt 01, then
 dial 7501 again, change your mind after the beep, and hang up at once. Dial
 7601. In our test we heard "invalid". Look at the file:
 
-    $ ls -l /var/lib/asterisk/sounds/custom/
+```bash
+ls -l /var/lib/asterisk/sounds/custom/
+```
+
+Output:
+
     -rw-r--r-- 1 asterisk asterisk     44 Dec 12 21:02 prompt-01.wav
     -rw-r--r-- 1 asterisk asterisk 168596 Dec 12 21:02 prompt-02.wav
 
@@ -120,8 +125,10 @@ text that a caller can choose. Here the only variable part is
 `${EXTEN:4}`, and the pattern `_4221XX` lets nothing through but two digits.
 `SYSTEMSTATUS` is `SUCCESS` if the command worked.
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/22/practice/22-safe-record.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/22/practice/22-safe-record.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 The file adds to the context `[prompts]`. Once the office includes it (next
 section), these numbers work as well.
@@ -133,6 +140,8 @@ this is a context of its own, `[prompts]`, and only the office includes
 it. Add one line to `[office]` in
 `/etc/asterisk/extensions.d/phones.conf`:
 
+Output:
+
     [office]
     include = out-emergency
     include = internal
@@ -140,8 +149,10 @@ it. Add one line to `[office]` in
     include = prompts
     ...
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/22/extensions.d/prompts.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/22/extensions.d/prompts.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 Dial 7501 and say: "Welcome. For support, press 1. For a conference room,
 press 2. For the front desk, press 0." Press `#`. Then dial 7601. You will use this
@@ -163,15 +174,19 @@ You can also use a recording made on a computer, or by a professional
 speaker. Asterisk needs WAV with one channel, 16 bits, and 8000 samples
 per second. `sox` converts it:
 
-    $ sudo apt install sox
-    $ sox greeting.wav -r 8000 -c 1 -b 16 prompt-01.wav
-    $ sudo install -o asterisk -g asterisk -m 644 prompt-01.wav /var/lib/asterisk/sounds/custom/
+```bash
+sudo apt install sox
+sox greeting.wav -r 8000 -c 1 -b 16 prompt-01.wav
+sudo install -o asterisk -g asterisk -m 644 prompt-01.wav /var/lib/asterisk/sounds/custom/
+```
 
 Phone calls with G.722 carry 16000 samples per second. For better quality,
 add a second version with the ending `.wav16` and `-r 16000`:
 
-    $ sox greeting.wav -r 16000 -c 1 -b 16 -t wav prompt-01.wav16
-    $ sudo install -o asterisk -g asterisk -m 644 prompt-01.wav16 /var/lib/asterisk/sounds/custom/
+```bash
+sox greeting.wav -r 16000 -c 1 -b 16 -t wav prompt-01.wav16
+sudo install -o asterisk -g asterisk -m 644 prompt-01.wav16 /var/lib/asterisk/sounds/custom/
+```
 
 Asterisk chooses the file that fits the call. If you replace one of the two
 later, replace the other one as well.
@@ -181,12 +196,20 @@ later, replace the other one as well.
 A recording made by phone starts with a moment of silence and ends with the
 click of the key. Some are loud, others quiet. `sox` repairs both:
 
-    $ cd /var/lib/asterisk/sounds/custom
-    $ sox prompt-02.wav /tmp/new.wav silence 1 0.1 1% reverse silence 1 0.1 1% reverse gain -n -3
-    $ soxi -D prompt-02.wav /tmp/new.wav
+```bash
+cd /var/lib/asterisk/sounds/custom
+sox prompt-02.wav /tmp/new.wav silence 1 0.1 1% reverse silence 1 0.1 1% reverse gain -n -3
+soxi -D prompt-02.wav /tmp/new.wav
+```
+
+Output:
+
     10.534500
     4.999500
-    $ sudo install -o asterisk -g asterisk -m 644 /tmp/new.wav prompt-02.wav
+
+```bash
+sudo install -o asterisk -g asterisk -m 644 /tmp/new.wav prompt-02.wav
+```
 
 `silence 1 0.1 1%` removes everything before the first sound that is louder than
 one percent. `sox` can only do this at the start, so `reverse` turns the

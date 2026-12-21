@@ -7,8 +7,10 @@ are forwarded to each other.
 
 The examples are in `exercises/13/practice/13b-subroutines.conf`:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/13/practice/13b-subroutines.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/13/practice/13b-subroutines.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ## Goto and Gosub
 
@@ -138,8 +140,12 @@ exten = _4135550[1-4],1,Gosub(find-target,s,1(${EXTEN:4}))
 
 Set up the chain and dial 41355502:
 
-    $ sudo asterisk -rx "database put forward 5502 5503"
-    $ sudo asterisk -rx "database put forward 5503 5504"
+```bash
+sudo asterisk -rx "database put forward 5502 5503"
+sudo asterisk -rx "database put forward 5503 5504"
+```
+
+Output:
 
     -- Executing [s@find-target:9] Return("PJSIP/101-00000026", "5504") in new stack
     -- Executing [41355502@office:2] Set("PJSIP/101-00000026", "TARGET=5504") in new stack
@@ -151,7 +157,9 @@ Close the circle with `database put forward 5504 5502` and dial again.
 number that was dialled. The phone of 5502 rings, as if nothing were
 forwarded. Delete the test values afterwards:
 
-    $ sudo asterisk -rx "database deltree forward"
+```bash
+sudo asterisk -rx "database deltree forward"
+```
 
 `4135` uses two subroutines one after the other. Each does one thing and
 has a name that says what. Compare this with one long extension that does

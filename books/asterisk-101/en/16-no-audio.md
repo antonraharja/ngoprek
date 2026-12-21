@@ -126,12 +126,18 @@ is hard to find, so write the range down in your office plan.
 
 Install it:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/16/rtp.conf /etc/asterisk/
-    $ sudo systemctl restart asterisk
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/16/rtp.conf /etc/asterisk/
+sudo systemctl restart asterisk
+```
 
 ## Look at the sound
 
-    pbx*CLI> rtp set debug on
+Input:
+
+```text
+rtp set debug on
+```
 
 prints one line for each packet, about 100 per second and call:
 

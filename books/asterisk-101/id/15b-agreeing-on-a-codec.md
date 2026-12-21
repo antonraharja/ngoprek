@@ -52,7 +52,12 @@ E a b route=down
 E b c route=down
 ```
 
-    $ grep 'm=audio' exercises/15/practice/15b-two-codecs.txt
+```bash
+grep 'm=audio' exercises/15/practice/15b-two-codecs.txt
+```
+
+Output:
+
     m=audio 20004 RTP/AVP 9 101
     m=audio 20004 RTP/AVP 9 101
     m=audio 12496 RTP/AVP 9 0 8 101
@@ -73,7 +78,12 @@ Asterisk di tengah, panggilan ini mustahil.
 
 Selama panggilan:
 
-    $ sudo asterisk -rx "pjsip show channelstats"
+```bash
+sudo asterisk -rx "pjsip show channelstats"
+```
+
+Output:
+
      BridgeId ChannelId ........ UpTime.. Codec.   Count ...
      3b8879a2 101-00000072       00:00:05 g722      213 ...
      3b8879a2 104-00000073       00:00:05 ulaw      208 ...
@@ -81,7 +91,12 @@ Selama panggilan:
 Dua leg dari satu bridge dengan dua codec yang berbeda: ya, Asterisk
 menerjemahkan. Untuk detailnya, tanyakan salah satu channel:
 
-    $ sudo asterisk -rx "core show channel PJSIP/104-00000073"
+```bash
+sudo asterisk -rx "core show channel PJSIP/104-00000073"
+```
+
+Output:
+
       NativeFormats: (ulaw)
      WriteTranscode: Yes (slin@16000)->(slin@8000)->(ulaw@8000)
       ReadTranscode: Yes (ulaw@8000)->(slin@8000)->(slin@16000)

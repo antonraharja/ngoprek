@@ -62,12 +62,19 @@ tidak terlihat saat kamu mengetiknya.
 
 Instal pembaruannya:
 
-    $ sudo apt update
-    $ sudo apt upgrade
+```bash
+sudo apt update
+sudo apt upgrade
+```
 
 ## Lihat jaringannya
 
-    $ ip -br address
+```bash
+ip -br address
+```
+
+Output:
+
     lo               UNKNOWN        127.0.0.1/8 ::1/128
     enp0s3           UP             192.168.1.107/24 ...
 
@@ -79,7 +86,12 @@ tetap sama.
 
 Cari alamat router:
 
-    $ ip route | grep default
+```bash
+ip route | grep default
+```
+
+Output:
+
     default via 192.168.1.1 dev enp0s3 proto dhcp src 192.168.1.107 metric 100
 
 Angka setelah `via` adalah **gateway**, jalan keluar dari jaringanmu.
@@ -110,7 +122,9 @@ dibaca menurut urutan abjad, dan file yang belakangan menimpa file
 sebelumnya. Installer sudah menulis satu file yang diawali `50-cloud-init`.
 Buat file kedua:
 
-    $ sudo nano /etc/netplan/50-office.yaml
+```bash
+sudo nano /etc/netplan/50-office.yaml
+```
 
 Ketik ini, dengan nama kartu dan alamatmu sendiri. File ini juga ada di
 `exercises/03/50-office.yaml`.
@@ -139,8 +153,10 @@ melakukannya.
 Hanya root yang boleh membaca file ini, kalau tidak `netplan` akan mengeluh.
 Setelah itu coba:
 
-    $ sudo chmod 600 /etc/netplan/50-office.yaml
-    $ sudo netplan try
+```bash
+sudo chmod 600 /etc/netplan/50-office.yaml
+sudo netplan try
+```
 
 `netplan try` beralih ke pengaturan baru dan menunggu 120 detik. Tekan Enter
 untuk mempertahankannya. Kalau kamu tidak melakukan apa-apa, misalnya karena
@@ -148,9 +164,11 @@ koneksinya putus, pengaturan lama dikembalikan.
 
 Periksa hasilnya:
 
-    $ ip -br address
-    $ ping -c 3 192.168.1.1
-    $ ping -c 3 ubuntu.com
+```bash
+ip -br address
+ping -c 3 192.168.1.1
+ping -c 3 ubuntu.com
+```
 
 `ping` pertama menguji jaringanmu sendiri, yang kedua menguji jalan ke
 internet dan penerjemahan nama.
@@ -166,9 +184,11 @@ Jam server muncul di catatan panggilan, pesan voicemail, dan file log, dan
 dialplan memakainya untuk menentukan apakah kantor sedang buka. Atur zona
 waktumu:
 
-    $ timedatectl list-timezones | grep Asia
-    $ sudo timedatectl set-timezone Asia/Jakarta
-    $ timedatectl
+```bash
+timedatectl list-timezones | grep Asia
+sudo timedatectl set-timezone Asia/Jakarta
+timedatectl
+```
 
 Cari `System clock synchronized: yes` di output-nya. Server mencocokkan
 jamnya dengan server waktu di internet, jadi kamu tidak perlu mengaturnya

@@ -38,12 +38,14 @@ In `projects/02-office-phone-system/`:
 Make a backup with the script from the last project, then copy your files
 to the server:
 
-    $ sudo sh -c 'rm /etc/asterisk/extensions.d/*.conf /etc/asterisk/pjsip.d/*.conf'
-    $ cd projects/02-office-phone-system/starter
-    $ sudo install -o asterisk -g asterisk -m 640 *.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 pjsip.d/*.conf /etc/asterisk/pjsip.d/
-    $ sudo install -o asterisk -g asterisk -m 640 extensions.d/*.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "core restart now"
+```bash
+sudo sh -c 'rm /etc/asterisk/extensions.d/*.conf /etc/asterisk/pjsip.d/*.conf'
+cd projects/02-office-phone-system/starter
+sudo install -o asterisk -g asterisk -m 640 *.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 pjsip.d/*.conf /etc/asterisk/pjsip.d/
+sudo install -o asterisk -g asterisk -m 640 extensions.d/*.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "core restart now"
+```
 
 ## Hints
 

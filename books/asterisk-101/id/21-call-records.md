@@ -10,7 +10,12 @@ menyimpannya di database, dan mengajukan pertanyaan.
 Tanpa konfigurasi apa pun, Asterisk menulis satu baris per catatan ke
 `/var/log/asterisk/cdr-csv/Master.csv`:
 
-    $ sudo tail -n 1 /var/log/asterisk/cdr-csv/Master.csv
+```bash
+sudo tail -n 1 /var/log/asterisk/cdr-csv/Master.csv
+```
+
+Output:
+
     "","5501","5502","office","""Front Desk"" <5501>","PJSIP/101-0000000b","PJSIP/102-0000000c","Dial","PJSIP/102,20","2026-12-12 01:58:01",,"2026-12-12 01:58:01",0,0,"BUSY",...
 
 Itu cukup untuk melihat sekilas. Waktu di file ini memakai UTC, bukan zona
@@ -42,7 +47,9 @@ Dua hal mengejutkan kebanyakan orang:
 
 ## Menginstal database
 
-    $ sudo apt install mariadb-server odbc-mariadb
+```bash
+sudo apt install mariadb-server odbc-mariadb
+```
 
 MariaDB adalah database-nya. **ODBC** adalah koneksi standar yang dipakai
 Asterisk untuk menghubunginya.
@@ -64,8 +71,13 @@ mengubahnya. `cdrreader` hanya boleh membaca. Kalau ada kesalahan di sebuah
 laporan, tidak ada yang bisa rusak. Isi kedua password, lalu jalankan
 file-nya:
 
-    $ nano exercises/21/cdr.sql.txt
-    $ sudo mariadb < exercises/21/cdr.sql.txt
+```bash
+nano exercises/21/cdr.sql.txt
+```
+
+```bash
+sudo mariadb < exercises/21/cdr.sql.txt
+```
 
 ## Menghubungkan Asterisk
 
@@ -105,11 +117,19 @@ table=cdr
 *Adaptive* berarti Asterisk melihat kolom-kolom di tabel dan mengisi kolom
 yang namanya ia kenal.
 
-    $ nano exercises/21/res_odbc.conf
-    $ sudo install -m 644 exercises/21/odbc.ini /etc/odbc.ini
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/21/res_odbc.conf exercises/21/cdr_adaptive_odbc.conf /etc/asterisk/
-    $ sudo asterisk -rx "core restart now"
-    $ sudo asterisk -rx "odbc show"
+```bash
+nano exercises/21/res_odbc.conf
+```
+
+```bash
+sudo install -m 644 exercises/21/odbc.ini /etc/odbc.ini
+sudo install -o asterisk -g asterisk -m 640 exercises/21/res_odbc.conf exercises/21/cdr_adaptive_odbc.conf /etc/asterisk/
+sudo asterisk -rx "core restart now"
+sudo asterisk -rx "odbc show"
+```
+
+Output:
+
     ...
         Number of active connections: 1 (out of 1)
 
@@ -135,7 +155,11 @@ dengan 5502 untuk 102 dan seterusnya, lalu jalankan `pjsip reload`.
 Buat beberapa panggilan, lalu buka database. `-p` membuat perintah ini
 meminta password `cdrreader`:
 
-    $ mariadb -u cdrreader -p asteriskcdr
+```bash
+mariadb -u cdrreader -p asteriskcdr
+```
+
+Output:
 
     SELECT start, src, dst, disposition, duration, billsec FROM cdr;
 
@@ -200,7 +224,9 @@ Satu halaman membahasnya lebih dalam, dengan contoh dan PR tambahan:
 Tulis query-nya ke `exercises/21/homework/reports.sql.txt` lalu jalankan
 file-nya:
 
-    $ mariadb -t -u cdrreader -p asteriskcdr < exercises/21/homework/reports.sql.txt
+```bash
+mariadb -t -u cdrreader -p asteriskcdr < exercises/21/homework/reports.sql.txt
+```
 
 ::: homework
 ### Soal 1 — Hari ini

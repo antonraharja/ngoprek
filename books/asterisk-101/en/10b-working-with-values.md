@@ -8,8 +8,10 @@ so each section shows the wrong form too.
 The examples are in `exercises/10/practice/10b-variables.conf`. Most
 of them only print to the console:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/10/practice/10b-variables.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/10/practice/10b-variables.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ## Cut a number into parts
 
@@ -158,7 +160,9 @@ Every extension can then use it:
 To ring for 25 seconds, you change one line and reload. Print all global
 variables with:
 
-    $ sudo asterisk -rx "dialplan show globals"
+```bash
+sudo asterisk -rx "dialplan show globals"
+```
 
 Use capital letters and a name that says what the number means.
 `RING_SECONDS` explains itself, `T1` does not.

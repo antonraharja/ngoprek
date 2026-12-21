@@ -6,11 +6,15 @@ menjelaskan setiap aplikasi, dan mengatur seberapa banyak yang ditampilkannya.
 
 ## Dua cara masuk
 
-    $ sudo asterisk -rvvv
+```bash
+sudo asterisk -rvvv
+```
 
 membuka console dan tetap di sana sampai kamu mengetik `exit`.
 
-    $ sudo asterisk -rx "pjsip show contacts"
+```bash
+sudo asterisk -rx "pjsip show contacts"
+```
 
 menjalankan satu perintah lalu kembali. Bentuk ini cocok untuk script dan untuk
 melihat sekilas. Di dalam console kamu hanya mengetik bagian di antara tanda
@@ -53,7 +57,12 @@ apa yang kamu kira sudah kamu ketik.
 
 Saat 101 sedang berbicara dengan 102:
 
-    $ sudo asterisk -rx "core show channels"
+```bash
+sudo asterisk -rx "core show channels"
+```
+
+Output:
+
     Channel              Location             State   Application(Data)
     PJSIP/102-00000003   (None)               Up      AppDial((Outgoing Line))
     PJSIP/101-00000002   102@office:1         Up      Dial(PJSIP/102,20)
@@ -76,7 +85,12 @@ diputar. Berapa channel yang kamu lihat, dan mengapa?
 
 ## Apa yang dibacanya dari file-fileku?
 
-    $ sudo asterisk -rx "dialplan show store"
+```bash
+sudo asterisk -rx "dialplan show store"
+```
+
+Output:
+
     [ Context 'store' created by 'pbx_config' ]
       '101' =>          1. Dial(PJSIP/101,20)              [extensions.conf:27]
                         2. Hangup()                        [extensions.conf:28]
@@ -98,7 +112,12 @@ Asterisk berisi penjelasan tentang semua yang bisa kamu tulis di dialplan:
 | `core show function CALLERID` | Satu fungsi. |
 | `config show help res_pjsip endpoint` | Semua pengaturan sebuah endpoint di `pjsip.conf`. |
 
-    $ sudo asterisk -rx "core show application Playback"
+```bash
+sudo asterisk -rx "core show application Playback"
+```
+
+Output:
+
     ...
     [Synopsis]
     Play a file.
@@ -116,8 +135,12 @@ di internet sering tidak.
 Level **verbose** menentukan seberapa banyak console bercerita tentang
 panggilan:
 
-    pbx*CLI> core set verbose 3
-    pbx*CLI> core set verbose 0
+Input:
+
+```text
+core set verbose 3
+core set verbose 0
+```
 
 Level 3 menampilkan setiap langkah dari setiap panggilan, dan itulah yang
 dipakai buku ini. Di server yang sibuk, kembalikan ke 0 setelah selesai. Selain
@@ -140,7 +163,9 @@ tidak menampilkan peringatan itu: bisa saja tertulis `reloaded successfully`
 padahal separuh telepon sudah hilang. Jadi biarkan sebuah console terbuka di
 jendela kedua, atau periksa setiap kali setelah reload:
 
-    $ sudo tail /var/log/asterisk/messages.log
+```bash
+sudo tail /var/log/asterisk/messages.log
+```
 
 ## PR
 

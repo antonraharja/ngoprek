@@ -104,7 +104,12 @@ keep only those lines, and cut off the first part.
 
 **Worked solution.**
 
-    $ grep -B1 'password=CHANGE-ME' exercises/11/pjsip.d/phones.conf | grep username | cut -d= -f2
+```bash
+grep -B1 'password=CHANGE-ME' exercises/11/pjsip.d/phones.conf | grep username | cut -d= -f2
+```
+
+Output:
+
     101
     102
     103

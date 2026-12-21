@@ -120,9 +120,11 @@ path is relative to `/etc/asterisk`. `#` does not start a comment here.
 
 Install the new files. The first one replaces your old dialplan:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/09/extensions.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/09/extensions.d/09-basics.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/09/extensions.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/09/extensions.d/09-basics.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ::: warn
 There must always be at least one file that matches

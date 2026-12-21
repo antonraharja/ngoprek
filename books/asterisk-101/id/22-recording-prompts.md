@@ -67,7 +67,12 @@ Sekarang coba sesuatu yang terjadi di setiap kantor. Rekam prompt 01, lalu
 tekan 7501 lagi, berubah pikiran setelah bunyi beep, dan langsung tutup
 telepon. Tekan 7601. Di pengujian kami terdengar "invalid". Lihat file-nya:
 
-    $ ls -l /var/lib/asterisk/sounds/custom/
+```bash
+ls -l /var/lib/asterisk/sounds/custom/
+```
+
+Output:
+
     -rw-r--r-- 1 asterisk asterisk     44 Dec 12 21:02 prompt-01.wav
     -rw-r--r-- 1 asterisk asterisk 168596 Dec 12 21:02 prompt-02.wav
 
@@ -122,8 +127,10 @@ dipilih penelepon. Di sini satu-satunya bagian yang berubah adalah
 `${EXTEN:4}`, dan pattern `_4221XX` tidak meloloskan apa pun selain dua angka.
 `SYSTEMSTATUS` berisi `SUCCESS` kalau perintahnya berhasil.
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/22/practice/22-safe-record.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/22/practice/22-safe-record.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 File ini menambah isi context `[prompts]`. Setelah kantor meng-include-nya
 (bagian berikutnya), nomor-nomor ini ikut berfungsi.
@@ -135,6 +142,8 @@ itu nomor-nomor ini punya context sendiri, `[prompts]`, dan hanya kantor yang
 meng-include-nya. Tambahkan satu baris ke `[office]` di
 `/etc/asterisk/extensions.d/phones.conf`:
 
+Output:
+
     [office]
     include = out-emergency
     include = internal
@@ -142,8 +151,10 @@ meng-include-nya. Tambahkan satu baris ke `[office]` di
     include = prompts
     ...
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/22/extensions.d/prompts.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/22/extensions.d/prompts.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 Tekan 7501 dan ucapkan: "Selamat datang. Untuk dukungan, tekan 1. Untuk ruang
 konferensi, tekan 2. Untuk meja depan, tekan 0." Tekan `#`. Lalu tekan 7601. Kamu
@@ -166,16 +177,20 @@ Kamu juga bisa memakai rekaman yang dibuat di komputer, atau oleh pengisi
 suara profesional. Asterisk membutuhkan WAV dengan satu channel, 16 bit, dan
 8000 sampel per detik. `sox` mengonversinya:
 
-    $ sudo apt install sox
-    $ sox greeting.wav -r 8000 -c 1 -b 16 prompt-01.wav
-    $ sudo install -o asterisk -g asterisk -m 644 prompt-01.wav /var/lib/asterisk/sounds/custom/
+```bash
+sudo apt install sox
+sox greeting.wav -r 8000 -c 1 -b 16 prompt-01.wav
+sudo install -o asterisk -g asterisk -m 644 prompt-01.wav /var/lib/asterisk/sounds/custom/
+```
 
 Panggilan telepon dengan G.722 membawa 16000 sampel per detik. Untuk kualitas
 yang lebih baik, tambahkan versi kedua dengan akhiran `.wav16` dan
 `-r 16000`:
 
-    $ sox greeting.wav -r 16000 -c 1 -b 16 -t wav prompt-01.wav16
-    $ sudo install -o asterisk -g asterisk -m 644 prompt-01.wav16 /var/lib/asterisk/sounds/custom/
+```bash
+sox greeting.wav -r 16000 -c 1 -b 16 -t wav prompt-01.wav16
+sudo install -o asterisk -g asterisk -m 644 prompt-01.wav16 /var/lib/asterisk/sounds/custom/
+```
 
 Asterisk memilih file yang cocok dengan panggilannya. Kalau nanti kamu
 mengganti salah satunya, ganti juga yang satunya lagi.
@@ -185,12 +200,20 @@ mengganti salah satunya, ganti juga yang satunya lagi.
 Rekaman lewat telepon diawali sejenak hening dan diakhiri bunyi klik tombol.
 Ada yang keras, ada yang pelan. `sox` memperbaiki keduanya:
 
-    $ cd /var/lib/asterisk/sounds/custom
-    $ sox prompt-02.wav /tmp/new.wav silence 1 0.1 1% reverse silence 1 0.1 1% reverse gain -n -3
-    $ soxi -D prompt-02.wav /tmp/new.wav
+```bash
+cd /var/lib/asterisk/sounds/custom
+sox prompt-02.wav /tmp/new.wav silence 1 0.1 1% reverse silence 1 0.1 1% reverse gain -n -3
+soxi -D prompt-02.wav /tmp/new.wav
+```
+
+Output:
+
     10.534500
     4.999500
-    $ sudo install -o asterisk -g asterisk -m 644 /tmp/new.wav prompt-02.wav
+
+```bash
+sudo install -o asterisk -g asterisk -m 644 /tmp/new.wav prompt-02.wav
+```
 
 `silence 1 0.1 1%` membuang semua yang ada sebelum suara pertama yang lebih
 keras dari satu persen. `sox` hanya bisa melakukannya di awal, jadi `reverse`

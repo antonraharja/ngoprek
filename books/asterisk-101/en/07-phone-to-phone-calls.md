@@ -56,10 +56,15 @@ exist.
 
 Set your own passwords, install the files and reload:
 
-    $ nano exercises/07/pjsip.conf
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/07/*.conf /etc/asterisk/
-    $ sudo asterisk -rx "pjsip reload"
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+nano exercises/07/pjsip.conf
+```
+
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/07/*.conf /etc/asterisk/
+sudo asterisk -rx "pjsip reload"
+sudo asterisk -rx "dialplan reload"
+```
 
 Connect a second device as 102, for example the app on your mobile phone
 if 101 is the program on your computer. Open the console, and call 102

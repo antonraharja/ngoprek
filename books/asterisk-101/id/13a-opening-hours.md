@@ -7,8 +7,10 @@ menunggu tanggal 17 Agustus.
 
 Contohnya ada di `exercises/13/practice/13a-opening-hours.conf`:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/13/practice/13a-opening-hours.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/13/practice/13a-opening-hours.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ## Keempat kolom
 
@@ -84,8 +86,13 @@ setiap tahun, dan pemerintah menambahkan hari cuti bersama. Tidak ada yang mau
 mengubah dialplan untuk itu. Taruh tanggal-tanggal ini di AstDB, dengan
 tanggalnya sebagai key:
 
-    $ sudo asterisk -rx "database put holiday 2026-12-28 stocktaking"
-    $ sudo asterisk -rx "database show holiday"
+```bash
+sudo asterisk -rx "database put holiday 2026-12-28 stocktaking"
+sudo asterisk -rx "database show holiday"
+```
+
+Output:
+
     /holiday/2026-12-28                               : stocktaking
 
 Baris di dialplan, dibaca dari dalam ke luar:

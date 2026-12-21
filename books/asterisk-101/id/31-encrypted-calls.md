@@ -29,8 +29,13 @@ tidak bisa mendapat sertifikat dari CA publik, jadi kamu membuatnya sendiri:
 
 `exercises/31/make-certs.sh` mengerjakan keduanya dengan `openssl`:
 
-    $ sudo bash exercises/31/make-certs.sh 192.168.1.12
-    $ sudo openssl x509 -in /etc/asterisk/keys/asterisk.crt -noout -subject -issuer -ext subjectAltName
+```bash
+sudo bash exercises/31/make-certs.sh 192.168.1.12
+sudo openssl x509 -in /etc/asterisk/keys/asterisk.crt -noout -subject -issuer -ext subjectAltName
+```
+
+Output:
+
     subject=CN=192.168.1.12
     issuer=CN=Office Phone CA
     X509v3 Subject Alternative Name:
@@ -77,9 +82,11 @@ didasarkan pada `[phone]` dan tetap memakai UDP.
 
 Firewall belum mengenal port baru ini:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/31/pjsip.conf /etc/asterisk/
-    $ sudo ufw allow from 192.168.1.0/24 to any port 5061 proto tcp comment 'SIP over TLS from the office'
-    $ sudo systemctl restart asterisk
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/31/pjsip.conf /etc/asterisk/
+sudo ufw allow from 192.168.1.0/24 to any port 5061 proto tcp comment 'SIP over TLS from the office'
+sudo systemctl restart asterisk
+```
 
 Kalau kamu pernah menambahkan setelan ke `pjsip.conf` milikmu sendiri, untuk
 NAT atau video, masukkan juga setelan itu ke file yang baru.
@@ -105,7 +112,11 @@ Di setiap telepon:
 
 Periksa di server:
 
-    $ sudo asterisk -rx "pjsip show contacts"
+```bash
+sudo asterisk -rx "pjsip show contacts"
+```
+
+Output:
 
       Contact:  101/sip:ph101@192.168.1.101:48505;transport=TL e722db11f9 Avail        10.678
 
@@ -115,7 +126,9 @@ pintu yang terenkripsi.
 Saat semua telepon sudah memakai TLS, tutup pintu lama untuk telepon-telepon
 itu. Provider tetap punya aturannya sendiri:
 
-    $ sudo ufw delete allow from 192.168.1.0/24 to any port 5060 proto udp
+```bash
+sudo ufw delete allow from 192.168.1.0/24 to any port 5060 proto udp
+```
 
 ::: note
 `transport=transport-tls` di endpoint tidak melarang telepon melakukan

@@ -53,7 +53,9 @@ the calls, the filter that keeps one line, then the repetition.
 
 **Worked solution.**
 
-    $ sudo watch -n 2 'asterisk -rx "core show channels" | grep "active call"'
+```bash
+sudo watch -n 2 'asterisk -rx "core show channels" | grep "active call"'
+```
 
 **Common mistakes.** Forgetting the outer quotes. Without them, `watch`
 gets only the part before the `|`, and the filter is applied to its

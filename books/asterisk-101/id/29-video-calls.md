@@ -19,9 +19,14 @@ file utama dari Bab 11 dengan satu baris yang diubah:
 H.264 dan VP8 adalah dua codec yang dikenal hampir semua telepon video. Yang
 dipakai adalah codec pertama yang didukung kedua pihak.
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/29/pjsip.conf /etc/asterisk/
-    $ sudo asterisk -rx "pjsip reload"
-    $ sudo asterisk -rx "pjsip show endpoint 101" | grep ' allow '
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/29/pjsip.conf /etc/asterisk/
+sudo asterisk -rx "pjsip reload"
+sudo asterisk -rx "pjsip show endpoint 101" | grep ' allow '
+```
+
+Output:
+
      allow                              : (g722|ulaw|alaw|h264|vp8)
 
 ::: note

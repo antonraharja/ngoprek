@@ -8,8 +8,10 @@ dilakukan, jadi tidak ada kesalahan yang memakan biaya.
 Context-nya ada di `exercises/19/practice/19a-patterns.conf`. Tidak ada telepon yang
 memakainya:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/19/practice/19a-patterns.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/19/practice/19a-patterns.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ## Daftarnya dulu
 
@@ -99,11 +101,21 @@ include = num-refused
 
 Tanyakan nomor yang sama di keduanya:
 
-    $ sudo asterisk -rx "dialplan show 908090000001@try-sales"
+```bash
+sudo asterisk -rx "dialplan show 908090000001@try-sales"
+```
+
+Output:
+
     [ Included context 'num-blocked' created by 'pbx_config' ]
       '_90809X.' =>     1. NoOp(blocked)
 
-    $ sudo asterisk -rx "dialplan show 908090000001@try-wrong"
+```bash
+sudo asterisk -rx "dialplan show 908090000001@try-wrong"
+```
+
+Output:
+
     [ Included context 'num-mobile' created by 'pbx_config' ]
       '_908XXXXXXXXX' => 1. NoOp(mobile, 11 digits)
 
@@ -144,6 +156,8 @@ menulis context-nya di dalam `Goto`, kamu memberi setiap telepon hak dari contex
 nomor dan context yang harus menjawab. Daftar untuk halaman ini adalah
 `exercises/19/practice/19a-plan.txt`:
 
+Output:
+
     try-sales   9084000000001     num-mobile
     try-sales   9084000000        num-refused
     try-sales   +6284000000001    num-address-book
@@ -152,7 +166,12 @@ nomor dan context yang harus menjawab. Daftar untuk halaman ini adalah
     try-wrong   908090000001      num-blocked
     wide-open   900999000000      num-refused
 
-    $ sudo bash exercises/12/check-plan.sh exercises/19/practice/19a-plan.txt
+```bash
+sudo bash exercises/12/check-plan.sh exercises/19/practice/19a-plan.txt
+```
+
+Output:
+
     ...
     WRONG  try-wrong 908090000001: expected num-blocked, found num-mobile
     ok     try-sales 5501 num-refused

@@ -6,12 +6,16 @@ recognise the message when one of them is wrong.
 
 Keep a copy of the working file, and keep the log open in a second window:
 
-    $ sudo cp -p /etc/asterisk/pjsip.conf /etc/asterisk/pjsip.conf.good
-    $ sudo tail -f /var/log/asterisk/messages.log
+```bash
+sudo cp -p /etc/asterisk/pjsip.conf /etc/asterisk/pjsip.conf.good
+sudo tail -f /var/log/asterisk/messages.log
+```
 
 After each change, reload, and connect the phone again:
 
-    $ sudo asterisk -rx "pjsip reload"
+```bash
+sudo asterisk -rx "pjsip reload"
+```
 
 ## How the three sections find each other
 
@@ -66,7 +70,12 @@ number 101 can make calls with your account.
 
 You see it in the list of endpoints. Each needs a line `InAuth`:
 
-    $ sudo asterisk -rx "pjsip show endpoints" | grep -A 1 'Endpoint:  [0-9]'
+```bash
+sudo asterisk -rx "pjsip show endpoints" | grep -A 1 'Endpoint:  [0-9]'
+```
+
+Output:
+
      Endpoint:  101/101                                  Unavailable   0 of inf
          InAuth:  101/101
 
@@ -83,14 +92,21 @@ log says why:
 the old one in memory. Your change has no effect, and nothing else seems wrong. After
 the next restart there is no old one:
 
-    $ sudo asterisk -rx "pjsip show endpoints"
+```bash
+sudo asterisk -rx "pjsip show endpoints"
+```
+
+Output:
+
     No objects found.
 
 One wrong word, and the whole section is gone, not only the line. This is how a phone
 system fails on Monday because of a change made on Thursday. So after each reload, look
 for `ERROR`:
 
-    $ sudo grep ERROR /var/log/asterisk/messages.log | tail -n 3
+```bash
+sudo grep ERROR /var/log/asterisk/messages.log | tail -n 3
+```
 
 A wrong value has the same effect as a wrong name: `qualify_frequency=often` or
 `allow=g722,ulaw,alwa`.
@@ -166,15 +182,22 @@ name. With both parts, the server decides. Write both, always.
 `pjsip show endpoint 101` shows what is in force, also the many settings that you did not
 write. The manual is built in as well:
 
-    $ sudo asterisk -rx "config show help res_pjsip endpoint context"
+```bash
+sudo asterisk -rx "config show help res_pjsip endpoint context"
+```
+
+Output:
+
     ...
     context = [String] (Default: default) (Regex: false)
 
 For an aor, the word is `aor` in place of `endpoint`. At the end, bring back the working
 file:
 
-    $ sudo cp -p /etc/asterisk/pjsip.conf.good /etc/asterisk/pjsip.conf
-    $ sudo asterisk -rx "pjsip reload"
+```bash
+sudo cp -p /etc/asterisk/pjsip.conf.good /etc/asterisk/pjsip.conf
+sudo asterisk -rx "pjsip reload"
+```
 
 ::: try-this
 Set `remove_existing=no` and connect a second device as 101. What does the second phone

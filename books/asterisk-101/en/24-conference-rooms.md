@@ -98,15 +98,25 @@ Keys during the conference:
 
 Choose two different PINs, digits only:
 
-    $ nano exercises/24/confbridge.conf
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/24/confbridge.conf /etc/asterisk/
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/24/extensions.d/conference.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "module reload app_confbridge.so"
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+nano exercises/24/confbridge.conf
+```
+
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/24/confbridge.conf /etc/asterisk/
+sudo install -o asterisk -g asterisk -m 640 exercises/24/extensions.d/conference.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "module reload app_confbridge.so"
+sudo asterisk -rx "dialplan reload"
+```
 
 Call 6105 from two phones, and look at the room:
 
-    $ sudo asterisk -rx "confbridge list"
+```bash
+sudo asterisk -rx "confbridge list"
+```
+
+Output:
+
     Conference Bridge Name           Users  Marked Locked Muted
     ================================ ====== ====== ====== =====
     6105                                  2      0 No     No
@@ -124,7 +134,12 @@ arrives? Hang up the host. What happens to the guest?
 
 102 dials 6000 and enters the PIN. The host is not there yet:
 
-    $ sudo asterisk -rx "confbridge list meeting"
+```bash
+sudo asterisk -rx "confbridge list meeting"
+```
+
+Output:
+
     Channel                        Flags  User Profile     Bridge Profile   Menu             CallerID
     ============================== ====== ================ ================ ================ ================
     PJSIP/102-00000043             WEw    guest            small-room       guest-menu       5502
@@ -189,7 +204,9 @@ The most common problem is an **echo**: somebody uses a loudspeaker, and
 their microphone picks up the others. Find the person by muting one after
 the other:
 
-    $ sudo asterisk -rx "confbridge mute 6105 PJSIP/102-00000005"
+```bash
+sudo asterisk -rx "confbridge mute 6105 PJSIP/102-00000005"
+```
 
 ## Homework
 

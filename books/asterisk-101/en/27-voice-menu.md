@@ -101,8 +101,10 @@ them to 6000, which asks for a PIN.
 
 You recorded prompt 01 in Chapter 22. If not, dial 7501 now.
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/27/extensions.d/ivr.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/27/extensions.d/ivr.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 Dial 70 to try it from inside. When it works, let outside calls arrive
 there. Change one line in `/etc/asterisk/extensions.d/incoming.conf`:

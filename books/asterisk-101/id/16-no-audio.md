@@ -128,12 +128,18 @@ jadi catat rentangnya di rencana kantormu.
 
 Pasang:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/16/rtp.conf /etc/asterisk/
-    $ sudo systemctl restart asterisk
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/16/rtp.conf /etc/asterisk/
+sudo systemctl restart asterisk
+```
 
 ## Lihat suaranya
 
-    pbx*CLI> rtp set debug on
+Input:
+
+```text
+rtp set debug on
+```
 
 mencetak satu baris untuk setiap paket, sekitar 100 per detik untuk setiap
 panggilan:

@@ -102,8 +102,10 @@ itu, arahkan mereka ke 6000, yang meminta PIN.
 
 Kamu sudah merekam prompt 01 di Bab 22. Kalau belum, tekan 7501 sekarang.
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/27/extensions.d/ivr.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/27/extensions.d/ivr.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 Tekan 70 untuk mencobanya dari dalam. Kalau sudah berhasil, arahkan panggilan
 dari luar ke sana. Ubah satu baris di

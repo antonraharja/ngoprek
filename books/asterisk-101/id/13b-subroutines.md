@@ -7,8 +7,10 @@ diteruskan.
 
 Contoh-contohnya ada di `exercises/13/practice/13b-subroutines.conf`:
 
-    $ sudo install -o asterisk -g asterisk -m 640 exercises/13/practice/13b-subroutines.conf /etc/asterisk/extensions.d/
-    $ sudo asterisk -rx "dialplan reload"
+```bash
+sudo install -o asterisk -g asterisk -m 640 exercises/13/practice/13b-subroutines.conf /etc/asterisk/extensions.d/
+sudo asterisk -rx "dialplan reload"
+```
 
 ## Goto dan Gosub
 
@@ -140,8 +142,12 @@ exten = _4135550[1-4],1,Gosub(find-target,s,1(${EXTEN:4}))
 
 Siapkan rantainya, lalu tekan 41355502:
 
-    $ sudo asterisk -rx "database put forward 5502 5503"
-    $ sudo asterisk -rx "database put forward 5503 5504"
+```bash
+sudo asterisk -rx "database put forward 5502 5503"
+sudo asterisk -rx "database put forward 5503 5504"
+```
+
+Output:
 
     -- Executing [s@find-target:9] Return("PJSIP/101-00000026", "5504") in new stack
     -- Executing [41355502@office:2] Set("PJSIP/101-00000026", "TARGET=5504") in new stack
@@ -153,7 +159,9 @@ Tutup lingkarannya dengan `database put forward 5504 5502`, lalu tekan lagi.
 yang ditekan. Telepon 5502 berdering, seolah-olah tidak ada yang diteruskan.
 Hapus nilai percobaannya setelah itu:
 
-    $ sudo asterisk -rx "database deltree forward"
+```bash
+sudo asterisk -rx "database deltree forward"
+```
 
 4135 memakai dua subrutin berturut-turut. Masing-masing mengerjakan satu hal dan
 punya nama yang mengatakan apa itu. Bandingkan dengan satu extension panjang yang

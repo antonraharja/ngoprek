@@ -10,7 +10,9 @@ file-nya hanya kalau kamu butuh detailnya.
 **Cara berpikir.** Lihat hanya baris-baris dengan 192.168.1.22. Keduanya berakhir
 dengan `404`. Apakah ada `100 Trying` sebelumnya? Lalu bandingkan header `Reason`:
 
-    $ grep Reason exercises/17/homework/17a-01-call-a.txt
+```bash
+grep Reason exercises/17/homework/17a-01-call-a.txt
+```
 
 **Solusi yang dikerjakan.**
 
