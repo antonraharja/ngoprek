@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>23. Cleaning up, copying and moving — C++ 101</title>
+  <meta name="description" content="C++ 101: You have seen that a destructor runs by itself at the closing brace. This chapter uses that for every kind of cleaning up, and explains what...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="c++, c++20, modern c++, learn c++, c++ tutorial, programming for beginners, c++ exercises, stl, smart pointers, g++, cmake, linux, wsl2, c++ command-line tool">
+  <link rel="canonical" href="https://ngoprek.org/cpp-101/en/23-raii-and-moving.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="23. Cleaning up, copying and moving — C++ 101">
+  <meta property="og:description" content="C++ 101: You have seen that a destructor runs by itself at the closing brace. This chapter uses that for every kind of cleaning up, and explains what...">
+  <meta property="og:url" content="https://ngoprek.org/cpp-101/en/23-raii-and-moving.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="23-raii-and-moving.md">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="id_ID">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/cpp-101/en/23-raii-and-moving.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/cpp-101/id/23-raii-and-moving.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/cpp-101/en/23-raii-and-moving.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C++ 101", "item": "https://ngoprek.org/cpp-101/en/index.html"}, {"@type": "ListItem", "position": 3, "name": "23. Cleaning up, copying and moving", "item": "https://ngoprek.org/cpp-101/en/23-raii-and-moving.html"}]}, {"@type": "TechArticle", "headline": "23. Cleaning up, copying and moving", "description": "C++ 101: You have seen that a destructor runs by itself at the closing brace. This chapter uses that for every kind of cleaning up, and explains what...", "url": "https://ngoprek.org/cpp-101/en/23-raii-and-moving.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C++ 101", "url": "https://ngoprek.org/cpp-101/en/index.html", "inLanguage": "en", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Open menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Close menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">All books</a>
+    <p class="book-title"><a href="../index.html">C++ 101</a></p>
+    <ul>
+<li><a href="index.html">Introduction</a></li>
+</ul>
+<details class="nav-section"><summary>Part 1 — Getting started</summary><ul>
+<li><a href="01-what-a-program-is.html">01 What a program is</a></li>
+<li><a href="02-setup.html">02 Setup</a></li>
+<li><a href="03-hello-world.html">03 Hello, World</a></li>
+<li><a href="04-reading-errors.html">04 Reading compiler errors</a></li>
+<li><a href="project-00-banner.html">Mini-project: Banner</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 2 — Values and text</summary><ul>
+<li><a href="05-variables-and-types.html">05 Variables and types</a></li>
+<li><a href="06-numbers-and-math.html">06 Numbers and math</a></li>
+<li><a href="07-strings.html">07 Strings</a></li>
+<li><a href="08-input-and-output.html">08 Input and formatted output</a></li>
+<li><a href="project-01-trip-planner.html">Mini-project: Trip Planner</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 3 — Decisions and loops</summary><ul>
+<li><a href="09-decisions.html">09 Decisions</a></li>
+<li><a href="10-loops.html">10 Loops</a></li>
+<li><a href="11-loop-patterns.html">11 Loop patterns</a></li>
+<li><a href="project-02-number-guess.html">Mini-project: Number Guess</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 4 — Functions and collections</summary><ul>
+<li><a href="12-functions.html">12 Functions</a></li>
+<li><a href="13-references.html">13 References and const</a></li>
+<li><a href="14-vectors.html">14 Vectors</a></li>
+<li><a href="15-maps-and-sets.html">15 Maps and sets</a></li>
+<li><a href="16-algorithms.html">16 Algorithms and lambdas</a></li>
+<li><a href="project-03-grade-book.html">Mini-project: Grade Book</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 5 — Your own types</summary><ul>
+<li><a href="17-structs-and-enums.html">17 Structs and enums</a></li>
+<li><a href="18-classes.html">18 Classes</a></li>
+<li><a href="19-operators.html">19 Operators for your types</a></li>
+<li><a href="20-several-files.html">20 Several files</a></li>
+<li><a href="project-04-inventory.html">Mini-project: Inventory</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Part 6 — Memory</summary><ul>
+<li><a href="21-pointers.html">21 Pointers and lifetime</a></li>
+<li><a href="22-smart-pointers.html">22 Smart pointers</a></li>
+<li><a href="23-raii-and-moving.html" class="current">23 Cleaning up, copying and moving</a></li>
+<li><a href="24-finding-bugs.html">24 Finding bugs</a></li>
+<li><a href="project-05-text-adventure.html">Mini-project: Text Adventure</a></li>
+</ul></details>
+<details class="nav-section"><summary>Part 7 — Larger programs</summary><ul>
+<li><a href="25-inheritance.html">25 Inheritance</a></li>
+<li><a href="26-templates.html">26 Templates</a></li>
+<li><a href="27-handling-errors.html">27 Handling errors</a></li>
+<li><a href="28-files-and-arguments.html">28 Files and arguments</a></li>
+<li><a href="29-cmake-and-testing.html">29 CMake and testing</a></li>
+<li><a href="project-06-expense-tracker.html">Final project: Expense Tracker</a></li>
+</ul></details>
+    <div class="lang-switcher"><span class="lang-current">English</span> / <a href="../id/23-raii-and-moving.html">Bahasa Indonesia</a></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="23-cleaning-up-copying-and-moving">23. Cleaning up, copying and
+moving</h1>
+<p>You have seen that a destructor runs by itself at the closing brace.
+This chapter uses that for every kind of cleaning up, and explains what
+happens when objects are copied or moved.</p>
+<h2 id="raii">RAII</h2>
+<p>Many things must be given back after use: memory, files, network
+connections. The C++ way is to tie them to an object:</p>
+<ul>
+<li>the <strong>constructor</strong> gets the resource</li>
+<li>the <strong>destructor</strong> gives it back</li>
+</ul>
+<p>This is called <strong>RAII</strong>, for "resource acquisition is
+initialization". A clumsy name for a simple idea: cleaning up cannot be
+forgotten.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Section <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Section<span class="op">(</span><span class="bu">std::</span>string title<span class="op">)</span> <span class="op">:</span> <span class="va">title_</span><span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>title<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;&lt;&quot;</span> <span class="op">&lt;&lt;</span> <span class="va">title_</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;&gt;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Section<span class="op">()</span> <span class="op">{</span> <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;&lt;/&quot;</span> <span class="op">&lt;&lt;</span> <span class="va">title_</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;&gt;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    Section<span class="op">(</span><span class="at">const</span> Section<span class="op">&amp;)</span> <span class="op">=</span> <span class="kw">delete</span><span class="op">;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    Section<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">=(</span><span class="at">const</span> Section<span class="op">&amp;)</span> <span class="op">=</span> <span class="kw">delete</span><span class="op">;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">title_</span><span class="op">;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> report<span class="op">(</span><span class="dt">int</span> score<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    Section section<span class="op">(</span><span class="st">&quot;report&quot;</span><span class="op">);</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>score <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;no score</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;score &quot;</span> <span class="op">&lt;&lt;</span> score <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Calling <code>report(10)</code> and <code>report(-1)</code>
+gives:</p>
+<pre><code>&lt;report&gt;
+score 10
+&lt;/report&gt;
+&lt;report&gt;
+no score
+&lt;/report&gt;</code></pre>
+<p>The second call leaves early with <code>return</code>, and the
+closing line is still printed. That also holds when an error leaves the
+function, as in Chapter 27.</p>
+<p>You have used RAII all along. <code>std::vector</code> and
+<code>std::string</code> release their memory like this,
+<code>std::unique_ptr</code> its object, and in Chapter 28 a file closes
+itself.</p>
+<p><code>= delete</code> forbids copying. Two copies of a
+<code>Section</code> would print the closing line twice.</p>
+<h2 id="copying">Copying</h2>
+<p>For normal types, a copy is a second, independent object. Changing
+one does not change the other. The compiler writes the copy for your
+structs and classes by copying each member.</p>
+<p>The function that does it is the <strong>copy constructor</strong>,
+<code>Section(const Section&amp;)</code>, and for an existing object the
+<strong>copy assignment</strong>, <code>operator=</code>.</p>
+<h2 id="moving">Moving</h2>
+<p>Copying a vector with a million elements copies a million elements.
+Often the original is not needed afterwards. Then it is enough to hand
+over its memory. That is a <strong>move</strong>:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> names <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="st">&quot;Sari&quot;</span><span class="op">};</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> copy <span class="op">=</span> names<span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after copy: &quot;</span> <span class="op">&lt;&lt;</span> names<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; and &quot;</span> <span class="op">&lt;&lt;</span> copy<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> moved <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>names<span class="op">);</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after move: moved has &quot;</span> <span class="op">&lt;&lt;</span> moved<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>names <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Budi&quot;</span><span class="op">};</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;names was filled again: &quot;</span> <span class="op">&lt;&lt;</span> names<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>after copy: 3 and 3
+after move: moved has 3
+names was filled again: 1</code></pre>
+<p><code>std::move(names)</code> does not move anything by itself. It
+says: "you may take the contents, I am done with it". What you may do
+with <code>names</code> afterwards: give it a new value, or let it be
+destroyed. Do not rely on what it contains.</p>
+<p>The difference in time, for 50 million numbers on one computer:</p>
+<pre><code>copy: 58793.1 microseconds
+move: 0.046 microseconds</code></pre>
+<h2 id="when-to-write-stdmove">When to write std::move</h2>
+<ul>
+<li>To hand a <code>unique_ptr</code> to a new owner.</li>
+<li>To store a parameter that you received by value:
+<code>name_(std::move(name))</code> in a constructor.</li>
+<li>To put a large object you no longer need into a container.</li>
+</ul>
+<p>Do <strong>not</strong> write it in <code>return result;</code>. The
+compiler already avoids the copy, and <code>std::move</code> there can
+make it slower.</p>
+<p>Temporary values are moved automatically. If
+<code>make_names()</code> returns a vector, then
+<code>names = make_names();</code> copies nothing.</p>
+<h2 id="the-rule-of-zero">The rule of zero</h2>
+<p>If your class uses members such as <code>std::string</code>,
+<code>std::vector</code> and <code>std::unique_ptr</code>, then copying,
+moving and destroying all work without a line from you. So write
+<strong>none</strong> of these functions. This is called the
+<strong>rule of zero</strong>, and it applies to nearly every class.</p>
+<p>If you do need to write a destructor, also think about copying.
+Either forbid it, as <code>Section</code> does, or write it correctly.
+The compiler's copy is probably wrong in that case.</p>
+<div class="try-this">
+<p>In <a class="src-link" href="../exercises/23/01-raii.cpp" target="_blank" rel="noopener"><code>exercises/23/01-raii.cpp</code></a>, add
+<code>Section inner("details");</code> as the second line of
+<code>report</code>. Predict the order of the lines, then run it.</p>
+</div>
+<h2 id="homework">Homework</h2>
+<div class="homework">
+<h3 id="problem-1--copy-or-move">Problem 1 — Copy or move?</h3>
+<p>Read <a class="src-link" href="../exercises/23/homework/01-copy-or-move.cpp" target="_blank" rel="noopener"><code>exercises/23/homework/01-copy-or-move.cpp</code></a>.
+<code>Tracker</code> prints a word when it is copied or moved. Write
+down what each of the six steps prints. Then run it.</p>
+<h3 id="problem-2--indentation-guard">Problem 2 — Indentation guard</h3>
+<p>Open <a class="src-link" href="../exercises/23/homework/02-guard.cpp" target="_blank" rel="noopener"><code>exercises/23/homework/02-guard.cpp</code></a>. Write a class
+<code>Indent</code> that increases <code>depth</code> when it is created
+and decreases it when it is destroyed. Use it to print:</p>
+<pre><code>shopping
+  fruit
+    apples
+  bread</code></pre>
+<h3 id="problem-3--rule-of-zero">Problem 3 — Rule of zero</h3>
+<p>Open <a class="src-link" href="../exercises/23/homework/03-rule-of-zero.cpp" target="_blank" rel="noopener"><code>exercises/23/homework/03-rule-of-zero.cpp</code></a>. The
+class manages its memory by hand and cannot be copied. Rewrite it with a
+<code>std::vector</code>, so that copies work and are independent.</p>
+<h3 id="challenge--undo">Challenge — Undo</h3>
+<p>Open <a class="src-link" href="../exercises/23/homework/04-undo.cpp" target="_blank" rel="noopener"><code>exercises/23/homework/04-undo.cpp</code></a>. Write a class
+<code>Editor</code> with <code>type(text)</code>, which adds text at the
+end, <code>undo()</code>, which takes back the last change, and
+<code>text()</code>. Any number of undos must work.</p>
+</div>
+<p>Stuck or finished? Open the <a
+href="23-raii-and-moving-solutions.html">homework solutions
+page</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="22-smart-pointers-solutions.html">22 Homework solutions</a>
+      <a class="next" href="23-raii-and-moving-solutions.html">23 Homework solutions</a>
+    </nav>
+    <p class="license">Text licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Code in exercises and projects licensed under <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Copy';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Copied';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

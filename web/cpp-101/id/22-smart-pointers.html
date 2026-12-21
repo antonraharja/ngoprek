@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>22. Smart pointer — C++ 101</title>
+  <meta name="description" content="C++ 101: Variabel biasa hidup sampai akhir bloknya. Kadang itu terlalu singkat, atau ukurannya baru diketahui saat program berjalan.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="c++, c++20, c++ modern, belajar c++, tutorial c++, belajar pemrograman, pemrograman untuk pemula, latihan c++, stl, smart pointer, g++, cmake, linux, wsl2, alat baris perintah c++">
+  <link rel="canonical" href="https://ngoprek.org/cpp-101/id/22-smart-pointers.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="22. Smart pointer — C++ 101">
+  <meta property="og:description" content="C++ 101: Variabel biasa hidup sampai akhir bloknya. Kadang itu terlalu singkat, atau ukurannya baru diketahui saat program berjalan.">
+  <meta property="og:url" content="https://ngoprek.org/cpp-101/id/22-smart-pointers.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="22-smart-pointers.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/cpp-101/en/22-smart-pointers.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/cpp-101/id/22-smart-pointers.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/cpp-101/en/22-smart-pointers.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C++ 101", "item": "https://ngoprek.org/cpp-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "22. Smart pointer", "item": "https://ngoprek.org/cpp-101/id/22-smart-pointers.html"}]}, {"@type": "TechArticle", "headline": "22. Smart pointer", "description": "C++ 101: Variabel biasa hidup sampai akhir bloknya. Kadang itu terlalu singkat, atau ukurannya baru diketahui saat program berjalan.", "url": "https://ngoprek.org/cpp-101/id/22-smart-pointers.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C++ 101", "url": "https://ngoprek.org/cpp-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">C++ 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Memulai</summary><ul>
+<li><a href="01-what-a-program-is.html">01 Apa itu program</a></li>
+<li><a href="02-setup.html">02 Persiapan</a></li>
+<li><a href="03-hello-world.html">03 Halo, Dunia</a></li>
+<li><a href="04-reading-errors.html">04 Membaca error compiler</a></li>
+<li><a href="project-00-banner.html">Mini-proyek: Banner</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Nilai dan teks</summary><ul>
+<li><a href="05-variables-and-types.html">05 Variabel dan tipe</a></li>
+<li><a href="06-numbers-and-math.html">06 Angka dan matematika</a></li>
+<li><a href="07-strings.html">07 String</a></li>
+<li><a href="08-input-and-output.html">08 Input dan output terformat</a></li>
+<li><a href="project-01-trip-planner.html">Mini-proyek: Perencana Perjalanan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Keputusan dan loop</summary><ul>
+<li><a href="09-decisions.html">09 Keputusan</a></li>
+<li><a href="10-loops.html">10 Loop</a></li>
+<li><a href="11-loop-patterns.html">11 Pola loop</a></li>
+<li><a href="project-02-number-guess.html">Mini-proyek: Tebak Angka</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Fungsi dan koleksi</summary><ul>
+<li><a href="12-functions.html">12 Fungsi</a></li>
+<li><a href="13-references.html">13 Reference dan const</a></li>
+<li><a href="14-vectors.html">14 Vector</a></li>
+<li><a href="15-maps-and-sets.html">15 Map dan set</a></li>
+<li><a href="16-algorithms.html">16 Algoritma dan lambda</a></li>
+<li><a href="project-03-grade-book.html">Mini-proyek: Buku Nilai</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Tipe buatanmu sendiri</summary><ul>
+<li><a href="17-structs-and-enums.html">17 Struct dan enum</a></li>
+<li><a href="18-classes.html">18 Class</a></li>
+<li><a href="19-operators.html">19 Operator untuk tipemu sendiri</a></li>
+<li><a href="20-several-files.html">20 Beberapa file</a></li>
+<li><a href="project-04-inventory.html">Mini-proyek: Inventaris</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 6 — Memori</summary><ul>
+<li><a href="21-pointers.html">21 Pointer dan masa hidup</a></li>
+<li><a href="22-smart-pointers.html" class="current">22 Smart pointer</a></li>
+<li><a href="23-raii-and-moving.html">23 Membersihkan, menyalin, dan memindahkan</a></li>
+<li><a href="24-finding-bugs.html">24 Menemukan bug</a></li>
+<li><a href="project-05-text-adventure.html">Mini-proyek: Petualangan Teks</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Program yang lebih besar</summary><ul>
+<li><a href="25-inheritance.html">25 Pewarisan</a></li>
+<li><a href="26-templates.html">26 Template</a></li>
+<li><a href="27-handling-errors.html">27 Menangani error</a></li>
+<li><a href="28-files-and-arguments.html">28 File dan argumen</a></li>
+<li><a href="29-cmake-and-testing.html">29 CMake dan testing</a></li>
+<li><a href="project-06-expense-tracker.html">Proyek akhir: Pencatat Pengeluaran</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/22-smart-pointers.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="22-smart-pointer">22. Smart pointer</h1>
+<p>Variabel biasa hidup sampai akhir bloknya. Kadang itu terlalu
+singkat, atau ukurannya baru diketahui saat program berjalan. Object
+seperti itu hidup di <strong>heap</strong>, yaitu memori yang bisa kamu
+minta kapan saja.</p>
+<h2 id="cara-lama-dan-alasan-tidak-memakainya">Cara lama, dan alasan
+tidak memakainya</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>Robot<span class="op">*</span> robot <span class="op">=</span> <span class="kw">new</span> Robot<span class="op">(</span><span class="st">&quot;R1&quot;</span><span class="op">);</span>   <span class="co">// create on the heap</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co">// ...</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="kw">delete</span> robot<span class="op">;</span>                     <span class="co">// give the memory back</span></span></code></pre></div>
+<p><code>new</code> membuat object dan <code>delete</code>
+menghancurkannya. Setiap <code>new</code> perlu tepat satu
+<code>delete</code>, di setiap jalur yang bisa dilewati program. Kalau
+lupa, memorinya hilang: ini disebut <strong>memory leak</strong>. Kalau
+dilakukan dua kali, atau object-nya dipakai lagi sesudahnya, hasilnya
+undefined behaviour.</p>
+<p>Kamu akan menemukannya di kode lama. Di C++ modern, kamu tidak
+menulisnya.</p>
+<h2 id="stdunique_ptr">std::unique_ptr</h2>
+<p><code>std::unique_ptr</code> dari <code>&lt;memory&gt;</code> adalah
+pointer yang <strong>memiliki</strong> object-nya. Saat pointer-nya
+dihancurkan, object-nya ikut dihancurkan:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;memory&gt;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;utility&gt;</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Robot <span class="op">{</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string name<span class="op">;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Robot<span class="op">(</span><span class="bu">std::</span>string robot_name<span class="op">)</span> <span class="op">:</span> name<span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>robot_name<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;build &quot;</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Robot<span class="op">()</span> <span class="op">{</span> <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;scrap &quot;</span> <span class="op">&lt;&lt;</span> name <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Robot<span class="op">&gt;</span> make_robot<span class="op">(</span><span class="dt">bool</span> wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>wanted<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="kw">nullptr</span><span class="op">;</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Robot<span class="op">&gt;(</span><span class="st">&quot;R1&quot;</span><span class="op">);</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Robot<span class="op">&gt;</span> first <span class="op">=</span> make_robot<span class="op">(</span><span class="kw">true</span><span class="op">);</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> first<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot; is ready</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Robot<span class="op">&gt;</span> second <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>first<span class="op">);</span></span>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;first is empty: &quot;</span> <span class="op">&lt;&lt;</span> <span class="bu">std::</span>boolalpha <span class="op">&lt;&lt;</span> <span class="op">(</span>first <span class="op">==</span> <span class="kw">nullptr</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> second<span class="op">-&gt;</span>name <span class="op">&lt;&lt;</span> <span class="st">&quot; has a new owner</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>build R1
+R1 is ready
+first is empty: true
+R1 has a new owner
+scrap R1</code></pre>
+<p><code>std::make_unique&lt;Robot&gt;("R1")</code> membuat object-nya.
+Nilai di dalam tanda kurung diteruskan ke constructor-nya. Kamu memakai
+pointer ini seperti pointer lain, dengan <code>*</code>,
+<code>-&gt;</code>, dan pemeriksaan <code>nullptr</code>. Tidak ada
+<code>delete</code> di mana pun, dan robotnya tetap dibongkar.</p>
+<p><em>Unique</em> berarti pemiliknya tepat satu. Karena itu, pointer
+ini tidak bisa disalin:</p>
+<pre><code>exercises/22/04-copy-error.cpp: In function ‘int main()’:
+exercises/22/04-copy-error.cpp:11:19: error: use of deleted function ‘std::unique_ptr&lt;_Tp, _Dp&gt;::unique_ptr(co...</code></pre>
+<p>Pesan lengkapnya panjang. <code>use of deleted function</code> yang
+muncul bersama <code>unique_ptr</code> berarti "kamu mencoba menyalin
+sebuah pemilik". Kepemilikannya bisa kamu serahkan dengan
+<code>std::move</code>. Setelah itu, pointer yang lama berisi
+<code>nullptr</code>.</p>
+<h2 id="pemilik-dan-pengunjung">Pemilik dan pengunjung</h2>
+<p>Untuk setiap pointer, tanyakan: apakah ini pemiliknya, atau hanya
+melihat?</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Peran</th>
+<th>Tipe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>satu-satunya pemilik</td>
+<td><code>std::unique_ptr&lt;T&gt;</code></td>
+</tr>
+<tr>
+<td>fungsi yang memakai object-nya</td>
+<td><code>T&amp;</code> atau <code>const T&amp;</code></td>
+</tr>
+<tr>
+<td>hanya melihat, mungkin tidak ada isinya</td>
+<td><code>T*</code></td>
+</tr>
+<tr>
+<td>mengambil alih kepemilikan</td>
+<td><code>std::unique_ptr&lt;T&gt;</code> sebagai parameter</td>
+</tr>
+</tbody>
+</table></div>
+<p>Di C++ modern, pointer biasa <code>T*</code> tidak pernah memiliki
+apa pun. Kamu bisa mendapatkannya dari smart pointer dengan
+<code>owner.get()</code>.</p>
+<h2 id="object-yang-berisi-jenisnya-sendiri">Object yang berisi jenisnya
+sendiri</h2>
+<p>Struct tidak bisa punya member dengan tipenya sendiri, karena
+ukurannya akan menjadi tak terhingga. Yang bisa adalah pointer ke tipe
+itu. Contoh ini adalah <strong>linked list</strong>, tempat setiap node
+memiliki node berikutnya:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">struct</span> Node <span class="op">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string text<span class="op">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Node<span class="op">&gt;</span> next<span class="op">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>unique_ptr<span class="op">&lt;</span>Node<span class="op">&gt;</span> head<span class="op">;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>string text <span class="op">:</span> <span class="op">{</span><span class="st">&quot;third&quot;</span><span class="op">,</span> <span class="st">&quot;second&quot;</span><span class="op">,</span> <span class="st">&quot;first&quot;</span><span class="op">})</span> <span class="op">{</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">auto</span> node <span class="op">=</span> <span class="bu">std::</span>make_unique<span class="op">&lt;</span>Node<span class="op">&gt;(</span>text<span class="op">);</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    node<span class="op">-&gt;</span>next <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>head<span class="op">);</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    head <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>node<span class="op">);</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> <span class="op">(</span><span class="at">const</span> Node<span class="op">*</span> node <span class="op">=</span> head<span class="op">.</span>get<span class="op">();</span> node <span class="op">!=</span> <span class="kw">nullptr</span><span class="op">;</span> node <span class="op">=</span> node<span class="op">-&gt;</span>next<span class="op">.</span>get<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> node<span class="op">-&gt;</span>text <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>first
+second
+third</code></pre>
+<p>Saat <code>head</code> dihancurkan, ia menghancurkan node pertama,
+yang menghancurkan node berikutnya, dan seterusnya. Dalam program
+sungguhan, pakai <code>std::vector</code>, yang lebih cepat untuk hampir
+semua hal. List ini dibahas karena gagasan yang sama bisa dipakai untuk
+membuat tree, seperti di bagian tantangan.</p>
+<h2 id="stdshared_ptr">std::shared_ptr</h2>
+<p>Kadang sebuah object punya beberapa pemilik, dan harus tetap hidup
+selama masih ada salah satunya. <code>std::shared_ptr</code> menghitung
+jumlah pemiliknya:</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">auto</span> picture <span class="op">=</span> <span class="bu">std::</span>make_shared<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;(</span><span class="st">&quot;tree.png&quot;</span><span class="op">);</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;owners: &quot;</span> <span class="op">&lt;&lt;</span> picture<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="op">{</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>shared_ptr<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;&gt;</span> sprites<span class="op">(</span><span class="dv">3</span><span class="op">,</span> picture<span class="op">);</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;owners: &quot;</span> <span class="op">&lt;&lt;</span> picture<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;owners: &quot;</span> <span class="op">&lt;&lt;</span> picture<span class="op">.</span>use_count<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span></code></pre></div>
+<pre><code>owners: 1
+owners: 4
+owners: 1</code></pre>
+<p>Pointer ini boleh disalin. Setiap salinan menambah satu pemilik, dan
+pemilik terakhir yang pergi menghancurkan object-nya.</p>
+<p>Kepemilikan bersama membuat kita sulit mengatakan kapan sesuatu
+berakhir. Dua object yang saling memiliki tidak akan pernah berakhir.
+Pakai <code>std::shared_ptr</code> hanya kalau pemiliknya memang ada
+beberapa.</p>
+<h2 id="apakah-kamu-memang-perlu-pointer">Apakah kamu memang perlu
+pointer?</h2>
+<p>Biasanya tidak. Pilih dengan urutan ini:</p>
+<ol type="1">
+<li>Variabel biasa.</li>
+<li><code>std::vector</code>, <code>std::string</code>, atau
+<code>std::map</code>. Ketiganya mengurus pemakaian heap untukmu.</li>
+<li><code>std::unique_ptr</code>.</li>
+<li><code>std::shared_ptr</code>.</li>
+</ol>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/22/01-unique.cpp" target="_blank" rel="noopener"><code>exercises/22/01-unique.cpp</code></a>, ganti panggilannya
+menjadi <code>make_robot(false)</code>. Apa yang terjadi di
+<code>first-&gt;name</code>? Tambahkan pemeriksaan.</p>
+</div>
+<h2 id="pr">PR</h2>
+<div class="homework">
+<h3 id="soal-1--tanpa-delete">Soal 1 — Tanpa delete</h3>
+<p>Buka <a class="src-link" href="../exercises/22/homework/01-no-delete.cpp" target="_blank" rel="noopener"><code>exercises/22/homework/01-no-delete.cpp</code></a>. Ganti
+<code>new</code> dan <code>delete</code> dengan
+<code>std::make_unique</code>.</p>
+<h3 id="soal-2--serah-terima">Soal 2 — Serah terima</h3>
+<p>Buka <a class="src-link" href="../exercises/22/homework/02-hand-over.cpp" target="_blank" rel="noopener"><code>exercises/22/homework/02-hand-over.cpp</code></a>. Tulis class
+<code>Garage</code>. <code>park(car)</code> mengambil alih kepemilikan
+sebuah mobil. <code>leave()</code> mengembalikan mobil yang terakhir
+masuk, atau <code>nullptr</code> kalau garasinya kosong.</p>
+<h3 id="soal-3--siapa-pemiliknya">Soal 3 — Siapa pemiliknya?</h3>
+<p>Buka <a class="src-link" href="../exercises/22/homework/03-who-owns.cpp" target="_blank" rel="noopener"><code>exercises/22/homework/03-who-owns.cpp</code></a>. Program itu
+memakai <code>shared_ptr</code> di mana-mana. Padahal pemiliknya satu,
+dan <code>report</code> hanya melihat. Pilih tipe yang lebih tepat.</p>
+<h3 id="tantangan--search-tree">Tantangan — Search tree</h3>
+<p>Buka <a class="src-link" href="../exercises/22/homework/04-tree.cpp" target="_blank" rel="noopener"><code>exercises/22/homework/04-tree.cpp</code></a>. Di dalam search
+tree, nilai yang lebih kecil ditaruh di kiri sebuah node dan nilai
+lainnya di kanan. Tulis <code>insert</code> dan
+<code>print_sorted</code>, keduanya rekursif. Kalau 50, 30, 70, 20, 40,
+60 dimasukkan, program mencetaknya secara berurutan.</p>
+</div>
+<p>Macet atau sudah selesai? Buka <a
+href="22-smart-pointers-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="21-pointers-solutions.html">21 Solusi PR</a>
+      <a class="next" href="22-smart-pointers-solutions.html">22 Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

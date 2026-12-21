@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>29. CMake dan testing — C++ 101</title>
+  <meta name="description" content="C++ 101: Ada dua kebiasaan yang membedakan program sekali tulis dari program yang bisa terus kamu kembangkan: mem-build-nya dengan satu perintah, dan...">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="c++, c++20, c++ modern, belajar c++, tutorial c++, belajar pemrograman, pemrograman untuk pemula, latihan c++, stl, smart pointer, g++, cmake, linux, wsl2, alat baris perintah c++">
+  <link rel="canonical" href="https://ngoprek.org/cpp-101/id/29-cmake-and-testing.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="29. CMake dan testing — C++ 101">
+  <meta property="og:description" content="C++ 101: Ada dua kebiasaan yang membedakan program sekali tulis dari program yang bisa terus kamu kembangkan: mem-build-nya dengan satu perintah, dan...">
+  <meta property="og:url" content="https://ngoprek.org/cpp-101/id/29-cmake-and-testing.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="29-cmake-and-testing.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/cpp-101/en/29-cmake-and-testing.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/cpp-101/id/29-cmake-and-testing.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/cpp-101/en/29-cmake-and-testing.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C++ 101", "item": "https://ngoprek.org/cpp-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "29. CMake dan testing", "item": "https://ngoprek.org/cpp-101/id/29-cmake-and-testing.html"}]}, {"@type": "TechArticle", "headline": "29. CMake dan testing", "description": "C++ 101: Ada dua kebiasaan yang membedakan program sekali tulis dari program yang bisa terus kamu kembangkan: mem-build-nya dengan satu perintah, dan...", "url": "https://ngoprek.org/cpp-101/id/29-cmake-and-testing.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C++ 101", "url": "https://ngoprek.org/cpp-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">C++ 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Memulai</summary><ul>
+<li><a href="01-what-a-program-is.html">01 Apa itu program</a></li>
+<li><a href="02-setup.html">02 Persiapan</a></li>
+<li><a href="03-hello-world.html">03 Halo, Dunia</a></li>
+<li><a href="04-reading-errors.html">04 Membaca error compiler</a></li>
+<li><a href="project-00-banner.html">Mini-proyek: Banner</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Nilai dan teks</summary><ul>
+<li><a href="05-variables-and-types.html">05 Variabel dan tipe</a></li>
+<li><a href="06-numbers-and-math.html">06 Angka dan matematika</a></li>
+<li><a href="07-strings.html">07 String</a></li>
+<li><a href="08-input-and-output.html">08 Input dan output terformat</a></li>
+<li><a href="project-01-trip-planner.html">Mini-proyek: Perencana Perjalanan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Keputusan dan loop</summary><ul>
+<li><a href="09-decisions.html">09 Keputusan</a></li>
+<li><a href="10-loops.html">10 Loop</a></li>
+<li><a href="11-loop-patterns.html">11 Pola loop</a></li>
+<li><a href="project-02-number-guess.html">Mini-proyek: Tebak Angka</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Fungsi dan koleksi</summary><ul>
+<li><a href="12-functions.html">12 Fungsi</a></li>
+<li><a href="13-references.html">13 Reference dan const</a></li>
+<li><a href="14-vectors.html">14 Vector</a></li>
+<li><a href="15-maps-and-sets.html">15 Map dan set</a></li>
+<li><a href="16-algorithms.html">16 Algoritma dan lambda</a></li>
+<li><a href="project-03-grade-book.html">Mini-proyek: Buku Nilai</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Tipe buatanmu sendiri</summary><ul>
+<li><a href="17-structs-and-enums.html">17 Struct dan enum</a></li>
+<li><a href="18-classes.html">18 Class</a></li>
+<li><a href="19-operators.html">19 Operator untuk tipemu sendiri</a></li>
+<li><a href="20-several-files.html">20 Beberapa file</a></li>
+<li><a href="project-04-inventory.html">Mini-proyek: Inventaris</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 6 — Memori</summary><ul>
+<li><a href="21-pointers.html">21 Pointer dan masa hidup</a></li>
+<li><a href="22-smart-pointers.html">22 Smart pointer</a></li>
+<li><a href="23-raii-and-moving.html">23 Membersihkan, menyalin, dan memindahkan</a></li>
+<li><a href="24-finding-bugs.html">24 Menemukan bug</a></li>
+<li><a href="project-05-text-adventure.html">Mini-proyek: Petualangan Teks</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 7 — Program yang lebih besar</summary><ul>
+<li><a href="25-inheritance.html">25 Pewarisan</a></li>
+<li><a href="26-templates.html">26 Template</a></li>
+<li><a href="27-handling-errors.html">27 Menangani error</a></li>
+<li><a href="28-files-and-arguments.html">28 File dan argumen</a></li>
+<li><a href="29-cmake-and-testing.html" class="current">29 CMake dan testing</a></li>
+<li><a href="project-06-expense-tracker.html">Proyek akhir: Pencatat Pengeluaran</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/29-cmake-and-testing.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="29-cmake-dan-testing">29. CMake dan testing</h1>
+<p>Ada dua kebiasaan yang membedakan program sekali tulis dari program
+yang bisa terus kamu kembangkan: mem-build-nya dengan satu perintah, dan
+memeriksa secara otomatis bahwa program itu masih bekerja.</p>
+<h2 id="mengapa-perlu-build-tool">Mengapa perlu build tool</h2>
+<p>Mengetik semua source file dan opsi itu melelahkan, dan meng-compile
+ulang semuanya setelah setiap perubahan kecil makin lama seiring program
+membesar. <strong>CMake</strong> adalah build tool yang paling banyak
+dipakai untuk C++. Kamu menjelaskan programnya di file bernama
+<code>CMakeLists.txt</code>:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cmake"><code class="sourceCode cmake"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">cmake_minimum_required</span>(<span class="ot">VERSION</span> <span class="dt">3.22</span>)</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">project</span>(hello_cmake <span class="ot">LANGUAGES</span> <span class="ot">CXX</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="kw">set</span>(<span class="dv">CMAKE_CXX_STANDARD</span> 20)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="kw">set</span>(<span class="dv">CMAKE_CXX_STANDARD_REQUIRED</span> <span class="ot">ON</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">set</span>(<span class="dv">CMAKE_CXX_EXTENSIONS</span> <span class="ot">OFF</span>)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="kw">add_executable</span>(<span class="bn">hello</span> main.cpp greeting.cpp)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="kw">target_compile_options</span>(<span class="bn">hello</span> <span class="ot">PRIVATE</span> -Wall -Wextra -pedantic)</span></code></pre></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Baris</th>
+<th>Arti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cmake_minimum_required</code></td>
+<td>versi CMake tertua yang bisa dipakai</td>
+</tr>
+<tr>
+<td><code>project</code></td>
+<td>nama, dan bahasanya: <code>CXX</code> adalah C++</td>
+</tr>
+<tr>
+<td><code>set(CMAKE_CXX_STANDARD 20)</code> dan dua baris
+berikutnya</td>
+<td><code>-std=c++20</code></td>
+</tr>
+<tr>
+<td><code>add_executable</code></td>
+<td>program <code>hello</code>, dan source file-nya</td>
+</tr>
+<tr>
+<td><code>target_compile_options</code></td>
+<td>warning-nya</td>
+</tr>
+</tbody>
+</table></div>
+<p>Setelah itu ada dua perintah:</p>
+<pre><code>$ cd exercises/29/hello-cmake
+$ cmake -S . -B build
+$ cmake --build build
+$ ./build/hello
+Hello, CMake</code></pre>
+<ol type="1">
+<li><code>cmake -S . -B build</code> membaca penjelasan di folder ini
+(<code>.</code>) dan menyiapkan folder <code>build</code>. Kamu hanya
+perlu menjalankannya sekali, dan CMake mengulanginya sendiri kalau file
+itu berubah.</li>
+<li><code>cmake --build build</code> meng-compile apa yang berubah, lalu
+me-link.</li>
+</ol>
+<p>Semua file yang dihasilkan masuk ke <code>build/</code>. Kamu boleh
+menghapus folder itu kapan saja. Kalau kamu memakai Git, jangan masukkan
+folder itu.</p>
+<h2 id="testing">Testing</h2>
+<p>Kamu menguji program dengan menjalankannya dan melihat output-nya.
+Setiap kali ada perubahan, semuanya harus diuji lagi. Tidak ada yang
+melakukannya. <strong>Test</strong> adalah program yang melihatnya
+untukmu.</p>
+<p>Contoh di <a class="src-link" href="../exercises/29/tested/" target="_blank" rel="noopener"><code>exercises/29/tested/</code></a> punya fungsi
+<code>split</code>:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#pragma once</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string_view&gt;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;vector&gt;</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="co">// Splits a text at each separator. &quot;a,,b&quot; has an empty part.</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> split<span class="op">(</span><span class="bu">std::</span>string_view text<span class="op">,</span> <span class="dt">char</span> separator<span class="op">);</span></span></code></pre></div>
+<p>Test-nya memanggil fungsi itu dengan input yang sudah diketahui dan
+membandingkan hasilnya dengan jawaban yang kamu cari sendiri:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;string&gt;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;vector&gt;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="kw">using</span> Parts <span class="op">=</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;;</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>split<span class="op">(</span><span class="st">&quot;a,b,c&quot;</span><span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">)</span> <span class="op">==</span> Parts<span class="op">{</span><span class="st">&quot;a&quot;</span><span class="op">,</span> <span class="st">&quot;b&quot;</span><span class="op">,</span> <span class="st">&quot;c&quot;</span><span class="op">});</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>split<span class="op">(</span><span class="st">&quot;one&quot;</span><span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">)</span> <span class="op">==</span> Parts<span class="op">{</span><span class="st">&quot;one&quot;</span><span class="op">});</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>split<span class="op">(</span><span class="st">&quot;a,,b&quot;</span><span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">)</span> <span class="op">==</span> Parts<span class="op">{</span><span class="st">&quot;a&quot;</span><span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">,</span> <span class="st">&quot;b&quot;</span><span class="op">});</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>split<span class="op">(</span><span class="st">&quot;&quot;</span><span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">)</span> <span class="op">==</span> Parts<span class="op">{</span><span class="st">&quot;&quot;</span><span class="op">});</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>split<span class="op">(</span><span class="st">&quot;a,&quot;</span><span class="op">,</span> <span class="ch">&#39;,&#39;</span><span class="op">)</span> <span class="op">==</span> Parts<span class="op">{</span><span class="st">&quot;a&quot;</span><span class="op">,</span> <span class="st">&quot;&quot;</span><span class="op">});</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> failures <span class="op">==</span> <span class="dv">0</span> <span class="op">?</span> <span class="dv">0</span> <span class="op">:</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p><code>check</code> berasal dari header kecil:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;source_location&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="dt">int</span> failures <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="kw">inline</span> <span class="dt">void</span> check<span class="op">(</span><span class="dt">bool</span> condition<span class="op">,</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>                  <span class="bu">std::</span>source_location where <span class="op">=</span> <span class="bu">std::</span>source_location::current<span class="op">())</span> <span class="op">{</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(!</span>condition<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>        <span class="op">++</span>failures<span class="op">;</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cerr <span class="op">&lt;&lt;</span> where<span class="op">.</span>file_name<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;:&quot;</span> <span class="op">&lt;&lt;</span> where<span class="op">.</span>line<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;: check failed</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Kalau kondisinya salah, <code>check</code> menghitung satu kegagalan
+dan mencetak lokasinya. <code>std::source_location</code> dari C++20
+memberikan file dan baris tempat pemanggilan. <code>inline</code>
+membuat kode ini boleh berada di header, meskipun ada aturan di Bab
+20.</p>
+<p>Exit status program test memberi tahu apakah semuanya berjalan baik.
+CMake membawa tool bernama <strong>CTest</strong> yang memeriksanya:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>add_library<span class="op">(</span>text text<span class="op">.</span>cpp<span class="op">)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>enable_testing<span class="op">()</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>add_executable<span class="op">(</span>text_test text_test<span class="op">.</span>cpp<span class="op">)</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>target_link_libraries<span class="op">(</span>text_test PRIVATE text<span class="op">)</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>add_test<span class="op">(</span>NAME text COMMAND text_test<span class="op">)</span></span></code></pre></div>
+<p><code>add_library</code> mengumpulkan kode yang dipakai bersama oleh
+program dan test. <code>target_link_libraries</code> menambahkannya ke
+test.</p>
+<pre><code>$ cmake -S . -B build
+$ cmake --build build
+$ ctest --test-dir build --output-on-failure
+Test project /home/budi/cpp-work/exercises/29/tested/build
+    Start 1: text
+1/1 Test #1: text .............................   Passed    0.00 sec
+
+100% tests passed, 0 tests failed out of 1
+
+Total Test time (real) =   0.00 sec</code></pre>
+<p>(Output kedua perintah <code>cmake</code> tidak ditampilkan di
+sini.)</p>
+<h2 id="apa-yang-diuji">Apa yang diuji</h2>
+<ul>
+<li>Kasus <strong>normal</strong>.</li>
+<li><strong>Batas-batasnya</strong>: kosong, satu elemen, yang pertama,
+yang terakhir, nol.</li>
+<li>Input yang <strong>salah</strong>, kalau fungsinya harus
+menanganinya.</li>
+<li>Setiap <strong>bug yang kamu perbaiki</strong>. Tulis dulu test yang
+gagal, baru perbaiki kodenya. Bug itu tidak bisa kembali tanpa
+ketahuan.</li>
+</ul>
+<p>Lihat test untuk <code>split</code>. Empat dari lima test-nya menguji
+batas.</p>
+<p>Fungsi yang mengembalikan hasil mudah diuji. Fungsi yang membaca dan
+mencetak tidak. Itulah alasan praktis untuk memisahkan keduanya, seperti
+yang kamu lakukan sejak Bab 12.</p>
+<div class="note">
+<p>Proyek yang lebih besar memakai library testing seperti GoogleTest
+atau Catch2. Fiturnya lebih banyak, tetapi idenya sama dengan yang
+ditunjukkan di sini.</p>
+</div>
+<h2 id="menulis-test-lebih-dulu">Menulis test lebih dulu</h2>
+<p>Coba sekali: tulis pemeriksaannya sebelum fungsinya. Kamu harus
+memutuskan apa yang harus dilakukan fungsi itu, misalnya untuk teks
+kosong, sebelum memikirkan caranya. Setelah itu, compiler dan test
+memberi tahu kapan kamu selesai.</p>
+<div class="try-this">
+<p>Rusak <code>split</code> dengan sengaja: ubah
+<code>end - start</code> menjadi <code>end</code>. Build dan jalankan
+test-nya, lalu lihat pemeriksaan mana yang menemukannya. Setelah itu
+kembalikan seperti semula.</p>
+</div>
+<h2 id="pr">PR</h2>
+<div class="homework">
+<h3 id="soal-1--cmakeliststxt-pertamamu">Soal 1 — CMakeLists.txt
+pertamamu</h3>
+<p><a class="src-link" href="../exercises/29/homework/01-cmake/" target="_blank" rel="noopener"><code>exercises/29/homework/01-cmake/</code></a> berisi program dalam dua
+source file tanpa <code>CMakeLists.txt</code>. Tulis file itu dan build
+programnya.</p>
+<h3 id="soal-2--temukan-bug-nya">Soal 2 — Temukan bug-nya</h3>
+<p><a class="src-link" href="../exercises/29/homework/02-find-the-bug/" target="_blank" rel="noopener"><code>exercises/29/homework/02-find-the-bug/</code></a> berisi fungsi
+<code>median</code> dan test yang lolos. Meskipun begitu, fungsinya
+salah. Baca komentar di <code>median.h</code>, tambahkan pemeriksaan
+sampai ada yang gagal, lalu perbaiki <code>median.cpp</code>.</p>
+<h3 id="soal-3--uji-fungsimu-sendiri">Soal 3 — Uji fungsimu sendiri</h3>
+<p>Ambil <code>is_palindrome</code> dari Bab 12 atau <code>trim</code>
+dari Bab 13. Buat folder berisi header, source file, test, dan
+<code>CMakeLists.txt</code>.</p>
+<h3 id="tantangan--test-lebih-dulu">Tantangan — Test lebih dulu</h3>
+<p>Tulis test untuk fungsi
+<code>std::string to_roman(int number)</code>, yang mengubah 4 menjadi
+<code>IV</code> dan 2026 menjadi <code>MMXXVI</code>. Putuskan apa yang
+harus terjadi untuk 0. Baru setelah itu tulis fungsinya. Tidak ada kode
+solusi untuk soal 3 dan 4: test buatanmu yang menjadi jurinya.</p>
+</div>
+<p>Macet atau sudah selesai? Buka <a
+href="29-cmake-and-testing-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="28-files-and-arguments-solutions.html">28 Solusi PR</a>
+      <a class="next" href="29-cmake-and-testing-solutions.html">29 Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

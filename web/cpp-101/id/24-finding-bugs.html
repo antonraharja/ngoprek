@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>24. Menemukan bug — C++ 101</title>
+  <meta name="description" content="C++ 101: Undefined behaviour berbahaya karena tidak ada yang tampak salah. Bab ini memperkenalkan alat-alat yang membuat bug seperti itu terlihat.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="c++, c++20, c++ modern, belajar c++, tutorial c++, belajar pemrograman, pemrograman untuk pemula, latihan c++, stl, smart pointer, g++, cmake, linux, wsl2, alat baris perintah c++">
+  <link rel="canonical" href="https://ngoprek.org/cpp-101/id/24-finding-bugs.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="24. Menemukan bug — C++ 101">
+  <meta property="og:description" content="C++ 101: Undefined behaviour berbahaya karena tidak ada yang tampak salah. Bab ini memperkenalkan alat-alat yang membuat bug seperti itu terlihat.">
+  <meta property="og:url" content="https://ngoprek.org/cpp-101/id/24-finding-bugs.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="24-finding-bugs.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/cpp-101/en/24-finding-bugs.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/cpp-101/id/24-finding-bugs.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/cpp-101/en/24-finding-bugs.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C++ 101", "item": "https://ngoprek.org/cpp-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "24. Menemukan bug", "item": "https://ngoprek.org/cpp-101/id/24-finding-bugs.html"}]}, {"@type": "TechArticle", "headline": "24. Menemukan bug", "description": "C++ 101: Undefined behaviour berbahaya karena tidak ada yang tampak salah. Bab ini memperkenalkan alat-alat yang membuat bug seperti itu terlihat.", "url": "https://ngoprek.org/cpp-101/id/24-finding-bugs.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C++ 101", "url": "https://ngoprek.org/cpp-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">C++ 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Memulai</summary><ul>
+<li><a href="01-what-a-program-is.html">01 Apa itu program</a></li>
+<li><a href="02-setup.html">02 Persiapan</a></li>
+<li><a href="03-hello-world.html">03 Halo, Dunia</a></li>
+<li><a href="04-reading-errors.html">04 Membaca error compiler</a></li>
+<li><a href="project-00-banner.html">Mini-proyek: Banner</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Nilai dan teks</summary><ul>
+<li><a href="05-variables-and-types.html">05 Variabel dan tipe</a></li>
+<li><a href="06-numbers-and-math.html">06 Angka dan matematika</a></li>
+<li><a href="07-strings.html">07 String</a></li>
+<li><a href="08-input-and-output.html">08 Input dan output terformat</a></li>
+<li><a href="project-01-trip-planner.html">Mini-proyek: Perencana Perjalanan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Keputusan dan loop</summary><ul>
+<li><a href="09-decisions.html">09 Keputusan</a></li>
+<li><a href="10-loops.html">10 Loop</a></li>
+<li><a href="11-loop-patterns.html">11 Pola loop</a></li>
+<li><a href="project-02-number-guess.html">Mini-proyek: Tebak Angka</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Fungsi dan koleksi</summary><ul>
+<li><a href="12-functions.html">12 Fungsi</a></li>
+<li><a href="13-references.html">13 Reference dan const</a></li>
+<li><a href="14-vectors.html">14 Vector</a></li>
+<li><a href="15-maps-and-sets.html">15 Map dan set</a></li>
+<li><a href="16-algorithms.html">16 Algoritma dan lambda</a></li>
+<li><a href="project-03-grade-book.html">Mini-proyek: Buku Nilai</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Tipe buatanmu sendiri</summary><ul>
+<li><a href="17-structs-and-enums.html">17 Struct dan enum</a></li>
+<li><a href="18-classes.html">18 Class</a></li>
+<li><a href="19-operators.html">19 Operator untuk tipemu sendiri</a></li>
+<li><a href="20-several-files.html">20 Beberapa file</a></li>
+<li><a href="project-04-inventory.html">Mini-proyek: Inventaris</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 6 — Memori</summary><ul>
+<li><a href="21-pointers.html">21 Pointer dan masa hidup</a></li>
+<li><a href="22-smart-pointers.html">22 Smart pointer</a></li>
+<li><a href="23-raii-and-moving.html">23 Membersihkan, menyalin, dan memindahkan</a></li>
+<li><a href="24-finding-bugs.html" class="current">24 Menemukan bug</a></li>
+<li><a href="project-05-text-adventure.html">Mini-proyek: Petualangan Teks</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Program yang lebih besar</summary><ul>
+<li><a href="25-inheritance.html">25 Pewarisan</a></li>
+<li><a href="26-templates.html">26 Template</a></li>
+<li><a href="27-handling-errors.html">27 Menangani error</a></li>
+<li><a href="28-files-and-arguments.html">28 File dan argumen</a></li>
+<li><a href="29-cmake-and-testing.html">29 CMake dan testing</a></li>
+<li><a href="project-06-expense-tracker.html">Proyek akhir: Pencatat Pengeluaran</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/24-finding-bugs.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="24-menemukan-bug">24. Menemukan bug</h1>
+<p>Undefined behaviour berbahaya karena tidak ada yang tampak salah. Bab
+ini memperkenalkan alat-alat yang membuat bug seperti itu terlihat.</p>
+<h2 id="bug-yang-bersembunyi">Bug yang bersembunyi</h2>
+<p><a class="src-link" href="../exercises/24/01-use-after-free.cpp" target="_blank" rel="noopener"><code>exercises/24/01-use-after-free.cpp</code></a> menyimpan reference
+ke sebuah elemen sementara vector-nya bertambah, yaitu masalah dari Bab
+21:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;</span> numbers <span class="op">=</span> <span class="op">{</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">};</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span><span class="op">&amp;</span> first <span class="op">=</span> numbers<span class="op">[</span><span class="dv">0</span><span class="op">];</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>numbers<span class="op">.</span>push_back<span class="op">(</span><span class="dv">4</span><span class="op">);</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> first <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<p>Kode ini di-compile tanpa warning. Program bisa saja mencetak 1,
+jawaban yang benar, atau angka lain. Itu bergantung pada isi bagian
+memori yang lama pada saat itu. Program ini bisa berjalan baik selama
+berminggu-minggu, lalu gagal pada hari demonstrasi.</p>
+<h2 id="sanitizer">Sanitizer</h2>
+<p>g++ bisa memasang pemeriksaan ke dalam program. Tambahkan opsi
+ini:</p>
+<pre><code>-g -fsanitize=address,undefined</code></pre>
+<ul>
+<li><strong>AddressSanitizer</strong> mengawasi setiap akses ke memori:
+di luar batas, setelah masa hidup berakhir, dan memory leak.</li>
+<li><strong>UndefinedBehaviorSanitizer</strong> menemukan overflow dan
+pelanggaran aturan lainnya.</li>
+<li><code>-g</code> menambahkan nomor baris ke pesannya.</li>
+</ul>
+<pre><code>$ g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o moved exercises/24/01-use-after-free.cpp
+$ ./moved 2&gt;&amp;1 | head -5
+=================================================================
+==4711==ERROR: AddressSanitizer: heap-use-after-free on address 0x759041be0010 at pc 0x5
+READ of size 4 at 0x759041be0010 thread T0
+    #0 0x5581c0de in main exercises/24/01-use-after-free.cpp:13
+    #1 0x5581c0de in __libc_start_call_main ../sysdeps/nptl/libc_start_call_main.h:59</code></pre>
+<p>Laporannya panjang. Baca seperti membaca error compiler, dari
+atas:</p>
+<ol type="1">
+<li>Jenis error-nya: <code>heap-use-after-free</code>, yaitu akses ke
+memori heap yang sudah dikembalikan.</li>
+<li><code>READ of size 4</code>: program membaca satu
+<code>int</code>.</li>
+<li>Baris-baris yang dimulai dengan <code>#0</code>, <code>#1</code>:
+tempat kejadiannya. Cari baris pertama yang menyebut file
+<strong>milikmu</strong>. Di sini, itu baris yang mencetak
+<code>first</code>.</li>
+</ol>
+<p>Lebih ke bawah, laporannya juga menyebutkan di mana memorinya
+dilepaskan: di dalam <code>push_back</code>.</p>
+<p>Program dengan sanitizer berjalan lebih lambat. Pakai sanitizer
+selama kamu mengembangkan program, dan jangan sertakan di versi yang
+kamu berikan ke orang lain.</p>
+<h2 id="contoh-lain">Contoh lain</h2>
+<p><a class="src-link" href="../exercises/24/02-overflow.cpp" target="_blank" rel="noopener"><code>exercises/24/02-overflow.cpp</code></a> mengalikan 1 sampai 13:</p>
+<pre><code>$ g++ -std=c++20 -g -fsanitize=address,undefined -o overflow exercises/24/02-overflow.cpp
+$ ./overflow
+exercises/24/02-overflow.cpp:11:17: runtime error: signed integer overflow: 479001600 * 13 cannot be represented in type &#39;int&#39;
+1932053504</code></pre>
+<p>Tanpa sanitizer, kamu hanya akan melihat baris terakhir, dan mungkin
+memercayainya.</p>
+<p><a class="src-link" href="../exercises/24/03-out-of-bounds.cpp" target="_blank" rel="noopener"><code>exercises/24/03-out-of-bounds.cpp</code></a> menjumlahkan tiga
+skor, tetapi loop-nya memakai <code>&lt;=</code> dan membaca skor
+keempat. Apa yang kamu lihat bergantung pada compiler-nya:</p>
+<ul>
+<li><strong>g++ 15 dan yang lebih baru</strong> memeriksa
+<code>[]</code> di dalam library kalau kamu meng-compile tanpa
+optimisasi. Program berhenti dengan
+<code>Assertion '__n &lt; this-&gt;size()' failed</code>. Pesannya
+menyebut sebuah file library, bukan barismu.</li>
+<li><strong>g++ 13 dan 14</strong> tidak memeriksa, jadi program
+mencetak sesuatu. Dengan sanitizer, program berhenti dengan
+<code>heap-buffer-overflow</code>.</li>
+</ul>
+<p>Jangan mengandalkan yang pertama. Program profesional di-compile
+dengan optimisasi, dan pemeriksaan itu tidak ada lagi.</p>
+<h2 id="melihat-ke-dalam-dengan-gdb">Melihat ke dalam dengan gdb</h2>
+<p>Sanitizer menemukan aturan yang dilanggar. Sanitizer tidak menemukan
+logika yang salah. <a class="src-link" href="../exercises/24/04-debug-me.cpp" target="_blank" rel="noopener"><code>exercises/24/04-debug-me.cpp</code></a> seharusnya
+mencetak suhu tertinggi dari -5, -2, dan -9. Yang dicetak malah 0.</p>
+<p><strong>Debugger</strong> menjalankan program langkah demi langkah
+dan menampilkan variabel-variabelnya. Compile dengan <code>-g</code>,
+lalu jalankan gdb:</p>
+<pre><code>Reading symbols from ./debug-me...
+(gdb) break highest
+Breakpoint 1 at 0x1299: file exercises/24/04-debug-me.cpp, line 9.
+(gdb) run
+Starting program: /home/budi/cpp-work/debug-me
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library &quot;/usr/lib/x86_64-linux-gnu/libthread_db.so.1&quot;.
+
+Breakpoint 1, highest (values=std::vector of length 3, capacity 3 = {...})
+    at exercises/24/04-debug-me.cpp:9
+9	int highest(const std::vector&lt;int&gt;&amp; values) {
+(gdb) next
+10	    int best = 0;
+(gdb) print best
+$1 = 1431655638
+(gdb) next
+11	    for (int value : values) {
+(gdb) next
+12	        if (value &gt; best) {
+(gdb) print value
+$2 = -5
+(gdb) print best
+$3 = 0
+(gdb) quit
+A debugging session is active.
+
+	Inferior 1 [process 36195] will be killed.
+
+Quit anyway? (y or n) y</code></pre>
+<p>gdb menampilkan baris yang akan dijalankan
+<strong>berikutnya</strong>. Pada <code>print best</code> yang pertama,
+baris <code>int best = 0;</code> belum dijalankan, jadi
+<code>best</code> berisi angka sembarang. Kemudian isinya 0. Nilai
+pertama, -5, tidak lebih besar dari 0, begitu juga yang lain. Itulah
+bug-nya: nilai awalnya seharusnya elemen pertama, seperti yang dikatakan
+Bab 11.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Perintah</th>
+<th>Singkatan</th>
+<th>Fungsinya</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>break name</code></td>
+<td><code>b</code></td>
+<td>berhenti saat fungsi itu mulai, atau <code>break 12</code> untuk
+sebuah baris</td>
+</tr>
+<tr>
+<td><code>run</code></td>
+<td><code>r</code></td>
+<td>memulai program</td>
+</tr>
+<tr>
+<td><code>next</code></td>
+<td><code>n</code></td>
+<td>menjalankan satu baris</td>
+</tr>
+<tr>
+<td><code>step</code></td>
+<td><code>s</code></td>
+<td>sama, tetapi masuk ke dalam fungsi</td>
+</tr>
+<tr>
+<td><code>print x</code></td>
+<td><code>p</code></td>
+<td>menampilkan sebuah nilai</td>
+</tr>
+<tr>
+<td><code>backtrace</code></td>
+<td><code>bt</code></td>
+<td>fungsi mana memanggil fungsi mana</td>
+</tr>
+<tr>
+<td><code>continue</code></td>
+<td><code>c</code></td>
+<td>jalan terus sampai perhentian berikutnya</td>
+</tr>
+<tr>
+<td><code>quit</code></td>
+<td><code>q</code></td>
+<td>keluar</td>
+</tr>
+</tbody>
+</table></div>
+<p>Kalau sebuah program crash, jalankan di gdb dan ketik
+<code>bt</code>. Kamu langsung melihat baris tempat crash itu terjadi.
+VS Code bisa melakukan hal yang sama dengan tombol-tombolnya sendiri,
+lewat ekstensi C/C++.</p>
+<h2 id="assert">assert</h2>
+<p><strong>Assertion</strong> menyatakan apa yang harus benar di titik
+ini:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> average<span class="op">(</span><span class="at">const</span> <span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">int</span><span class="op">&gt;&amp;</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="ot">assert</span><span class="op">(!</span>values<span class="op">.</span>empty<span class="op">());</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> sum <span class="op">=</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> <span class="op">(</span><span class="dt">int</span> value <span class="op">:</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>        sum <span class="op">+=</span> value<span class="op">;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> sum <span class="op">/</span> <span class="kw">static_cast</span><span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;(</span>values<span class="op">.</span>size<span class="op">());</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<pre><code>5
+assert: exercises/24/05-assert.cpp:11: double average(const std::vector&lt;int&gt;&amp;): Assertion `!values.empty()&#39; failed.
+Aborted (core dumped)</code></pre>
+<p>Kalau pernyataannya salah, program berhenti dan menyebutkan file dan
+barisnya. Pakai <code>assert</code>, dari <code>&lt;cassert&gt;</code>,
+untuk kesalahan programmer. Untuk kesalahan pengguna, misalnya input
+yang salah, tampilkan pesan.</p>
+<h2 id="sebuah-metode">Sebuah metode</h2>
+<ol type="1">
+<li><strong>Ulangi.</strong> Temukan input yang selalu memunculkan
+bug-nya.</li>
+<li><strong>Perkecil.</strong> Buang semua yang tidak diperlukan.</li>
+<li><strong>Lihat, jangan menebak.</strong> Pakai sanitizer, debugger,
+atau cetak nilai-nilainya.</li>
+<li><strong>Jelaskan</strong> sebelum kamu mengubah apa pun.</li>
+<li><strong>Perbaiki, lalu uji input yang sama sekali
+lagi.</strong></li>
+</ol>
+<div class="try-this">
+<p>Perbaiki <a class="src-link" href="../exercises/24/04-debug-me.cpp" target="_blank" rel="noopener"><code>exercises/24/04-debug-me.cpp</code></a>, lalu jalankan
+lagi di gdb untuk melihat <code>best</code> berubah.</p>
+</div>
+<h2 id="pr">PR</h2>
+<div class="homework">
+<h3 id="soal-1--grid">Soal 1 — Grid</h3>
+<p><a class="src-link" href="../exercises/24/homework/01-grid.cpp" target="_blank" rel="noopener"><code>exercises/24/homework/01-grid.cpp</code></a> seharusnya mencetak
+tiga baris titik. Compile dengan sanitizer, temukan barisnya, dan
+perbaiki. Kalau pesannya tidak menyebut file-mu, jalankan programnya di
+gdb dan ketik <code>bt</code>.</p>
+<h3 id="soal-2--buang-bilangan-genap">Soal 2 — Buang bilangan genap</h3>
+<p><a class="src-link" href="../exercises/24/homework/02-remove-even.cpp" target="_blank" rel="noopener"><code>exercises/24/homework/02-remove-even.cpp</code></a> seharusnya
+mencetak <code>1 3 5</code>. Tidak ada sanitizer yang protes. Telusuri
+dengan tangan, atau pakai gdb, lalu perbaiki.</p>
+<h3 id="soal-3--leak">Soal 3 — Leak</h3>
+<p><a class="src-link" href="../exercises/24/homework/03-leak.cpp" target="_blank" rel="noopener"><code>exercises/24/homework/03-leak.cpp</code></a> mencetak angka yang
+benar, tetapi tetap punya bug. Biarkan AddressSanitizer menunjukkannya,
+lalu perbaiki tanpa menulis <code>delete</code>.</p>
+<h3 id="tantangan--binary-search">Tantangan — Binary search</h3>
+<p><a class="src-link" href="../exercises/24/homework/04-binary-search.cpp" target="_blank" rel="noopener"><code>exercises/24/homework/04-binary-search.cpp</code></a> mencari
+sebuah angka di dalam vector yang sudah terurut dengan membagi dua
+rentangnya. Program itu menemukan 5 dan 1, lalu macet di 4. Hentikan
+dengan Ctrl + C. Cari tahu sebabnya dan perbaiki. Kesalahannya lebih
+dari satu.</p>
+</div>
+<p>Macet atau sudah selesai? Buka <a
+href="24-finding-bugs-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="23-raii-and-moving-solutions.html">23 Solusi PR</a>
+      <a class="next" href="24-finding-bugs-solutions.html">24 Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>

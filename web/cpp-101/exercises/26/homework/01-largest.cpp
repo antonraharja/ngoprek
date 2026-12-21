@@ -1,0 +1,24 @@
+// Homework 26, problem 1: Largest.
+//
+// Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o largest exercises/26/homework/01-largest.cpp
+// Run:     ./largest
+
+#include <iostream>
+#include <vector>
+
+// TODO: turn this into a template that works for any type with >.
+int largest(const std::vector<int>& values) {
+    int best = values.at(0);
+    for (int value : values) {
+        if (value > best) {
+            best = value;
+        }
+    }
+    return best;
+}
+
+int main() {
+    std::cout << largest({4, 9, 2}) << "\n";
+    // TODO: try doubles and strings.
+    return 0;
+}

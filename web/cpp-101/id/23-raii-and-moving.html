@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>23. Membersihkan, menyalin, dan memindahkan — C++ 101</title>
+  <meta name="description" content="C++ 101: Kamu sudah melihat bahwa destructor berjalan sendiri di kurung kurawal penutup.">
+  <meta name="author" content="Anton Raharja via Claude">
+  <meta name="keywords" content="c++, c++20, c++ modern, belajar c++, tutorial c++, belajar pemrograman, pemrograman untuk pemula, latihan c++, stl, smart pointer, g++, cmake, linux, wsl2, alat baris perintah c++">
+  <link rel="canonical" href="https://ngoprek.org/cpp-101/id/23-raii-and-moving.html">
+  <meta property="og:site_name" content="Ngoprek/Learn">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="23. Membersihkan, menyalin, dan memindahkan — C++ 101">
+  <meta property="og:description" content="C++ 101: Kamu sudah melihat bahwa destructor berjalan sendiri di kurung kurawal penutup.">
+  <meta property="og:url" content="https://ngoprek.org/cpp-101/id/23-raii-and-moving.html">
+  <meta property="og:image" content="https://ngoprek.org/og-image.png?v=74f27f6198">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ngoprek/Learn: programming and informatics learning books, in English and Bahasa Indonesia">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="alternate" type="text/markdown" href="23-raii-and-moving.md">
+  <meta property="og:locale" content="id_ID">
+  <meta property="og:locale:alternate" content="en_US">
+  <link rel="alternate" hreflang="en" href="https://ngoprek.org/cpp-101/en/23-raii-and-moving.html">
+  <link rel="alternate" hreflang="id" href="https://ngoprek.org/cpp-101/id/23-raii-and-moving.html">
+  <link rel="alternate" hreflang="x-default" href="https://ngoprek.org/cpp-101/en/23-raii-and-moving.html">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Ngoprek/Learn", "item": "https://ngoprek.org/"}, {"@type": "ListItem", "position": 2, "name": "C++ 101", "item": "https://ngoprek.org/cpp-101/id/index.html"}, {"@type": "ListItem", "position": 3, "name": "23. Membersihkan, menyalin, dan memindahkan", "item": "https://ngoprek.org/cpp-101/id/23-raii-and-moving.html"}]}, {"@type": "TechArticle", "headline": "23. Membersihkan, menyalin, dan memindahkan", "description": "C++ 101: Kamu sudah melihat bahwa destructor berjalan sendiri di kurung kurawal penutup.", "url": "https://ngoprek.org/cpp-101/id/23-raii-and-moving.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/", "isPartOf": {"@type": "Book", "name": "C++ 101", "url": "https://ngoprek.org/cpp-101/id/index.html", "inLanguage": "id", "author": {"@type": "Person", "name": "Anton Raharja via Claude"}, "license": "https://creativecommons.org/licenses/by/4.0/"}}]}</script>
+  <link rel="stylesheet" href="../assets/style.css?v=38dd2a7799">
+</head>
+<body>
+<input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<div class="layout">
+  <label for="nav-toggle" class="nav-burger" aria-label="Buka menu" title="Menu">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-toggle" class="nav-backdrop" aria-label="Tutup menu"></label>
+  <aside class="sidebar">
+    <a class="home-link" href="../../index.html">Semua buku</a>
+    <p class="book-title"><a href="../index.html">C++ 101</a></p>
+    <ul>
+<li><a href="index.html">Pengantar</a></li>
+</ul>
+<details class="nav-section"><summary>Bagian 1 — Memulai</summary><ul>
+<li><a href="01-what-a-program-is.html">01 Apa itu program</a></li>
+<li><a href="02-setup.html">02 Persiapan</a></li>
+<li><a href="03-hello-world.html">03 Halo, Dunia</a></li>
+<li><a href="04-reading-errors.html">04 Membaca error compiler</a></li>
+<li><a href="project-00-banner.html">Mini-proyek: Banner</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 2 — Nilai dan teks</summary><ul>
+<li><a href="05-variables-and-types.html">05 Variabel dan tipe</a></li>
+<li><a href="06-numbers-and-math.html">06 Angka dan matematika</a></li>
+<li><a href="07-strings.html">07 String</a></li>
+<li><a href="08-input-and-output.html">08 Input dan output terformat</a></li>
+<li><a href="project-01-trip-planner.html">Mini-proyek: Perencana Perjalanan</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 3 — Keputusan dan loop</summary><ul>
+<li><a href="09-decisions.html">09 Keputusan</a></li>
+<li><a href="10-loops.html">10 Loop</a></li>
+<li><a href="11-loop-patterns.html">11 Pola loop</a></li>
+<li><a href="project-02-number-guess.html">Mini-proyek: Tebak Angka</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 4 — Fungsi dan koleksi</summary><ul>
+<li><a href="12-functions.html">12 Fungsi</a></li>
+<li><a href="13-references.html">13 Reference dan const</a></li>
+<li><a href="14-vectors.html">14 Vector</a></li>
+<li><a href="15-maps-and-sets.html">15 Map dan set</a></li>
+<li><a href="16-algorithms.html">16 Algoritma dan lambda</a></li>
+<li><a href="project-03-grade-book.html">Mini-proyek: Buku Nilai</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 5 — Tipe buatanmu sendiri</summary><ul>
+<li><a href="17-structs-and-enums.html">17 Struct dan enum</a></li>
+<li><a href="18-classes.html">18 Class</a></li>
+<li><a href="19-operators.html">19 Operator untuk tipemu sendiri</a></li>
+<li><a href="20-several-files.html">20 Beberapa file</a></li>
+<li><a href="project-04-inventory.html">Mini-proyek: Inventaris</a></li>
+</ul></details>
+<details class="nav-section" open><summary>Bagian 6 — Memori</summary><ul>
+<li><a href="21-pointers.html">21 Pointer dan masa hidup</a></li>
+<li><a href="22-smart-pointers.html">22 Smart pointer</a></li>
+<li><a href="23-raii-and-moving.html" class="current">23 Membersihkan, menyalin, dan memindahkan</a></li>
+<li><a href="24-finding-bugs.html">24 Menemukan bug</a></li>
+<li><a href="project-05-text-adventure.html">Mini-proyek: Petualangan Teks</a></li>
+</ul></details>
+<details class="nav-section"><summary>Bagian 7 — Program yang lebih besar</summary><ul>
+<li><a href="25-inheritance.html">25 Pewarisan</a></li>
+<li><a href="26-templates.html">26 Template</a></li>
+<li><a href="27-handling-errors.html">27 Menangani error</a></li>
+<li><a href="28-files-and-arguments.html">28 File dan argumen</a></li>
+<li><a href="29-cmake-and-testing.html">29 CMake dan testing</a></li>
+<li><a href="project-06-expense-tracker.html">Proyek akhir: Pencatat Pengeluaran</a></li>
+</ul></details>
+    <div class="lang-switcher"><a href="../en/23-raii-and-moving.html">English</a> / <span class="lang-current">Bahasa Indonesia</span></div>
+  </aside>
+  <main>
+    <article>
+      <h1 id="23-membersihkan-menyalin-dan-memindahkan">23. Membersihkan,
+menyalin, dan memindahkan</h1>
+<p>Kamu sudah melihat bahwa destructor berjalan sendiri di kurung
+kurawal penutup. Bab ini memanfaatkannya untuk segala macam pembersihan,
+dan menjelaskan apa yang terjadi saat object disalin atau
+dipindahkan.</p>
+<h2 id="raii">RAII</h2>
+<p>Banyak hal harus dikembalikan setelah dipakai: memori, file, koneksi
+jaringan. Cara C++ adalah mengikatnya ke sebuah object:</p>
+<ul>
+<li><strong>constructor</strong> mengambil sumber dayanya</li>
+<li><strong>destructor</strong> mengembalikannya</li>
+</ul>
+<p>Ini disebut <strong>RAII</strong>, singkatan dari "resource
+acquisition is initialization". Namanya rumit, tetapi gagasannya
+sederhana: pembersihan tidak mungkin terlupa.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Section <span class="op">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">explicit</span> Section<span class="op">(</span><span class="bu">std::</span>string title<span class="op">)</span> <span class="op">:</span> <span class="va">title_</span><span class="op">(</span><span class="bu">std::</span>move<span class="op">(</span>title<span class="op">))</span> <span class="op">{</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;&lt;&quot;</span> <span class="op">&lt;&lt;</span> <span class="va">title_</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;&gt;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="op">~</span>Section<span class="op">()</span> <span class="op">{</span> <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;&lt;/&quot;</span> <span class="op">&lt;&lt;</span> <span class="va">title_</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;&gt;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    Section<span class="op">(</span><span class="at">const</span> Section<span class="op">&amp;)</span> <span class="op">=</span> <span class="kw">delete</span><span class="op">;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    Section<span class="op">&amp;</span> <span class="kw">operator</span><span class="op">=(</span><span class="at">const</span> Section<span class="op">&amp;)</span> <span class="op">=</span> <span class="kw">delete</span><span class="op">;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="kw">private</span><span class="op">:</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>string <span class="va">title_</span><span class="op">;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> report<span class="op">(</span><span class="dt">int</span> score<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>    Section section<span class="op">(</span><span class="st">&quot;report&quot;</span><span class="op">);</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>score <span class="op">&lt;</span> <span class="dv">0</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>        <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;no score</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span><span class="op">;</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;score &quot;</span> <span class="op">&lt;&lt;</span> score <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<p>Memanggil <code>report(10)</code> dan <code>report(-1)</code>
+menghasilkan:</p>
+<pre><code>&lt;report&gt;
+score 10
+&lt;/report&gt;
+&lt;report&gt;
+no score
+&lt;/report&gt;</code></pre>
+<p>Panggilan kedua keluar lebih awal dengan <code>return</code>, dan
+baris penutupnya tetap dicetak. Hal yang sama berlaku saat sebuah error
+membuat program keluar dari fungsi, seperti di Bab 27.</p>
+<p>Selama ini kamu sudah memakai RAII. <code>std::vector</code> dan
+<code>std::string</code> melepaskan memorinya dengan cara ini,
+<code>std::unique_ptr</code> melepaskan object-nya, dan di Bab 28 sebuah
+file menutup dirinya sendiri.</p>
+<p><code>= delete</code> melarang penyalinan. Dua salinan dari satu
+<code>Section</code> akan mencetak baris penutupnya dua kali.</p>
+<h2 id="menyalin">Menyalin</h2>
+<p>Untuk tipe biasa, salinan adalah object kedua yang berdiri sendiri.
+Mengubah yang satu tidak mengubah yang lain. Compiler menuliskan proses
+penyalinan untuk struct dan class buatanmu dengan menyalin setiap
+member.</p>
+<p>Fungsi yang melakukannya adalah <strong>copy constructor</strong>,
+<code>Section(const Section&amp;)</code>, dan untuk object yang sudah
+ada, <strong>copy assignment</strong>, <code>operator=</code>.</p>
+<h2 id="memindahkan">Memindahkan</h2>
+<p>Menyalin vector dengan sejuta elemen berarti menyalin sejuta elemen.
+Sering kali yang asli tidak diperlukan lagi sesudahnya. Kalau begitu,
+cukup serahkan memorinya. Itulah <strong>move</strong>:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> names <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Keiko&quot;</span><span class="op">,</span> <span class="st">&quot;Arif&quot;</span><span class="op">,</span> <span class="st">&quot;Sari&quot;</span><span class="op">};</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> copy <span class="op">=</span> names<span class="op">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after copy: &quot;</span> <span class="op">&lt;&lt;</span> names<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; and &quot;</span> <span class="op">&lt;&lt;</span> copy<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="bu">std::</span>string<span class="op">&gt;</span> moved <span class="op">=</span> <span class="bu">std::</span>move<span class="op">(</span>names<span class="op">);</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;after move: moved has &quot;</span> <span class="op">&lt;&lt;</span> moved<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>names <span class="op">=</span> <span class="op">{</span><span class="st">&quot;Budi&quot;</span><span class="op">};</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;names was filled again: &quot;</span> <span class="op">&lt;&lt;</span> names<span class="op">.</span>size<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span></code></pre></div>
+<pre><code>after copy: 3 and 3
+after move: moved has 3
+names was filled again: 1</code></pre>
+<p><code>std::move(names)</code> sendiri tidak memindahkan apa pun.
+Artinya: "kamu boleh mengambil isinya, aku sudah selesai memakainya".
+Yang boleh kamu lakukan dengan <code>names</code> sesudahnya: memberinya
+nilai baru, atau membiarkannya dihancurkan. Jangan mengandalkan
+isinya.</p>
+<p>Perbedaan waktunya, untuk 50 juta angka di satu komputer:</p>
+<pre><code>copy: 58793.1 microseconds
+move: 0.046 microseconds</code></pre>
+<h2 id="kapan-menulis-stdmove">Kapan menulis std::move</h2>
+<ul>
+<li>Untuk menyerahkan <code>unique_ptr</code> ke pemilik baru.</li>
+<li>Untuk menyimpan parameter yang kamu terima sebagai nilai:
+<code>name_(std::move(name))</code> di dalam constructor.</li>
+<li>Untuk memasukkan object besar yang tidak kamu perlukan lagi ke dalam
+sebuah container.</li>
+</ul>
+<p><strong>Jangan</strong> menulisnya di <code>return result;</code>.
+Compiler sudah menghindari penyalinan di situ, dan
+<code>std::move</code> justru bisa membuatnya lebih lambat.</p>
+<p>Nilai sementara dipindahkan secara otomatis. Kalau
+<code>make_names()</code> mengembalikan vector,
+<code>names = make_names();</code> tidak menyalin apa pun.</p>
+<h2 id="rule-of-zero">Rule of zero</h2>
+<p>Kalau class-mu memakai member seperti <code>std::string</code>,
+<code>std::vector</code>, dan <code>std::unique_ptr</code>, penyalinan,
+pemindahan, dan penghancuran semuanya bekerja tanpa satu baris pun
+darimu. Jadi jangan tulis <strong>satu pun</strong> dari fungsi-fungsi
+itu. Ini disebut <strong>rule of zero</strong> (aturan nol), dan berlaku
+untuk hampir semua class.</p>
+<p>Kalau kamu memang perlu menulis destructor, pikirkan juga soal
+penyalinan. Larang, seperti yang dilakukan <code>Section</code>, atau
+tulis dengan benar. Dalam kasus itu, penyalinan buatan compiler
+kemungkinan besar salah.</p>
+<div class="try-this">
+<p>Di <a class="src-link" href="../exercises/23/01-raii.cpp" target="_blank" rel="noopener"><code>exercises/23/01-raii.cpp</code></a>, tambahkan
+<code>Section inner("details");</code> sebagai baris kedua
+<code>report</code>. Tebak urutan baris yang dicetak, lalu jalankan.</p>
+</div>
+<h2 id="pr">PR</h2>
+<div class="homework">
+<h3 id="soal-1--copy-atau-move">Soal 1 — Copy atau move?</h3>
+<p>Baca <a class="src-link" href="../exercises/23/homework/01-copy-or-move.cpp" target="_blank" rel="noopener"><code>exercises/23/homework/01-copy-or-move.cpp</code></a>.
+<code>Tracker</code> mencetak sebuah kata saat disalin atau dipindahkan.
+Tulis apa yang dicetak oleh masing-masing dari keenam langkahnya.
+Setelah itu, jalankan.</p>
+<h3 id="soal-2--penjaga-indentasi">Soal 2 — Penjaga indentasi</h3>
+<p>Buka <a class="src-link" href="../exercises/23/homework/02-guard.cpp" target="_blank" rel="noopener"><code>exercises/23/homework/02-guard.cpp</code></a>. Tulis class
+<code>Indent</code> yang menaikkan <code>depth</code> saat dibuat dan
+menurunkannya saat dihancurkan. Pakai class itu untuk mencetak:</p>
+<pre><code>shopping
+  fruit
+    apples
+  bread</code></pre>
+<h3 id="soal-3--rule-of-zero">Soal 3 — Rule of zero</h3>
+<p>Buka <a class="src-link" href="../exercises/23/homework/03-rule-of-zero.cpp" target="_blank" rel="noopener"><code>exercises/23/homework/03-rule-of-zero.cpp</code></a>. Class di
+dalamnya mengelola memorinya secara manual dan tidak bisa disalin. Tulis
+ulang dengan <code>std::vector</code>, supaya penyalinan bisa dilakukan
+dan setiap salinan berdiri sendiri.</p>
+<h3 id="tantangan--undo">Tantangan — Undo</h3>
+<p>Buka <a class="src-link" href="../exercises/23/homework/04-undo.cpp" target="_blank" rel="noopener"><code>exercises/23/homework/04-undo.cpp</code></a>. Tulis class
+<code>Editor</code> dengan <code>type(text)</code>, yang menambahkan
+teks di akhir, <code>undo()</code>, yang membatalkan perubahan terakhir,
+dan <code>text()</code>. Undo harus bisa dilakukan berapa kali pun.</p>
+</div>
+<p>Macet atau sudah selesai? Buka <a
+href="23-raii-and-moving-solutions.html">halaman solusi PR</a>.</p>
+
+    </article>
+    <nav class="pager">
+      <a class="prev" href="22-smart-pointers-solutions.html">22 Solusi PR</a>
+      <a class="next" href="23-raii-and-moving-solutions.html">23 Solusi PR</a>
+    </nav>
+    <p class="license">Teks berlisensi <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>. Kode di latihan dan proyek berlisensi <a href="https://www.apache.org/licenses/LICENSE-2.0" rel="license">Apache License 2.0</a>.</p>
+  </main>
+</div>
+<script>
+document.querySelectorAll('pre').forEach(function(pre) {
+  var wrap = document.createElement('div');
+  wrap.className = 'code-block';
+  pre.parentNode.insertBefore(wrap, pre);
+  wrap.appendChild(pre);
+
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'Salin';
+  wrap.appendChild(btn);
+
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code') || pre;
+    navigator.clipboard.writeText(code.innerText).then(function() {
+      btn.textContent = 'Disalin';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = 'Salin';
+        btn.classList.remove('copied');
+      }, 1500);
+    }).catch(function() {
+      var range = document.createRange();
+      range.selectNodeContents(code);
+      var sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    });
+  });
+});
+</script>
+</body>
+</html>
