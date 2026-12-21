@@ -12,8 +12,12 @@ Generates from site/site.json and books/:
   web/<page>.html         from site/page.html and site/pages/<page>.html, one per entry
                           in site.json "pages"; an empty fragment gives a noindex page
                           that is left out of the sitemap and llms.txt
-  web/<lang>/             index.html and the pages above in each language of site.json
+  web/<lang>/             index.html, library.html and the pages above in each language of site.json
                           "translations", from site/pages/<lang>/<page>.html
+  web/library.html        from site/library-page.html, the reader's bookmarks, notes,
+                          highlights and read marks, kept in the browser by
+                          assets/reader.js; noindex, left out of the sitemaps and llms.txt
+  web/assets/reader.js    copy of formats/html/reader.js for the library page
   web/llms.txt            site summary and key links in llms.txt format
   web/index.md            the same text, served for "/" when Accept asks for text/markdown
   web/books.json          every book, language and indexable page; read by the WebMCP
@@ -42,6 +46,9 @@ TEMPLATE = ROOT / "site" / "landing.html"
 SITEMAP_TEMPLATE = ROOT / "site" / "sitemap-page.html"
 PAGE_TEMPLATE = ROOT / "site" / "page.html"
 PAGES_DIR = ROOT / "site" / "pages"
+LIBRARY_TEMPLATE = ROOT / "site" / "library-page.html"
+LIBRARY_PAGE = "library.html"
+READER_JS = ROOT / "formats" / "html" / "reader.js"
 SITE = json.loads((ROOT / "site" / "site.json").read_text(encoding="utf-8"))
 STRINGS = json.loads((ROOT / "formats" / "strings.json").read_text(encoding="utf-8"))
 BASE_URL = SITE["base_url"].rstrip("/")
@@ -223,6 +230,43 @@ def write_site_pages(pages, lang):
         print(f"wrote {out}")
 
 
+def write_reader_js():
+    """web/assets/reader.js, with a content hash for its URL."""
+    data = READER_JS.read_bytes()
+    out = WEB / "assets" / "reader.js"
+    out.parent.mkdir(exist_ok=True)
+    out.write_bytes(data)
+    print(f"wrote {out}")
+    return f"/assets/reader.js?v={hashlib.sha256(data).hexdigest()[:10]}"
+
+
+def write_library(lang, reader_js):
+    """The library page: filled in the browser by reader.js from localStorage,
+    so it is noindex and not listed in the sitemaps or llms.txt."""
+    strings = STRINGS[lang].get("reader")
+    if not strings:
+        sys.exit(f'error: no "reader" strings in formats/strings.json for {lang}')
+    title = strings["library"]
+    full_title = f"{title} - {SITE['site_name']}"
+    config = json.dumps({"strings": strings, "books": "/books.json"},
+                        ensure_ascii=False).replace("</", "<\\/")
+    page = LIBRARY_TEMPLATE.read_text(encoding="utf-8")
+    page = page.replace("$seo_head$", seo_head(full_title, LIBRARY_PAGE, "WebPage", noindex=True,
+                                               lang=lang, translated=True))
+    page = page.replace("$reader_config$", config)
+    page = page.replace("$reader_js$", html.escape(reader_js))
+    page = page.replace("$noscript$", html.escape(strings["noscript"]))
+    page = page.replace("$lang$", lang)
+    page = page.replace("$lang_switcher$", render_lang_switcher(lang, LIBRARY_PAGE))
+    page = page.replace("$home$", f"/{lang_prefix(lang)}")
+    page = page.replace("$title$", html.escape(full_title))
+    page = page.replace("$site_name$", html.escape(SITE["site_name"]))
+    page = page.replace("$heading$", html.escape(title))
+    out = WEB / lang_prefix(lang) / LIBRARY_PAGE
+    out.write_text(page, encoding="utf-8")
+    print(f"wrote {out}")
+
+
 def license_html(lang):
     def link(lic):
         return (f'<a href="{html.escape(lic["url"])}" rel="license">'
@@ -256,6 +300,7 @@ def write_landing(books, pages, lang):
     page = page.replace("$site_name$", html.escape(SITE["site_name"]))
     page = page.replace("$books$", links)
     footer = [f'<a href="{html.escape(n)}">{html.escape(t)}</a>' for n, t, _ in pages]
+    footer.append(f'<a href="{LIBRARY_PAGE}">{html.escape(STRINGS[lang]["reader"]["library"])}</a>')
     sitemap = "Sitemap" if lang == DEFAULT_LANG else html.escape(site_text("sitemap", lang))
     footer.append(f'<a href="/sitemap.html">{sitemap}</a>')
     if SITE.get("repo_url"):
@@ -512,8 +557,10 @@ def main():
         if lang not in STRINGS:
             sys.exit(f"error: no entry for {lang} in formats/strings.json")
     pages_by_lang = {lang: site_pages(lang) for lang in SITE_LANGS}
+    reader_js = write_reader_js()
     for lang, lang_pages in pages_by_lang.items():
         (WEB / lang_prefix(lang)).mkdir(exist_ok=True)
+        write_library(lang, reader_js)
         write_landing(books, lang_pages, lang)
         write_site_pages(lang_pages, lang)
     pages = pages_by_lang[DEFAULT_LANG]

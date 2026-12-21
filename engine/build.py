@@ -99,6 +99,9 @@ STRINGS = json.loads((FORMATS / "strings.json").read_text(encoding="utf-8"))
 _missing = [lang for lang in SUPPORTED_LANGS if lang not in STRINGS]
 if _missing:
     sys.exit(f"error: no entry in formats/strings.json for: {', '.join(_missing)}")
+_missing = [lang for lang in SUPPORTED_LANGS if "reader" not in STRINGS[lang]]
+if _missing:
+    sys.exit(f"error: no \"reader\" strings in formats/strings.json for: {', '.join(_missing)}")
 
 CHROME_CANDIDATES = ["google-chrome", "google-chrome-stable", "chromium",
                      "chromium-browser", "chrome"]
@@ -547,6 +550,8 @@ def asset_version(path):
 
 CSS_VERSION = asset_version(FORMATS / "html" / "style.css")
 PRINT_CSS_VERSION = asset_version(FORMATS / "pdf" / "print.css")
+READER_JS = FORMATS / "html" / "reader.js"
+READER_JS_VERSION = asset_version(READER_JS)
 SHARE_IMAGE_URL = (f"{BASE_URL}/{_site['share_image']}"
                    f"?v={asset_version(ROOT / 'site' / _site['share_image'])}")
 
@@ -726,11 +731,29 @@ def license_html(lang):
                                            code=link(CODE_LICENSE))
 
 
+# Site languages: English at the site root, translations in <lang>/. A book
+# language that is not a site language links to the English library page.
+SITE_LANGS = ["en", *_site.get("translations", {})]
+
+
+def reader_config(lang, href, title):
+    """Settings and interface text for assets/reader.js, as JSON safe to put
+    in a <script> element."""
+    library = "library.html" if lang == "en" or lang not in SITE_LANGS else f"{lang}/library.html"
+    data = {"page": {"book": _args.book, "lang": lang, "file": md_to_html_name(href),
+                     "title": title, "bookTitle": BOOK_TITLE},
+            "library": f"../../{library}",
+            "strings": STRINGS[lang]["reader"]}
+    return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+
+
 def render_page(template, title, sidebar_html, body_html, prev_html, next_html,
-                lang, lang_switcher_html, seo_html):
+                lang, lang_switcher_html, seo_html, reader_json):
     page = template
+    page = page.replace("$reader_config$", reader_json)
+    page = page.replace("$reader_js_version$", READER_JS_VERSION)
     for key, text in STRINGS[lang].items():
-        if key not in ("stub", "license"):
+        if key not in ("stub", "license", "reader"):
             page = page.replace(f"$t_{key}$", text)
     page_title = BOOK_TITLE if title == BOOK_TITLE else f"{title} — {BOOK_TITLE}"
     page = page.replace("$page_title$", escape_text(page_title))
@@ -866,6 +889,7 @@ def copy_assets():
     ASSETS_OUT.mkdir(parents=True)
     shutil.copy2(FORMATS / "html" / "style.css", ASSETS_OUT / "style.css")
     shutil.copy2(FORMATS / "pdf" / "print.css", ASSETS_OUT / "print.css")
+    shutil.copy2(READER_JS, ASSETS_OUT / "reader.js")
     shutil.copy2(ROOT / "site" / "book.htaccess", BOOK_OUT / ".htaccess")
 
 
@@ -1141,7 +1165,8 @@ def build_lang(lang, template, make_pdf=False):
         else:
             seo_html = "  " + ROBOTS_NOINDEX
         page = render_page(template, page_title, sidebar_html, body_html,
-                           prev_html, next_html, lang, lang_switcher_html, seo_html)
+                           prev_html, next_html, lang, lang_switcher_html, seo_html,
+                           reader_config(lang, href, page_title))
         out_path = lang_out / md_to_html_name(href)
         out_path.write_text(page, encoding="utf-8")
         if md_path.exists():
