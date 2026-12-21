@@ -21,6 +21,17 @@ Sebuah program yang, ketika dijalankan:
 
 Contoh sesi permainan:
 
+Input:
+
+```text
+go north
+take torch
+go east
+quit
+```
+
+Output:
+
     -- Forest Path --
     You are on a moss covered forest path. Birdsong drifts on the air.
     Exits: north
