@@ -9,13 +9,29 @@ $seo_head$
 </head>
 <body>
 <input type="checkbox" id="nav-toggle" class="nav-toggle" hidden>
+<input type="checkbox" id="nav-collapse" class="nav-toggle" hidden>
+<script>
+try {
+  if (localStorage.getItem('sidebar-collapsed') === '1') {
+    document.getElementById('nav-collapse').checked = true;
+  }
+} catch (e) {}
+</script>
 <div class="layout">
-  <label for="nav-toggle" class="nav-burger" aria-label="$t_open_menu$" title="$t_menu$">
+  <label for="nav-toggle" class="nav-burger" role="button" tabindex="0" aria-label="$t_open_menu$" title="$t_menu$">
+    <span></span><span></span><span></span>
+  </label>
+  <label for="nav-collapse" class="nav-expand" role="button" tabindex="0" aria-label="$t_show_sidebar$" title="$t_show_sidebar$">
     <span></span><span></span><span></span>
   </label>
   <label for="nav-toggle" class="nav-backdrop" aria-label="$t_close_menu$"></label>
   <aside class="sidebar">
-    <a class="home-link" href="../../index.html">$t_all_books$</a>
+    <div class="sidebar-head">
+      <a class="home-link" href="../../index.html">$t_all_books$</a>
+      <label for="nav-collapse" class="nav-collapse" role="button" tabindex="0" aria-label="$t_hide_sidebar$" title="$t_hide_sidebar$">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </label>
+    </div>
     <p class="book-title"><a href="$root$index.html">$book_title$</a></p>
     $sidebar$
     $lang_switcher$
@@ -40,6 +56,23 @@ $seo_head$
   </main>
 </div>
 <script>
+(function() {
+  var collapse = document.getElementById('nav-collapse');
+  collapse.addEventListener('change', function() {
+    try {
+      localStorage.setItem('sidebar-collapsed', collapse.checked ? '1' : '0');
+    } catch (e) {}
+  });
+  document.querySelectorAll('label[role="button"]').forEach(function(label) {
+    label.addEventListener('keydown', function(ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        label.click();
+      }
+    });
+  });
+})();
+
 document.querySelectorAll('pre').forEach(function(pre) {
   var wrap = document.createElement('div');
   wrap.className = 'code-block';
