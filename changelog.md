@@ -7,6 +7,26 @@ book has its own `version` and `changelog.md` in `books/<book>/`.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-21
+
+### Added
+
+- Reader tools on book pages, kept in the browser's localStorage only:
+  mark a page read or unread, bookmark a page, a note per page, and
+  highlights in four colors with an optional note per highlight. Read
+  and bookmarked pages are marked in the sidebar. Script in
+  `formats/html/reader.js`, copied to each book's `assets/reader.js`.
+- Library page (`/library.html`, `/id/library.html`, noindex) listing
+  bookmarks, notes, highlights and read pages per book and language,
+  with read progress, JSON export, and import that merges into or
+  replaces the stored data.
+- Browser cache lifetime for JavaScript in `site/.htaccess` and
+  `site/book.htaccess`.
+
+### Changed
+
+- The terms page describes the data kept in browser storage.
+
 ## [1.1.0] - 2026-12-21
 
 ### Added
