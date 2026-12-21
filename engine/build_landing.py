@@ -33,6 +33,8 @@ import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+from release import book_release, release_html
+
 ROOT = Path(__file__).resolve().parent.parent
 BOOKS = ROOT / "books"
 WEB = ROOT / "web"
@@ -103,6 +105,15 @@ def site_organization():
     return org
 
 
+RELEASES = {}
+
+
+def release_ld(name):
+    """JSON-LD version and dateModified of a book, for those that are known."""
+    version, date = RELEASES[name]
+    return {k: v for k, v in (("version", version), ("dateModified", date)) if v}
+
+
 def book_collection(books, lang):
     """CollectionPage node for the homepage JSON-LD: the listed books as an
     ItemList of Book nodes, in the order shown on the page."""
@@ -115,7 +126,8 @@ def book_collection(books, lang):
             "inLanguage": config["languages"], "bookFormat": "https://schema.org/EBook",
             "isAccessibleForFree": True, "author": author,
             "publisher": {"@id": f"{BASE_URL}/#org"},
-            "license": SITE["license"]["content"]["url"]}})
+            "license": SITE["license"]["content"]["url"],
+            **release_ld(name)}})
     url = f"{BASE_URL}/{lang_prefix(lang)}"
     return {"@type": "CollectionPage", "@id": f"{url}#page", "url": url,
             "name": SITE["site_name"], "description": site_text("description", lang),
@@ -228,9 +240,13 @@ def write_landing(books, pages, lang):
             return f"{name}/"
         return f"/{name}/{lang}/" if lang in config["languages"] else f"/{name}/"
 
+    def book_meta(name):
+        meta = release_html(*RELEASES[name], STRINGS[lang])
+        return f'<span class="book-meta">{meta}</span>' if meta else ""
+
     links = "\n".join(
         f'<div class="book"><a href="{book_href(name, config)}">{html.escape(title)}</a>'
-        f'<span>{html.escape(landing_subtitle(config, lang))}</span></div>'
+        f'<span>{html.escape(landing_subtitle(config, lang))}</span>{book_meta(name)}</div>'
         for title, name, _, config in sorted(books, key=lambda b: b[:3]))
     page = TEMPLATE.read_text(encoding="utf-8")
     page = page.replace("$seo_head$", seo_head(SITE["site_name"], "", "WebSite", books=books,
@@ -488,6 +504,7 @@ def main():
             continue
         config = json.loads(config_path.read_text(encoding="utf-8"))
         books.append((config["title"], name, landing_subtitle(config), config))
+        RELEASES[name] = book_release(config_path.parent)
     if not books:
         sys.exit("error: no built books for the landing page")
 

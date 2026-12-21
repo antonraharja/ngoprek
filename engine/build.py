@@ -47,6 +47,8 @@ import re
 import shutil
 import subprocess
 import sys
+
+from release import book_release, release_html
 import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
@@ -72,6 +74,7 @@ if PDF_DIR and PDF_DIR.is_relative_to(ROOT / "web"):
     sys.exit(f"error: PDFs must not go in web/, which is deployed as is: {PDF_DIR}")
 TEMPLATE = FORMATS / "html" / "template.html"
 VERSION_FILE = SRC / "version"
+VERSION, RELEASE_DATE = book_release(SRC)
 ASSETS_OUT = BOOK_OUT / "assets"
 
 _config = json.loads((SRC / "book.json").read_text(encoding="utf-8"))
@@ -688,9 +691,13 @@ def render_seo_head(lang, href, page_title, description):
     book = {"@type": "Book", "name": BOOK_TITLE, "url": book_home, "inLanguage": lang,
             "author": author, "license": CONTENT_LICENSE["url"]}
     if is_root:
-        version = VERSION_FILE.read_text(encoding="utf-8").strip()
-        graph.append({**book, "description": BOOK_SUBTITLE[lang],
-                      "bookFormat": "https://schema.org/EBook", "version": version})
+        node = {**book, "description": BOOK_SUBTITLE[lang],
+                "bookFormat": "https://schema.org/EBook"}
+        if VERSION:
+            node["version"] = VERSION
+        if RELEASE_DATE:
+            node["dateModified"] = RELEASE_DATE
+        graph.append(node)
     else:
         graph.append({"@type": "TechArticle", "headline": page_title, "description": description,
                       "url": url, "inLanguage": lang, "author": author,
@@ -1035,6 +1042,20 @@ def build_pdf(sections, flat, version, lang_src, lang_out, lang):
         print(f"[{lang}] skipped {len(skipped)} placeholder pages listed in summary.md")
 
 
+def add_release_line(body_html, lang):
+    """Puts the version and release date under the first heading of a
+    language's index page."""
+    meta = release_html(VERSION, RELEASE_DATE, STRINGS[lang])
+    if not meta:
+        return body_html
+    line = f'<p class="book-meta">{meta}</p>'
+    head_end = body_html.find("</h1>")
+    if head_end < 0:
+        return line + "\n" + body_html
+    head_end += len("</h1>")
+    return body_html[:head_end] + "\n" + line + body_html[head_end:]
+
+
 def build_root_index():
     lines = [
         '<!DOCTYPE html>',
@@ -1050,6 +1071,11 @@ def build_root_index():
         '<div class="lang-landing">',
         f'<h1>{escape_text(BOOK_TITLE)}</h1>',
         f'<p class="book-subtitle">{escape_text(BOOK_SUBTITLE[SUPPORTED_LANGS[0]])}</p>',
+    ]
+    meta = release_html(VERSION, RELEASE_DATE, STRINGS[SUPPORTED_LANGS[0]])
+    if meta:
+        lines.append(f'<p class="book-meta">{meta}</p>')
+    lines += [
         '<ul>',
     ]
     for lang in SUPPORTED_LANGS:
@@ -1100,6 +1126,8 @@ def build_lang(lang, template, make_pdf=False):
             md_text = md_path.read_text(encoding="utf-8")
             page_title = extract_title(md_text) or title
             body_html = pandoc_body(md_path)
+            if href == "index.md":
+                body_html = add_release_line(body_html, lang)
         else:
             page_title = title
             body_html = render_stub_body(lang, title, href)
