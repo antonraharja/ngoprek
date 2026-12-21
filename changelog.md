@@ -7,6 +7,14 @@ book has its own `version` and `changelog.md` in `books/<book>/`.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.3] - 2026-12-21
+
+### Changed
+
+- `site/.htaccess`: 301 redirects for the renumbered go-101 Chapter 43
+  examples and the renamed or moved go-101 homework files, and `410 Gone`
+  for the removed go-101 exercise files. Listed in `CLAUDE.md`.
+
 ## [1.2.2] - 2026-12-21
 
 ### Changed
