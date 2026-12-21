@@ -233,7 +233,12 @@ off the closing brace of a function that promised an `int`. What
 happens then is undefined behaviour. With g++ 15 the program stops at
 that point:
 
-    $ ./sign
+```bash
+./sign
+```
+
+Output:
+
     Illegal instruction (core dumped)
 
 Not even `1 -1` appears, although `sign(5)` and `sign(-3)` worked. The
@@ -445,7 +450,12 @@ int main() {
 compiler turns it into the `int` 9, and the decimals are lost. The
 usual warning options say nothing. `-Wconversion` does:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -Wconversion -o surprise exercises/12/11-overload-surprise.cpp
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -Wconversion -o surprise exercises/12/11-overload-surprise.cpp
+```
+
+Output:
+
     exercises/12/11-overload-surprise.cpp: In function ‘int main()’:
     exercises/12/11-overload-surprise.cpp:15:28: warning: conversion from ‘double’ to ‘int’ changes value from ‘9.6999999999999993e+0’ to ‘9’ [-Wfloat-conversion]
 

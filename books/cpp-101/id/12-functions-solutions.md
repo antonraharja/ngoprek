@@ -307,7 +307,12 @@ exercises/12/homework/solutions/04-hanoi-no-stop.cpp:10:6: warning: infinite rec
       |      ^~~~~
 ```
 
-    $ ./hanoi
+```bash
+./hanoi
+```
+
+Output:
+
     Segmentation fault (core dumped)
 
 Fungsinya memanggil dirinya sendiri sampai memori untuk panggilan habis,

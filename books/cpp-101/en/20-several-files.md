@@ -78,9 +78,14 @@ you find out in this file, not later from the linker.
 
 Name all `.cpp` files when you compile, and never the headers:
 
-    $ cd exercises/20/temperature
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o temperature main.cpp temperature.cpp
-    $ ./temperature
+```bash
+cd exercises/20/temperature
+g++ -std=c++20 -Wall -Wextra -pedantic -o temperature main.cpp temperature.cpp
+./temperature
+```
+
+Output:
+
     212
     10
 
@@ -102,9 +107,11 @@ You can see the copying. `g++ -E` stops after handling the `#`
 lines and prints what the compiler proper will read. For
 `temperature.cpp`, with the lines that start with `#` filtered out:
 
-    $ g++ -std=c++20 -E temperature.cpp | grep -v '^#' | cat -s
+```bash
+g++ -std=c++20 -E temperature.cpp | grep -v '^#' | cat -s
+```
 
-
+Output:
 
     namespace temperature {
 
@@ -135,17 +142,28 @@ The two jobs can also be run one at a time. `-c` means "compile only,
 do not link". It writes an **object file**, `.o`, with the machine code
 of one source file:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -c main.cpp
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -c temperature.cpp
-    $ ls
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -c main.cpp
+g++ -std=c++20 -Wall -Wextra -pedantic -c temperature.cpp
+ls
+```
+
+Output:
+
     main.cpp
     main.o
     temperature
     temperature.cpp
     temperature.h
     temperature.o
-    $ g++ -o temperature main.o temperature.o
-    $ ./temperature
+
+```bash
+g++ -o temperature main.o temperature.o
+./temperature
+```
+
+Output:
+
     212
     10
 
@@ -164,7 +182,12 @@ new `main.o` with the old `temperature.o`.
 If a definition is missing, the compile step succeeds and the **linker**
 complains. Here `temperature.o` is left out of the link:
 
-    $ g++ -o temperature main.o
+```bash
+g++ -o temperature main.o
+```
+
+Output:
+
     /usr/bin/x86_64-linux-gnu-ld.bfd: main.o: in function `main':
     main.cpp:(.text+0x15): undefined reference to `temperature::to_fahrenheit(double)'
     /usr/bin/x86_64-linux-gnu-ld.bfd: main.cpp:(.text+0x54): undefined reference to `temperature::to_celsius(double)'
@@ -233,8 +256,13 @@ struct Line {
 `point.h` has no `#pragma once`. After the copying, `main.cpp` contains
 `struct Point` twice:
 
-    $ cd ../no-guard
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o no-guard main.cpp
+```bash
+cd ../no-guard
+g++ -std=c++20 -Wall -Wextra -pedantic -o no-guard main.cpp
+```
+
+Output:
+
     In file included from main.cpp:8:
     point.h:4:8: error: redefinition of ‘struct Point’
         4 | struct Point {
@@ -284,8 +312,13 @@ int twice(int x) {
 }
 ```
 
-    $ cd ../multiple-definition
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o multiple main.cpp report.cpp
+```bash
+cd ../multiple-definition
+g++ -std=c++20 -Wall -Wextra -pedantic -o multiple main.cpp report.cpp
+```
+
+Output:
+
     /usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/ccpI0CB7.o: in function `twice(int)':
     report.cpp:(.text+0x0): multiple definition of `twice(int)'; /tmp/cciZ4WMj.o:main.cpp:(.text+0x0): first defined here
     collect2: error: ld returned 1 exit status
@@ -434,9 +467,14 @@ and the size depends on the members.
 A reader who wants to use the class only needs the header. Think of it
 as the instruction sheet.
 
-    $ cd ../counter
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o counter main.cpp counter.cpp
-    $ ./counter
+```bash
+cd ../counter
+g++ -std=c++20 -Wall -Wextra -pedantic -o counter main.cpp counter.cpp
+./counter
+```
+
+Output:
+
     2 0
 
 ::: note

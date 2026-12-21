@@ -358,8 +358,13 @@ Shell bisa mengirim input-nya untukmu. `printf` mencetak teks, `\n`
 adalah baris baru, dan `|` mengirim output satu program ke input program
 berikutnya:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o cin exercises/08/01-cin.cpp
-    $ printf 'Keiko\n16\n' | ./cin
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o cin exercises/08/01-cin.cpp
+printf 'Keiko\n16\n' | ./cin
+```
+
+Output:
+
     Name: Age: Keiko will be 17 next year.
 
 Programnya tidak bisa membedakannya: input buffer-nya menerima karakter

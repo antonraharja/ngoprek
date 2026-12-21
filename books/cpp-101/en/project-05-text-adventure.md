@@ -7,6 +7,21 @@ pointers and ownership.
 ## What to build
 
 
+Input:
+
+```text
+go down
+go north
+go east
+take key
+bag
+go west
+go south
+go down
+```
+
+Output:
+
     Hall
     Dust lies on the floor. A clock has stopped at four.
     Exits: down north
@@ -74,13 +89,24 @@ The map of the finished version:
 `world.h`, `world.cpp` and `main.cpp`. In the starter, `world.h` and
 `add_room` are complete.
 
-    $ cd projects/05-text-adventure/starter
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o adventure main.cpp world.cpp
-    $ ./adventure
+```bash
+cd projects/05-text-adventure/starter
+g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o adventure main.cpp world.cpp
+./adventure
+```
 
 The starter compiles and runs. It shows the first room and knows one
 command:
 
+
+Input:
+
+```text
+look
+quit
+```
+
+Output:
 
     Hall
     Dust lies on the floor. A clock has stopped at four.

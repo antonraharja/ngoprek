@@ -37,8 +37,10 @@ Requirements:
 `projects/02-number-guess/` has `starter.cpp`, which picks the number,
 and `finished.cpp`.
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o number-guess projects/02-number-guess/starter.cpp
-    $ ./number-guess
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o number-guess projects/02-number-guess/starter.cpp
+./number-guess
+```
 
 The starter already creates the generator and picks `secret`. It also
 prints the secret, so that you can test your hints. Remove that line

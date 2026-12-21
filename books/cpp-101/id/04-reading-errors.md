@@ -83,16 +83,33 @@ Poin pertama sering membingungkan, jadi ini contoh kejadiannya. Program
 yang benar di-compile sebagai `ready` lalu dijalankan. Kemudian file
 yang rusak di-compile dengan nama yang sama:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o ready exercises/03/01-hello.cpp
-    $ ./ready
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o ready exercises/03/01-hello.cpp
+./ready
+```
+
+Output:
+
     Hello, world!
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o ready exercises/04/02-misspelled.cpp
+
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o ready exercises/04/02-misspelled.cpp
+```
+
+Output:
+
     exercises/04/02-misspelled.cpp: In function ‘int main()’:
     exercises/04/02-misspelled.cpp:10:10: error: ‘cuot’ is not a member of ‘std’; did you mean ‘cout’?
        10 |     std::cuot << "Ready.\n";
           |          ^~~~
           |          cout
-    $ ./ready
+
+```bash
+./ready
+```
+
+Output:
+
     Hello, world!
 
 `./ready` yang kedua mencetak `Hello, world!`. File yang rusak tidak
@@ -115,12 +132,23 @@ Warning biasanya benar.
 
 Kali ini program berhasil dibuat, dan bisa dijalankan:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o warning exercises/04/04-warning.cpp
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o warning exercises/04/04-warning.cpp
+```
+
+Output:
+
     exercises/04/04-warning.cpp: In function ‘int main()’:
     exercises/04/04-warning.cpp:9:9: warning: unused variable ‘lives’ [-Wunused-variable]
         9 |     int lives = 3;
           |         ^~~~~
-    $ ./warning
+
+```bash
+./warning
+```
+
+Output:
+
     Lives: 3
 
 Output-nya terlihat baik. Warning menunjuk kode yang sah menurut C++
@@ -135,7 +163,9 @@ Tanpa opsi `-Wall -Wextra -pedantic`, g++ hanya mencetak sedikit
 warning. File yang sama, kalau di-compile tanpa opsi itu, tidak
 menghasilkan pesan apa pun:
 
-    $ g++ -std=c++20 -o warning exercises/04/04-warning.cpp
+```bash
+g++ -std=c++20 -o warning exercises/04/04-warning.cpp
+```
 
 Diam bukan berarti kodenya baik. Artinya tidak ada yang memeriksa.
 Karena itulah setiap perintah compile di buku ini memuat ketiga opsi
@@ -146,7 +176,12 @@ Opsi `-Werror` melangkah lebih jauh: opsi ini mengubah setiap warning
 menjadi error, jadi tidak ada program yang dibuat sampai warning-nya
 diperbaiki.
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -Werror -o warning exercises/04/04-warning.cpp
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -Werror -o warning exercises/04/04-warning.cpp
+```
+
+Output:
+
     exercises/04/04-warning.cpp: In function ‘int main()’:
     exercises/04/04-warning.cpp:9:9: error: unused variable ‘lives’ [-Werror=unused-variable]
         9 |     int lives = 3;

@@ -82,16 +82,33 @@ The first point causes real confusion, so here it is happening. A
 correct program is compiled as `ready` and run. Then a broken file is
 compiled with the same name:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o ready exercises/03/01-hello.cpp
-    $ ./ready
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o ready exercises/03/01-hello.cpp
+./ready
+```
+
+Output:
+
     Hello, world!
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o ready exercises/04/02-misspelled.cpp
+
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o ready exercises/04/02-misspelled.cpp
+```
+
+Output:
+
     exercises/04/02-misspelled.cpp: In function ‘int main()’:
     exercises/04/02-misspelled.cpp:10:10: error: ‘cuot’ is not a member of ‘std’; did you mean ‘cout’?
        10 |     std::cuot << "Ready.\n";
           |          ^~~~
           |          cout
-    $ ./ready
+
+```bash
+./ready
+```
+
+Output:
+
     Hello, world!
 
 The second `./ready` prints `Hello, world!`. The broken file made no
@@ -113,12 +130,23 @@ term. Treat warnings as errors to fix. They are usually right.
 
 This time a program was made, and it runs:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o warning exercises/04/04-warning.cpp
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o warning exercises/04/04-warning.cpp
+```
+
+Output:
+
     exercises/04/04-warning.cpp: In function ‘int main()’:
     exercises/04/04-warning.cpp:9:9: warning: unused variable ‘lives’ [-Wunused-variable]
         9 |     int lives = 3;
           |         ^~~~~
-    $ ./warning
+
+```bash
+./warning
+```
+
+Output:
+
     Lives: 3
 
 The output looks fine. A warning points at code that is legal C++ but
@@ -133,7 +161,9 @@ Without the options `-Wall -Wextra -pedantic`, g++ prints only a few
 warnings. The same file, compiled without them, gives no message at
 all:
 
-    $ g++ -std=c++20 -o warning exercises/04/04-warning.cpp
+```bash
+g++ -std=c++20 -o warning exercises/04/04-warning.cpp
+```
 
 Silence does not mean the code is fine. It means nobody checked. This
 is why every compile command in this book has the three options, and
@@ -142,7 +172,12 @@ why the VS Code play button, with its own settings, is not used.
 The option `-Werror` goes one step further: it turns every warning
 into an error, so no program is made until the warnings are fixed.
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -Werror -o warning exercises/04/04-warning.cpp
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -Werror -o warning exercises/04/04-warning.cpp
+```
+
+Output:
+
     exercises/04/04-warning.cpp: In function ‘int main()’:
     exercises/04/04-warning.cpp:9:9: error: unused variable ‘lives’ [-Werror=unused-variable]
         9 |     int lives = 3;

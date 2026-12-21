@@ -354,10 +354,21 @@ for (int i = 0; i < 10; ++i) {
 }
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o fixed-seed exercises/11/11-fixed-seed.cpp
-    $ ./fixed-seed
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o fixed-seed exercises/11/11-fixed-seed.cpp
+./fixed-seed
+```
+
+Output:
+
     3 5 6 2 5 5 4 4 1 3
-    $ ./fixed-seed
+
+```bash
+./fixed-seed
+```
+
+Output:
+
     3 5 6 2 5 5 4 4 1 3
 
 The series of `mt19937` is the same everywhere. The way

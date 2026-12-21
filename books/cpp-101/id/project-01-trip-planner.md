@@ -33,8 +33,10 @@ Persyaratan:
 `projects/01-trip-planner/` berisi `starter.cpp`, yang membaca tujuan dan
 menyerahkan sisanya kepadamu, dan `finished.cpp`.
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o trip-planner projects/01-trip-planner/starter.cpp
-    $ ./trip-planner
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o trip-planner projects/01-trip-planner/starter.cpp
+./trip-planner
+```
 
 Cobalah menyelesaikan program dari starter sebelum kamu membuka
 `finished.cpp`. Kalau kamu macet, buka file itu hanya untuk satu
@@ -163,8 +165,13 @@ bisa mengetiknya untukmu. Di sini program jadinya diuji dengan dua
 perjalanan dari pilihan desain dan tahap 2, dengan mengirim jawabannya
 lewat pipe:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o trip-planner projects/01-trip-planner/finished.cpp
-    $ printf 'Bandung\n120\n60\n12\n10000\n2\n' | ./trip-planner
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o trip-planner projects/01-trip-planner/finished.cpp
+printf 'Bandung\n120\n60\n12\n10000\n2\n' | ./trip-planner
+```
+
+Output:
+
     Destination: Distance (km): Average speed (km/h): Fuel use (km per litre): Fuel price per litre: People:
     Trip to Bandung
     ------------------------------
@@ -172,7 +179,13 @@ lewat pipe:
     Fuel (litres)             10.0
     Fuel cost               100000
     Per person               50000
-    $ printf 'Somewhere\n419.9\n60\n12\n10000\n3\n' | ./trip-planner
+
+```bash
+printf 'Somewhere\n419.9\n60\n12\n10000\n3\n' | ./trip-planner
+```
+
+Output:
+
     Destination: Distance (km): Average speed (km/h): Fuel use (km per litre): Fuel price per litre: People:
     Trip to Somewhere
     ------------------------------
@@ -210,7 +223,12 @@ menghentikan program. Hasilnya `inf`, singkatan dari infinity (tak
 hingga). Sebaliknya, membagi `int` dengan nol biasanya membuat program
 crash. Bagian 3 mengajarkan cara memeriksa input seperti itu.
 
-    $ printf 'Bandung\n150\n60\n12\n10000\n0\n' | ./trip-planner
+```bash
+printf 'Bandung\n150\n60\n12\n10000\n0\n' | ./trip-planner
+```
+
+Output:
+
     Destination: Distance (km): Average speed (km/h): Fuel use (km per litre): Fuel price per litre: People:
     Trip to Bandung
     ------------------------------

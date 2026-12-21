@@ -83,9 +83,14 @@ dari linker.
 Sebutkan semua file `.cpp` saat kamu meng-compile, dan jangan pernah
 header-nya:
 
-    $ cd exercises/20/temperature
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o temperature main.cpp temperature.cpp
-    $ ./temperature
+```bash
+cd exercises/20/temperature
+g++ -std=c++20 -Wall -Wextra -pedantic -o temperature main.cpp temperature.cpp
+./temperature
+```
+
+Output:
+
     212
     10
 
@@ -108,9 +113,11 @@ mengolah baris-baris `#` dan mencetak apa yang akan dibaca oleh compiler
 yang sebenarnya. Untuk `temperature.cpp`, dengan baris yang diawali `#`
 disaring keluar:
 
-    $ g++ -std=c++20 -E temperature.cpp | grep -v '^#' | cat -s
+```bash
+g++ -std=c++20 -E temperature.cpp | grep -v '^#' | cat -s
+```
 
-
+Output:
 
     namespace temperature {
 
@@ -142,17 +149,28 @@ Kedua tugas itu juga bisa dijalankan satu per satu. `-c` berarti "hanya
 compile, jangan link". Opsi ini menulis sebuah **object file**, `.o`,
 berisi kode mesin dari satu source file:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -c main.cpp
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -c temperature.cpp
-    $ ls
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -c main.cpp
+g++ -std=c++20 -Wall -Wextra -pedantic -c temperature.cpp
+ls
+```
+
+Output:
+
     main.cpp
     main.o
     temperature
     temperature.cpp
     temperature.h
     temperature.o
-    $ g++ -o temperature main.o temperature.o
-    $ ./temperature
+
+```bash
+g++ -o temperature main.o temperature.o
+./temperature
+```
+
+Output:
+
     212
     10
 
@@ -172,7 +190,12 @@ lama.
 Kalau ada definisi yang hilang, langkah compile berhasil dan **linker**
 yang mengeluh. Di sini `temperature.o` tidak diikutkan saat link:
 
-    $ g++ -o temperature main.o
+```bash
+g++ -o temperature main.o
+```
+
+Output:
+
     /usr/bin/x86_64-linux-gnu-ld.bfd: main.o: in function `main':
     main.cpp:(.text+0x15): undefined reference to `temperature::to_fahrenheit(double)'
     /usr/bin/x86_64-linux-gnu-ld.bfd: main.cpp:(.text+0x54): undefined reference to `temperature::to_celsius(double)'
@@ -244,8 +267,13 @@ struct Line {
 `point.h` tidak punya `#pragma once`. Setelah penyalinan, `main.cpp`
 berisi `struct Point` dua kali:
 
-    $ cd ../no-guard
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o no-guard main.cpp
+```bash
+cd ../no-guard
+g++ -std=c++20 -Wall -Wextra -pedantic -o no-guard main.cpp
+```
+
+Output:
+
     In file included from main.cpp:8:
     point.h:4:8: error: redefinition of ‘struct Point’
         4 | struct Point {
@@ -296,8 +324,13 @@ int twice(int x) {
 }
 ```
 
-    $ cd ../multiple-definition
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o multiple main.cpp report.cpp
+```bash
+cd ../multiple-definition
+g++ -std=c++20 -Wall -Wextra -pedantic -o multiple main.cpp report.cpp
+```
+
+Output:
+
     /usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/ccpI0CB7.o: in function `twice(int)':
     report.cpp:(.text+0x0): multiple definition of `twice(int)'; /tmp/cciZ4WMj.o:main.cpp:(.text+0x0): first defined here
     collect2: error: ld returned 1 exit status
@@ -446,9 +479,14 @@ ukurannya bergantung pada member-nya.
 Pembaca yang ingin memakai class ini hanya butuh header-nya. Anggap saja
 header itu lembar petunjuk pemakaiannya.
 
-    $ cd ../counter
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o counter main.cpp counter.cpp
-    $ ./counter
+```bash
+cd ../counter
+g++ -std=c++20 -Wall -Wextra -pedantic -o counter main.cpp counter.cpp
+./counter
+```
+
+Output:
+
     2 0
 
 ::: note

@@ -29,16 +29,30 @@ harus menyebut `temperature`. Nama di `project` boleh berbeda dari nama
 programnya. Nama itu menamai seluruh proyek, yang bisa punya beberapa
 target.
 
-    $ cd exercises/29/homework/solutions/01-cmake
-    $ cmake -S . -B build
-    $ cmake --build build
+```bash
+cd exercises/29/homework/solutions/01-cmake
+cmake -S . -B build
+cmake --build build
+```
+
+Output:
+
     [ 33%] Building CXX object CMakeFiles/temperature.dir/main.cpp.o
     [ 66%] Building CXX object CMakeFiles/temperature.dir/temperature.cpp.o
     [100%] Linking CXX executable temperature
     [100%] Built target temperature
-    $ ./build/temperature
+
+```bash
+./build/temperature
+```
+
+Output:
+
     212
-    $ cd ../../../../..
+
+```bash
+cd ../../../../..
+```
 
 (Output perintah pertama tidak ditampilkan di sini.)
 
@@ -56,8 +70,13 @@ bekerja.
 Berikut kesalahan pertama, di folder PR, dengan
 `add_executable(temperature main.cpp)`:
 
-    $ cd exercises/29/homework/01-cmake
-    $ cmake --build build
+```bash
+cd exercises/29/homework/01-cmake
+cmake --build build
+```
+
+Output:
+
     [ 50%] Building CXX object CMakeFiles/temperature.dir/main.cpp.o
     [100%] Linking CXX executable temperature
     /usr/bin/x86_64-linux-gnu-ld.bfd: CMakeFiles/temperature.dir/main.cpp.o: in function `main':
@@ -66,7 +85,10 @@ Berikut kesalahan pertama, di folder PR, dengan
     gmake[2]: *** [CMakeFiles/temperature.dir/build.make:101: temperature] Error 1
     gmake[1]: *** [CMakeFiles/Makefile2:87: CMakeFiles/temperature.dir/all] Error 2
     gmake: *** [Makefile:91: all] Error 2
-    $ cd ../../../..
+
+```bash
+cd ../../../..
+```
 
 Langkah compile berhasil: `main.cpp` bisa di-compile, karena header-nya
 mendeklarasikan `to_fahrenheit`. Link-nya gagal, karena tidak ada object
@@ -78,7 +100,12 @@ atasnya, seperti di Bab 20.
 Lalu kesalahan ketiga, di `exercises/29`, yang tidak punya
 `CMakeLists.txt`:
 
-    $ (cd exercises/29 && cmake -S . -B build)
+```bash
+(cd exercises/29 && cmake -S . -B build)
+```
+
+Output:
+
     CMake Error: The source directory "/home/budi/cpp-work/exercises/29" does not appear to contain CMakeLists.txt.
     Specify --help for usage, or press the help button on the CMake GUI.
 
@@ -102,8 +129,13 @@ Pemeriksaan kedua dan ketiga gagal dengan fungsi aslinya. Fungsi itu tidak
 mengurutkan dan tidak menghitung rata-rata. Kalau dijalankan dengan
 `median.cpp` yang asli, pemeriksaan baru itu melaporkan:
 
-    $ cd exercises/29/homework/02-find-the-bug
-    $ ctest --test-dir build --output-on-failure
+```bash
+cd exercises/29/homework/02-find-the-bug
+ctest --test-dir build --output-on-failure
+```
+
+Output:
+
     Test project /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/build
         Start 1: median
     1/1 Test #1: median ...........................***Failed    0.00 sec
@@ -118,7 +150,10 @@ mengurutkan dan tidak menghitung rata-rata. Kalau dijalankan dengan
     The following tests FAILED:
     	  1 - median (Failed)
     Errors while running CTest
-    $ cd ../../../..
+
+```bash
+cd ../../../..
+```
 
 Telusuri versi aslinya, yang mengembalikan elemen di posisi `size / 2`
 tanpa mengurutkan:

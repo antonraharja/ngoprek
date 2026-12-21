@@ -48,8 +48,13 @@ target only.
 
 Then there are two commands:
 
-    $ cd exercises/29/hello-cmake
-    $ cmake -S . -B build
+```bash
+cd exercises/29/hello-cmake
+cmake -S . -B build
+```
+
+Output:
+
     -- The CXX compiler identification is GNU 15.2.0
     -- Detecting CXX compiler ABI info
     -- Detecting CXX compiler ABI info - done
@@ -59,12 +64,24 @@ Then there are two commands:
     -- Configuring done (0.1s)
     -- Generating done (0.0s)
     -- Build files have been written to: /home/budi/cpp-work/exercises/29/hello-cmake/build
-    $ cmake --build build
+
+```bash
+cmake --build build
+```
+
+Output:
+
     [ 33%] Building CXX object CMakeFiles/hello.dir/main.cpp.o
     [ 66%] Building CXX object CMakeFiles/hello.dir/greeting.cpp.o
     [100%] Linking CXX executable hello
     [100%] Built target hello
-    $ ./build/hello
+
+```bash
+./build/hello
+```
+
+Output:
+
     Hello, CMake
 
 1. `cmake -S . -B build` reads the description here (`.`) and prepares
@@ -88,15 +105,32 @@ into a program. CMake keeps the object files in `build/`, so it can
 skip the files that did not change. `touch` marks a file as changed
 without changing its contents:
 
-    $ touch greeting.cpp
-    $ cmake --build build
+```bash
+touch greeting.cpp
+cmake --build build
+```
+
+Output:
+
     [ 33%] Building CXX object CMakeFiles/hello.dir/greeting.cpp.o
     [ 66%] Linking CXX executable hello
     [100%] Built target hello
-    $ cmake --build build
+
+```bash
+cmake --build build
+```
+
+Output:
+
     [100%] Built target hello
-    $ touch greeting.h
-    $ cmake --build build
+
+```bash
+touch greeting.h
+cmake --build build
+```
+
+Output:
+
     [ 33%] Building CXX object CMakeFiles/hello.dir/greeting.cpp.o
     [ 66%] Building CXX object CMakeFiles/hello.dir/main.cpp.o
     [100%] Linking CXX executable hello
@@ -120,16 +154,30 @@ and one link, however large the program is.
 which runs the compiler. `--verbose` shows the commands. Here only the
 two lines with the compiler are shown:
 
-    $ cmake --build build --verbose
+```bash
+cmake --build build --verbose
+```
+
+Output:
+
     /usr/bin/c++   -std=c++20 -Wall -Wextra -pedantic -MD -MT CMakeFiles/hello.dir/greeting.cpp.o -MF CMakeFiles/hello.dir/greeting.cpp.o.d -o CMakeFiles/hello.dir/greeting.cpp.o -c /home/budi/cpp-work/exercises/29/hello-cmake/greeting.cpp
     /usr/bin/c++ -Wl,--dependency-file=CMakeFiles/hello.dir/link.d CMakeFiles/hello.dir/main.cpp.o CMakeFiles/hello.dir/greeting.cpp.o -o hello
-    $ ls build
+
+```bash
+ls build
+```
+
+Output:
+
     CMakeCache.txt
     CMakeFiles
     Makefile
     cmake_install.cmake
     hello
-    $ cd ../../..
+
+```bash
+cd ../../..
+```
 
 The first line compiles `greeting.cpp` into `greeting.cpp.o`, with
 `-std=c++20` and the warnings from `CMakeLists.txt`. `-c` means
@@ -256,9 +304,14 @@ only once. A real program would get a second `add_executable` with its
 own `main.cpp`, linked to the same library. The final project is built
 exactly like that.
 
-    $ cmake -S . -B build
-    $ cmake --build build
-    $ ctest --test-dir build --output-on-failure
+```bash
+cmake -S . -B build
+cmake --build build
+ctest --test-dir build --output-on-failure
+```
+
+Output:
+
     Test project /home/budi/cpp-work/exercises/29/tested/build
         Start 1: text
     1/1 Test #1: text .............................   Passed    0.00 sec
@@ -386,7 +439,12 @@ int parse_score(std::string_view) {
 
 With this file in place of `score.cpp`, the tests run and fail:
 
-    $ ctest --test-dir build --output-on-failure
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+Output:
+
     Test project /home/budi/cpp-work/exercises/29/test-first/build
         Start 1: score
     1/1 Test #1: score ............................***Failed    0.00 sec
@@ -432,7 +490,12 @@ int parse_score(std::string_view text) {
 }
 ```
 
-    $ ctest --test-dir build --output-on-failure
+```bash
+ctest --test-dir build --output-on-failure
+```
+
+Output:
+
     Test project /home/budi/cpp-work/exercises/29/test-first/build
         Start 1: score
     1/1 Test #1: score ............................   Passed    0.00 sec

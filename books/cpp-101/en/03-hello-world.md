@@ -13,8 +13,13 @@ int main() {
 
 Compile it and run it from the `cpp-work` folder:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o hello exercises/03/01-hello.cpp
-    $ ./hello
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o hello exercises/03/01-hello.cpp
+./hello
+```
+
+Output:
+
     Hello, world!
 
 Every example file has its own compile command in the comment at the top,
@@ -31,7 +36,12 @@ than one line and characters that are hard to type.
 The compile command read one file and wrote another. Compare their
 sizes with `wc -c`, which counts the bytes in a file:
 
-    $ wc -c exercises/03/01-hello.cpp hello
+```bash
+wc -c exercises/03/01-hello.cpp hello
+```
+
+Output:
+
       248 exercises/03/01-hello.cpp
     16120 hello
     16368 total
@@ -50,15 +60,32 @@ compiled it. Changing the source does not change the program. This
 session copies the example, compiles and runs it, then changes the
 copy:
 
-    $ cp exercises/03/01-hello.cpp greet.cpp
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o greet greet.cpp
-    $ ./greet
+```bash
+cp exercises/03/01-hello.cpp greet.cpp
+g++ -std=c++20 -Wall -Wextra -pedantic -o greet greet.cpp
+./greet
+```
+
+Output:
+
     Hello, world!
-    $ sed -i 's/world/Budi/' greet.cpp
-    $ ./greet
+
+```bash
+sed -i 's/world/Budi/' greet.cpp
+./greet
+```
+
+Output:
+
     Hello, world!
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o greet greet.cpp
-    $ ./greet
+
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o greet greet.cpp
+./greet
+```
+
+Output:
+
     Hello, Budi!
 
 The `sed` command replaces `world` with `Budi` inside `greet.cpp`. It
@@ -147,11 +174,22 @@ int main() {
 }
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o exit-code exercises/03/04-exit-code.cpp
-    $ ./hello; echo $?
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o exit-code exercises/03/04-exit-code.cpp
+./hello; echo $?
+```
+
+Output:
+
     Hello, world!
     0
-    $ ./exit-code; echo $?
+
+```bash
+./exit-code; echo $?
+```
+
+Output:
+
     Something went wrong.
     1
 

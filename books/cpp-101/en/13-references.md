@@ -368,7 +368,12 @@ nothing. This is a **dangling reference**, and using it is undefined
 behaviour. This program asks for the size of the string through the
 dangling reference:
 
-    $ ./dangling
+```bash
+./dangling
+```
+
+Output:
+
     Segmentation fault (core dumped)
 
 Here it crashed. It could just as well have printed a wrong number, or

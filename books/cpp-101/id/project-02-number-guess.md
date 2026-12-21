@@ -40,8 +40,10 @@ Persyaratan:
 `projects/02-number-guess/` berisi `starter.cpp`, yang memilih angkanya,
 dan `finished.cpp`.
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o number-guess projects/02-number-guess/starter.cpp
-    $ ./number-guess
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o number-guess projects/02-number-guess/starter.cpp
+./number-guess
+```
 
 Starter-nya sudah membuat generator dan memilih `secret`. Starter itu
 juga mencetak angka rahasianya, supaya kamu bisa menguji petunjukmu.

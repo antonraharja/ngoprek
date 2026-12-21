@@ -13,8 +13,13 @@ int main() {
 
 Compile dan jalankan dari folder `cpp-work`:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o hello exercises/03/01-hello.cpp
-    $ ./hello
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o hello exercises/03/01-hello.cpp
+./hello
+```
+
+Output:
+
     Hello, world!
 
 Setiap file contoh memuat perintah compile-nya sendiri di komentar paling
@@ -32,7 +37,12 @@ Perintah compile tadi membaca satu file dan menulis file lain.
 Bandingkan ukuran keduanya dengan `wc -c`, yang menghitung jumlah byte
 di sebuah file:
 
-    $ wc -c exercises/03/01-hello.cpp hello
+```bash
+wc -c exercises/03/01-hello.cpp hello
+```
+
+Output:
+
       248 exercises/03/01-hello.cpp
     16120 hello
     16368 total
@@ -51,15 +61,32 @@ Program adalah salinan dari isi source pada saat kamu meng-compile-nya.
 Mengubah source tidak mengubah programnya. Sesi ini menyalin contohnya,
 meng-compile dan menjalankannya, lalu mengubah salinannya:
 
-    $ cp exercises/03/01-hello.cpp greet.cpp
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o greet greet.cpp
-    $ ./greet
+```bash
+cp exercises/03/01-hello.cpp greet.cpp
+g++ -std=c++20 -Wall -Wextra -pedantic -o greet greet.cpp
+./greet
+```
+
+Output:
+
     Hello, world!
-    $ sed -i 's/world/Budi/' greet.cpp
-    $ ./greet
+
+```bash
+sed -i 's/world/Budi/' greet.cpp
+./greet
+```
+
+Output:
+
     Hello, world!
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o greet greet.cpp
-    $ ./greet
+
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o greet greet.cpp
+./greet
+```
+
+Output:
+
     Hello, Budi!
 
 Perintah `sed` mengganti `world` dengan `Budi` di dalam `greet.cpp`.
@@ -151,11 +178,22 @@ int main() {
 }
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o exit-code exercises/03/04-exit-code.cpp
-    $ ./hello; echo $?
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o exit-code exercises/03/04-exit-code.cpp
+./hello; echo $?
+```
+
+Output:
+
     Hello, world!
     0
-    $ ./exit-code; echo $?
+
+```bash
+./exit-code; echo $?
+```
+
+Output:
+
     Something went wrong.
     1
 

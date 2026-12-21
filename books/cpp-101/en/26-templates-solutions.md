@@ -138,8 +138,13 @@ The empty vector is right by luck. The other one has a comma too many.
   shows how long such a message is. It is counted here, not printed.
   The number depends on the version of g++:
 
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o print-map exercises/26/homework/solutions/02-print-all-map-wrong.cpp 2>&1 | wc -l
 ```
-$ g++ -std=c++20 -Wall -Wextra -pedantic -o print-map exercises/26/homework/solutions/02-print-all-map-wrong.cpp 2>&1 | wc -l
+
+Output:
+
+```text
 352
 ```
 

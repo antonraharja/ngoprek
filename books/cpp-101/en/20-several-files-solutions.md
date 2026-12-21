@@ -50,9 +50,14 @@ it.
 `main.cpp` now includes `text.h` and no longer needs `<string>` itself.
 Compile both source files:
 
-    $ cd exercises/20/homework/solutions/01-split
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o split main.cpp text.cpp
-    $ ./split
+```bash
+cd exercises/20/homework/solutions/01-split
+g++ -std=c++20 -Wall -Wextra -pedantic -o split main.cpp text.cpp
+./split
+```
+
+Output:
+
     +----------+
     | Split me |
     +----------+
@@ -83,8 +88,13 @@ find out what the linker was looking for, then look for it yourself.
 
 This is what the build prints:
 
-    $ cd ../../02-linker-error
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o linker main.cpp area.cpp
+```bash
+cd ../../02-linker-error
+g++ -std=c++20 -Wall -Wextra -pedantic -o linker main.cpp area.cpp
+```
+
+Output:
+
     /usr/bin/x86_64-linux-gnu-ld.bfd: /tmp/cccN6WB7.o: in function `main':
     main.cpp:(.text+0x15): undefined reference to `circle_area(double)'
     collect2: error: ld returned 1 exit status
@@ -107,10 +117,21 @@ too, not only the name.
 You can ask each object file what it has and what it needs. `nm` lists
 the names in an object file, and `-C` shows them as C++ names:
 
-    $ g++ -std=c++20 -c area.cpp main.cpp
-    $ nm -C area.o
+```bash
+g++ -std=c++20 -c area.cpp main.cpp
+nm -C area.o
+```
+
+Output:
+
     0000000000000000 T circle_area(int)
-    $ nm -C main.o | grep circle
+
+```bash
+nm -C main.o | grep circle
+```
+
+Output:
+
                      U circle_area(double)
 
 `T` means "defined here": `area.o` has a `circle_area(int)`. `U` means
@@ -199,8 +220,13 @@ std::string current() const {
 }
 ```
 
-    $ cd ../solutions/03-playlist
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -c playlist.cpp
+```bash
+cd ../solutions/03-playlist
+g++ -std=c++20 -Wall -Wextra -pedantic -c playlist.cpp
+```
+
+Output:
+
     playlist.cpp:13:23: error: non-member function ‘std::string current()’ cannot have cv-qualifier
        13 | std::string current() const {
           |                       ^~~~~
@@ -224,7 +250,12 @@ And the second, with `Playlist::` but without `const`:
 std::string Playlist::current() {
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -c playlist.cpp
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -c playlist.cpp
+```
+
+Output:
+
     playlist.cpp:13:13: error: no declaration matches ‘std::string Playlist::current()’
        13 | std::string Playlist::current() {
           |             ^~~~~~~~

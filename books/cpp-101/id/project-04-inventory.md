@@ -5,6 +5,20 @@ dan beberapa file.
 
 ## Apa yang harus dibuat
 
+Input:
+
+```text
+add rice 20 14000
+add eggs 30 2500
+add rice 5 14500
+remove eggs 12
+remove eggs 50
+list
+quit
+```
+
+Output:
+
     Commands: add NAME QUANTITY PRICE, remove NAME QUANTITY, list, quit
     > add rice 20 14000
     > add eggs 30 2500
@@ -81,6 +95,15 @@ fungsi itu dan kapan ia mengembalikan `false`. Tugasmu di
 
 Starter-nya bisa di-compile dan dijalankan, tetapi hanya mengenal
 `quit`:
+
+Input:
+
+```text
+add rice 20 14000
+quit
+```
+
+Output:
 
     Commands: add NAME QUANTITY PRICE, remove NAME QUANTITY, list, quit
     > add rice 20 14000
@@ -176,6 +199,21 @@ supaya kata-kata lainnya tidak dibaca sebagai perintah.
 
 Begini program yang sudah selesai menjawab kasus-kasus dari tahap 5 dan
 6:
+
+Input:
+
+```text
+add salt 0 1000
+add rice lots 100
+remove tea 1
+add tea 2 9000
+remove tea 2
+sell tea
+list
+quit
+```
+
+Output:
 
     Commands: add NAME QUANTITY PRICE, remove NAME QUANTITY, list, quit
     > add salt 0 1000

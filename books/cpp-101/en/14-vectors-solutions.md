@@ -265,7 +265,12 @@ int count_mines(const std::vector<std::string>& field, int row, int column) {
 }
 ```
 
-    $ ./no-check
+```bash
+./no-check
+```
+
+Output:
+
     /usr/include/c++/15/bits/stl_vector.h:1282: ... Assertion '__n < this->size()' failed.
     Aborted (core dumped)
 

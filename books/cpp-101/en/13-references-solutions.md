@@ -232,7 +232,12 @@ std::string_view trim(std::string_view text) {
 }
 ```
 
-    $ ./trim
+```bash
+./trim
+```
+
+Output:
+
     /usr/include/c++/15/string_view:260: ... Assertion '__pos < this->_M_len' failed.
     Aborted (core dumped)
 

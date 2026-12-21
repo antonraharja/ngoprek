@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.1] - 2026-12-21
+
+### Changed
+
+- Terminal examples are split into copyable blocks: commands in `bash`
+  blocks without the `$ ` prompt, so they can be pasted and run as they
+  are, and what they print in a separate block under "Output:".
+- gdb commands are shown without the `(gdb)` prompt, one block per
+  command under "Input:". Sessions with a running program show the typed
+  lines under "Input:" and the screen under "Output:".
+- Chapter 24 shows the compile and `gdb -q` commands that start both gdb
+  examples.
+- Chapter 02 explains the Output: and Input: labels instead of the `$`
+  prompt.
+
 ## [1.1.0] - 2026-12-21
 
 ### Changed

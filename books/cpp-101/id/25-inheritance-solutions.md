@@ -161,7 +161,12 @@ dihitung sebagai 7.
 kesalahan pertama. Hanya baris output compiler yang penting yang
 ditampilkan:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o add-triangle exercises/25/homework/solutions/03-add-triangle-wrong.cpp
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o add-triangle exercises/25/homework/solutions/03-add-triangle-wrong.cpp
+```
+
+Output:
+
     exercises/25/homework/solutions/03-add-triangle-wrong.cpp:16:20: warning: ‘virtual double Shape::area() const’ was hidden [-Woverl
        16 |     virtual double area() const = 0;
     /usr/include/c++/15/bits/unique_ptr.h:1084:30: error: invalid new-expression of abstract class type ‘Triangle’

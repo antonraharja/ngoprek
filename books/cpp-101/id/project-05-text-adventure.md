@@ -7,6 +7,21 @@ pointer dan kepemilikan.
 ## Apa yang harus dibuat
 
 
+Input:
+
+```text
+go down
+go north
+go east
+take key
+bag
+go west
+go south
+go down
+```
+
+Output:
+
     Hall
     Dust lies on the floor. A clock has stopped at four.
     Exits: down north
@@ -75,13 +90,24 @@ Peta versi yang sudah jadi:
 `world.h`, `world.cpp`, dan `main.cpp`. Di starter, `world.h` dan
 `add_room` sudah lengkap.
 
-    $ cd projects/05-text-adventure/starter
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o adventure main.cpp world.cpp
-    $ ./adventure
+```bash
+cd projects/05-text-adventure/starter
+g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o adventure main.cpp world.cpp
+./adventure
+```
 
 Starter-nya bisa di-compile dan dijalankan. Ia menampilkan ruangan
 pertama dan mengenal satu perintah:
 
+
+Input:
+
+```text
+look
+quit
+```
+
+Output:
 
     Hall
     Dust lies on the floor. A clock has stopped at four.

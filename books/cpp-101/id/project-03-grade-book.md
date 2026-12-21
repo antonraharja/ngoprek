@@ -6,6 +6,22 @@ vector, dan algoritma.
 
 ## Apa yang harus dibuat
 
+Input:
+
+```text
+add Keiko 88
+add Keiko 94
+add Arif 79.5
+add Budi 91
+add Budi 120
+add Arif ninety
+list
+top
+quit
+```
+
+Output:
+
     Commands: add NAME SCORE, list, top, quit
     > add Keiko 88
     > add Keiko 94
@@ -42,12 +58,24 @@ Persyaratan:
 `projects/03-grade-book/` berisi `starter.cpp`, dengan loop perintahnya,
 dan `finished.cpp`.
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o grade-book projects/03-grade-book/starter.cpp
-    $ ./grade-book
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o grade-book projects/03-grade-book/starter.cpp
+./grade-book
+```
 
 Starter-nya bisa di-compile dan dijalankan. Program itu membaca
 perintah, tetapi `add` hanya mengatakan apa yang akan dilakukannya, dan
 `list` serta `top` belum ada:
+
+Input:
+
+```text
+add Keiko 88
+list
+quit
+```
+
+Output:
 
     Commands: add NAME SCORE, list, top, quit
     > add Keiko 88
@@ -150,6 +178,16 @@ benar setelah perubahan di kemudian hari, misalnya perintah
 Uji `list` juga tanpa siswa. Hasilnya seharusnya header saja dan tidak
 ada yang lain:
 
+Input:
+
+```text
+list
+top
+quit
+```
+
+Output:
+
     Commands: add NAME SCORE, list, top, quit
     > list
     Name         Scores  Average   Best
@@ -201,6 +239,16 @@ Nilai yang tidak ada adalah kasus yang mengejutkan. `std::cin >> score`
 tidak berhenti di akhir baris. Ia menunggu kata berikutnya, di baris
 mana pun kata itu berada:
 
+Input:
+
+```text
+add Keiko
+list
+quit
+```
+
+Output:
+
     Commands: add NAME SCORE, list, top, quit
     > add Keiko
     list
@@ -220,6 +268,15 @@ Untuk perintah yang tidak dikenal, sisa barisnya juga harus dilewati.
 Tanpa itu, `remove Keiko` akan memberi dua pesan: satu untuk `remove`,
 dan satu untuk `Keiko`, yang akan dibaca loop sebagai perintah
 berikutnya. Dengan `skip_line`, hanya ada satu:
+
+Input:
+
+```text
+remove Keiko
+quit
+```
+
+Output:
 
     Commands: add NAME SCORE, list, top, quit
     > remove Keiko

@@ -229,8 +229,13 @@ int main() {
     std::cout << "done" << std::endl;
 ```
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o null-crash exercises/21/08-null-crash.cpp
-    $ ./null-crash
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o null-crash exercises/21/08-null-crash.cpp
+./null-crash
+```
+
+Output:
+
     looking for Sari
     Segmentation fault (core dumped)
 

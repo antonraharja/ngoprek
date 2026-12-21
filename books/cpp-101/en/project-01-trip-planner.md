@@ -33,8 +33,10 @@ Requirements:
 `projects/01-trip-planner/` has `starter.cpp`, which reads the
 destination and leaves the rest to you, and `finished.cpp`.
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o trip-planner projects/01-trip-planner/starter.cpp
-    $ ./trip-planner
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o trip-planner projects/01-trip-planner/starter.cpp
+./trip-planner
+```
 
 Try to finish the program from the starter before you open
 `finished.cpp`. When you are stuck, open it for one step only, then
@@ -162,8 +164,13 @@ them for you. Here the finished program is tested with the two trips
 from the design choices and stage 2, by sending the answers through a
 pipe:
 
-    $ g++ -std=c++20 -Wall -Wextra -pedantic -o trip-planner projects/01-trip-planner/finished.cpp
-    $ printf 'Bandung\n120\n60\n12\n10000\n2\n' | ./trip-planner
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o trip-planner projects/01-trip-planner/finished.cpp
+printf 'Bandung\n120\n60\n12\n10000\n2\n' | ./trip-planner
+```
+
+Output:
+
     Destination: Distance (km): Average speed (km/h): Fuel use (km per litre): Fuel price per litre: People:
     Trip to Bandung
     ------------------------------
@@ -171,7 +178,13 @@ pipe:
     Fuel (litres)             10.0
     Fuel cost               100000
     Per person               50000
-    $ printf 'Somewhere\n419.9\n60\n12\n10000\n3\n' | ./trip-planner
+
+```bash
+printf 'Somewhere\n419.9\n60\n12\n10000\n3\n' | ./trip-planner
+```
+
+Output:
+
     Destination: Distance (km): Average speed (km/h): Fuel use (km per litre): Fuel price per litre: People:
     Trip to Somewhere
     ------------------------------
@@ -208,7 +221,12 @@ stop the program. It gives `inf`, for infinity. Dividing an `int` by
 zero, on the other hand, normally crashes the program. Part 3 teaches
 how to check for such input.
 
-    $ printf 'Bandung\n150\n60\n12\n10000\n0\n' | ./trip-planner
+```bash
+printf 'Bandung\n150\n60\n12\n10000\n0\n' | ./trip-planner
+```
+
+Output:
+
     Destination: Distance (km): Average speed (km/h): Fuel use (km per litre): Fuel price per litre: People:
     Trip to Bandung
     ------------------------------

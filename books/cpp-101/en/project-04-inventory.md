@@ -5,6 +5,20 @@ class and several files.
 
 ## What to build
 
+Input:
+
+```text
+add rice 20 14000
+add eggs 30 2500
+add rice 5 14500
+remove eggs 12
+remove eggs 50
+list
+quit
+```
+
+Output:
+
     Commands: add NAME QUANTITY PRICE, remove NAME QUANTITY, list, quit
     > add rice 20 14000
     > add eggs 30 2500
@@ -78,6 +92,15 @@ when it returns `false`. Your job in `inventory.cpp` is to make the
 bodies keep that contract. `main.cpp` will rely on it.
 
 The starter compiles and runs, but it knows only `quit`:
+
+Input:
+
+```text
+add rice 20 14000
+quit
+```
+
+Output:
 
     Commands: add NAME QUANTITY PRICE, remove NAME QUANTITY, list, quit
     > add rice 20 14000
@@ -166,6 +189,21 @@ command is used. Do the same for an unknown command, so that its other
 words are not read as commands.
 
 This is how the finished program answers the cases of stages 5 and 6:
+
+Input:
+
+```text
+add salt 0 1000
+add rice lots 100
+remove tea 1
+add tea 2 9000
+remove tea 2
+sell tea
+list
+quit
+```
+
+Output:
 
     Commands: add NAME QUANTITY PRICE, remove NAME QUANTITY, list, quit
     > add salt 0 1000
