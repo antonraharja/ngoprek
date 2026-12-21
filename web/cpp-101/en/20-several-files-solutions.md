@@ -70,8 +70,9 @@ it would break as soon as someone included it in a different order.
 **Common mistakes.**
 
 - Forgetting `#include "text.h"` in `text.cpp`. The file needs `<string>`
-  from it, and the include also lets the compiler compare the
-  declarations with the definitions.
+  from it, and with the include the compiler catches some mismatches
+  between declarations and definitions, such as a different return
+  type. Problem 2 shows a mismatch it does not catch.
 - Putting `text.h` on the command line. g++ 15 accepts it without a
   message, but it is not needed: the header is already part of every
   `.cpp` file that includes it. Name only the `.cpp` files.

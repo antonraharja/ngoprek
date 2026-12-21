@@ -76,9 +76,14 @@ sendiri, di sebelah file yang menyertakannya. `<iostream>` dengan kurung
 sudut adalah untuk library.
 
 `temperature.cpp` juga menyertakan header-nya sendiri. Dengan begitu
-compiler bisa membandingkan setiap definisi dengan deklarasinya. Kalau
-keduanya tidak cocok, kamu langsung tahu di file ini, bukan belakangan
-dari linker.
+compiler melihat setiap deklarasi sebelum definisinya, dan sebagian
+ketidakcocokan langsung ketahuan di file ini. Definisi dengan parameter
+yang sama tetapi tipe kembalian berbeda, misalnya `int
+to_fahrenheit(double celsius)`, menjadi error di sini: `ambiguating new
+declaration`. Definisi dengan tipe parameter berbeda tidak: compiler
+menganggapnya sebagai overload (Bab 12), dan baru linker yang menyadari
+bahwa fungsi yang dideklarasikan tidak pernah didefinisikan. Soal 2 di PR
+menunjukkan kasus itu.
 
 Sebutkan semua file `.cpp` saat kamu meng-compile, dan jangan pernah
 header-nya:

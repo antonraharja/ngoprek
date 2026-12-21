@@ -292,8 +292,13 @@ long long hanoi_moves(int disks) {
     disks 5: 31 moves
 
 Jumlah langkah untuk `n` cakram adalah 2 pangkat `n`, dikurangi satu.
-Untuk 64 cakram, itu lebih dari 18 miliar miliar langkah, dan karena
-itulah fungsinya mengembalikan `long long`.
+Sebuah `int` hanya bisa menampung jumlah itu sampai 31 cakram, jadi
+fungsinya mengembalikan `long long`, yang bisa menampungnya sampai 63
+cakram. Untuk 64 cakram, jumlahnya lebih dari 18 miliar miliar, terlalu
+besar bahkan untuk `long long`; jumlah itu butuh `unsigned long long`.
+Menghitung langkah sebanyak itu dengan cara ini juga tidak akan pernah
+selesai, karena fungsinya memanggil dirinya sendiri kira-kira dua kali
+untuk setiap langkah.
 
 **Kesalahan umum.**
 

@@ -4,6 +4,15 @@ Kamu sudah melihat bahwa destructor berjalan sendiri di kurung kurawal
 penutup. Bab ini memanfaatkannya untuk segala macam pembersihan, dan
 menjelaskan apa yang terjadi saat object disalin atau dipindahkan.
 
+Bab ini punya tiga gagasan yang kamu perlukan untuk sisa buku: destructor
+yang membersihkan (RAII), perbedaan antara menyalin dan memindahkan,
+dan rule of zero, yang mengatakan bahwa sebagian besar class tidak
+memerlukan satu pun fungsi khusus yang ditunjukkan di sini. Dua bagian
+hanya menambah detail: bagian "std::move tidak selalu memindahkan" dan
+paragraf tentang copy elision. Keduanya diberi tanda; lewati saja pada
+bacaan pertama kalau bab ini terasa berat. PR-nya tidak memerlukan
+keduanya.
+
 ## RAII
 
 Banyak hal harus dikembalikan setelah dipakai: memori, file, koneksi
@@ -303,6 +312,8 @@ dan berjanji tidak akan memakainya.
 
 ### std::move tidak selalu memindahkan
 
+*Detail; bagian ini boleh kamu lewati pada bacaan pertama.*
+
 Baris terakhir tabel itu sering mengejutkan. Move mengubah sumbernya:
 isinya diambil. Object `const` tidak boleh diubah, jadi isinya tidak
 bisa dipindahkan. `std::move` tetap bisa di-compile, dan yang berjalan
@@ -349,7 +360,8 @@ std::vector<std::string> make_names() {
           |            ~~~~~~~~~^~~~~~~
     exercises/23/09-return-move.cpp:13:21: note: remove ‘std::move’ call
 
-**Copy elision** berarti compiler membangun hasilnya langsung di tempat
+*Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* **Copy
+elision** berarti compiler membangun hasilnya langsung di tempat
 yang diinginkan pemanggil, sehingga tidak ada yang perlu disalin atau
 dipindahkan. `std::move(names)` mengubah nama itu menjadi "sesuatu yang
 boleh dibongkar", yang bukan lagi variabel lokal biasa seperti yang

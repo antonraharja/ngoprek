@@ -235,6 +235,7 @@ supaya tidak menyentuh catatan di atas:
 
 ```bash
 g++ -std=c++20 -Wall -Wextra -pedantic -o notes-wrong exercises/28/homework/solutions/03-notes-wrong.cpp
+mkdir -p wrong-notes
 cd wrong-notes
 ../notes-wrong "buy milk"
 ../notes-wrong "call Arif"

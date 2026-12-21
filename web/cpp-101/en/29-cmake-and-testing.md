@@ -304,7 +304,10 @@ only once. A real program would get a second `add_executable` with its
 own `main.cpp`, linked to the same library. The final project is built
 exactly like that.
 
+The example is in its own folder, so change to it first:
+
 ```bash
+cd exercises/29/tested
 cmake -S . -B build
 cmake --build build
 ctest --test-dir build --output-on-failure
@@ -320,7 +323,12 @@ Output:
 
     Total Test time (real) =   0.00 sec
 
-(The output of the two `cmake` commands is left out here.)
+(The output of the two `cmake` commands is left out here.) Go back to
+`cpp-work` afterwards:
+
+```bash
+cd ../../..
+```
 
 `--test-dir build` tells CTest where the build is.
 `--output-on-failure` shows what a failing test printed, which is where
@@ -437,11 +445,21 @@ int parse_score(std::string_view) {
 }
 ```
 
-With this file in place of `score.cpp`, the tests run and fail:
+This stub is `score-stub.cpp`. The folder's `CMakeLists.txt` builds
+`score.cpp`, so keep a copy of the finished `score.cpp` under another
+name, copy the stub over it, then build and run the tests:
 
 ```bash
+cd exercises/29/test-first
+cp score.cpp score-done.cpp
+cp score-stub.cpp score.cpp
+cmake -S . -B build
+cmake --build build
 ctest --test-dir build --output-on-failure
 ```
+
+The tests run and fail (the output of the two `cmake` commands is left
+out):
 
 Output:
 
@@ -490,7 +508,12 @@ int parse_score(std::string_view text) {
 }
 ```
 
+That is the version in `score-done.cpp`. Put it back, build again and
+run the tests (the build output is left out):
+
 ```bash
+cp score-done.cpp score.cpp
+cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
@@ -504,6 +527,10 @@ Output:
 
     Total Test time (real) =   0.00 sec
 
+```bash
+cd ../../..
+```
+
 The order of the work was: decide, test, write, until all checks pass.
 When you later change `parse_score`, for example to accept a space at
 the end, the old checks guard everything that already worked.
@@ -514,8 +541,8 @@ the tests, and see which checks notice it. Then change it back.
 :::
 
 ::: try-this
-Copy `score-stub.cpp` over `score.cpp` in `exercises/29/test-first/`.
-Then make the checks pass one at a time: first `"88"`, then the edges,
+Copy `score-stub.cpp` over `score.cpp` in `exercises/29/test-first/`
+again; `score-done.cpp` keeps the finished version. Then make the checks pass one at a time: first `"88"`, then the edges,
 then the ones that must be refused. Build and run `ctest` after each
 step.
 :::
