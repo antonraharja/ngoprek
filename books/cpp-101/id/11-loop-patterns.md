@@ -12,6 +12,8 @@ di dalamnya, dan apa yang dicetak sesudahnya.
 ## Menghitung, menjumlah, terbesar, mencari
 
 ```cpp
+std::string digits = "4092716";
+
 int count = 0;
 int sum = 0;
 char largest = digits[0];
@@ -47,6 +49,11 @@ setiap putaran, dengan nilai awalnya. Jumlah yang dibuat di dalam loop
 akan kembali ke 0 setiap kali dan tidak akan pernah bisa menjumlahkan
 apa pun. Lagi pula, variabel yang dibuat di dalam loop sama sekali
 tidak bisa dipakai sesudah loop.
+
+`largest` dimulai sebagai `digits[0]`, karakter pertama. Itu hanya
+berjalan kalau string-nya tidak kosong: `digits[0]` pada string kosong
+membaca karakter yang bukan bagian dari teksnya. Kalau teksnya berasal
+dari pengguna, periksa `digits.empty()` dulu.
 
 Pada `digit - '0'`, sebuah karakter menjadi angka. Karakter disimpan
 sebagai angka, dan angka untuk `'0'` sampai `'9'` berurutan. Jadi
@@ -86,6 +93,14 @@ while (std::cin >> number) {
 std::cout << "Largest: " << largest << "\n";
 ```
 
+Input:
+
+```text
+-5 -2 -9
+```
+
+Output:
+
     Numbers, then Ctrl+D:
     -5 -2 -9
     Largest: 0
@@ -116,11 +131,25 @@ if (count == 0) {
     return 0;
 }
 double average = static_cast<double>(sum) / count;
+std::cout << std::format("{} numbers, sum {}, smallest {}, largest {}, average {:.2f}\n",
+                         count, sum, smallest, largest, average);
 ```
+
+Input:
+
+```text
+-5 -2 -9
+```
+
+Output:
 
     Numbers, then Ctrl+D:
     -5 -2 -9
     3 numbers, sum -16, smallest -9, largest -2, average -5.33
+
+Dengan Ctrl + D langsung ditekan, sebelum angka apa pun:
+
+Output:
 
     Numbers, then Ctrl+D:
     No numbers.
@@ -143,6 +172,10 @@ berhenti di kecocokan pertama. Untuk memakai posisinya sesudah itu,
 simpan posisinya di variabel yang dibuat sebelum loop:
 
 ```cpp
+std::string text;
+std::cout << "Text: ";
+std::getline(std::cin, text);
+
 bool found = false;
 std::size_t position = 0;
 for (std::size_t i = 0; i < text.size(); ++i) {
@@ -152,10 +185,32 @@ for (std::size_t i = 0; i < text.size(); ++i) {
         break;
     }
 }
+
+if (found) {
+    std::cout << "first word: " << text.substr(0, position) << "\n";
+} else {
+    std::cout << "only one word\n";
+}
 ```
+
+Input:
+
+```text
+hello world again
+```
+
+Output:
 
     Text: hello world again
     first word: hello
+
+Input:
+
+```text
+hello
+```
+
+Output:
 
     Text: hello
     only one word
@@ -178,6 +233,7 @@ karakter. Ini adalah pola menjumlah untuk teks: mulai dengan string
 kosong, tambahkan dengan `+=`.
 
 ```cpp
+std::string text = "Hello, World 2024";
 std::string digits;
 std::string shout;
 for (char letter : text) {
@@ -286,10 +342,13 @@ for (int row = 1; row <= 4; ++row) {
     ***
     ****
 
-Baris 1 punya 1 bintang, baris 2 punya 2, dan seterusnya. Jumlah
-pekerjaannya tumbuh lebih cepat daripada di tabel: 1 + 2 + 3 + 4 adalah
-10 bintang untuk 4 baris, dan 100 baris butuh 5050. Nested loop
-mengalikan pekerjaan, dan itu perlu diingat kalau angkanya besar.
+Baris 1 punya 1 bintang, baris 2 punya 2, dan seterusnya: 1 + 2 + 3 +
+4 adalah 10 bintang untuk 4 baris. Untuk 100 baris jumlahnya 5050
+bintang, kira-kira setengah dari tabel penuh 100 kali 100 yang berisi
+10000. Setengah pun masih banyak: kalau barisnya dua kali lipat,
+bintangnya menjadi kira-kira empat kali lipat, sama seperti tabel
+persegi. Nested loop mengalikan pekerjaan, dan itu perlu diingat kalau
+angkanya besar.
 
 ### Keluar dari kedua loop
 
@@ -322,11 +381,13 @@ loop-loopnya di dalam fungsi dan keluar dengan `return`.
 ## Angka random
 
 Game butuh angka yang tidak bisa ditebak siapa pun. Header `<random>`
-membagi pekerjaannya menjadi tiga bagian:
+membagi pekerjaannya menjadi tiga bagian. Anggap tiga baris pertama di
+bawah ini sebagai resep: salin apa adanya, dan ubah hanya nama `die`
+dan rentangnya. Ini adalah `exercises/11/04-dice.cpp`:
 
 ```cpp
-std::random_device seed;
-std::mt19937 generator(seed());
+std::random_device device;
+std::mt19937 generator(device());
 std::uniform_int_distribution<int> die(1, 6);
 
 for (int i = 0; i < 5; ++i) {
@@ -338,13 +399,26 @@ Salah satu kemungkinan output:
 
     1 2 2 4 2
 
-- `std::random_device` memberikan nilai awal, yaitu **seed**, dari
-  sistem operasi.
-- `std::mt19937` adalah generatornya. Ia mengubah seed menjadi deretan
-  angka yang panjang. Buat **sekali saja**, jangan di dalam loop.
-- `std::uniform_int_distribution<int> die(1, 6)` mengubah angka-angka
-  itu menjadi nilai dari 1 sampai 6 dengan peluang yang sama. Kedua
-  ujungnya termasuk.
+- `std::random_device device;` membuat variabel `device` yang bisa
+  meminta nilai awal, yaitu **seed**, dari sistem operasi. `device()`,
+  dengan tanda kurung kosong, meminta satu nilai.
+- `std::mt19937 generator(device());` membuat generatornya. Nilai di
+  dalam tanda kurung sesudah namanya adalah titik awalnya, di sini seed
+  dari `device()`. Ia mengubah seed menjadi deretan angka yang panjang.
+  Buat **sekali saja**, jangan di dalam loop.
+- `std::uniform_int_distribution<int> die(1, 6);` membuat `die`, yang
+  mengubah angka-angka itu menjadi nilai dari 1 sampai 6 dengan peluang
+  yang sama. Kedua ujungnya termasuk. `<int>` menyatakan tipe angka
+  yang diberikannya, dengan kurung sudut yang sama seperti
+  `static_cast<double>` di Bab 6.
+
+`die(generator)` memberikan satu lemparan. `device`, `die`, dan
+`generator` adalah variabel, tetapi `device()` dan `die(generator)`
+ditulis seperti pemanggilan fungsi. Tipe-tipe ini memang dibuat untuk
+dipakai seperti itu: setiap pemanggilan memberikan nilai berikutnya.
+Membuat variabel dengan nilai di dalam tanda kurung sesudah namanya
+dijelaskan bersama constructor di Bab 18, dan kurung sudutnya bersama
+template di Bab 26. Sampai saat itu, resep ini sudah cukup.
 
 Generator itu tidak menghasilkan angka random dalam arti yang
 sebenarnya. Ia menghitungnya, dan seed yang sama selalu memberi deretan

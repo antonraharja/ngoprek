@@ -11,6 +11,19 @@ been checked by many people for many years, so the mistakes from the
 Chapter 14 homework, such as starting at 0 or reading one past the
 end, cannot happen.
 
+The chapter shows many names, but three ideas are needed for the rest
+of the book: calling an algorithm such as `sort`, `count` or `find`
+instead of writing the loop, the iterator that `find` returns and that
+must be compared with `end()` before it is used, and a lambda, with its
+captures, to tell an algorithm how to compare or what to look for. Of
+the views, `std::views::take` comes back in the Part 4 project and in
+Chapter 17. The tables are for looking things up later, not for
+learning by heart. Three parts only add detail: the paragraph on why
+`sort` needs a consistent comparison, the paragraph on capture-defaults
+and the section "Views do their work late". They are marked; skip them
+on a first reading if the chapter feels like a lot. The homework does
+not need them.
+
 ## Common algorithms
 
 ```cpp
@@ -70,6 +83,13 @@ std::ranges::sort(words);
 for (const std::string& word : words) {
     std::cout << word << " ";
 }
+std::cout << "\n";
+
+std::ranges::sort(words, std::ranges::greater());
+for (const std::string& word : words) {
+    std::cout << word << " ";
+}
+std::cout << "\n";
 ```
 
     10 9 Zebra apple banana
@@ -162,10 +182,18 @@ compare. You do that by passing it a function, and a **lambda** is a
 function written right where you need it:
 
 ```cpp
+std::vector<std::string> names = {"Keiko", "Al", "Sari", "Budiman"};
+
 std::ranges::sort(names, [](const std::string& a, const std::string& b) {
     return a.size() < b.size();
 });
+for (const std::string& name : names) {
+    std::cout << name << " ";
+}
+std::cout << "\n";
 ```
+
+    Al Sari Keiko Budiman
 
 The parts are:
 
@@ -178,7 +206,7 @@ any function:
 
 ```cpp
 auto square = [](int n) { return n * n; };
-auto greet = [](const char* name) { std::cout << "Hello, " << name << "\n"; };
+auto greet = [](std::string_view name) { std::cout << "Hello, " << name << "\n"; };
 
 std::cout << square(7) << "\n";
 greet("Keiko");
@@ -192,13 +220,16 @@ greet("Arif");
 The variable needs `auto`, because each lambda has its own type, which
 has no name you could write. The return type is worked out from the
 `return` in the body: `n * n` is an `int`, so `square` returns an
-`int`. `greet` has no `return` and returns nothing.
+`int`. `greet` has no `return` and returns nothing. Its parameter is a
+`std::string_view` from Chapter 13, which reads quoted text without
+copying it.
 
 For sorting, the function answers: should `a` come before `b`? Use `<`
 or `>`, never `<=`, because two equal values do not come before each
 other.
 
-`sort` calls the lambda many times, each time with two elements, and
+*Detail; you can skip this paragraph on a first reading.* `sort` calls
+the lambda many times, each time with two elements, and
 moves them according to the answer. It relies on the answers being
 consistent. If `a` comes before `b`, then `b` must not come before `a`.
 With `<=`, two equal names would each come before the other. That is
@@ -214,7 +245,7 @@ elements in their original order, if you need that.
 ### Captures
 
 The square brackets list variables from outside that the lambda may
-use:
+use. `names` is the sorted vector from above:
 
 ```cpp
 std::size_t limit = 4;
@@ -225,7 +256,6 @@ std::erase_if(names, is_long);
 std::cout << names.size() << " names left\n";
 ```
 
-    Al Sari Keiko Budiman
     2 long names
     2 names left
 
@@ -248,7 +278,8 @@ auto above = [](int n) { return n > limit; };
     exercises/16/09-not-captured.cpp:14:19: note: the lambda has no capture-default
        14 |     auto above = [](int n) { return n > limit; };
 
-The note says the lambda has no "capture-default". That is `[=]`,
+*Detail; you can skip this paragraph on a first reading.* The note says
+the lambda has no "capture-default". That is `[=]`,
 which copies every variable the body uses, or `[&]`, which takes a
 reference to every one. They are short, but they hide which variables
 the lambda depends on. This book names each capture.
@@ -257,6 +288,8 @@ A copy is made when the lambda is created, not when it is called. A
 reference follows the variable:
 
 ```cpp
+std::vector<int> numbers = {3, 8, 1, 9, 4};
+
 int limit = 5;
 auto above = [limit](int n) { return n > limit; };
 limit = 0;
@@ -337,6 +370,8 @@ A **view** looks at a range in a different way without copying it. Views
 are connected with `|`, like commands in a pipeline:
 
 ```cpp
+std::vector<int> numbers = {1, 2, 3, 4, 5, 6};
+
 auto is_even = [](int n) { return n % 2 == 0; };
 auto square = [](int n) { return n * n; };
 
@@ -348,6 +383,7 @@ std::cout << "\n";
 for (int n : numbers | std::views::reverse | std::views::take(3)) {
     std::cout << n << " ";
 }
+std::cout << "\n";
 ```
 
     4 16 36
@@ -363,11 +399,26 @@ They come from `<ranges>` and are new in C++20.
 | `std::views::reverse` | the elements from last to first |
 | `std::views::take(n)` | the first `n` elements, or fewer |
 
+A view does not own the elements. It looks at the vector, like a
+`std::string_view` looks at a string. The vector must exist as long as
+the view is used. In a `for` over a view of a local vector, as here,
+that is always the case.
+
+`std::views::reverse` is also the easy answer to the counting-down
+problem of Chapter 14: `for (int n : numbers | std::views::reverse)`
+goes from the last element to the first, with no index to get wrong.
+
+### Views do their work late
+
+*Detail; you can skip this section on a first reading.*
+
 A view does not do its work when it is created. It waits until a loop
 asks for the next element, and then does just enough to deliver it.
 This program prints a line each time the filter tests a number:
 
 ```cpp
+std::vector<int> numbers = {1, 2, 3, 4, 5, 6};
+
 auto is_even = [](int n) {
     std::cout << "  test " << n << "\n";
     return n % 2 == 0;
@@ -396,15 +447,6 @@ until it finds an even one. After the second even number, the loop
 moves on once more, which makes the filter test 5 and 6, and then
 `take` reports that it has delivered two. No new vector of even numbers
 is ever built.
-
-A view does not own the elements. It looks at the vector, like a
-`std::string_view` looks at a string. The vector must exist as long as
-the view is used. In a `for` over a view of a local vector, as here,
-that is always the case.
-
-`std::views::reverse` is also the easy answer to the counting-down
-problem of Chapter 14: `for (int n : numbers | std::views::reverse)`
-goes from the last element to the first, with no index to get wrong.
 
 ## Loop or algorithm?
 

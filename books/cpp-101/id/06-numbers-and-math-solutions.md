@@ -130,8 +130,9 @@ std::cout << code % 10 << "\n";
 return 0;
 ```
 
-Dua baris yang sama muncul berulang kali. Bab 10 menggantinya dengan loop,
-yang juga bisa menangani angka sepanjang apa pun.
+Dua baris yang sama muncul berulang kali. Bab 10 memperkenalkan loop,
+yang mengulang baris seperti ini, dan Bab 12 memakai loop untuk memecah
+angka sepanjang apa pun digit demi digit.
 
 **Kesalahan umum.**
 

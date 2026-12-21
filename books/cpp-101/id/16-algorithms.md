@@ -12,6 +12,20 @@ bagaimana caranya. Dan loop di dalamnya sudah diperiksa banyak orang
 selama bertahun-tahun, jadi kesalahan dari PR Bab 14, seperti memulai
 dari 0 atau membaca satu posisi melewati akhir, tidak mungkin terjadi.
 
+Bab ini menunjukkan banyak nama, tetapi hanya tiga gagasan yang
+diperlukan untuk sisa buku: memanggil algoritma seperti `sort`, `count`
+atau `find` alih-alih menulis loop-nya, iterator yang dikembalikan
+`find` dan harus dibandingkan dengan `end()` sebelum dipakai, dan
+lambda, dengan capture-nya, untuk memberi tahu algoritma cara
+membandingkan atau apa yang dicari. Dari view-view yang ada,
+`std::views::take` dipakai lagi di proyek Bagian 4 dan di Bab 17.
+Tabel-tabelnya untuk dicari lagi nanti, bukan untuk dihafal. Tiga bagian
+hanya menambah detail: paragraf tentang mengapa `sort` memerlukan
+perbandingan yang konsisten, paragraf tentang capture-default, dan
+bagian "View bekerja belakangan". Ketiganya diberi tanda; lewati saja
+pada bacaan pertama kalau bab ini terasa berat. PR-nya tidak memerlukan
+ketiganya.
+
 ## Algoritma yang sering dipakai
 
 ```cpp
@@ -71,6 +85,13 @@ std::ranges::sort(words);
 for (const std::string& word : words) {
     std::cout << word << " ";
 }
+std::cout << "\n";
+
+std::ranges::sort(words, std::ranges::greater());
+for (const std::string& word : words) {
+    std::cout << word << " ";
+}
+std::cout << "\n";
 ```
 
     10 9 Zebra apple banana
@@ -170,10 +191,18 @@ sebuah fungsi, dan **lambda** adalah fungsi yang ditulis tepat di tempat
 kamu membutuhkannya:
 
 ```cpp
+std::vector<std::string> names = {"Keiko", "Al", "Sari", "Budiman"};
+
 std::ranges::sort(names, [](const std::string& a, const std::string& b) {
     return a.size() < b.size();
 });
+for (const std::string& name : names) {
+    std::cout << name << " ";
+}
+std::cout << "\n";
 ```
+
+    Al Sari Keiko Budiman
 
 Bagian-bagiannya adalah:
 
@@ -186,7 +215,7 @@ dipanggil seperti fungsi lain:
 
 ```cpp
 auto square = [](int n) { return n * n; };
-auto greet = [](const char* name) { std::cout << "Hello, " << name << "\n"; };
+auto greet = [](std::string_view name) { std::cout << "Hello, " << name << "\n"; };
 
 std::cout << square(7) << "\n";
 greet("Keiko");
@@ -201,13 +230,15 @@ Variabelnya butuh `auto`, karena setiap lambda punya tipenya sendiri,
 yang tidak punya nama yang bisa kamu tulis. Tipe kembaliannya
 ditentukan dari `return` di isinya: `n * n` adalah `int`, jadi `square`
 mengembalikan `int`. `greet` tidak punya `return` dan tidak
-mengembalikan apa-apa.
+mengembalikan apa-apa. Parameternya adalah `std::string_view` dari Bab
+13, yang membaca teks dalam tanda kutip tanpa menyalinnya.
 
 Untuk pengurutan, fungsinya menjawab: apakah `a` harus ada sebelum `b`?
 Gunakan `<` atau `>`, jangan pernah `<=`, karena dua nilai yang sama
 tidak saling mendahului.
 
-`sort` memanggil lambda itu berkali-kali, setiap kali dengan dua elemen,
+*Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* `sort`
+memanggil lambda itu berkali-kali, setiap kali dengan dua elemen,
 dan memindahkan keduanya sesuai jawabannya. `sort` mengandalkan
 jawaban-jawaban itu konsisten. Kalau `a` datang sebelum `b`, maka `b`
 tidak boleh datang sebelum `a`. Dengan `<=`, dua nama yang sama
@@ -225,7 +256,7 @@ urutan aslinya, kalau kamu membutuhkan itu.
 ### Capture
 
 Kurung sikunya berisi daftar variabel dari luar yang boleh dipakai oleh
-lambda:
+lambda. `names` adalah vector yang sudah diurutkan di atas:
 
 ```cpp
 std::size_t limit = 4;
@@ -236,7 +267,6 @@ std::erase_if(names, is_long);
 std::cout << names.size() << " names left\n";
 ```
 
-    Al Sari Keiko Budiman
     2 long names
     2 names left
 
@@ -259,7 +289,8 @@ auto above = [](int n) { return n > limit; };
     exercises/16/09-not-captured.cpp:14:19: note: the lambda has no capture-default
        14 |     auto above = [](int n) { return n > limit; };
 
-Note-nya mengatakan lambda itu tidak punya "capture-default". Itu
+*Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* Note-nya
+mengatakan lambda itu tidak punya "capture-default". Itu
 adalah `[=]`, yang menyalin setiap variabel yang dipakai isinya, atau
 `[&]`, yang mengambil reference ke setiap variabel itu. Keduanya
 pendek, tetapi menyembunyikan variabel mana saja yang diandalkan
@@ -269,6 +300,8 @@ Salinan dibuat ketika lambda-nya dibuat, bukan ketika dipanggil.
 Reference mengikuti variabelnya:
 
 ```cpp
+std::vector<int> numbers = {3, 8, 1, 9, 4};
+
 int limit = 5;
 auto above = [limit](int n) { return n > limit; };
 limit = 0;
@@ -352,6 +385,8 @@ Sebuah **view** melihat suatu range dengan cara lain tanpa menyalinnya.
 View disambung dengan `|`, seperti perintah dalam pipeline:
 
 ```cpp
+std::vector<int> numbers = {1, 2, 3, 4, 5, 6};
+
 auto is_even = [](int n) { return n % 2 == 0; };
 auto square = [](int n) { return n * n; };
 
@@ -363,6 +398,7 @@ std::cout << "\n";
 for (int n : numbers | std::views::reverse | std::views::take(3)) {
     std::cout << n << " ";
 }
+std::cout << "\n";
 ```
 
     4 16 36
@@ -378,12 +414,28 @@ View berasal dari `<ranges>` dan baru ada di C++20.
 | `std::views::reverse` | elemen-elemennya dari yang terakhir ke yang pertama |
 | `std::views::take(n)` | `n` elemen pertama, atau kurang |
 
+View tidak memiliki elemen-elemennya. Ia melihat vector-nya, seperti
+`std::string_view` melihat sebuah string. Vector-nya harus tetap ada
+selama view dipakai. Di `for` atas view dari vector lokal, seperti di
+sini, itu selalu terpenuhi.
+
+`std::views::reverse` juga jawaban mudah untuk masalah menghitung
+mundur di Bab 14: `for (int n : numbers | std::views::reverse)`
+berjalan dari elemen terakhir ke elemen pertama, tanpa indeks yang bisa
+salah.
+
+### View bekerja belakangan
+
+*Detail; bagian ini boleh kamu lewati pada bacaan pertama.*
+
 View tidak mengerjakan tugasnya saat dibuat. Ia menunggu sampai sebuah
 loop meminta elemen berikutnya, lalu mengerjakan secukupnya untuk
 memberikannya. Program ini mencetak satu baris setiap kali filter
 menguji sebuah angka:
 
 ```cpp
+std::vector<int> numbers = {1, 2, 3, 4, 5, 6};
+
 auto is_even = [](int n) {
     std::cout << "  test " << n << "\n";
     return n % 2 == 0;
@@ -412,16 +464,6 @@ angka-angka sampai menemukan yang genap. Setelah angka genap kedua,
 loop-nya maju sekali lagi, yang membuat filter menguji 5 dan 6, lalu
 `take` melaporkan bahwa ia sudah memberikan dua. Tidak pernah ada
 vector baru berisi angka genap yang dibangun.
-
-View tidak memiliki elemen-elemennya. Ia melihat vector-nya, seperti
-`std::string_view` melihat sebuah string. Vector-nya harus tetap ada
-selama view dipakai. Di `for` atas view dari vector lokal, seperti di
-sini, itu selalu terpenuhi.
-
-`std::views::reverse` juga jawaban mudah untuk masalah menghitung
-mundur di Bab 14: `for (int n : numbers | std::views::reverse)`
-berjalan dari elemen terakhir ke elemen pertama, tanpa indeks yang bisa
-salah.
 
 ## Loop atau algoritma?
 

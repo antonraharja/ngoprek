@@ -26,6 +26,14 @@ nothing in the type `int` reminds the caller to check at all. This
 chapter shows the two tools that fix both problems: `std::optional`,
 for "there may be no result", and exceptions, for "this cannot go on".
 
+The chapter has three ideas you need for the rest of the book:
+`std::optional`, with the function `parse_int` that Chapters 28 and 29
+and the final project use again; `throw` with `try` and `catch`; and a
+`catch` for `std::exception` in `main`. Two parts only add detail: the
+sections "The order of catch blocks" and "Your own exception type".
+Both are marked; skip them on a first reading if the chapter feels like
+a lot. The homework does not need them.
+
 ## No result: std::optional
 
 When "there is no answer" is a normal outcome, return a
@@ -43,14 +51,24 @@ std::optional<int> parse_int(std::string_view text) {
 }
 ```
 
+The body of `parse_int` uses `std::from_chars`, which brings several
+new pieces at once. The section "Reading a number safely" below goes
+through it line by line. For now, read it as: "turn the whole text into
+an `int`, or return nothing". `main` in `exercises/27/01-optional.cpp`
+tries it on five texts:
+
 ```cpp
-    if (std::optional<int> number = parse_int(text)) {
-        std::cout << "[" << text << "] is " << *number << "\n";
-    } else {
-        std::cout << "[" << text << "] is not an int\n";
+int main() {
+    for (const std::string text : {"42", "-7", "12abc", "", "99999999999"}) {
+        if (std::optional<int> number = parse_int(text)) {
+            std::cout << "[" << text << "] is " << *number << "\n";
+        } else {
+            std::cout << "[" << text << "] is not an int\n";
+        }
     }
+    std::cout << parse_int("oops").value_or(0) << "\n";
+    return 0;
 }
-std::cout << parse_int("oops").value_or(0) << "\n";
 ```
 
     [42] is 42
@@ -114,7 +132,9 @@ condition, but in words. Use whichever reads better.
 
 There is one more way: `value()`. Unlike `*`, it checks. On an empty
 optional, it throws the exception `std::bad_optional_access`, which the
-next section explains. `exercises/27/11-optional-value.cpp`:
+next section explains. `exercises/27/11-optional-value.cpp` catches it.
+For now, read `try { ... } catch (...) { ... }` as: "run the first
+block, and if it throws this kind of exception, run the second":
 
 ```cpp
 std::optional<int> nothing;
@@ -142,10 +162,34 @@ see that the `*` is safe.
 
 ### Reading a number safely
 
-`parse_int` is worth keeping. `std::from_chars` from `<charconv>` reads
-a number and reports where it stopped. If that is not the end of the
-text, something else was in there. `exercises/27/05-from-chars.cpp`
-shows what it reports for different texts:
+`parse_int` is worth keeping. Here it is again, one line at a time:
+
+```cpp
+int value = 0;
+const char* end = text.data() + text.size();
+auto [stopped, error] = std::from_chars(text.data(), end, value);
+if (error != std::errc{} || stopped != end) {
+```
+
+- `text.data()` is a pointer to the first character of the text, a
+  `const char*` as in Chapter 21.
+- `text.data() + text.size()` moves that pointer forward by the number
+  of characters, so `end` points just past the last one. Adding a
+  number to a pointer is the pointer arithmetic that Chapter 21
+  mentions. `end` is only compared, never read through with `*`.
+- `std::from_chars(first, last, value)`, from `<charconv>`, reads a
+  number from the characters between `first` and `last` into `value`.
+  It returns a small struct with two members: where it stopped, and an
+  error code of type `std::errc`.
+- `auto [stopped, error] = ...` is a structured binding, as in Chapter
+  15: it gives both members a name.
+- `std::errc{}` is the error code for "no error". Any other value means
+  that no number could be read.
+- `stopped != end` means characters were left over after the number.
+
+If either is the case, there is no `int`, and the function returns
+`std::nullopt`. `exercises/27/05-from-chars.cpp` shows what
+`from_chars` reports for different texts:
 
     text          error      value  characters read
     [42]          ok         42     2
@@ -164,10 +208,6 @@ shows what it reports for different texts:
 - For `99999999999`, the error is `result_out_of_range`: the number
   does not fit in an `int`. All digits were read, and `value` is left
   as it was.
-
-`auto [stopped, error] = ...` is a structured binding, as in Chapter 15:
-`from_chars` returns a small struct with two members, and the line gives
-both a name.
 
 `std::stoi("12abc")`, on the other hand, returns 12 without a
 complaint. `exercises/27/06-stoi.cpp` shows how much it accepts:
@@ -321,6 +361,8 @@ be destroyed in this case. That is why `main` should have a `catch` for `std::ex
 
 ### The order of catch blocks
 
+*Detail; you can skip this section on a first reading.*
+
 A `try` can have several `catch` blocks. They are tried from top to
 bottom, and the first one that matches wins. A `catch` for
 `std::exception` matches every standard exception, because they all
@@ -340,6 +382,8 @@ never run. g++ warns, in `exercises/27/08-catch-order.cpp`:
 The rule: the most specific type first, `std::exception` last.
 
 ### Your own exception type
+
+*Detail; you can skip this section on a first reading.*
 
 An exception can carry more than a message. Derive a class from
 `std::runtime_error` and add members. `exercises/27/10-own-exception.cpp`
@@ -501,7 +545,18 @@ Open `exercises/27/homework/04-calculator.cpp`. Calculate lines such as
 `3 + 4 * 2` from left to right, so without giving `*` priority. A
 `std::istringstream` from `<sstream>` lets you read from a string with
 `>>`, as if it were `std::cin`. Mistakes give a message, and the program
-goes on:
+goes on. Ctrl+D on an empty line ends it.
+
+Input:
+
+```text
+3 + 4 * 2
+8 / 0
+5 +
+2 ? 3
+```
+
+Output:
 
     > 3 + 4 * 2
     14

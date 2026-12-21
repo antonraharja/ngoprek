@@ -5,6 +5,73 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.3] - 2026-12-21
+
+### Added
+
+- Chapter 02: what a terminal and the prompt are before the first
+  command; g++ 13 on Ubuntu 22.04 from the toolchain PPA; the VS Code
+  setting for C++20; quoting the WSL zip path; answering `N` when
+  unzipping a newer zip over homework; curly quotes and editor marks in
+  the troubleshooting table.
+- Chapter 03: creating and compiling your own file.
+- Chapter 04: curly quotes (`exercises/04/08-curly-quotes.cpp`) and the
+  difference between compiler and linker errors.
+- Chapter 06: dividing by zero (`exercises/06/15-divide-by-zero.cpp`).
+- Chapter 13: a `string_view` of a temporary string
+  (`exercises/13/12-dangling-view.cpp`).
+- Chapter 24: the gdb debuginfod question and the `~/.gdbinit` line that
+  turns it off.
+- Chapter 28: `std::istringstream`, and files with Windows line endings.
+- Expense Tracker project: static member functions and a
+  `year_month_day` example.
+- Chapter 01 solutions: answers to the Try this boxes.
+
+### Changed
+
+- Chapters 03, 05, 06, 07, 16, 25, 26 and 27 have a reading guide and
+  mark detail that can be skipped on a first reading.
+- Interactive runs in Chapters 08 to 16, 27, their solutions and the
+  Trip Planner and Number Guess projects use Input: and Output: blocks.
+- Snippets show the values and calls that the printed output depends on.
+- Features are explained where they are first used: `==` in Chapter 06,
+  the position type in Chapter 07, `<random>` in Chapter 11, the first
+  class in Chapter 18 and operators in Chapter 19, `&Player::score` in
+  Chapter 17, `from_chars` in Chapter 27, `auto` parameters and
+  `-> concept` requirements in Chapter 26.
+- The random device is named `device` instead of `seed`.
+- Money that must add up exactly is kept in cents: Chapter 08 receipt
+  homework and solution (`exercises/08/13-receipt-no-zero.cpp` shows a
+  wrong attempt). The Trip Planner explains why its estimate is a
+  `double`.
+- The CSV homework solution in Chapter 28 takes the file as an argument.
+- `exercises/23/04-cout-guard.cpp`: `Decimals` is now `Precision`, and
+  the text explains significant digits.
+- `exercises/16/11-lambda-basics.cpp` takes `std::string_view`.
+
+### Fixed
+
+- Number Guess: answering `yes` at "Again?" no longer feeds `es` into the
+  next game; end of input there exits like the guess loop.
+- Chapter 11: the triangle does about half the work of a square grid.
+- Chapter 09 and the Trip Planner: integer division by zero is undefined
+  behaviour.
+- Chapter 07: `substr` returns a new string; `toupper` on UTF-8 bytes is
+  undefined behaviour.
+- Chapter 21: `-Wreturn-local-addr` is on without `-Wall`; the
+  `reserve` Try this says where the line goes.
+- Chapter 23: assigning a temporary is a move; writing a destructor or
+  copy function stops the compiler from writing the move functions.
+- Chapter 24 solutions: the backwards-loop mistake replaces the `--i`
+  example, which worked.
+- Chapter 17 solutions: what g++ 15 prints for `std::ranges::max` on a
+  struct without `<`, and why `next_day` depends on the enum values.
+- Chapter 29 solutions: the failing check lines of the homework file,
+  with the configure and build steps.
+- Inventory project: references to Chapter 10, and the full contract of
+  `remove`.
+- Cross-references in Chapters 06 solutions, 07, 14 and 26.
+
 ## [1.1.2] - 2026-12-21
 
 ### Fixed

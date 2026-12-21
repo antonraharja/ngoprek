@@ -23,7 +23,9 @@ Output:
     Hello, world!
 
 Every example file has its own compile command in the comment at the top,
-so you can copy it.
+so you can copy it. The listings in the book leave that comment out, so
+a line number in a compiler message is larger than the line's place in
+the listing. Chapter 4 shows how to find the line.
 
 Printing one line is a small result, but this program already has the
 parts that every C++ program in this book has: an `#include` line, a
@@ -31,7 +33,17 @@ parts that every C++ program in this book has: an `#include` line, a
 chapter goes through each of them, and then shows how to print more
 than one line and characters that are hard to type.
 
+The chapter has four ideas you need for the rest of the book: the parts
+of a program listed above, compiling again after every change, printing
+with `<<` and `\n`, and escape sequences such as `\"` and `\\`. Two
+parts only add detail: the section "What the compiler made" and the
+paragraph on raw strings that end with characters of your own. Both are
+marked; skip them on a first reading if the chapter feels like a lot.
+The homework does not need them.
+
 ## What the compiler made
+
+*Detail; you can skip this section on a first reading.*
 
 The compile command read one file and wrote another. Compare their
 sizes with `wc -c`, which counts the bytes in a file:
@@ -98,6 +110,36 @@ When a change seems to have no effect, this is the first thing to
 check: did you save the file, and did you compile it again? Pressing
 **Up** twice in the terminal brings back the compile command, so the
 habit costs a few key presses.
+
+## Your own file
+
+The examples are files that came in the zip. Your own programs are new
+files that you create. Make one in `cpp-work`, next to the folders:
+
+```bash
+code my-hello.cpp
+```
+
+VS Code opens an empty tab named `my-hello.cpp`. The file appears on
+disk the first time you save it. **File > New File** or the **New
+File** button at the top of the Explorer pane do the same; give the
+file a name that ends in `.cpp`.
+
+Type the program from the top of this chapter into the tab, save it
+with **Ctrl + S**, and compile it under its own name:
+
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o my-hello my-hello.cpp
+./my-hello
+```
+
+Output:
+
+    Hello, world!
+
+Type the code rather than copying it from a document, a chat or a PDF.
+Those often turn `"` into curly quotes, `“` and `”`, which look almost
+the same and which g++ does not accept. Chapter 4 shows the message.
 
 ## Line by line
 
@@ -349,7 +391,8 @@ int main() {
 }
 ```
 
-g++ warns:
+g++ warns. Line 10 of the file is the `std::cout` line; the comment at
+the top of the file takes up the lines before it.
 
     exercises/03/06-unknown-escape.cpp: In function ‘int main()’:
     exercises/03/06-unknown-escape.cpp:10:18: warning: unknown escape sequence: ‘\G’
@@ -397,7 +440,8 @@ Output:
 The picture's lines start at the left edge of the file. Any spaces you
 put in front of them to indent the code would also be printed.
 
-A raw string ends at the first `)"`. If the text itself contains `)"`,
+*Detail; you can skip this paragraph on a first reading.* A raw string
+ends at the first `)"`. If the text itself contains `)"`,
 put a few characters of your own between the `"` and the `(`, and the
 same characters between the `)` and the closing `"`. In the second
 statement they are `x`, so the string only ends at `)x"`.

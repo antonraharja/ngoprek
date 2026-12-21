@@ -169,6 +169,7 @@ The range-based `for` gives you each character, but not its position.
 When you need the position, count it yourself:
 
 ```cpp
+std::string word = "loop";
 for (std::size_t i = 0; i < word.size(); ++i) {
     std::cout << i << ": " << word[i] << "\n";
 }
@@ -226,9 +227,11 @@ The fix is to let `i` run from the size down to 1, and use `i - 1` as
 the position:
 
 ```cpp
+std::string word = "stressed";
 for (std::size_t i = word.size(); i > 0; --i) {
     std::cout << word[i - 1];
 }
+std::cout << "\n";
 ```
 
     desserts
@@ -288,6 +291,8 @@ There is also `do { ... } while (condition);`, which checks the
 condition after each round, so the block runs at least once:
 
 ```cpp
+int count = 0;
+
 std::cout << "while:\n";
 while (count > 0) {
     std::cout << "  count is " << count << "\n";
@@ -328,6 +333,16 @@ while (std::cin >> number) {
 std::cout << "Sum: " << sum << "\n";
 ```
 
+Input:
+
+```text
+4
+10
+6
+```
+
+Output:
+
     Numbers, then Ctrl+D:
     4
     10
@@ -336,6 +351,14 @@ std::cout << "Sum: " << sum << "\n";
 
 **Ctrl + D** on an empty line tells the program there is no more input.
 The loop also ends at the first text that is not a number:
+
+Input:
+
+```text
+4 x 10
+```
+
+Output:
 
     Numbers, then Ctrl+D:
     4 x 10
@@ -357,6 +380,7 @@ This solves the problem from Chapter 8, where one wrong answer broke all
 later reads:
 
 ```cpp
+int level = 0;
 while (true) {
     std::cout << "Level (1-5): ";
     if (std::cin >> level && level >= 1 && level <= 5) {
@@ -370,7 +394,18 @@ while (true) {
     std::cin.clear();
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
 }
+std::cout << "Starting level " << level << "\n";
 ```
+
+Input:
+
+```text
+nine
+9
+3
+```
+
+Output:
 
     Level (1-5): nine
     Please type a number from 1 to 5.
@@ -406,7 +441,10 @@ Both repairs are needed. Without `clear`, every later read fails at
 once. Without `ignore`, the next read sees the same `nine` again, fails
 again, and the program prints "Please type a number" forever.
 
-When the input ends, Ctrl + D, the loop stops too:
+When the input ends, the loop stops too. Here Ctrl + D is pressed at
+the first question, with nothing typed:
+
+Output:
 
     Level (1-5):
     No more input.
@@ -449,6 +487,14 @@ many months do you have at least 2000000?
 Open `exercises/10/homework/04-collatz.cpp`. Take a number. If it is
 even, halve it. If it is odd, multiply by 3 and add 1. Repeat until it
 is 1. Print every number, the number of steps and the highest value:
+
+Input:
+
+```text
+6
+```
+
+Output:
 
     Start: 6
     6 3 10 5 16 8 4 2 1

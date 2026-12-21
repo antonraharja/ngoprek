@@ -187,11 +187,6 @@ quicker to write and closer to real code. This book uses both.
 
 You will write this game in C++ at the end of Part 3.
 
-::: try-this
-Change the pseudocode so the player gets only five guesses. Which lines
-do you add, and where do they go?
-:::
-
 ## Values with names
 
 A program has to remember things while it works: the secret number, the
@@ -209,6 +204,12 @@ new value replaces the old one, and the old one is gone.
 Names are what make tracing possible, as the next section shows. In C++
 these named values are called **variables**, and Chapter 5 shows how to
 create them.
+
+::: try-this
+Go back to the pseudocode of the guessing game and change it so the
+player gets only five guesses. Use a named value to count the guesses.
+Which lines do you add, and where do they go?
+:::
 
 ## Tracing
 

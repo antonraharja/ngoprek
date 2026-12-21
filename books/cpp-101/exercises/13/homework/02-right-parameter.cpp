@@ -7,6 +7,8 @@
 #include <string>
 
 // TODO: change the parameter types where a copy is not the best choice.
+// You may change a body if the new type needs it. The output must stay
+// the same.
 
 void shout(std::string text) {
     text += "!";

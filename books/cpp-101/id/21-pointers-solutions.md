@@ -71,6 +71,15 @@ const std::string* longest(const std::vector<std::string>& words) {
     }
     return best;
 }
+
+int main() {
+    std::vector<std::string> words = {"tea", "pineapple", "rice"};
+    if (const std::string* word = longest(words)) {
+        std::cout << *word << "\n";
+    }
+    if (longest({}) == nullptr) {
+        std::cout << "no words\n";
+    }
 ```
 
     pineapple
@@ -205,6 +214,14 @@ private:
     std::string label_;
     std::chrono::steady_clock::time_point start_ = std::chrono::steady_clock::now();
 };
+
+int main() {
+    Timer timer("sum");
+    long long sum = 0;
+    for (int i = 0; i < 100'000'000; ++i) {
+        sum += i % 7;
+    }
+    std::cout << sum << "\n";
 ```
 
     299999995

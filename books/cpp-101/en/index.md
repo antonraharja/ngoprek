@@ -62,7 +62,9 @@ only the second one lets you build things.
   Compare what you see with the output printed in the chapter.
 - **Change the examples.** A Try this box gives you a change to make.
   Predict what will happen before you compile, then check. A wrong
-  prediction shows you what to read again.
+  prediction shows you what to read again. Try this boxes have no answer
+  page: the output of the changed program is the answer. The paper ones
+  in Chapter 1 are answered at the end of its solutions page.
 - **Type your own code instead of copying it.** Typing makes you notice
   every semicolon and brace, and those are where most early mistakes
   are.

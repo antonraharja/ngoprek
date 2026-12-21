@@ -33,6 +33,9 @@ Contohnya ada di `exercises/20/temperature/`. Pertama header-nya,
 `temperature.h`:
 
 ```cpp
+// Declarations: what the functions are called and what they need.
+#pragma once
+
 namespace temperature {
 
 double to_fahrenheit(double celsius);
@@ -41,9 +44,19 @@ double to_celsius(double fahrenheit);
 }  // namespace temperature
 ```
 
+`#pragma once` mencegah header disalin dua kali ke file yang sama;
+"Mengapa #pragma once" di bawah menunjukkan apa yang salah tanpanya.
+`namespace temperature { ... }` menaruh kedua fungsi di bawah nama
+`temperature`, jadi pemanggilannya ditulis `temperature::to_fahrenheit`,
+seperti fungsi library yang ditulis `std::...`. Bagian "Namespace" di
+bawah menjelaskannya.
+
 Lalu `temperature.cpp`:
 
 ```cpp
+// Definitions: what the functions do.
+#include "temperature.h"
+
 namespace temperature {
 
 double to_fahrenheit(double celsius) {
@@ -440,6 +453,8 @@ Class-nya masuk ke header, dan isi fungsi yang lebih panjang masuk ke
 source file. Dari `exercises/20/counter/`:
 
 ```cpp
+#pragma once
+
 #include <map>
 #include <string>
 
@@ -482,7 +497,23 @@ tahu ukuran sebuah `WordCounter` di mana pun object itu dibuat, dan
 ukurannya bergantung pada member-nya.
 
 Pembaca yang ingin memakai class ini hanya butuh header-nya. Anggap saja
-header itu lembar petunjuk pemakaiannya.
+header itu lembar petunjuk pemakaiannya. `main.cpp` menyertakannya dan
+memakai class itu seperti class lainnya:
+
+```cpp
+#include "counter.h"
+
+#include <iostream>
+
+int main() {
+    WordCounter counter;
+    counter.add("cat");
+    counter.add("dog");
+    counter.add("cat");
+    std::cout << counter.count("cat") << " " << counter.count("bird") << "\n";
+    return 0;
+}
+```
 
 ```bash
 cd ../counter

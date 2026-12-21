@@ -15,6 +15,17 @@ itu. Terlewat satu saja, segitiganya diam-diam diperlakukan sebagai
 bentuk lain. Dengan pewarisan, bentuk baru adalah class baru, dan kode
 yang memakai bentuk tidak berubah.
 
+Bab ini punya empat gagasan yang kamu perlukan untuk sisa buku: base
+class dengan fungsi `virtual` dan class turunan yang meng-`override`
+fungsi itu, panggilan lewat reference atau pointer yang sampai ke versi
+milik tipe sebenarnya, `std::vector` berisi `std::unique_ptr<Base>`
+untuk object dari class yang berbeda-beda, dan destructor virtual di
+setiap base class. Bab 27 membangun exception-nya di atas gagasan yang
+sama. Dua bagian hanya menambah detail: paragraf tentang ukuran pointer
+tersembunyi dan bagian "Cara lain: std::variant". Keduanya diberi
+tanda; lewati saja pada bacaan pertama kalau bab ini terasa berat.
+PR-nya tidak memerlukan keduanya.
+
 ## Sebuah interface
 
 **Base class** (class dasar) menyatakan apa yang bisa dilakukan semua
@@ -197,8 +208,11 @@ class seperti itu mendapat pointer tersembunyi ke tabel class-nya
 sendiri. Panggilan virtual mengikuti pointer itu dan memanggil fungsi
 yang ditemukannya di sana.
 
-Pointer tersembunyi itu memakan tempat. Di Linux 64-bit, sebuah pointer
-berukuran 8 byte:
+*Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* Pointer
+tersembunyi itu memakan tempat. `exercises/25/10-hidden-pointer.cpp`
+mencetak ukuran dua class, `Plain` dan `WithVirtual`, dengan `sizeof` dari
+Bab 21. Di Linux 64-bit, sebuah
+pointer berukuran 8 byte:
 
     Plain:       8 bytes
     WithVirtual: 16 bytes
@@ -283,6 +297,17 @@ public:
     Dragon() : Monster("Dragon", 120) {}
     int attack() const override { return 4 * Monster::attack(); }
 };
+
+int main() {
+    std::vector<std::unique_ptr<Monster>> monsters;
+    monsters.push_back(std::make_unique<Slime>());
+    monsters.push_back(std::make_unique<Dragon>());
+
+    for (const auto& monster : monsters) {
+        monster->hurt(30);
+        std::cout << monster->name() << " attacks with " << monster->attack()
+                  << (monster->alive() ? "" : ", but it is defeated") << "\n";
+    }
 ```
 
     Slime attacks with 5, but it is defeated
@@ -388,6 +413,10 @@ pada object turunannya, dengan hasil yang dijanjikan base class?
 dalam uji ini, karena mengubah lebarnya saja membuat persegi tidak lagi
 persegi.
 
+### Cara lain: std::variant
+
+*Detail; bagian ini boleh kamu lewati pada bacaan pertama.*
+
 Kalau semua tipenya sudah diketahui sebelumnya, ada cara lain.
 `std::variant<Circle, Rectangle>` menyimpan tepat satu dari tipe-tipe
 yang disebutkan, tanpa base class dan tanpa pointer. Lihat
@@ -421,7 +450,9 @@ int main() {
 `std::visit` melihat tipe mana yang sedang disimpan variant itu, lalu
 memanggil lambda-nya dengan nilai tersebut. Lambda-nya punya parameter
 `auto`, jadi ia bekerja untuk keduanya, dan `area` yang benar dipilih
-lewat overload. Setiap elemen vector sebesar tipe terbesar di daftar,
+lewat overload. Bab 26 menunjukkan bahwa lambda seperti itu adalah
+template: compiler menulis satu versinya untuk `Circle` dan satu untuk
+`Rectangle`. Setiap elemen vector sebesar tipe terbesar di daftar,
 ditambah sebuah angka kecil yang menyatakan tipe mana yang disimpannya.
 Tidak perlu heap dan tidak perlu `unique_ptr`.
 
@@ -450,7 +481,8 @@ tambahkan `override` ke `kind` di `Circle`, yang sekarang diperbolehkan.
 :::
 
 ::: try-this
-Di `exercises/25/10-hidden-pointer.cpp`, tambahkan fungsi virtual kedua
+Yang ini terkait dengan paragraf detail tentang ukuran. Di
+`exercises/25/10-hidden-pointer.cpp`, tambahkan fungsi virtual kedua
 ke `WithVirtual`. Apakah ukurannya berubah? Pikirkan di mana alamat
 fungsi-fungsi itu disimpan.
 :::

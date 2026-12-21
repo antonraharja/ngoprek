@@ -91,13 +91,37 @@ try {
 }
 ```
 
-Output for three runs:
+Three runs, each with one line of input:
+
+Input:
+
+```text
+16
+```
+
+Output:
 
     Age: 16
     Next year: 17
 
+Input:
+
+```text
+sixteen
+```
+
+Output:
+
     Age: sixteen
     That is not a number.
+
+Input:
+
+```text
+99999999999
+```
+
+Output:
 
     Age: 99999999999
     That number is too large.
@@ -108,6 +132,14 @@ there is no need to name it. A name is only needed to call `what()`.
 
 `std::stoi` is not strict, as the chapter showed. A run with a word
 after the number:
+
+Input:
+
+```text
+16 years
+```
+
+Output:
 
     Age: 16 years
     Next year: 17
@@ -135,6 +167,14 @@ try {
     std::cout << "That is not a number.\n";
 }
 ```
+
+Input:
+
+```text
+sixteen
+```
+
+Output:
 
     Age: sixteen
     Next year: That is not a number.
@@ -316,6 +356,16 @@ so a program that wants a message must check.
 The parser has limits. `>>` into a `double` stops at the first
 character that cannot belong to a number, so spaces are optional, and
 an empty line has no number:
+
+Input:
+
+```text
+3+4*2
+
+1 2
+```
+
+Output:
 
     > 3+4*2
     14

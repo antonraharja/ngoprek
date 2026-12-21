@@ -90,6 +90,13 @@ Day next_day(Day day) {
 }
 ```
 
+```cpp
+std::cout << std::boolalpha;
+std::cout << "friday: " << is_weekend(Day::friday) << "\n";
+std::cout << "after friday: " << is_weekend(next_day(Day::friday)) << "\n";
+std::cout << "sunday, then monday: " << (next_day(Day::sunday) == Day::monday) << "\n";
+```
+
     friday: false
     after friday: true
     sunday, then monday: true
@@ -104,11 +111,15 @@ The calculation in `next_day` for two days:
 The `% 7` is what turns 7 back into 0. Without it, Sunday would become
 `static_cast<Day>(7)`, which compiles but is none of the seven days.
 
-This solution depends on the order of the values in the enum. If
-someone later writes the days starting with Sunday, `next_day` still
-works, but `is_weekend` must also still name the right two days. A
-comment above the enum, or the `switch` version, protects against that.
-The `switch` is longer, but the compiler warns when a day is missing.
+This `next_day` depends on how the values are numbered: seven values,
+0 to 6, in the order of the week. Writing the list starting with Sunday
+keeps it working, because each day is still followed by the next one.
+Giving the values numbers of your own breaks it without a warning. With
+`monday = 1`, Saturday is 6, and `(6 + 1) % 7` is 0, which is none of
+the days. `is_weekend` names its two days, so the numbers do not matter
+to it. A comment above the enum, or a `next_day` written as a `switch`,
+protects against that. The `switch` is longer, but it does not depend on
+the numbers, and the compiler warns when a day is missing.
 
 **Common mistakes.**
 
@@ -140,6 +151,9 @@ the second, `std::ranges::max` with a projection compares by age and
 returns the whole contact.
 
 ```cpp
+std::vector<Contact> contacts = {
+    {"Keiko", "Bandung", 16}, {"Arif", "Medan", 19}, {"Sari", "Bandung", 18}};
+
 for (const Contact& contact : contacts) {
     if (contact.city == "Bandung") {
         std::cout << contact.name << "\n";
@@ -166,8 +180,12 @@ one line, and the name `max` tells the reader what it does.
 **Common mistakes.**
 
 - `std::ranges::max(contacts)` without the projection. The compiler
-  does not know how to compare two contacts, and the error message is
-  long. Look for the line with `error:` and `operator<`.
+  does not know how to compare two contacts, and the message is about 40
+  lines long. The `error:` line says
+  `no match for call to ‘(const std::ranges::__max_fn) (std::vector<Contact>&)’`:
+  no version of `max` accepts this vector as it is. Further down, a
+  `note:` mentions `std::ranges::less` and `{Contact&, Contact&}`: `max`
+  tried to compare two contacts with `<`, and there is no `<` for them.
 - `std::ranges::max(contacts, {}, &Contact::age)` on an empty vector.
   There is no oldest contact then, and the result is undefined
   behaviour. Check `contacts.empty()` first in a real program.
@@ -200,8 +218,8 @@ std::vector<Card> make_deck() {
 
 ```cpp
 std::vector<Card> deck = make_deck();
-std::random_device seed;
-std::mt19937 generator(seed());
+std::random_device device;
+std::mt19937 generator(device());
 std::ranges::shuffle(deck, generator);
 
 for (const Card& card : deck | std::views::take(5)) {
@@ -247,6 +265,10 @@ default:
     name = std::to_string(rank);
     break;
 }
+```
+
+```cpp
+std::cout << rank_name(1) << " " << rank_name(11) << " " << rank_name(7) << "\n";
 ```
 
     exercises/17/15-fallthrough.cpp: In function ‘std::string rank_name(int)’:

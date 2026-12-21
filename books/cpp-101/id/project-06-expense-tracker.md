@@ -204,6 +204,15 @@ memperbaikinya, dan mencoba lagi.
 memberinya sebuah file, dan test memberinya `std::istringstream`. Jadi
 test-nya tidak membutuhkan file apa pun.
 
+Di `ledger.h`, `load` dideklarasikan sebagai
+`static Ledger load(std::istream& in);`. Bab 18 memakai `static` untuk
+konstanta yang dimiliki class, bukan oleh satu object. **Static member
+function** adalah gagasan yang sama untuk fungsi: ia dipanggil pada nama
+class-nya, `Ledger::load(file)`, tanpa object di depannya, jadi tidak
+ada `this` dan tidak ada member object yang bisa dipakai. Itu cocok
+untuk `load`: sebelum dimuat, ledger-nya belum ada. Fungsi itu
+membuatnya, mengisinya, lalu mengembalikannya.
+
 Pembagiannya mengikuti satu aturan: makin ke bawah, makin sedikit yang
 diketahui sebuah bagian tentang dunia luar. `Expense` tidak tahu apa-apa
 tentang file atau command line. `Ledger` tahu tentang baris teks, tetapi
@@ -325,7 +334,18 @@ merupakan tanggal yang ada tetapi bentuknya salah.
 
 `std::chrono::year_month_day` dibuat dari sebuah `std::chrono::year`,
 sebuah `std::chrono::month`, dan sebuah `std::chrono::day`, dan `ok()`
-mengatakan apakah hari itu ada. Kalau itu terlalu banyak bagian library
+mengatakan apakah hari itu ada. 2026 bukan tahun kabisat:
+
+```cpp
+std::chrono::year_month_day date{std::chrono::year{2026}, std::chrono::month{2}, std::chrono::day{29}};
+std::cout << std::boolalpha << date.ok() << "\n";
+```
+
+    false
+
+Di `is_date`, ketiga angka itu berasal dari teks, sebagai `int` untuk
+tahun dan `unsigned` untuk bulan dan hari, tipe yang diterima
+constructor-constructor ini. Kalau itu terlalu banyak bagian library
 baru sekaligus, `days_in_month` dan `is_leap` milikmu dari Bab 27
 melakukan pekerjaan yang sama.
 

@@ -10,8 +10,8 @@
 int main() {
     constexpr int throws = 100'000;
 
-    std::random_device seed;
-    std::mt19937 generator(seed());
+    std::random_device device;
+    std::mt19937 generator(device());
     std::uniform_int_distribution<int> die(1, 6);
 
     int sevens = 0;

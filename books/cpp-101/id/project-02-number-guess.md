@@ -13,7 +13,19 @@ gagal. Bangun secara bertahap.
 ## Apa yang harus dibuat
 
 Satu permainan bisa terlihat seperti ini, dengan input seperti `abc`
-ditangani dengan benar:
+ditangani dengan benar.
+
+Input:
+
+```text
+50
+abc
+25
+37
+n
+```
+
+Output:
 
     I picked a number from 1 to 100. You have 7 guesses.
     Guess 1: 50
@@ -61,7 +73,8 @@ strukturnya:
 | `guess` | angka yang baru saja diketik | di setiap putaran |
 | `used` | berapa tebakan yang sudah terhitung | di awal setiap permainan |
 | `found` | apakah angkanya sudah ditemukan | di awal setiap permainan |
-| `again` | jawaban untuk "Again?" | sekali, sebelum loop luar |
+| `again` | apakah ada permainan berikutnya | sekali, sebelum loop luar, sebagai `true` |
+| `answer` | kata yang diketik sesudah "Again?" | di akhir setiap permainan |
 
 Aturan dari Bab 11 berlaku: variabel yang harus mulai dari awal di
 setiap permainan dibuat di dalam loop luar, di bagian atasnya. Kalau
@@ -139,13 +152,24 @@ rapi alih-alih berputar terus.
 ### Langkah 5: main lagi
 
 Masukkan seluruh permainan ke dalam loop luar yang berjalan selama
-jawabannya `y`. Semua yang menjadi milik satu permainan pindah ke
+`again` bernilai true. Mulai `again` sebagai `true`, supaya permainan
+pertama dimainkan. Semua yang menjadi milik satu permainan pindah ke
 dalamnya: angka rahasia yang baru, `used`, `found`, dan loop dalam.
 Tanyakan "Again?" di bagian paling akhir loop luar.
 
+Baca jawabannya ke dalam `std::string`, bukan `char`. Sebuah `char`
+hanya mengambil satu karakter: sesudah `yes`, huruf `y` memulai
+permainan baru dan `es` tersisa, jadi tebakan pertama permainan itu
+membaca `es` dan mencetak "That is not a number". Dengan string, seluruh
+katanya terbaca. Lalu lihat karakter pertamanya, supaya `y`, `Y`, dan
+`yes` semuanya berarti ya, dan buang sisa barisnya dengan `ignore`,
+seperti di langkah 4. Pembacaan itu juga bisa gagal saat input berakhir.
+Tangani seperti di loop tebakan: cetak `No more input.` dan akhiri
+programnya.
+
 Uji dua permainan berturut-turut. Permainan kedua harus punya angka
-rahasia baru dan tujuh tebakan yang masih utuh. Lalu jawab `n`, dan
-coba juga Ctrl + D di pertanyaan "Again?".
+rahasia baru dan tujuh tebakan yang masih utuh. Jawab `yes` sekali dan
+`Y` sekali, lalu `n`, dan coba juga Ctrl + D di pertanyaan "Again?".
 
 ## Petunjuk
 
@@ -174,7 +198,8 @@ Setiap baris menguji satu persyaratan:
 | `abc` | "not a number", nomor tebakannya tetap sama |
 | `0` dan `101` | "out of range", nomor tebakannya tetap sama |
 | `1` dan `100` | diterima, dengan petunjuk |
-| `y` sesudah permainan | permainan baru dengan angka rahasia baru |
+| `y`, `Y`, atau `yes` sesudah permainan | permainan baru dengan angka rahasia baru, dan "Guess 1" menunggu input |
+| `n` sesudah permainan | program berakhir |
 | Ctrl + D di pertanyaan mana pun | program berakhir tanpa berputar terus |
 
 Baris pertama memperlihatkan cacat kecil di `finished.cpp`: program itu

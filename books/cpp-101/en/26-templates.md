@@ -10,6 +10,15 @@ of strings. Copying it and replacing `int` with `std::string` works,
 but then a bug fixed in one copy stays in the other. A template is the
 function written once, with the type left open.
 
+The chapter has four ideas you need for the rest of the book: a
+function template with `template <typename T>`, a concept that says
+which types a template accepts, the short form with `auto` in a
+parameter list, and a class template such as `Stack<T>`. Two parts
+only add detail: the section "A concept of your own" and the section
+"Letting the compiler find T for a class". Both are marked; skip them
+on a first reading if the chapter feels like a lot. The homework does
+not need them.
+
 ## Function templates
 
 ```cpp
@@ -161,6 +170,10 @@ T sum(const std::vector<T>& values) {
     }
     return total;
 }
+
+int main() {
+    std::vector<std::string> names = {"Keiko", "Arif"};
+    std::cout << sum(names) << "\n";
 ```
 
     terminate called after throwing an instance of 'std::logic_error'
@@ -186,6 +199,10 @@ T sum(const std::vector<T>& values) {
     }
     return total;
 }
+
+int main() {
+    std::cout << sum(std::vector<int>{1, 2, 3}) << "\n";
+    std::cout << sum(std::vector<double>{1.5, 2.25}) << "\n";
 ```
 
     6
@@ -240,6 +257,14 @@ bool contains(const std::vector<T>& values, const T& wanted) {
             return true;
         }
     }
+    return false;
+}
+
+int main() {
+    std::vector<Point> points = {{1, 2}, {3, 4}};
+    std::cout << std::boolalpha;
+    std::cout << contains(points, Point{3, 4}) << "\n";
+    std::cout << contains(points, Point{4, 3}) << "\n";
 ```
 
     true
@@ -250,11 +275,31 @@ write `==` for you, comparing the members one by one, as in Chapter 19.
 Remove that line, and the error is at the call again, with a note that
 `Point` does not satisfy `equality_comparable`.
 
+### The short form with auto
+
+A concept can stand in front of `auto` in a parameter list:
+
+```cpp
+void print_all(const std::ranges::range auto& values);
+```
+
+This is a template too, without the `template` line. Each `auto` in a
+parameter list is a new type parameter, and the concept in front of it
+is the requirement: `print_all` accepts anything you can loop over.
+Without a concept, `const auto&` accepts every type. A lambda can have
+`auto` parameters in the same way, such as `[](const auto& a, const
+auto& b)` in the Chapter 16 solutions: such a lambda is a template, and
+the compiler writes one version for each type it is called with.
+
 ### A concept of your own
+
+*Detail; you can skip this section on a first reading.*
 
 A concept can also list what you want to write with a type. That is a
 **requires expression**. `exercises/26/09-requires.cpp` accepts
-anything with an `area()` that gives a number:
+anything with an `area()` that gives a number. `print_area` uses the
+short form from the previous section, with `HasArea` in front of
+`auto`:
 
 ```cpp
 template <typename T>
@@ -275,6 +320,10 @@ struct Square {
 void print_area(const HasArea auto& shape) {
     std::cout << "area: " << shape.area() << "\n";
 }
+
+int main() {
+    print_area(Circle{1});
+    print_area(Square{3});
 ```
 
     area: 3.14159
@@ -285,22 +334,20 @@ possible to write `shape.area()`, and the result must convert to a
 `double`." The body of a requires expression is never run. The compiler
 only checks whether it would compile.
 
-There is a short form with `auto`, used for `print_area` above:
-
-```cpp
-void print_all(const std::ranges::range auto& values);
-```
-
-This is a template too. Each `auto` in a parameter list is a new type
-parameter, and the concept in front of it is the requirement. The
-lambdas with `auto` parameters that you wrote in Chapter 16 work the
-same way.
+The line `{ shape.area() } -> std::convertible_to<double>;` has two
+parts. The braces hold an expression that must compile. After the `->`
+comes a concept that the type of its result must satisfy.
+`std::convertible_to<double>`, from `<concepts>`, is true for every type
+that converts to a `double`: `double` itself, `int`, `float`. A line
+with only `shape.area();` and no braces would check that the call
+compiles, whatever it returns.
 
 ### Templates or virtual functions?
 
-`print_area` looks like `print` in Chapter 25: one function for many
-shapes. `Circle` and `Square` here have no base class. Both tools give
-"one piece of code, many types", but they decide at different times:
+A template such as `sum` or `print_all` looks like `print` in Chapter
+25: one function for many types. The types need no common base class.
+Both tools give "one piece of code, many types", but they decide at
+different times:
 
 | | Template with a concept | Virtual function |
 |---|---|---|
@@ -382,6 +429,10 @@ parameter of `push`, for the result of `pop`. Some details:
   ways for a function to refuse work it cannot do.
 - The member functions are written inside the class. That keeps the
   template in one place, which matters, as the next section shows.
+
+### Letting the compiler find T for a class
+
+*Detail; you can skip this section on a first reading.*
 
 When the constructor has an argument of type `T`, the compiler can find
 `T` itself, as for functions. This is called **class template argument

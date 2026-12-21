@@ -186,3 +186,32 @@ dan semua kartu sama adalah input yang bagus untuk dicoba.
   pertama dan tidak ada angka terbesar. Rencana yang lengkap menyebutkan
   apa yang dilakukan dalam kasus itu, misalnya "katakan bahwa
   tumpukannya kosong".
+
+## Jawaban kotak Coba ini
+
+Kotak Coba ini di bab-bab berikutnya dijawab dengan meng-compile dan
+menjalankan program yang sudah diubah. Kotak di bab ini dikerjakan di
+kertas, jadi berikut contoh jawabannya.
+
+**Lima tebakan.** Tambahkan nilai bernama `guesses` yang menghitung
+tebakan, mulai dari 0, tambahkan 1 setiap kali ada tebakan, dan
+berhenti saat hitungannya mencapai 5:
+
+    pilih angka rahasia
+    guesses = 0
+    ulangi:
+        minta tebakan
+        tambahkan 1 ke guesses
+        kalau tebakan sama dengan angka rahasia:
+            katakan "benar" dan berhenti
+        kalau tidak:
+            katakan "terlalu besar" atau "terlalu kecil"
+            kalau guesses sama dengan 5:
+                katakan "tebakan habis" dan berhenti
+
+Hitungannya hanya diperiksa di sisi "kalau tidak", jadi tebakan kelima
+yang benar tetap menang.
+
+**Paling besar 5.** Loop-nya berjalan lima putaran dan menampilkan 15,
+yaitu 1 + 2 + 3 + 4 + 5. Baris terakhir penelusurannya adalah `number`
+6, `total` 15.

@@ -263,9 +263,21 @@ exactly what it was told.
 
 **How to think about it.** For each line: split it, check it, add it to
 a map. Read all three fields as text and convert with `parse_int`. Then
-a broken number cannot disturb anything else.
+a broken number cannot disturb anything else. The path comes from the
+command line, with the same checks as `count` in the chapter.
 
 ```cpp
+if (argc != 2) {
+    std::cerr << "usage: " << argv[0] << " FILE\n";
+    return 1;
+}
+const std::string path = argv[1];
+std::ifstream file(path);
+if (!file) {
+    std::cerr << argv[0] << ": cannot open " << path << "\n";
+    return 1;
+}
+
 std::map<std::string, long long> totals;
 std::string line;
 std::getline(file, line);  // skip the header
@@ -288,6 +300,13 @@ for (int number = 2; std::getline(file, line); ++number) {
 }
 ```
 
+```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o csv exercises/28/homework/solutions/04-csv.cpp
+./csv exercises/28/homework/sales.csv
+```
+
+Output:
+
     exercises/28/homework/sales.csv:5: skipped: rice,two,14000
     noodles        48000
     tea            72000
@@ -305,7 +324,8 @@ Follow the file line by line:
 
 The loop counter starts at 2, because the first line was read before
 the loop. Then the message for the broken line names line 5, which is
-what an editor shows. Rice does not appear in the totals at all: its
+what an editor shows. The message starts with the path as it was typed,
+like the messages of the compiler. Rice does not appear in the totals at all: its
 only line was broken.
 
 `totals[product] += ...` works for a product that is not in the map

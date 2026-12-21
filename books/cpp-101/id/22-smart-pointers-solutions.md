@@ -160,6 +160,11 @@ jadi `unique_ptr` sudah cukup. `shared_ptr` akan menambah penghitung
 yang tidak dibutuhkan siapa pun.
 
 ```cpp
+struct Enemy {
+    std::string name;
+    int health = 30;
+};
+
 void report(const Enemy& enemy) {
     std::cout << enemy.name << " " << enemy.health << "\n";
 }
@@ -221,6 +226,14 @@ void print_sorted(const Node* node) {
     std::cout << node->value << " ";
     print_sorted(node->right.get());
 }
+
+int main() {
+    std::unique_ptr<Node> root;
+    for (int value : {50, 30, 70, 20, 40, 60}) {
+        insert(root, value);
+    }
+    print_sorted(root.get());
+    std::cout << "\n";
 ```
 
     20 30 40 50 60 70

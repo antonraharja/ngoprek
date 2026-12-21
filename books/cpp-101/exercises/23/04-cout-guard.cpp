@@ -6,20 +6,20 @@
 
 #include <iostream>
 
-class Decimals {
+class Precision {
 public:
-    explicit Decimals(int digits) : old_(std::cout.precision(digits)) {}
-    ~Decimals() { std::cout.precision(old_); }
+    explicit Precision(int digits) : old_(std::cout.precision(digits)) {}
+    ~Precision() { std::cout.precision(old_); }
 
-    Decimals(const Decimals&) = delete;
-    Decimals& operator=(const Decimals&) = delete;
+    Precision(const Precision&) = delete;
+    Precision& operator=(const Precision&) = delete;
 
 private:
     std::streamsize old_;
 };
 
 void print_price(double price) {
-    Decimals guard(4);
+    Precision guard(4);
     std::cout << "price: " << price << "\n";
 }
 

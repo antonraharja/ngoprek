@@ -126,21 +126,28 @@ check(median({7}) == 7);
 ```
 
 Pemeriksaan kedua dan ketiga gagal dengan fungsi aslinya. Fungsi itu tidak
-mengurutkan dan tidak menghitung rata-rata. Kalau dijalankan dengan
-`median.cpp` yang asli, pemeriksaan baru itu melaporkan:
+mengurutkan dan tidak menghitung rata-rata. Tambahkan tiga pemeriksaan
+baru di bawah pemeriksaan pertama di
+`exercises/29/homework/02-find-the-bug/median_test.cpp`, sehingga
+menjadi baris 8 sampai 10, dan biarkan `median.cpp` apa adanya. Lalu
+lakukan configure, build, dan test:
 
 ```bash
 cd exercises/29/homework/02-find-the-bug
+cmake -S . -B build
+cmake --build build
 ctest --test-dir build --output-on-failure
 ```
+
+Output kedua perintah `cmake` tidak ditampilkan:
 
 Output:
 
     Test project /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/build
         Start 1: median
     1/1 Test #1: median ...........................***Failed    0.00 sec
-    /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/median_test.cpp:7: check failed
     /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/median_test.cpp:8: check failed
+    /home/budi/cpp-work/exercises/29/homework/02-find-the-bug/median_test.cpp:9: check failed
 
 
     0% tests passed, 1 tests failed out of 1
@@ -160,10 +167,10 @@ tanpa mengurutkan:
 
 | Pemeriksaan | Nilai | `size / 2` | Dikembalikan | Diharapkan |
 |---|---|---|---|---|
-| baris 6 | `{1, 2, 3}` | 1 | 2 | 2 |
-| baris 7 | `{3, 1, 2}` | 1 | 1 | 2 |
-| baris 8 | `{4, 1, 3, 2}` | 2 | 3 | 2.5 |
-| baris 9 | `{7}` | 0 | 7 | 7 |
+| baris 7 | `{1, 2, 3}` | 1 | 2 | 2 |
+| baris 8 | `{3, 1, 2}` | 1 | 1 | 2 |
+| baris 9 | `{4, 1, 3, 2}` | 2 | 3 | 2.5 |
+| baris 10 | `{7}` | 0 | 7 | 7 |
 
 Pemeriksaan pertama lulus karena kebetulan: nilainya sudah urut dan
 jumlahnya ganjil. Versi yang sudah diperbaiki:

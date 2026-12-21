@@ -153,6 +153,11 @@ Variabel struct menyimpan member-nya secara langsung. Meng-assign-nya ke
 variabel lain menyalin setiap member, persis seperti pada `int`:
 
 ```cpp
+struct Player {
+    std::string name;
+    int health = 100;
+};
+
 void hit_copy(Player player) {
     player.health -= 30;
 }
@@ -182,6 +187,8 @@ Aturan dari Bab 13 berlaku tanpa perubahan:
 - `hit_copy` mendapat `Player` miliknya sendiri. Fungsi itu mengubah
   salinannya, yang lenyap di akhir fungsi.
 - `hit` mendapat reference, jadi fungsi itu mengubah `keiko` sendiri.
+- `Player keiko{"Keiko"}` hanya mengisi namanya, jadi `health` dimulai
+  dari nilai default-nya, 100.
 - `backup` disalin sebelum serangan-serangan itu. Ia pemain yang
   terpisah, dan nilainya masih 100.
 
@@ -218,6 +225,8 @@ Stats summarise(const std::vector<int>& values) {
 ```
 
 ```cpp
+std::vector<int> scores = {72, 95, 64, 88};
+
 Stats stats = summarise(scores);
 std::cout << std::format("lowest {}, highest {}, average {:.1f}\n", stats.lowest,
                          stats.highest, stats.average);
@@ -322,7 +331,12 @@ for (const auto& [name, score] : players) {
     Sari 82
     Keiko 70
 
-`&Player::score` berarti "member `score` dari sebuah `Player`". Argumen
+`&Player::score` berarti "member `score` dari sebuah `Player`". Ini
+kegunaan baru dari tanda `&`. Tidak ada hubungannya dengan reference di
+Bab 13: kalau ditulis di depan nama tipe, `::` dan nama member, tanda
+itu menyebut member tersebut dari tipenya, tanpa menyebut satu pemain
+tertentu. Lalu `sort` membaca member itu dari setiap elemen. Kamu hanya
+membutuhkannya untuk projection. Argumen
 kedua adalah perbandingannya. `{}` memakai perbandingan biasa, dari yang
 terkecil. `std::ranges::greater()` membaliknya, jadi skor tertinggi
 muncul lebih dulu.
@@ -379,12 +393,24 @@ Light next(Light light) {
     }
     return Light::red;
 }
+
+int main() {
+    Light light = Light::red;
+    for (int i = 0; i < 4; ++i) {
+        std::cout << to_string(light) << "\n";
+        light = next(light);
+    }
 ```
 
     red
     green
     yellow
     red
+
+`main` mulai dari merah lalu pindah ke lampu berikutnya empat kali. Enum
+tidak bisa mencetak dirinya sendiri, jadi
+`exercises/17/02-enum-class.cpp` juga punya fungsi `to_string`: sebuah
+`switch` yang mengembalikan `"red"` untuk `Light::red`, dan seterusnya.
 
 Kamu menulis tipenya di depan nilainya: `Light::red`. Nilai yang salah
 ketik adalah error compile.
@@ -423,8 +449,8 @@ terakhir. Dengan `default:` di dalam `switch`, compiler akan menganggap
 kamu sudah memikirkan semua nilai lain, dan tidak akan ada warning.
 Warning itu lebih berharga daripada `default`.
 
-Enum tidak bisa mencetak dirinya sendiri, jadi contoh ini punya
-`to_string` sendiri.
+Warning-nya menyebut `to_string`, fungsi yang mengubah `Light` menjadi
+teks, karena `switch`-nya ada di sana.
 
 ::: try-this
 Tambahkan nilai `flashing` ke `Light` di
@@ -545,6 +571,8 @@ std::cout << open << " tasks open\n";
     [ ] Water the plants (low)
     3 tasks open
 
+- `to_string(task.priority)` adalah `switch` seperti milik `Light`;
+  fungsinya ada di `exercises/17/12-tasks.cpp`.
 - `{"Buy bread"}` hanya mengisi judulnya. Prioritas dan penanda
   selesainya mendapat nilai default, `medium` dan `false`.
 - Karena nilai `Priority` dibandingkan berdasarkan angkanya, `high`

@@ -77,11 +77,13 @@ int word_length(const std::string& word) {
 
 `std::string_view` is an equally good answer for the first two.
 
-The original `shout` is a case where a copy has a use: the function
-wanted a string it was allowed to change. If you keep `text += "!"`,
-the copy is correct. With `const std::string&`, that line no longer
-compiles, as `exercises/13/07-const-promise.cpp` in the chapter showed.
-That is why the solution prints the `!` separately.
+Two answers are correct for `shout`, and the problem allows both. The
+original `shout` is a case where a copy has a use: the function wanted
+a string it was allowed to change. If you keep the body with
+`text += "!"`, keep the copy too. With `const std::string&`, that line
+no longer compiles, as `exercises/13/07-const-promise.cpp` in the
+chapter showed. That is why the solution changes the body and prints
+the `!` separately.
 
 **Common mistakes.**
 

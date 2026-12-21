@@ -6,6 +6,19 @@ variabel, aritmetika, input, dan `std::format`.
 
 ## Apa yang harus dibuat
 
+Input:
+
+```text
+Yogyakarta
+430
+70
+12
+10000
+4
+```
+
+Output:
+
     Destination: Yogyakarta
     Distance (km): 430
     Average speed (km/h): 70
@@ -154,6 +167,14 @@ dari nilai lengkap itu. Kalau liternya dibulatkan dulu menjadi 35.8,
 biayanya akan menjadi 358000, bukan 358333. Membulatkan terlalu awal
 membuat setiap hasil sesudahnya sedikit salah.
 
+**Uang sebagai `double`.** Bab 6 menyarankan agar uang yang harus
+dijumlahkan dengan persis disimpan dalam satuan utuh. Biaya bahan bakar
+bukan jumlah seperti itu: nilainya perkiraan yang dihitung dari jarak
+yang diukur dan pemakaian bahan bakar rata-rata, dan bagian per orang adalah
+pembagian yang jarang habis. Seperti liternya, biaya ini tetap `double`
+dengan nilai penuhnya dan baru dibulatkan saat dicetak. Toko atau bank,
+tempat setiap rupiah harus cocok, akan memakai bilangan bulat.
+
 **Beri nama angka 60.** `constexpr int minutes_per_hour = 60;` muncul di
 tiga perhitungan. Dengan nama, setiap baris menjelaskan apa yang
 dilakukannya.
@@ -220,8 +241,9 @@ dengan sekali tempel.
 
 Masukkan 0 sebagai jumlah orang. Membagi `double` dengan nol tidak
 menghentikan program. Hasilnya `inf`, singkatan dari infinity (tak
-hingga). Sebaliknya, membagi `int` dengan nol biasanya membuat program
-crash. Bagian 3 mengajarkan cara memeriksa input seperti itu.
+hingga). Sebaliknya, membagi `int` dengan nol adalah undefined
+behaviour, dan di Linux biasanya menghentikan program, seperti yang
+ditunjukkan Bab 6. Bagian 3 mengajarkan cara memeriksa input seperti itu.
 
 ```bash
 printf 'Bandung\n150\n60\n12\n10000\n0\n' | ./trip-planner

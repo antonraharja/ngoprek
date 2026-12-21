@@ -76,6 +76,14 @@ private:
 };
 ```
 
+```cpp
+Thermostat room;
+room.set(24.5);
+std::cout << room.temperature() << "\n";
+room.set(500);
+std::cout << room.temperature() << "\n";
+```
+
     24.5
     30
 

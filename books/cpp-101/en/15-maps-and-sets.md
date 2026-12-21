@@ -140,6 +140,7 @@ std::cout << "tea: " << stock.at("tea") << "\n";
 std::cout << "coffee: " << stock.at("coffee") << "\n";
 ```
 
+    tea: 4
     terminate called after throwing an instance of 'std::out_of_range'
       what():  map::at
 
@@ -174,6 +175,16 @@ for (const auto& [text, count] : counts) {
     std::cout << text << " " << count << "\n";
 }
 ```
+
+Type the line, then press Ctrl + D on an empty line.
+
+Input:
+
+```text
+the cat and the dog and the bird
+```
+
+Output:
 
     the cat and the dog and the bird
     and 2
@@ -221,6 +232,15 @@ std::pair<int, int> min_and_max(int a, int b, int c) {
         }
     }
     return {low, high};
+}
+
+int main() {
+    std::pair<std::string, int> entry = {"Keiko", 88};
+    std::cout << entry.first << " scored " << entry.second << "\n";
+
+    auto [low, high] = min_and_max(7, 2, 9);
+    std::cout << "low " << low << ", high " << high << "\n";
+    return 0;
 }
 ```
 
@@ -392,7 +412,15 @@ not in the dictionary.
 ### Problem 2 — Letter count
 
 Open `exercises/15/homework/02-letter-count.cpp`. Count each letter in a
-line, without the spaces, and print one star for each:
+line, without the spaces, and print one star for each.
+
+Input:
+
+```text
+banana bread
+```
+
+Output:
 
     banana bread
     a: ****

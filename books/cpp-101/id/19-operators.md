@@ -47,6 +47,20 @@ std::cout << std::boolalpha << (target == Point{3, 3}) << "\n";
 `operator+` menerima dua titik dan mengembalikan titik baru. Keduanya
 tidak diubah.
 
+Dua fungsi lainnya juga baru. Kamu belum perlu menulisnya sendiri;
+masing-masing punya bagiannya sendiri di bawah:
+
+- `bool operator==(const Point&) const = default;` adalah member
+  function di dalam struct, seperti di Bab 18, dengan `const` karena
+  hanya membaca. `= default` meminta compiler menulis isinya: dua titik
+  sama kalau semua member-nya sama. Parameternya tidak bernama, karena
+  kamu tidak menulis isi fungsi yang memakainya. Bagian "Membandingkan"
+  di bawah menjelaskan lebih lanjut.
+- `operator<<` adalah fungsi yang dipanggil oleh `std::cout << player`.
+  `std::ostream&` adalah tipe `std::cout`, diterima dan dikembalikan
+  sebagai reference. Bagian "Mencetak" di bawah menjelaskannya baris
+  demi baris. Sampai saat itu, salin saja sebagai pola.
+
 Saat compiler melihat `player + step` dan keduanya `Point`, ia mencari
 fungsi `operator+` yang menerima dua `Point`, lalu memanggilnya. Baris
 itu artinya persis sama dengan `operator+(player, step)`. Operator tidak
@@ -215,7 +229,6 @@ std::cout << "(as Version)\n";
 
     1.10.0  1.2.5  1.9.0  (as text)
     1.2.5  1.9.0  1.10.0  (as Version)
-    less: true, equal: false, greater: false
 
 Sebagai teks, "1.10.0" muncul paling awal, karena pada karakter ketiga
 `'1'` lebih kecil daripada `'2'` dan `'9'`. Sisa teksnya tidak dilihat.
@@ -234,7 +247,9 @@ std::cout << "less: " << (result < 0) << ", equal: " << (result == 0)
           << ", greater: " << (result > 0) << "\n";
 ```
 
-Baris terakhir output di atas menunjukkan hasilnya. Kamu jarang menulis
+    less: true, equal: false, greater: false
+
+Kamu jarang menulis
 `<=>` sendiri. Compiler memakainya untuk menjawab `a < b`, `a >= b`, dan
 yang lainnya. Kamu mendefinisikannya sekali dan mendapat empat
 perbandingan lainnya.
@@ -399,8 +414,13 @@ Tambahkan `operator-` untuk `Point`, dan cetak jarak dalam x dan y antara
 
 ::: try-this
 Di `exercises/19/06-map-key.cpp`, tukar urutan `x` dan `y` di dalam
-struct. Jalankan lagi dan lihat urutan bidak-bidaknya. Lalu pikirkan
-urutan mana yang diinginkan program catur.
+struct. Hati-hati: kurung kurawal mengisi member sesuai urutannya, jadi
+setelah ditukar, `{4, 0}` mengisi `y` dengan 4 dan `x` dengan 0, dan
+setiap bidak pindah ke petak lain. Supaya petaknya tetap, tulis juga
+setiap key dengan nama, dalam urutan member yang baru:
+`pieces[{.y = 0, .x = 4}]`, begitu juga di pemanggilan `contains`.
+Jalankan lagi dan lihat urutan bidak-bidaknya. Lalu pikirkan urutan
+mana yang diinginkan program catur.
 :::
 
 ## PR

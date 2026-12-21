@@ -336,6 +336,42 @@ baris itu sebelum memeriksa arti nama-namanya, jadi masalah dengan
 karakter (backslash, tanda kutip) muncul lebih dulu, dan nama yang
 tidak dikenal muncul terakhir.
 
+### Tanda kutip miring
+
+Kode yang disalin dari pengolah kata, chat, atau PDF sering berisi
+tanda kutip miring, `“` dan `”`, sebagai ganti `"` yang lurus.
+Tampilannya di layar hampir sama, tetapi bagi compiler itu sama sekali
+bukan tanda kutip. `exercises/04/08-curly-quotes.cpp`:
+
+```cpp
+#include <iostream>
+
+int main() {
+    std::cout << “Ready.\n”;
+    return 0;
+}
+```
+
+    exercises/04/08-curly-quotes.cpp:10:18: error: extended character “ is not valid in an identifier
+       10 |     std::cout << “Ready.\n”;
+          |                  ^
+    exercises/04/08-curly-quotes.cpp:10:25: error: stray ‘\’ in program
+       10 |     std::cout << “Ready.\n”;
+          |                         ^
+    exercises/04/08-curly-quotes.cpp:10:26: error: extended character ” is not valid in an identifier
+       10 |     std::cout << “Ready.\n”;
+          |                          ^
+    exercises/04/08-curly-quotes.cpp: In function ‘int main()’:
+    exercises/04/08-curly-quotes.cpp:10:18: error: ‘“Ready’ was not declared in this scope
+       10 |     std::cout << “Ready.\n”;
+          |                  ^~~~~~
+
+g++ tidak melihat string di sini. Ia menganggap `“Ready` sebuah nama,
+dan karena itu pesan terakhir menyebutnya belum dideklarasikan.
+Perbaikannya: hapus setiap tanda kutip miring dan ketik ulang `"` di VS
+Code. Kalau yang disalin banyak baris, cari `“` dan `”` dengan
+**Ctrl + F**.
+
 ## Cara kerja yang berhasil
 
 1. **Gulir ke atas sampai error pertama.** Satu kesalahan bisa
@@ -362,10 +398,24 @@ sama untuk semua orang.
 | `expected '}' at end of input` | kurung kurawal penutup kurang |
 | `stray '\' in program` | backslash di luar string, sering karena tanda kutip pembuka kurang |
 | `expected primary-expression before` | ada yang kurang sebelum simbol yang disebutkan, sering nilai sebelum `<<` |
-| `undefined reference to` | tanpa nomor baris: programnya kurang satu bagian; lihat Tantangan di PR |
+| `extended character “ is not valid in an identifier` | tanda kutip miring dari kode yang disalin; ketik ulang `"` |
+| `undefined reference to` | tanpa nomor baris: linker tidak menemukan salah satu bagian program, misalnya `main` |
 
 Sebagian besar kesalahan awal adalah salah satu dari ini. Setelah
 beberapa minggu kamu mengenali pesannya sebelum selesai membacanya.
+
+Baris terakhir datang dari langkah yang lain. Membuat program terdiri
+dari dua langkah, dan `g++` menjalankan keduanya. Pertama **compiler**
+mengubah source file-mu menjadi kode mesin; semua pesan lain di bab ini
+datang dari compiler, lengkap dengan file dan nomor baris. Lalu
+**linker** menggabungkan kode mesin itu dengan kode standard library
+menjadi satu program. Pesan linker tidak punya nomor baris dari kodemu
+dan diakhiri `collect2: error: ld returned 1 exit status` (`ld` adalah
+linker-nya). Pesan linker pertama yang kemungkinan kamu temui adalah
+`undefined reference to 'main'`: file-nya berhasil di-compile, tetapi
+tidak punya fungsi bernama `main`, misalnya karena tertulis `Main`.
+Tantangan di PR menunjukkannya. Bab 20 membahas linker lagi saat
+program terdiri dari beberapa file.
 
 ::: try-this
 Ambil `exercises/03/01-hello.cpp`, buat salah satu kesalahan di tabel

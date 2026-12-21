@@ -66,6 +66,9 @@ Di starter, `item.h` dan `inventory.h` sudah lengkap. Baca keduanya dulu.
 Isinya menjelaskan apa yang harus kamu buat.
 
 ```cpp
+// All the items of the shop. Names are unique.
+#pragma once
+
 #include "item.h"
 
 #include <string>
@@ -77,7 +80,8 @@ public:
     // new price. False if the quantity or the price is not valid.
     bool add(const std::string& name, int quantity, long long price);
 
-    // Takes pieces out. False if there are not enough.
+    // Takes pieces out; an item that reaches 0 is erased. False for an
+    // unknown name, a quantity of 0 or less, or more than there is.
     bool remove(const std::string& name, int quantity);
 
     long long total_value() const;
@@ -192,9 +196,9 @@ kasus: nama yang tidak dikenal, terlalu banyak, sebagian stok, dan
 seluruh stok.
 
 **Tahap 6: input yang salah.** Ketik `add rice lots 100`. Membaca
-jumlahnya gagal, dan `std::cin` berhenti bekerja sampai di-reset,
-seperti di Bab 8. Reset, lewati sisa barisnya, dan cetak cara memakai
-perintah itu. Lakukan hal yang sama untuk perintah yang tidak dikenal,
+jumlahnya gagal, dan `std::cin` tetap berada dalam fail state (Bab 8)
+sampai di-reset. Reset dan lewati sisa barisnya dengan `clear` dan
+`ignore`, seperti di Bab 10, lalu cetak cara memakai perintah itu. Lakukan hal yang sama untuk perintah yang tidak dikenal,
 supaya kata-kata lainnya tidak dibaca sebagai perintah.
 
 Begini program yang sudah selesai menjawab kasus-kasus dari tahap 5 dan
@@ -262,7 +266,7 @@ Output:
   iterator sebelum mengurutkan, atau cari barangnya lagi.
 - `std::cin >> name >> quantity >> price` bernilai `false` kalau salah
   satu dari ketiganya gagal. Pakai sebagai kondisi sebuah `if`, seperti
-  di Bab 8.
+  di Bab 10.
 
 ## Daftar periksa pengujian
 

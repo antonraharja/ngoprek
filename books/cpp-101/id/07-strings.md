@@ -11,6 +11,14 @@ dan tahu di mana teksnya berakhir. Saat kamu menambahkan teks, string
 menyediakan tempat sendiri, jadi kamu tidak pernah perlu menentukan
 lebih dulu seberapa panjang teksnya nanti.
 
+Gagasan yang kamu perlukan untuk sisa buku adalah: menggabung, mengukur
+dan mengindeks string, membandingkan dua string, `find`, `substr` dan
+`replace` beserta pemeriksaan `npos`, dan konversi antara teks dan
+angka. Dua paragraf hanya menjelaskan kenapa sesuatu yang aneh terjadi:
+kenapa `"Level " + 5` mencetak spasi, dan apa yang dilakukan `npos +
+1`. Keduanya diberi tanda; lewati saja pada bacaan pertama kalau bab
+ini terasa berat. PR-nya tidak memerlukan keduanya.
+
 ## Menggabung, mengukur, mengindeks
 
 ```cpp
@@ -120,12 +128,14 @@ int main() {
     [Level 5]
     [Level 5]
 
-Baris pertama mencetak satu spasi. Teks dalam tanda kutip adalah tipe
-teks dasar dari Bab 5, yang hanya tahu di mana karakter pertamanya.
-`+ 5` menggeser posisi itu 5 karakter ke depan, ke spasi setelah
-`Level`, dan pencetakan dimulai dari situ. g++ tidak memberi warning.
-Dua baris lainnya mengubah angka menjadi teks dengan `std::to_string`,
-lalu `+` menggabung dua potong teks.
+Baris pertama mencetak satu spasi, bukan `Level 5`, dan g++ tidak
+memberi warning. Dua baris lainnya mengubah angka menjadi teks dengan
+`std::to_string`, lalu `+` menggabung dua potong teks.
+
+*Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* Teks dalam
+tanda kutip adalah tipe teks dasar dari Bab 5, yang hanya tahu di mana
+karakter pertamanya. `+ 5` menggeser posisi itu 5 karakter ke depan, ke
+spasi setelah `Level`, dan pencetakan dimulai dari situ.
 
 Dua potong teks dalam tanda kutip sama sekali tidak bisa digabung dengan
 `+`. Dari `exercises/07/06-two-literals-error.cpp`:
@@ -136,9 +146,14 @@ Dua potong teks dalam tanda kutip sama sekali tidak bisa digabung dengan
           |                            ~~~~~~~~~ ^ ~~~~~~~
 
 `const char [8]` adalah tipe dari `"Hello, "`: 8 karakter, tujuh yang
-terlihat ditambah satu penanda akhir yang tidak terlihat. Perbaikannya
-adalah menjadikan salah satu sisinya `std::string`. Menulis kedua potong
-itu sebagai satu teks, `"Hello, Keiko"`, juga berhasil.
+terlihat ditambah satu penanda akhir yang tidak terlihat. Di Bab 5, teks
+yang sama jenisnya muncul sebagai `const char*`. Kedua nama itu
+menggambarkan teks dalam tanda kutip: `const char [8]` adalah deretan
+karakternya sendiri. Saat teks itu disimpan dengan `auto`, atau saat
+sebuah angka ditambahkan kepadanya seperti di `"Level " + 5`, C++ hanya
+memakai posisi karakter pertamanya, yaitu `const char*`.
+Perbaikannya adalah menjadikan salah satu sisinya `std::string`. Menulis
+kedua potong itu sebagai satu teks, `"Hello, Keiko"`, juga berhasil.
 
 ## Membandingkan string
 
@@ -223,6 +238,8 @@ potongan teks selain satu karakter. Dari
 `exercises/07/09-find-more.cpp`:
 
 ```cpp
+std::string path = "home/budi/notes/todo.txt";
+
 std::cout << "first /: " << path.find('/') << "\n";
 std::cout << "second /: " << path.find('/', 5) << "\n";
 std::cout << "last /: " << path.rfind('/') << "\n";
@@ -245,9 +262,15 @@ std::cout << "npos: " << std::string::npos << "\n";
   string sepanjang itu, jadi `npos` tidak mungkin menjadi posisi yang
   sungguhan.
 
-Karena itulah `npos` yang tidak diperiksa menyebabkan hasil yang aneh,
-bukan error yang jelas. `npos + 1` berputar menjadi 0, jadi di contoh
-email tanpa `@`, `email.substr(at + 1)` akan menyalin seluruh string.
+Tipe posisi itu adalah `std::size_t`, tipe bilangan bulat yang tidak
+bisa negatif. Bab 10 menjelaskannya lebih lanjut. Contoh-contoh di sini
+menyimpan posisi dengan `auto`, jadi posisi itu mendapat tipe ini tanpa
+perlu ditulis.
+
+*Detail; paragraf ini boleh kamu lewati pada bacaan pertama.* `npos`
+yang tidak diperiksa sering menyebabkan hasil yang aneh, bukan error
+yang jelas. `npos + 1` berputar menjadi 0, jadi di contoh email tanpa
+`@`, `email.substr(at + 1)` akan menyalin seluruh string.
 
 ### Mengubah string di tempatnya
 
@@ -265,6 +288,7 @@ std::cout << line << "\n";
 
 std::cout << std::boolalpha << "empty: " << text.empty() << "\n";
 text.clear();
+std::cout << "empty: " << text.empty() << ", size " << text.size() << "\n";
 ```
 
     Hello, world
@@ -283,10 +307,13 @@ text.clear();
 | `clear()` | membuang semuanya |
 
 `insert`, `erase`, `replace`, dan `clear` mengubah string tempat fungsi
-itu dipanggil. `substr` tidak: fungsi itu membuat string baru dan
-membiarkan aslinya apa adanya. Saat sebuah fungsi mengubah string-nya,
-kamu bisa melihatnya di kode: hasilnya tidak disimpan di mana pun,
-seperti di `text.erase(0, 7);`.
+itu dipanggil, jadi baris seperti `text.erase(0, 7);` sudah lengkap
+dengan sendirinya. `substr` tidak mengubah apa pun: fungsi itu membuat
+string baru dan membiarkan aslinya apa adanya. `text.substr(0, 5);` di
+barisnya sendiri tidak berguna, karena string barunya langsung dibuang.
+Simpan hasilnya, seperti di `std::string start = text.substr(0, 5);`,
+atau cetak. g++ 15 memberi warning untuk baris seperti itu dengan
+`ignoring return value`.
 
 ## Teks dan angka
 
@@ -386,7 +413,8 @@ menyadarinya.
 
 `<cctype>` punya fungsi untuk satu karakter. `std::toupper(c)` memberi
 versi huruf besar dari sebuah huruf, dan `std::tolower(c)` versi huruf
-kecilnya. Karakter lain dikembalikan tanpa diubah. Dari
+kecilnya. Karakter Inggris lainnya, seperti digit dan tanda baca,
+dikembalikan tanpa diubah. Dari
 `exercises/07/11-chars.cpp`:
 
 ```cpp
@@ -408,9 +436,17 @@ Karena alasan sejarah, fungsi-fungsi ini menerima dan mengembalikan
 `int`, bukan `char`. Karena itulah baris terakhir mencetak 88, kode
 `X`, dan karena itu pula baris-baris lainnya memakai `static_cast<char>`
 untuk mengubah hasilnya kembali menjadi karakter. Fungsi-fungsi ini
-bekerja pada satu karakter setiap kali. Bab 10 menunjukkan cara mengubah
-setiap karakter sebuah string dengan loop. Fungsi-fungsi ini hanya
-mengenal huruf Latin dasar, jadi `é` tidak diubah.
+bekerja pada satu karakter setiap kali. Bab 10 menunjukkan loop yang
+mendatangi setiap posisi sebuah string. Dengan `name[i]` sebagai ganti
+`name[0]`, baris yang sama lalu mengubah setiap karakter.
+
+Fungsi-fungsi ini hanya mengenal huruf Latin dasar. Jangan berikan
+byte dari karakter seperti `é` kepadanya: kalau disimpan di `char`,
+byte-byte itu adalah angka negatif, dan bagi fungsi-fungsi ini angka
+negatif, kecuali satu nilai khusus, adalah undefined behaviour. Untuk
+teks yang mungkin berisi karakter seperti itu, ubah dulu:
+`std::toupper(static_cast<unsigned char>(c))`. Dengan begitu `é`
+dibiarkan apa adanya.
 
 ::: try-this
 Di `exercises/07/02-search-and-cut.cpp`, ganti email-nya dengan yang

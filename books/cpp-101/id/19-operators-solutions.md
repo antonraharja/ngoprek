@@ -37,6 +37,13 @@ std::ostream& operator<<(std::ostream& out, Money money) {
 }
 ```
 
+```cpp
+Money price{1250};
+Money delivery{305};
+std::cout << price << "\n";
+std::cout << price * 3 + delivery << "\n";
+```
+
     12.50
     40.55
 
@@ -98,6 +105,14 @@ std::ostream& operator<<(std::ostream& out, const Date& date) {
 }
 ```
 
+```cpp
+std::vector<Date> dates = {{2026, 11, 2}, {2025, 12, 31}, {2026, 3, 9}};
+std::ranges::sort(dates);
+for (const Date& date : dates) {
+    std::cout << date << "\n";
+}
+```
+
     2025-12-31
     2026-03-09
     2026-11-02
@@ -146,6 +161,8 @@ sudah ada tidak mengubah apa pun. Jadi masukkan setiap kotak tempat
 robot berdiri, dan ukuran set-nya adalah jawabannya.
 
 ```cpp
+std::string moves = "RRULLDR";
+
 Point robot;
 std::set<Point> visited = {robot};
 for (char move : moves) {
@@ -241,6 +258,14 @@ Fraction operator*(const Fraction& a, const Fraction& b) {
 std::ostream& operator<<(std::ostream& out, const Fraction& value) {
     return out << value.top() << "/" << value.bottom();
 }
+```
+
+```cpp
+Fraction half(1, 2);
+Fraction third(1, 3);
+std::cout << half + third << "\n";
+std::cout << half * Fraction(2, -3) << "\n";
+std::cout << std::boolalpha << (Fraction(2, 4) == half) << "\n";
 ```
 
     5/6

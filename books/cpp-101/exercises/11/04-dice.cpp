@@ -7,8 +7,8 @@
 #include <random>
 
 int main() {
-    std::random_device seed;
-    std::mt19937 generator(seed());
+    std::random_device device;
+    std::mt19937 generator(device());
     std::uniform_int_distribution<int> die(1, 6);
 
     for (int i = 0; i < 5; ++i) {

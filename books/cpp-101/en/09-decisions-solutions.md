@@ -29,8 +29,24 @@ if (score < 0 || score > 100) {
 }
 ```
 
+Input:
+
+```text
+90
+```
+
+Output:
+
     Score: 90
     A
+
+Input:
+
+```text
+101
+```
+
+Output:
 
     Score: 101
     Not a valid score
@@ -63,6 +79,14 @@ if (score >= 70) {
 }
 ```
 
+Input:
+
+```text
+95
+```
+
+Output:
+
     Score: 95
     C
 
@@ -84,6 +108,14 @@ if (score >= 80) {
 if (score >= 70) {
     std::cout << "C\n";
 ```
+
+Input:
+
+```text
+95
+```
+
+Output:
 
     Score: 95
     A
@@ -125,8 +157,24 @@ bool leap = year % 400 == 0 || (year % 4 == 0 && year % 100 != 0);
 | 1900 | no | yes | no | no |
 | 2000 | yes | yes | no | yes |
 
+Input:
+
+```text
+1900
+```
+
+Output:
+
     Year: 1900
     1900 is not a leap year
+
+Input:
+
+```text
+2000
+```
+
+Output:
 
     Year: 2000
     2000 is a leap year
@@ -189,11 +237,35 @@ default:
 }
 ```
 
+Input:
+
+```text
+7 / 2
+```
+
+Output:
+
     Calculate: 7 / 2
     3.5
 
+Input:
+
+```text
+7 / 0
+```
+
+Output:
+
     Calculate: 7 / 0
     cannot divide by zero
+
+Input:
+
+```text
+7 % 2
+```
+
+Output:
 
     Calculate: 7 % 2
     unknown operation: %
@@ -217,6 +289,14 @@ default:
     break;
 }
 ```
+
+Input:
+
+```text
+7 + 2
+```
+
+Output:
 
     Calculate: 7 + 2
     9
@@ -272,11 +352,35 @@ if (line.size() != 3 || line.find_first_not_of("XO.") != std::string::npos) {
 }
 ```
 
+Input:
+
+```text
+OOO
+```
+
+Output:
+
     Three characters (X, O or .): OOO
     O wins
 
+Input:
+
+```text
+XOX
+```
+
+Output:
+
     Three characters (X, O or .): XOX
     nobody
+
+Input:
+
+```text
+X.Y
+```
+
+Output:
 
     Three characters (X, O or .): X.Y
     not a valid line
@@ -297,6 +401,14 @@ if (line[0] == line[1] && line[1] == line[2]) {
     std::cout << "nobody\n";
 }
 ```
+
+Input:
+
+```text
+...
+```
+
+Output:
 
     Three characters (X, O or .): ...
     . wins

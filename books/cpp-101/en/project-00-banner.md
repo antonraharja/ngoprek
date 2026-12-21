@@ -134,9 +134,11 @@ the end of a block comment would hide the code below it.
 ## Checking the width
 
 Counting by eye works, but a command can count for you. Here it checks
-the finished version:
+the finished version. The compile command at the top of `finished.cpp`
+also names the program `banner`, so it replaces your own `banner`:
 
 ```bash
+g++ -std=c++20 -Wall -Wextra -pedantic -o banner projects/00-banner/finished.cpp
 ./banner | awk '{ print length }'
 ```
 
@@ -155,9 +157,11 @@ Output:
 The `|` between the two commands sends the output of `./banner` to
 `awk`, a small text-processing tool that comes with Linux, and
 `{ print length }` tells it to print the length of each line. Every
-line of the banner is 32 characters, so the sides are straight. If one
-number differs, that line is the one to fix, and the difference says by
-how many characters.
+line of the banner is 32 characters, so the sides are straight.
+
+To check your own banner, compile `starter.cpp` again with the command
+under "Files" and run the same `awk` line. If one number differs, that
+line is the one to fix, and the difference says by how many characters.
 
 ## Design choices
 

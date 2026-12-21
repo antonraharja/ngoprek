@@ -6,6 +6,19 @@ and the fuel cost per person. It uses variables, arithmetic, input and
 
 ## What to build
 
+Input:
+
+```text
+Yogyakarta
+430
+70
+12
+10000
+4
+```
+
+Output:
+
     Destination: Yogyakarta
     Distance (km): 430
     Average speed (km/h): 70
@@ -154,6 +167,14 @@ value. If the litres were rounded to 35.8 first, the cost would be
 358000 instead of 358333. Rounding early makes every later result a
 little wrong.
 
+**Money as a `double`.** Chapter 6 says to keep money that must add up
+exactly in whole units. The fuel cost is not such an amount: it is an
+estimate calculated from a measured distance and an average fuel use,
+and the share per person is a division that rarely comes out even. Like
+the litres, it stays a `double` with its full value and is rounded only
+when printed. A shop or a bank, where every rupiah has to match, would
+use whole numbers.
+
 **Name the 60.** `constexpr int minutes_per_hour = 60;` appears in three
 calculations. With a name, each line says what it does.
 
@@ -218,8 +239,9 @@ text file, and you can test every stage again with one paste.
 
 Enter 0 as the number of people. Dividing a `double` by zero does not
 stop the program. It gives `inf`, for infinity. Dividing an `int` by
-zero, on the other hand, normally crashes the program. Part 3 teaches
-how to check for such input.
+zero, on the other hand, is undefined behaviour, and on Linux it
+usually stops the program, as Chapter 6 showed. Part 3 teaches how to
+check for such input.
 
 ```bash
 printf 'Bandung\n150\n60\n12\n10000\n0\n' | ./trip-planner

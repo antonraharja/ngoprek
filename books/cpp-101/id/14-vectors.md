@@ -68,17 +68,28 @@ Ada beberapa cara untuk memulai sebuah vector, dan salah satunya
 adalah jebakan:
 
 ```cpp
-std::vector<int> empty;
-std::vector<int> listed = {4, 8, 15};
-std::vector<int> zeros(4);
-std::vector<int> sevens(3, 7);
-std::vector<int> braces{3, 7};
+void print(const std::string& label, const std::vector<int>& numbers) {
+    std::cout << label << " (" << numbers.size() << "):";
+    for (int number : numbers) {
+        std::cout << " " << number;
+    }
+    std::cout << "\n";
+}
 
-print("empty", empty);
-print("listed", listed);
-print("zeros", zeros);
-print("sevens", sevens);
-print("braces", braces);
+int main() {
+    std::vector<int> empty;
+    std::vector<int> listed = {4, 8, 15};
+    std::vector<int> zeros(4);
+    std::vector<int> sevens(3, 7);
+    std::vector<int> braces{3, 7};
+
+    print("empty", empty);
+    print("listed", listed);
+    print("zeros", zeros);
+    print("sevens", sevens);
+    print("braces", braces);
+    return 0;
+}
 ```
 
     empty (0):
@@ -152,8 +163,9 @@ menulis satu nilai.
 Kamu tidak perlu mengatur ini. Tetapi ini menjelaskan dua hal. Pertama,
 `push_back` rata-rata cepat walaupun kadang menyalin semuanya. Kedua,
 setelah vector pindah, apa pun yang menunjuk ke blok lama menunjuk ke
-memori yang sudah dikembalikan. Bab 24 menunjukkan apa yang terjadi
-kemudian. Untuk sekarang: jangan menambahkan elemen ke vector selagi
+memori yang sudah dikembalikan. Bab 21 menjelaskan reference mana yang
+terkena, dan Bab 24 menunjukkan apa yang terjadi kalau salah satunya
+dipakai. Untuk sekarang: jangan menambahkan elemen ke vector selagi
 sebuah loop sedang berjalan di atasnya.
 
 ## Menambah dan menghapus di tengah
@@ -199,6 +211,8 @@ Gunakan range-based `for`, dan pilih antara salinan dan reference seperti
 pada parameter:
 
 ```cpp
+std::vector<int> prices = {100, 250, 80};
+
 for (int price : prices) {
     price *= 2;
 }
@@ -285,7 +299,29 @@ double average(const std::vector<double>& values) {
     }
     return sum / static_cast<double>(values.size());
 }
+
+int main() {
+    std::vector<double> temperatures;
+    double value = 0;
+    while (std::cin >> value) {
+        temperatures.push_back(value);
+    }
+    std::cout << std::format("{} values, average {:.1f}\n",
+                             temperatures.size(), average(temperatures));
+    return 0;
+}
 ```
+
+Ketik nilai-nilainya, lalu tekan Ctrl + D di baris kosong untuk
+mengakhiri input, seperti di Bab 10.
+
+Input:
+
+```text
+30.5 32 29
+```
+
+Output:
 
     30.5 32 29
     3 values, average 30.5
@@ -295,13 +331,23 @@ pembagian dengan nol.
 
 Loop di `main` membaca sampai `std::cin >> value` gagal. Itu terjadi di
 akhir input, tetapi juga pada hal pertama yang bukan angka. Keduanya
-menghentikan loop, dan nilai-nilai yang sudah terbaca tetap disimpan:
+menghentikan loop, dan nilai-nilai yang sudah terbaca tetap disimpan.
+
+Input:
+
+```text
+30 31 x
+```
+
+Output:
 
     30 31 x
     2 values, average 30.5
 
 Tanpa nilai sama sekali, `average` mengembalikan 0 alih-alih membagi
-dengan nol:
+dengan nol. Tekan Ctrl + D langsung, tanpa mengetik nilai apa pun.
+
+Output:
 
     0 values, average 0.0
 
@@ -336,6 +382,20 @@ std::vector<int> squares(int count) {
         result.push_back(i * i);
     }
     return result;
+}
+
+int main() {
+    std::vector<int> numbers = {1, 2, 3};
+    add_copy(numbers);
+    std::cout << "after add_copy: " << numbers.size() << " elements\n";
+    add(numbers);
+    std::cout << "after add: " << numbers.size() << " elements, total " << total(numbers) << "\n";
+
+    for (int square : squares(5)) {
+        std::cout << square << " ";
+    }
+    std::cout << "\n";
+    return 0;
 }
 ```
 

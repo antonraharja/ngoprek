@@ -174,3 +174,30 @@ are good ones to try.
 - Not thinking about an empty pile. With no cards there is no first
   card and no largest number. A complete plan says what to do then, for
   example "say that the pile is empty".
+
+## Answers to the Try this boxes
+
+The Try this boxes in later chapters are answered by compiling and
+running the changed program. The ones in this chapter are on paper, so
+here are possible answers.
+
+**Five guesses.** Add a count of the guesses, start it at 0, add 1
+after each guess, and stop when it reaches 5:
+
+    pick a secret number
+    guesses = 0
+    repeat:
+        ask for a guess
+        add 1 to guesses
+        if the guess equals the secret:
+            say "correct" and stop
+        otherwise:
+            say "too high" or "too low"
+            if guesses equals 5:
+                say "no guesses left" and stop
+
+The count is checked only on the "otherwise" side, so a correct fifth
+guess still wins.
+
+**At most 5.** The loop runs five rounds and shows 15, which is
+1 + 2 + 3 + 4 + 5. The last row of the trace is `number` 6, `total` 15.

@@ -114,6 +114,14 @@ bawah **Input:**.
 Di Linux, buka terminal. Di Ubuntu, **Ctrl + Alt + T** membukanya. Di
 Windows, pakai jendela Ubuntu dari langkah 1.
 
+Terminal adalah jendela untuk mengetik perintah; langkah 3
+menjelaskannya. Untuk sekarang: terminal menampilkan satu baris pendek
+yang diakhiri `$`, misalnya `budi@laptop:~$`, yang disebut **prompt**,
+lalu menunggu. Salin satu baris dari blok perintah, tempel ke terminal
+dengan **Ctrl + Shift + V** (Ctrl + V saja tidak menempel di kebanyakan
+terminal Linux), lalu tekan **Enter**. Tunggu sampai prompt-nya muncul
+lagi sebelum kamu menempel baris berikutnya.
+
 Di Ubuntu, termasuk WSL2, dan di Debian:
 
 ```bash
@@ -171,9 +179,26 @@ ini dibuat dengan g++ 15.2.
 ::: warn
 Kamu butuh versi **13 atau lebih baru**. Versi yang lebih lama tidak punya
 `std::format`, yang dipakai buku ini mulai Bab 8. Ubuntu 24.04 dan yang
-lebih baru punya versi yang cukup baru. Kalau WSL2 memberimu Ubuntu yang
-lebih lama, jalankan `wsl --install -d Ubuntu-24.04` di PowerShell dan
-pakai yang itu.
+lebih baru punya versi yang cukup baru.
+
+- **WSL2 dengan Ubuntu yang lebih lama:** jalankan
+  `wsl --install -d Ubuntu-24.04` di PowerShell dan pakai yang itu.
+- **Komputer yang menjalankan Ubuntu 22.04:** sistem ini datang dengan
+  g++ 11. Cara paling sederhana adalah meng-upgrade sistemnya ke Ubuntu
+  24.04. Kalau tidak bisa, pasang g++ 13 dari PPA toolchain Ubuntu,
+  sumber paket tambahan yang dikelola developer Ubuntu, lalu jadikan
+  perintah `g++`. `add-apt-repository` memintamu menekan **Enter** untuk
+  melanjutkan.
+
+```bash
+sudo add-apt-repository ppa:ubuntu-toolchain-r/test
+sudo apt update
+sudo apt install g++-13
+sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-13 100
+```
+
+Setelah itu, `g++ --version` menampilkan 13, dan semua perintah di buku
+ini, termasuk CMake di Bab 29, berjalan seperti yang ditampilkan.
 :::
 
 Untuk melihat versi Ubuntu yang kamu punya:
@@ -186,7 +211,8 @@ Output:
 
     PRETTY_NAME="Ubuntu 26.04.1 LTS"
 
-Versi rilis mana pun mulai 24.04 sudah cukup.
+Versi rilis mana pun mulai 24.04 sudah cukup. Untuk 22.04, lihat
+peringatan di atas.
 
 Alat-alat lain punya opsi `--version` yang sama. Menambahkan `| head -1`
 hanya menampilkan baris pertama dari apa yang dicetak sebuah perintah:
@@ -344,6 +370,16 @@ Di WSL2, pojok kiri bawah VS Code sekarang menampilkan **WSL: Ubuntu**.
 Pasang extension **C/C++** buatan Microsoft di jendela ini. Extension itu
 menambahkan warna, pelengkapan otomatis, dan penanda error.
 
+Penanda error-nya butuh satu pengaturan. Kalau tidak diatur, extension
+itu memeriksa kodemu sebagai C++17, standar yang dipakai g++ kalau
+tidak diberi opsi `-std`, sehingga ia memberi tanda merah di bawah kode
+C++20 seperti `std::format` yang di-compile g++ tanpa keluhan. Tekan
+**Ctrl + ,** (koma) untuk membuka pengaturan, ketik `cppStandard` di
+kotak pencarian, dan pilih `c++20` di **C_Cpp > Default: Cpp Standard**.
+
+Meski begitu, penanda di editor hanyalah petunjuk. Yang menentukan
+adalah apa yang dicetak g++ di terminal.
+
 Kalau pojok itu tidak menampilkan **WSL: Ubuntu**, VS Code membuka
 folder itu sebagai folder Windows. Tutup, lalu buka lagi dengan
 `code .` dari jendela Ubuntu.
@@ -375,13 +411,19 @@ cd ~/cpp-work
 unzip ~/Downloads/cpp-101-files.zip
 ```
 
-Di WSL2 file itu ada di folder Downloads Windows-mu. Ganti `<name>` dengan
-username Windows-mu:
+Di WSL2 file itu ada di folder Downloads Windows-mu:
 
 ```bash
 cd ~/cpp-work
-unzip /mnt/c/Users/<name>/Downloads/cpp-101-files.zip
+unzip "/mnt/c/Users/<name>/Downloads/cpp-101-files.zip"
 ```
+
+Ganti `<name>`, bersama `<` dan `>`-nya, dengan username Windows-mu.
+Tanda kutipnya menjaga path tetap utuh kalau namamu mengandung spasi.
+Tab bisa mengetikkan namanya untukmu: ketik `unzip "/mnt/c/Users/`,
+tekan **Tab** dua kali untuk menampilkan folder-folder user, ketik
+huruf-huruf pertama namamu dan tekan **Tab** lagi, lalu tambahkan
+`Downloads/cpp-101-files.zip"`.
 
 Sekarang kamu punya dua folder:
 
@@ -424,6 +466,19 @@ Kalau `unzip` bilang tidak bisa menemukan file-nya, path-nya salah.
 Ketik path-nya sampai `Downloads/` lalu tekan **Tab** dua kali: shell
 menampilkan isi folder itu, dan kamu bisa melihat nama persis file
 zip-nya.
+
+::: warn
+Kamu mengerjakan PR di file-file awal di dalam `exercises/`. Kalau
+nanti kamu mengunduh zip-nya lagi, misalnya untuk versi buku yang lebih
+baru, dan membukanya di folder yang sama, unzip bertanya dulu sebelum
+mengganti file yang sudah ada:
+
+    replace exercises/03/01-hello.cpp? [y]es, [n]o, [A]ll, [N]one, [r]ename:
+
+Jawab `N` (N besar, untuk None). Jawaban ini menyimpan semua file yang
+sudah kamu punya dan hanya menambahkan yang baru. `A` mengganti
+semuanya, dan PR-mu hilang.
+:::
 
 ## 7. Pastikan semuanya berfungsi
 
@@ -507,5 +562,7 @@ perintah yang panjang. Buku ini selalu menampilkan bentuk panjangnya.
 | `code: command not found` di WSL2 | VS Code dipasang tanpa **Add to PATH**, atau jendela Ubuntu-nya dibuka sebelum pemasangan | buka jendela Ubuntu baru; kalau tidak membantu, pasang lagi VS Code dengan **Add to PATH** dicentang |
 | `unzip: command not found` | `unzip` belum terpasang | `sudo apt install unzip` |
 | Program mencetak teks lama | file belum disimpan, atau belum di-compile lagi | simpan, compile, jalankan |
+| `extended character “ is not valid in an identifier` | tanda kutip miring `“ ”` di kode yang disalin dari dokumen, chat, atau halaman web | ketik ulang tanda kutipnya di VS Code; lihat Bab 4 |
+| Tanda merah di VS Code di bawah kode yang bisa di-compile g++ | extension C/C++ belum diatur ke C++20 | atur **C_Cpp > Default: Cpp Standard** ke `c++20` (langkah 5) |
 
 Bab berikutnya menjelaskan programnya sendiri.

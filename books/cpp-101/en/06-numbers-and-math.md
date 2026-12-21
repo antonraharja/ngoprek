@@ -10,6 +10,15 @@ instructions, which makes it fast. The price is that you have to know
 what they do at the edges: when a division has a remainder, when a
 number gets too large, and when a decimal cannot be stored exactly.
 
+The ideas you need for the rest of the book are: the operators and
+their order, whole-number division and `static_cast`, what `%` is good
+for, the short forms such as `+=`, the functions of `<cmath>`, and the
+limits of `int` and `double`. A few paragraphs only explain where a
+rule comes from: the bits behind `^`, behind the largest `int` and
+behind the error in a `double`, and what the optimiser does with an
+overflow. They are marked; skip them on a first reading if the chapter
+feels like a lot. The homework does not need them.
+
 ## Operators
 
 ```cpp
@@ -145,6 +154,40 @@ language. It does the same here, but it can also do conversions that
 `static_cast`.
 :::
 
+### Dividing by zero
+
+From `exercises/06/15-divide-by-zero.cpp`:
+
+```cpp
+double cost = 120.0;
+double nobody = 0.0;
+std::cout << "120.0 / 0.0 = " << cost / nobody << "\n";
+
+int total = 120;
+int people = 0;
+int share = total / people;
+std::cout << "120 / 0 = " << share << "\n";
+```
+
+    120.0 / 0.0 = inf
+    Floating point exception (core dumped)
+
+- A `double` divided by zero gives `inf`, for infinity, and the program
+  goes on. A negative number gives `-inf`, and `0.0 / 0.0` gives `nan`,
+  "not a number", which g++ on Linux prints as `-nan`. Every later
+  calculation with such a value gives `inf` or `nan` again, so the
+  wrong value reaches the output.
+- A whole-number division by zero is undefined behaviour, like the
+  overflow later in this chapter. On Linux the program usually stops,
+  as here, and the last line never prints. The message comes from the
+  shell. Despite its name, it is what Linux reports for a whole-number
+  division error. `%` by zero is the same.
+
+When the zero is written in the code, as in `7 / 0`, g++ warns with
+`division by zero [-Wdiv-by-zero]`. Most of the time the zero comes from
+input, and then nothing warns you. Chapter 9 shows how to check a value
+before dividing by it.
+
 ## What % is good for
 
 - `n % 2` is 0 for even numbers.
@@ -168,6 +211,7 @@ std::cout << seconds / 60 << " min " << seconds % 60 << " s\n";
 
 int hour = 22;
 int later = (hour + 5) % 24;
+std::cout << "5 hours after 22:00 is " << later << ":00\n";
 ```
 
     17 % 2 = 1 (odd)
@@ -212,6 +256,13 @@ std::cout << "a " << a << ", b " << b << "\n";
 int c = 5;
 int d = ++c;
 std::cout << "c " << c << ", d " << d << "\n";
+
+int score = 10;
+score += 5;
+score *= 2;
+score -= 1;
+score /= 2;
+std::cout << "score " << score << "\n";
 ```
 
     a 6, b 5
@@ -223,7 +274,7 @@ std::cout << "c " << c << ", d " << d << "\n";
 makes code hard to read, so this book only writes `++x` as a statement
 of its own.
 
-The rest of the file applies four short forms in a row. Follow the
+The last lines apply four short forms in a row. Follow the
 value of `score`: 10, then 15, then 30, then 29, and `29 / 2` is 14 in
 whole numbers.
 
@@ -294,7 +345,8 @@ does something unrelated with the bits of the number. Write `x * x` or
     x * x:          25
     std::pow(x, 2): 25
 
-`^` is the "exclusive or" of the bits. 5 is 101 in binary and 2 is 010,
+*Detail; you can skip this paragraph on a first reading.* `^` is the
+"exclusive or" of the bits. 5 is 101 in binary and 2 is 010,
 so the result is 111, which is 7. The compiler gives no warning,
 because the expression is valid. It just means something else.
 
@@ -314,6 +366,11 @@ std::cout << std::boolalpha << "0.1 + 0.2 == 0.3: " << (sum == 0.3) << "\n";
     people: 8000000000
     0.1 + 0.2 == 0.3: false
 
+`==` asks whether two values are equal. It is two equals signs: a
+single `=` is the assignment from Chapter 5. The answer is a `bool`, so
+with `std::boolalpha` it prints as `true` or `false`. Chapter 7 compares
+strings with it, and Chapter 9 shows all the comparisons.
+
 **An `int` has a largest value**, about 2.1 billion on the systems this
 book uses. Going past it is called **overflow**. For `int` that is
 undefined behaviour, so the result cannot be trusted. For larger numbers
@@ -321,7 +378,8 @@ use `std::int64_t` from `<cstdint>`, which goes up to about 9
 quintillion (a 9 followed by 18 zeros). The `'` marks in `8'000'000'000`
 only help the reader.
 
-Where does 2.1 billion come from? An `int` has 32 bits. One of them is
+*Detail; you can skip this paragraph on a first reading.* Where does
+2.1 billion come from? An `int` has 32 bits. One of them is
 used for the sign, which leaves 31 for the value, and 2 to the power 31
 is 2,147,483,648. Since 0 needs one of those values too, the largest
 `int` is 2,147,483,647. `std::int64_t` has 64 bits, so its limit is 2 to
@@ -343,20 +401,25 @@ When the compiler can see an overflow, it warns.
 
 The value it mentions, -2147483648, is what the processor would give:
 the number wraps around to the most negative `int`. But the standard
-does not promise that. Because overflow is undefined, the compiler may
-assume it never happens and optimise the program on that basis, so
-with optimisation on, a calculation that overflows can give results
-that make no sense at all. Most overflows happen with values the
-compiler cannot see, such as input, and then there is no warning. The
-only real protection is to choose a type that is large enough.
+does not promise that. Most overflows happen with values the compiler
+cannot see, such as input, and then there is no warning. The only real
+protection is to choose a type that is large enough.
+
+*Detail; you can skip this paragraph on a first reading.* Because
+overflow is undefined, the compiler may assume it never happens and
+optimise the program on that basis. So with optimisation on, a
+calculation that overflows can give results that make no sense at all.
 
 **A `double` is not exact.** It has about 16 significant digits and
 cannot store 0.1 exactly, just as you cannot write 1/3 exactly in
 decimals. So `0.1 + 0.2` is not exactly `0.3`. Two habits follow:
 
 - Do not compare `double`s with `==`.
-- Store money as a whole number of the smallest unit, such as rupiah or
-  cents.
+- Store money that must add up exactly, such as the prices and the
+  total on a receipt, as a whole number of the smallest unit: rupiah,
+  or cents. A `double` is fine for an estimate that is only rounded
+  when printed, such as the fuel cost per person in the project at the
+  end of this part.
 
 ### Seeing the error in a double
 
@@ -371,6 +434,11 @@ std::cout << 0.1 + 0.2 << "\n";
 
 double big = 10'000'000'000'000'000.0;
 std::cout << std::boolalpha << "big + 1 == big: " << (big + 1 == big) << "\n";
+
+int price_cents = 1999;
+int count = 3;
+int total_cents = price_cents * count;
+std::cout << "total: " << total_cents / 100 << "." << total_cents % 100 << "\n";
 ```
 
     0.1
@@ -379,17 +447,18 @@ std::cout << std::boolalpha << "big + 1 == big: " << (big + 1 == big) << "\n";
     big + 1 == big: true
     total: 59.97
 
-A `double` stores numbers in binary. In binary, 1/10 has a part that
-repeats forever, like 1/3 = 0.333... in decimal. The `double` keeps the
-first 53 binary digits and drops the rest, so the stored value is very
-close to 0.1, but not equal. The tiny errors in 0.1 and 0.2 add up, and
-the sum lands next to 0.3 instead of on it.
+The fourth line shows the limit of about 16 significant digits. 10
+quadrillion has 17 digits. Adding 1 would change the 17th digit, which
+a `double` does not keep, so `big + 1` is the same number as `big`.
 
-The same limit causes the fourth line. 10 quadrillion has 17 digits.
-Adding 1 would change the 17th digit, which a `double` does not keep,
-so `big + 1` is the same number as `big`.
+*Detail; you can skip this paragraph on a first reading.* A `double`
+stores numbers in binary. In binary, 1/10 has a part that repeats
+forever, like 1/3 = 0.333... in decimal. The `double` keeps the first
+53 binary digits and drops the rest, so the stored value is very close
+to 0.1, but not equal. The tiny errors in 0.1 and 0.2 add up, and the
+sum lands next to 0.3 instead of on it.
 
-For money, the last lines of the file keep cents in an `int`. 1999 cents
+For money, the last lines keep cents in an `int`. 1999 cents
 times 3 is exactly 5997 cents. `/ 100` gives the 59 and `% 100` the 97.
 One gap remains: 5 cents would print as `.5` instead of `.05`.
 Chapter 8 shows how to print a number with a fixed number of digits.

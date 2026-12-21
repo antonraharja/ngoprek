@@ -50,7 +50,10 @@ kali, atau object-nya dipakai lagi sesudahnya, hasilnya undefined
 behaviour.
 
 "Setiap jalur" adalah bagian yang sulit. Fungsi ini menyerah lebih awal
-saat baterainya lemah:
+saat baterainya lemah. `Robot` adalah struct yang constructor-nya
+mencetak `build` dan destructor-nya mencetak `scrap`; bagian berikutnya
+menunjukkannya secara lengkap. Program lengkapnya ada di
+`exercises/22/05-early-return.cpp`:
 
 ```cpp
 void test(int battery) {
@@ -62,6 +65,11 @@ void test(int battery) {
     std::cout << robot->name << " passes\n";
     delete robot;
 }
+
+int main() {
+    test(80);
+    test(10);
+    std::cout << "end of main\n";
 ```
 
     build R80
@@ -166,11 +174,29 @@ Keamanannya tidak memakan biaya apa pun saat program berjalan.
 *Unique* berarti pemiliknya tepat satu. Karena itu, pointer ini tidak
 bisa disalin:
 
-    exercises/22/04-copy-error.cpp: In function ‘int main()’:
-    exercises/22/04-copy-error.cpp:11:19: error: use of deleted function ‘std::unique_ptr<_Tp, _Dp>::unique_ptr(co...
+```cpp
+auto first = std::make_unique<int>(5);
+auto second = first;
+```
 
-Pesan lengkapnya panjang. `use of deleted function` yang muncul bersama
-`unique_ptr` berarti "kamu mencoba menyalin sebuah pemilik".
+    exercises/22/04-copy-error.cpp: In function ‘int main()’:
+    exercises/22/04-copy-error.cpp:11:19: error: use of deleted function ‘std::unique_ptr<_Tp, _Dp>::unique_ptr(const std::unique_ptr<_Tp, _Dp>&) [with _Tp = int; _Dp = std::default_delete<int>]’
+       11 |     auto second = first;
+          |                   ^~~~~
+    In file included from /usr/include/c++/15/memory:80,
+                     from exercises/22/04-copy-error.cpp:7:
+    /usr/include/c++/15/bits/unique_ptr.h:524:7: note: declared here
+      524 |       unique_ptr(const unique_ptr&) = delete;
+          |       ^~~~~~~~~~
+    exercises/22/04-copy-error.cpp:11:19: note: use ‘-fdiagnostics-all-candidates’ to display considered candidates
+       11 |     auto second = first;
+          |                   ^~~~~
+
+Baca baris error pertama. `use of deleted function` yang muncul bersama
+`unique_ptr(const std::unique_ptr<...>&)`, yaitu fungsi yang membuat
+copy (Bab 23 menjelaskannya), berarti "kamu mencoba menyalin sebuah
+pemilik". Baris `note: declared
+here` menunjuk ke dalam library, tempat copy itu ditandai `= delete`.
 Kepemilikannya bisa kamu serahkan dengan `std::move`. Setelah itu,
 pointer yang lama berisi `nullptr`.
 

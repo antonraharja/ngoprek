@@ -24,7 +24,7 @@ std::cout << "saved\n";
 ```
 
 `std::ofstream` from `<fstream>` is an output like `std::cout`, so `<<`
-works, also the ones you wrote for your own types.
+works, including the ones you wrote for your own types.
 
 ```bash
 g++ -std=c++20 -Wall -Wextra -pedantic -o write exercises/28/01-write.cpp
@@ -186,6 +186,13 @@ The pattern has two steps. `std::getline` reads one line, and a
 line is lost. If you read the whole file with `file >> name >> score`,
 everything after the first mistake would be gone.
 
+`std::istringstream`, from the header `<sstream>`, is an input stream
+that reads from a string in place of the keyboard or a file.
+`std::istringstream fields(line);` makes one that holds a copy of
+`line`. After that, `fields >> name >> score` works exactly like
+`std::cin >> name >> score`, and it fails the same way when the text
+does not fit. The program needs `#include <sstream>` for it.
+
 `while (std::getline(file, line))` works because `std::getline` returns
 the stream, and a stream in a condition is true while it is in a good
 state. At the end of the file, the read fails, the stream is no longer
@@ -205,6 +212,20 @@ line. Each line gets a new `fields`, so the failure does not carry over.
 
 A message such as `scores.txt:3:` names the file and the line, exactly
 like the compiler does.
+
+::: warn
+A file written by an editor on Windows may end each line with two
+characters, `\r\n`, in place of `\n`. `std::getline` removes only the
+`\n`, so every `line` ends with an invisible `\r`. `>>` treats it like
+a space, so `02-read.cpp` still works, but `parse_int("12000\r")` from
+Chapter 27 returns nothing, and comparing `line` with `"Keiko 88"`
+gives `false`. The CSV report in the homework then skips every line of
+such a file as broken. `cat -A scores.txt` shows the `\r` as `^M` before
+the `$` that marks the end of each line. In VS Code, the status bar
+shows `CRLF` or `LF` for the open file; click it, choose `LF` and save.
+Files you create in the WSL terminal or in VS Code connected to WSL use
+`LF` already.
+:::
 
 ### The other way, and why not
 
@@ -387,8 +408,9 @@ Output:
 
 `argc` is the number of words, including the name of the program.
 `argv` holds them, in an old C form. The first line of the program puts
-all but the name in a vector of strings, and from there on you can
-forget about `argc` and `argv`.
+all but the name in a vector of strings, and from there on the program
+works with the vector. `argv[0]` stays useful for messages, as the
+complete tool below shows.
 
 For `./arguments one "two words" 3`, the program receives:
 
@@ -652,10 +674,10 @@ line to `notes.txt`. `./notes` without an argument prints all notes.
 
 ### Challenge — CSV report
 
-Open `exercises/28/homework/04-csv.cpp`. The file
-`exercises/28/homework/sales.csv` has a product, a quantity and a price
-on each line, after a first line with the column names. Print the total
-for each product. Report broken lines with their number and continue.
+Open `exercises/28/homework/04-csv.cpp`. `./csv FILE` reads a file such
+as `exercises/28/homework/sales.csv`, which has a product, a quantity
+and a price on each line, after a first line with the column names.
+Print the total for each product. Report broken lines with their number and continue.
 `std::getline(in, text, ',')` reads up to the next comma.
 :::
 

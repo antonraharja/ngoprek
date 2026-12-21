@@ -65,6 +65,9 @@ In the starter, `item.h` and `inventory.h` are complete. Read them
 first. They describe what you have to build.
 
 ```cpp
+// All the items of the shop. Names are unique.
+#pragma once
+
 #include "item.h"
 
 #include <string>
@@ -76,7 +79,8 @@ public:
     // new price. False if the quantity or the price is not valid.
     bool add(const std::string& name, int quantity, long long price);
 
-    // Takes pieces out. False if there are not enough.
+    // Takes pieces out; an item that reaches 0 is erased. False for an
+    // unknown name, a quantity of 0 or less, or more than there is.
     bool remove(const std::string& name, int quantity);
 
     long long total_value() const;
@@ -183,9 +187,10 @@ message when `remove` returns `false`. Test four cases: an unknown name,
 too many, part of the stock, and all of it.
 
 **Stage 6: wrong input.** Type `add rice lots 100`. Reading the
-quantity fails, and `std::cin` stops working until it is cleared, as in
-Chapter 8. Clear it, skip the rest of the line, and print how the
-command is used. Do the same for an unknown command, so that its other
+quantity fails, and `std::cin` stays in its fail state (Chapter 8)
+until it is cleared. Clear it and skip the rest of the line with
+`clear` and `ignore`, as in Chapter 10, and print how the command is
+used. Do the same for an unknown command, so that its other
 words are not read as commands.
 
 This is how the finished program answers the cases of stages 5 and 6:
@@ -250,7 +255,7 @@ Output:
   different item afterwards. Finish all work with the iterator before
   sorting, or find the item again.
 - `std::cin >> name >> quantity >> price` is `false` when any of the
-  three fails. Use it as the condition of an `if`, as in Chapter 8.
+  three fails. Use it as the condition of an `if`, as in Chapter 10.
 
 ## Testing checklist
 

@@ -128,8 +128,9 @@ std::cout << code % 10 << "\n";
 return 0;
 ```
 
-The same two lines appear again and again. Chapter 10 replaces them with
-a loop, which also handles numbers of any length.
+The same two lines appear again and again. Chapter 10 introduces
+loops, which repeat lines like these, and Chapter 12 uses one to take a
+number of any length apart digit by digit.
 
 **Common mistakes.**
 

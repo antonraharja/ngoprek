@@ -65,8 +65,8 @@ std::vector<Card> make_deck() {
 
 int main() {
     std::vector<Card> deck = make_deck();
-    std::random_device seed;
-    std::mt19937 generator(seed());
+    std::random_device device;
+    std::mt19937 generator(device());
     std::ranges::shuffle(deck, generator);
 
     for (const Card& card : deck | std::views::take(5)) {

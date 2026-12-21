@@ -111,6 +111,13 @@ type into a program that is already running, such as gdb, is under
 On Linux, open a terminal. On Ubuntu, **Ctrl + Alt + T** opens one. On
 Windows, use the Ubuntu window from step 1.
 
+A terminal is a window for typing commands; step 3 explains it. For
+now: it shows a short line ending in `$`, such as `budi@laptop:~$`,
+called the **prompt**, and waits. Copy one line of a command block,
+paste it into the terminal with **Ctrl + Shift + V** (plain Ctrl + V
+does not paste in most Linux terminals), and press **Enter**. Wait until
+the prompt comes back before you paste the next line.
+
 On Ubuntu, including WSL2, and on Debian:
 
 ```bash
@@ -167,8 +174,25 @@ with g++ 15.2.
 ::: warn
 You need version **13 or later**. Older versions do not have
 `std::format`, which this book uses from Chapter 8. Ubuntu 24.04 and
-later have a new enough version. If WSL2 gave you an older Ubuntu, run
-`wsl --install -d Ubuntu-24.04` in PowerShell and use that one.
+later have a new enough version.
+
+- **WSL2 with an older Ubuntu:** run `wsl --install -d Ubuntu-24.04` in
+  PowerShell and use that one.
+- **A computer that runs Ubuntu 22.04:** it comes with g++ 11. The
+  simplest fix is to upgrade the system to Ubuntu 24.04. If you cannot,
+  install g++ 13 from the Ubuntu toolchain PPA, an extra package source
+  kept by Ubuntu developers, and make it the `g++` command.
+  `add-apt-repository` asks you to press **Enter** to continue.
+
+```bash
+sudo add-apt-repository ppa:ubuntu-toolchain-r/test
+sudo apt update
+sudo apt install g++-13
+sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-13 100
+```
+
+After that, `g++ --version` shows 13, and every command in the book,
+CMake in Chapter 29 included, works as shown.
 :::
 
 To see which Ubuntu you have:
@@ -181,7 +205,7 @@ Output:
 
     PRETTY_NAME="Ubuntu 26.04.1 LTS"
 
-Any release from 24.04 on is fine.
+Any release from 24.04 on is fine. For 22.04, see the warning above.
 
 The other tools have the same `--version` option. Adding `| head -1`
 shows only the first line of what a command prints:
@@ -334,6 +358,16 @@ On WSL2 the bottom left corner of VS Code now shows **WSL: Ubuntu**.
 Install the **C/C++** extension by Microsoft in this window. It adds
 colours, completion and error marks.
 
+The error marks need one setting. Unless told otherwise, the extension
+checks your code as C++17, the standard g++ uses when no `-std` option
+is given, so it puts red marks under C++20 code such as `std::format`
+that g++ compiles without a complaint. Press **Ctrl + ,** (comma) to
+open the settings, type `cppStandard` in the search box, and choose
+`c++20` under **C_Cpp > Default: Cpp Standard**.
+
+Even then, the marks in the editor are only hints. What counts is what
+g++ prints in the terminal.
+
 If the corner does not show **WSL: Ubuntu**, VS Code opened the folder
 as a Windows folder. Close it and open it again with `code .` from the
 Ubuntu window.
@@ -364,13 +398,18 @@ cd ~/cpp-work
 unzip ~/Downloads/cpp-101-files.zip
 ```
 
-On WSL2 the file is in your Windows Downloads folder. Replace `<name>`
-with your Windows user name:
+On WSL2 the file is in your Windows Downloads folder:
 
 ```bash
 cd ~/cpp-work
-unzip /mnt/c/Users/<name>/Downloads/cpp-101-files.zip
+unzip "/mnt/c/Users/<name>/Downloads/cpp-101-files.zip"
 ```
+
+Replace `<name>`, together with the `<` and `>`, with your Windows user
+name. The quotes keep the path in one piece if the name has a space in
+it. Tab can type the name for you: type `unzip "/mnt/c/Users/`, press
+**Tab** twice to list the user folders, type the first letters of yours
+and press **Tab** again, then add `Downloads/cpp-101-files.zip"`.
 
 You now have two folders:
 
@@ -412,6 +451,19 @@ Output:
 If `unzip` says it cannot find the file, the path is wrong. Type the
 path up to `Downloads/` and press **Tab** twice: the shell lists what
 is in that folder, and you can see the exact name of the zip file.
+
+::: warn
+You do the homework in the starter files inside `exercises/`. If you
+download the zip again later, for example for a newer version of the
+book, and unpack it in the same folder, unzip asks before it replaces a
+file that is already there:
+
+    replace exercises/03/01-hello.cpp? [y]es, [n]o, [A]ll, [N]one, [r]ename:
+
+Answer `N` (capital N, for None). It keeps every file you already have
+and adds only the new ones. `A` replaces all of them, and your homework
+is gone.
+:::
 
 ## 7. Check that it works
 
@@ -495,5 +547,7 @@ the long command. The book always shows the long form.
 | `code: command not found` on WSL2 | VS Code was installed without **Add to PATH**, or the Ubuntu window is older than the install | open a new Ubuntu window; if that does not help, install VS Code again with **Add to PATH** ticked |
 | `unzip: command not found` | `unzip` is not installed | `sudo apt install unzip` |
 | The program prints old text | the file was not saved, or not compiled again | save, compile, run |
+| `extended character “ is not valid in an identifier` | curly quotes `“ ”` in code copied from a document, chat or web page | type the quotes again in VS Code; see Chapter 4 |
+| Red marks in VS Code under code that g++ compiles | the C/C++ extension is not set to C++20 | set **C_Cpp > Default: Cpp Standard** to `c++20` (step 5) |
 
 The next chapter explains the program itself.
