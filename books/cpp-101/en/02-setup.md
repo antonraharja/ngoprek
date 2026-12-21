@@ -104,6 +104,12 @@ reach them, but it is slower, and so is Linux reaching the Windows
 files. Keep each side's files on its own side, and copy across when you
 need to.
 
+The folder for this book is `~/Workspace/cpp` in Ubuntu. In File
+Explorer that is `\\wsl$\Ubuntu\home\budi\Workspace\cpp`. It is not
+`C:\Workspace\cpp`: programs for Windows itself go in `C:\Workspace`,
+but everything in this book is compiled and run in Ubuntu, so its files
+stay on the Linux side.
+
 ## 2. Install the tools
 
 In this book, commands are in blocks that you can copy and paste as they
@@ -311,17 +317,19 @@ is **Ctrl + Shift + V**.
 
 ## 4. Your working folder
 
-Keep all the work for this book in one folder:
+Keep all the work for this book in one folder, `Workspace/cpp` in
+your home folder. `Workspace` holds one folder per subject you learn:
 
 ```bash
-mkdir -p ~/cpp-work
-cd ~/cpp-work
+mkdir -p ~/Workspace/cpp
+cd ~/Workspace/cpp
 ```
 
-`-p` tells `mkdir` not to complain when the folder already exists, so
-the two lines are safe to run again.
+`-p` makes `mkdir` create `Workspace` too if it does not exist yet, and
+not complain when the folder already exists, so the two lines are safe
+to run again.
 
-Start every session with `cd ~/cpp-work`. Check where you are with
+Start every session with `cd ~/Workspace/cpp`. Check where you are with
 `pwd`:
 
 ```bash
@@ -330,7 +338,7 @@ pwd
 
 Output:
 
-    /home/budi/cpp-work
+    /home/budi/Workspace/cpp
 
 The book's machine has the Linux user `budi`. Your path shows your own
 name.
@@ -361,7 +369,7 @@ Ubuntu, which takes a moment.
 On both systems, open your working folder from the terminal:
 
 ```bash
-cd ~/cpp-work
+cd ~/Workspace/cpp
 code .
 ```
 
@@ -387,7 +395,7 @@ Ubuntu window.
 
 Open the terminal inside VS Code with **Terminal > New Terminal** in
 the menu, or with **Ctrl + backtick** (on most keyboards the key under
-`Esc`). It starts in `cpp-work`. You can now edit a file in
+`Esc`). It starts in `~/Workspace/cpp`. You can now edit a file in
 the top part of the window and compile it in the bottom part.
 
 ::: warn
@@ -408,14 +416,14 @@ Download [`cpp-101-files.zip`](../cpp-101-files.zip) and unpack it in
 the working folder. On Linux:
 
 ```bash
-cd ~/cpp-work
+cd ~/Workspace/cpp
 unzip ~/Downloads/cpp-101-files.zip
 ```
 
 On WSL2 the file is in your Windows Downloads folder:
 
 ```bash
-cd ~/cpp-work
+cd ~/Workspace/cpp
 unzip "/mnt/c/Users/<name>/Downloads/cpp-101-files.zip"
 ```
 
@@ -535,7 +543,7 @@ Output:
     compilation terminated.
 
 Here the folder name was typed wrong: `exercise` instead of
-`exercises`. The same message appears if you are not in `cpp-work`.
+`exercises`. The same message appears if you are not in `~/Workspace/cpp`.
 Run `pwd`, then use Tab to complete the file name.
 
 Use the same options for every program. To save typing, you can give them

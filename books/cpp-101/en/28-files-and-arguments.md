@@ -279,7 +279,7 @@ cd ..
 `../read` runs the program from the folder above, while the current
 folder is `exercises`. There is no `scores.txt` in `exercises`, so the
 program reports it. A path that starts with `/`, such as
-`/home/budi/cpp-work/scores.txt`, is an **absolute path** and works from
+`/home/budi/Workspace/cpp/scores.txt`, is an **absolute path** and works from
 every folder. Hard-coding one in a program is a bad idea, because the
 program then only works on one computer. Take the path as an argument,
 as the next sections show.
@@ -653,7 +653,7 @@ Run `./arguments "*"` and `./arguments *`. Explain the difference.
 
 ## Homework
 
-Compile from the `cpp-work` folder and run the programs with arguments.
+Compile from the `~/Workspace/cpp` folder and run the programs with arguments.
 
 ::: homework
 ### Problem 1 — Number the lines

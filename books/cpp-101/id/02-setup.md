@@ -107,6 +107,12 @@ Windows bisa menjangkaunya, tetapi lambat, begitu juga Linux yang
 menjangkau file Windows. Simpan file masing-masing di sisinya sendiri,
 dan salin ke sisi lain saat kamu membutuhkannya.
 
+Folder untuk buku ini adalah `~/Workspace/cpp` di Ubuntu. Di File
+Explorer, folder itu adalah `\\wsl$\Ubuntu\home\budi\Workspace\cpp`.
+Folder ini bukan `C:\Workspace\cpp`: program untuk Windows sendiri
+disimpan di `C:\Workspace`, tetapi semua yang ada di buku ini di-compile
+dan dijalankan di Ubuntu, jadi file-nya tetap di sisi Linux.
+
 ## 2. Pasang alat-alatnya
 
 Di buku ini, perintah ada di blok yang bisa kamu salin dan tempel apa
@@ -322,17 +328,20 @@ adalah **Ctrl + Shift + C** dan menempel adalah **Ctrl + Shift + V**.
 
 ## 4. Folder kerjamu
 
-Simpan semua pekerjaan untuk buku ini di satu folder:
+Simpan semua pekerjaan untuk buku ini di satu folder, `Workspace/cpp` di
+folder home-mu. `Workspace` berisi satu folder untuk setiap pelajaran
+yang kamu pelajari:
 
 ```bash
-mkdir -p ~/cpp-work
-cd ~/cpp-work
+mkdir -p ~/Workspace/cpp
+cd ~/Workspace/cpp
 ```
 
-`-p` membuat `mkdir` tidak mengeluh kalau foldernya sudah ada, jadi
-kedua baris ini aman dijalankan lagi.
+`-p` membuat `mkdir` ikut membuat `Workspace` kalau folder itu belum
+ada, dan tidak mengeluh kalau foldernya sudah ada, jadi kedua baris ini
+aman dijalankan lagi.
 
-Mulai setiap sesi dengan `cd ~/cpp-work`. Periksa di mana kamu berada
+Mulai setiap sesi dengan `cd ~/Workspace/cpp`. Periksa di mana kamu berada
 dengan `pwd`:
 
 ```bash
@@ -341,7 +350,7 @@ pwd
 
 Output:
 
-    /home/budi/cpp-work
+    /home/budi/Workspace/cpp
 
 Mesin yang dipakai buku ini punya user Linux `budi`. Path-mu
 menampilkan namamu sendiri.
@@ -373,7 +382,7 @@ server kecil di dalam Ubuntu, yang memakan waktu sebentar.
 Di kedua sistem, buka folder kerjamu dari terminal:
 
 ```bash
-cd ~/cpp-work
+cd ~/Workspace/cpp
 code .
 ```
 
@@ -400,7 +409,7 @@ folder itu sebagai folder Windows. Tutup, lalu buka lagi dengan
 
 Buka terminal di dalam VS Code lewat menu **Terminal > New Terminal**,
 atau dengan **Ctrl + backtick** (di kebanyakan keyboard, tombol di bawah
-`Esc`). Terminal itu dimulai di `cpp-work`. Sekarang kamu bisa mengedit
+`Esc`). Terminal itu dimulai di `~/Workspace/cpp`. Sekarang kamu bisa mengedit
 file di bagian atas jendela dan meng-compile-nya di bagian bawah.
 
 ::: warn
@@ -422,14 +431,14 @@ Unduh [`cpp-101-files.zip`](../cpp-101-files.zip) dan buka isinya di
 folder kerja. Di Linux:
 
 ```bash
-cd ~/cpp-work
+cd ~/Workspace/cpp
 unzip ~/Downloads/cpp-101-files.zip
 ```
 
 Di WSL2 file itu ada di folder Downloads Windows-mu:
 
 ```bash
-cd ~/cpp-work
+cd ~/Workspace/cpp
 unzip "/mnt/c/Users/<name>/Downloads/cpp-101-files.zip"
 ```
 
@@ -550,7 +559,7 @@ Output:
     compilation terminated.
 
 Di sini nama folder-nya salah ketik: `exercise`, bukan `exercises`.
-Pesan yang sama muncul kalau kamu tidak berada di `cpp-work`. Jalankan
+Pesan yang sama muncul kalau kamu tidak berada di `~/Workspace/cpp`. Jalankan
 `pwd`, lalu pakai Tab untuk melengkapi nama file-nya.
 
 Pakai opsi yang sama untuk setiap program. Untuk menghemat ketikan, kamu

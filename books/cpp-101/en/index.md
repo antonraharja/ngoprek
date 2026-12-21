@@ -78,7 +78,7 @@ only the second one lets you build things.
   to use.
 
 Chapter 2 sets up the tools and downloads the example files. After that,
-every chapter is done in the same folder, `~/cpp-work`, in a terminal.
+every chapter is done in the same folder, `~/Workspace/cpp`, in a terminal.
 
 ## What you need
 

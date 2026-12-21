@@ -80,7 +80,7 @@ yang berbeda, dan hanya yang kedua yang membuatmu bisa membangun sesuatu.
   bab yang memberi tahu gagasan mana yang harus dipakai.
 
 Bab 2 memasang alat-alatnya dan mengunduh file contohnya. Setelah itu,
-setiap bab dikerjakan di folder yang sama, `~/cpp-work`, di terminal.
+setiap bab dikerjakan di folder yang sama, `~/Workspace/cpp`, di terminal.
 
 ## Yang kamu butuhkan
 

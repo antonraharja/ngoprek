@@ -11,7 +11,7 @@ int main() {
 }
 ```
 
-Compile it and run it from the `cpp-work` folder:
+Compile it and run it from the `~/Workspace/cpp` folder:
 
 ```bash
 g++ -std=c++20 -Wall -Wextra -pedantic -o hello exercises/03/01-hello.cpp
@@ -114,7 +114,7 @@ habit costs a few key presses.
 ## Your own file
 
 The examples are files that came in the zip. Your own programs are new
-files that you create. Make one in `cpp-work`, next to the folders:
+files that you create. Make one in `~/Workspace/cpp`, next to the folders:
 
 ```bash
 code my-hello.cpp
@@ -305,7 +305,7 @@ change.
 If the last thing a program prints does not end with `\n`, the
 terminal's prompt appears on the same line, right after the output,
 so the last line looks like `Hello, world!` with your
-`budi@laptop:~/cpp-work$` stuck to its end. Nothing is broken, but it
+`budi@laptop:~/Workspace/cpp$` stuck to its end. Nothing is broken, but it
 is hard to read. End every line of output with `\n`, the last
 one too.
 

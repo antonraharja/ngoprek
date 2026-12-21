@@ -64,7 +64,7 @@ Output:
     -- Detecting CXX compile features - done
     -- Configuring done (0.1s)
     -- Generating done (0.0s)
-    -- Build files have been written to: /home/budi/cpp-work/exercises/29/hello-cmake/build
+    -- Build files have been written to: /home/budi/Workspace/cpp/exercises/29/hello-cmake/build
 
 ```bash
 cmake --build build
@@ -163,7 +163,7 @@ cmake --build build --verbose
 
 Output:
 
-    /usr/bin/c++   -std=c++20 -Wall -Wextra -pedantic -MD -MT CMakeFiles/hello.dir/greeting.cpp.o -MF CMakeFiles/hello.dir/greeting.cpp.o.d -o CMakeFiles/hello.dir/greeting.cpp.o -c /home/budi/cpp-work/exercises/29/hello-cmake/greeting.cpp
+    /usr/bin/c++   -std=c++20 -Wall -Wextra -pedantic -MD -MT CMakeFiles/hello.dir/greeting.cpp.o -MF CMakeFiles/hello.dir/greeting.cpp.o.d -o CMakeFiles/hello.dir/greeting.cpp.o -c /home/budi/Workspace/cpp/exercises/29/hello-cmake/greeting.cpp
     /usr/bin/c++ -Wl,--dependency-file=CMakeFiles/hello.dir/link.d CMakeFiles/hello.dir/main.cpp.o CMakeFiles/hello.dir/greeting.cpp.o -o hello
 
 ```bash
@@ -322,7 +322,7 @@ ctest --test-dir build --output-on-failure
 
 Output:
 
-    Test project /home/budi/cpp-work/exercises/29/tested/build
+    Test project /home/budi/Workspace/cpp/exercises/29/tested/build
         Start 1: text
     1/1 Test #1: text .............................   Passed    0.00 sec
 
@@ -331,7 +331,7 @@ Output:
     Total Test time (real) =   0.00 sec
 
 (Output kedua perintah `cmake` tidak ditampilkan di sini.) Setelah itu
-kembali ke `cpp-work`:
+kembali ke `~/Workspace/cpp`:
 
 ```bash
 cd ../../..
@@ -473,15 +473,15 @@ ditampilkan):
 
 Output:
 
-    Test project /home/budi/cpp-work/exercises/29/test-first/build
+    Test project /home/budi/Workspace/cpp/exercises/29/test-first/build
         Start 1: score
     1/1 Test #1: score ............................***Failed    0.00 sec
-    /home/budi/cpp-work/exercises/29/test-first/score_test.cpp:19: check failed
-    /home/budi/cpp-work/exercises/29/test-first/score_test.cpp:21: check failed
-    /home/budi/cpp-work/exercises/29/test-first/score_test.cpp:22: check failed
-    /home/budi/cpp-work/exercises/29/test-first/score_test.cpp:23: check failed
-    /home/budi/cpp-work/exercises/29/test-first/score_test.cpp:24: check failed
-    /home/budi/cpp-work/exercises/29/test-first/score_test.cpp:25: check failed
+    /home/budi/Workspace/cpp/exercises/29/test-first/score_test.cpp:19: check failed
+    /home/budi/Workspace/cpp/exercises/29/test-first/score_test.cpp:21: check failed
+    /home/budi/Workspace/cpp/exercises/29/test-first/score_test.cpp:22: check failed
+    /home/budi/Workspace/cpp/exercises/29/test-first/score_test.cpp:23: check failed
+    /home/budi/Workspace/cpp/exercises/29/test-first/score_test.cpp:24: check failed
+    /home/budi/Workspace/cpp/exercises/29/test-first/score_test.cpp:25: check failed
 
 
     0% tests passed, 1 tests failed out of 1
@@ -529,7 +529,7 @@ ctest --test-dir build --output-on-failure
 
 Output:
 
-    Test project /home/budi/cpp-work/exercises/29/test-first/build
+    Test project /home/budi/Workspace/cpp/exercises/29/test-first/build
         Start 1: score
     1/1 Test #1: score ............................   Passed    0.00 sec
 

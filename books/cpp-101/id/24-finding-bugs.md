@@ -288,7 +288,7 @@ n
 
 Output:
 
-    Starting program: /home/budi/cpp-work/debug-me
+    Starting program: /home/budi/Workspace/cpp/debug-me
 
     This GDB supports auto-downloading debuginfo from the following URLs:
       <https://debuginfod.ubuntu.com>
@@ -452,7 +452,7 @@ run
 
 Output:
 
-    Starting program: /home/budi/cpp-work/crash
+    Starting program: /home/budi/Workspace/cpp/crash
     [Thread debugging using libthread_db enabled]
     Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
     95 points for Arif

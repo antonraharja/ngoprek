@@ -291,7 +291,7 @@ cd ..
 `../read` menjalankan program dari folder di atasnya, sementara folder
 aktifnya adalah `exercises`. Tidak ada `scores.txt` di `exercises`, jadi
 program melaporkannya. Path yang diawali `/`, seperti
-`/home/budi/cpp-work/scores.txt`, adalah **absolute path** (path
+`/home/budi/Workspace/cpp/scores.txt`, adalah **absolute path** (path
 absolut) dan bisa dipakai dari folder mana pun. Menuliskannya langsung
 di dalam program adalah ide yang buruk, karena program itu lalu hanya
 bisa berjalan di satu komputer. Terima path-nya sebagai argumen, seperti
@@ -669,7 +669,7 @@ Jalankan `./arguments "*"` dan `./arguments *`. Jelaskan bedanya.
 
 ## PR
 
-Compile dari folder `cpp-work` dan jalankan programnya dengan argumen.
+Compile dari folder `~/Workspace/cpp` dan jalankan programnya dengan argumen.
 
 ::: homework
 ### Soal 1 — Beri nomor baris

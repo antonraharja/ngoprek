@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.5] - 2026-12-21
+
+### Changed
+
+- The working folder is `~/Workspace/cpp` instead of `~/cpp-work`, in
+  the text, the commands, the prompts and the captured output. On
+  Windows it stays inside Ubuntu (`\\wsl$\Ubuntu\home\<name>\Workspace\cpp`),
+  because the book compiles and runs everything there.
+
 ## [1.1.4] - 2026-12-21
 
 ### Added

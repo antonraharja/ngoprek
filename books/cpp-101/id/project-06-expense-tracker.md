@@ -258,25 +258,25 @@ Output:
 
 Output:
 
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:10: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:11: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:12: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:13: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:20: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:21: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:23: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:28: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:29: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:31: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:32: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:41: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:42: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:43: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:45: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:47: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:48: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:56: check failed
-    /home/budi/cpp-work/projects/06-expense-tracker/starter/ledger_test.cpp:65: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:10: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:11: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:12: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:13: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:20: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:21: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:23: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:28: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:29: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:31: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:32: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:41: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:42: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:43: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:45: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:47: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:48: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:56: check failed
+    /home/budi/Workspace/cpp/projects/06-expense-tracker/starter/ledger_test.cpp:65: check failed
 
 (Output perintah pertama tidak ditampilkan di sini.)
 
@@ -452,7 +452,7 @@ ctest --test-dir build
 
 Output:
 
-    Test project /home/budi/cpp-work/projects/06-expense-tracker/finished/build
+    Test project /home/budi/Workspace/cpp/projects/06-expense-tracker/finished/build
         Start 1: ledger
     1/1 Test #1: ledger ...........................   Passed    0.01 sec
 

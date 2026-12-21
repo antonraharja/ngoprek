@@ -27,7 +27,7 @@ g++ -std=c++20 -Wall -Wextra -pedantic -o /tmp/hello exercises/03/01-hello.cpp  
 
 - **Standard**: C++20. Every example compiles with `g++ -std=c++20 -Wall -Wextra -pedantic` without warnings, unless a chapter shows an error or warning on purpose.
 - **Minimum compiler**: g++ 13, the first with `std::format` (Ubuntu 24.04 and later). Chapter 24 describes where g++ 15 behaves differently (`vector` bounds checks in unoptimised builds).
-- **Platform**: Linux, or WSL2 with Ubuntu on Windows 10/11. Readers work in `~/cpp-work`, editing with VS Code. Only step 1 of chapter 02 is Windows-side.
+- **Platform**: Linux, or WSL2 with Ubuntu on Windows 10/11. Readers work in `~/Workspace/cpp`, editing with VS Code. Only step 1 of chapter 02 is Windows-side.
 - Outputs and compiler messages shown in pages come from real runs with g++ 15.2 on Ubuntu. Addresses and process numbers are shortened or replaced. Recapture the output when changing an example.
 
 ## Versioning
