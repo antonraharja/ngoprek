@@ -20,9 +20,13 @@ Source and build for the static website ngoprek.org (learning materials). No pac
 
 Each book's own `CLAUDE.md` covers its subject, content conventions, and versioning.
 
+## Site version
+
+`version` and `changelog.md` in the repo root version the website: `engine/`, `formats/`, `site/` and `book.sh`. Book releases are not site releases; each book has its own. Keep `version`, the git tag (`site/vX.Y.Z`) and the top dated `changelog.md` entry in sync on every site release; the commit subject ends in `bump to site X.Y.Z`. Neither file is deployed.
+
 ## Naming
 
-All file and directory names are lowercase, including docs (`readme.md`, `changelog.md`, `version`, `summary.md`). Exceptions: `CLAUDE.md`, which Claude Code only loads under that name, and the repository root files `README.md`, `LICENSE`, `CONTRIBUTORS.md` and `SECURITY.md`. A book's directory name in `books/` is also its path under `web/`.
+All file and directory names are lowercase, including docs (`readme.md`, `changelog.md`, `version`, `summary.md`). Exceptions: `CLAUDE.md`, which Claude Code only loads under that name, and the repository root files `README.md`, `LICENSE`, `CONTRIBUTORS.md` and `SECURITY.md`. The root `version` and `changelog.md` are lowercase. A book's directory name in `books/` is also its path under `web/`.
 
 ## Commands
 
