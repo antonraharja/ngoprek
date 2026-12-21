@@ -7,6 +7,21 @@ book has its own `version` and `changelog.md` in `books/<book>/`.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- A name field on the library page, noting whose library it is. Stored
+  with the reader data as `owner` and included in the JSON export. An
+  import that merges keeps the stored name when there is one; an import
+  that replaces takes the file's name.
+
+### Changed
+
+- The reader toolbar buttons have icons. Below 941px wide the toolbar
+  shows only the icons, on one line; the label stays as the button's
+  accessible name and tooltip.
+
 ## [1.2.0] - 2026-12-21
 
 ### Added
