@@ -7,6 +7,14 @@ book has its own `version` and `changelog.md` in `books/<book>/`.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.5] - 2026-12-21
+
+### Changed
+
+- `site/.htaccess`: `/go-101/exercises/16/05-and-or-not.go` redirects
+  (301) to `exercises/17/05-and-or-not.go`, where go-101 1.1.6 moved the
+  same program, in place of `410 Gone`.
+
 ## [1.2.4] - 2026-12-21
 
 ### Changed
