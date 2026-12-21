@@ -30,7 +30,7 @@ exception, untuk "ini tidak bisa dilanjutkan".
 
 Bab ini punya tiga gagasan yang kamu perlukan untuk sisa buku:
 `std::optional`, dengan fungsi `parse_int` yang dipakai lagi oleh Bab
-28, Bab 29, dan proyek akhir; `throw` dengan `try` dan `catch`; dan
+28 dan proyek akhir; `throw` dengan `try` dan `catch`; dan
 `catch` untuk `std::exception` di `main`. Dua bagian hanya menambah
 detail: bagian "Urutan blok catch" dan "Tipe exception buatan sendiri".
 Keduanya diberi tanda; lewati saja pada bacaan pertama kalau bab ini
@@ -494,8 +494,8 @@ itu.
 
 ::: note
 C++23 menambahkan `std::expected`, yaitu optional yang juga bisa
-menyebutkan *mengapa* nilainya tidak ada. g++ 13 tidak menyediakannya
-dalam mode C++20, jadi buku ini tidak memakainya.
+menyebutkan *mengapa* nilainya tidak ada. Fitur ini butuh `-std=c++23`,
+sedangkan buku ini memakai C++20, jadi buku ini tidak memakainya.
 :::
 
 ## Pesan yang membantu
@@ -568,7 +568,7 @@ Buka `exercises/27/homework/04-calculator.cpp`. Hitung baris seperti
 `3 + 4 * 2` dari kiri ke kanan, jadi tanpa mendahulukan `*`.
 `std::istringstream` dari `<sstream>` memungkinkan kamu membaca dari
 string dengan `>>`, seolah-olah string itu `std::cin`. Kesalahan
-menghasilkan pesan, dan programnya tetap berjalan. Ctrl+D di baris
+menghasilkan pesan, dan programnya tetap berjalan. Ctrl + D di baris
 kosong mengakhirinya.
 
 Input:

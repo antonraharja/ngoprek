@@ -43,7 +43,7 @@ mengarah ke sana, jadi hanya angka kedua yang memperlihatkannya.
 
 - Tertukar antara `q = p` dan `*q = *p`. Yang pertama mengubah ke mana
   `q` menunjuk. Yang kedua mengubah nilai variabel yang ditunjuknya.
-  Kalau baris 2 berbunyi `*q = *p`, maka `b` akan menjadi 12, dan `q`
+  Kalau baris `q = p;` berbunyi `*q = *p;`, maka `b` akan menjadi 12, dan `q`
   masih menunjuk ke `b`.
 - Mengira bahwa `b = 5` mengubah `*q`. Itu benar sebelum `q = p`, tetapi
   tidak lagi sesudahnya.
@@ -135,8 +135,8 @@ Program ini juga bisa saja crash.
 - `word.size() > best->size()` tanpa memeriksa `nullptr` lebih dulu.
   Putaran pertama akan men-dereference `nullptr`.
 - `>=` sebagai ganti `>`. Akibatnya, dari dua kata yang sama panjang,
-  yang terakhir yang menang. Itu tidak salah, tetapi jawabannya berbeda
-  dari yang diharapkan file awalnya.
+  yang terakhir yang menang. Itu tidak salah, tetapi jawabannya berbeda:
+  solusinya mempertahankan yang pertama, seperti pola "terbesar".
 
 ## Soal 3 — Dangling
 
@@ -255,7 +255,8 @@ int main() {
 
 `Timer("sum");` tidak punya nama variabel. Ia membuat object sementara,
 yang dihancurkan di akhir statement, sebelum loop dimulai. Waktu yang
-dicetak adalah waktu di antara dua baris yang tidak melakukan apa-apa.
+dicetak adalah waktu di antara constructor dan destructor object
+sementara itu, tanpa apa pun di antaranya.
 PR Bab 23 punya jebakan yang sama.
 
 **Kesalahan umum.**

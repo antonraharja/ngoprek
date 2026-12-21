@@ -60,8 +60,9 @@ in the second.
 - `2 * width + height` without parentheses. For 4.5 and 2 that gives
   11 instead of 13, because `*` is done before `+`.
 - Calculating before reading: `double area = width * height;` above the
-  `>>` lines uses the starting values, 0 and 0. An assignment calculates
-  once, at that moment, as Chapter 5 showed.
+  `>>` lines uses the starting values, 0 and 0. The starting value of
+  `area` is calculated once, at that moment, and does not follow later
+  changes to `width` and `height`, as Chapter 5 showed.
 
 ## Problem 2 — Skipped question
 
@@ -248,7 +249,10 @@ operators go from left to right: `celsius * 9` is a `double`, and that
   division and gives 1. `celsius * 9 / 5` is safe, because `celsius * 9`
   is already a `double`.
 - Reading the temperature into an `int`. Then `31.5` stops at the dot,
-  as in Problem 1, and the result is for 31 degrees.
+  as in Problem 1, and `celsius` is 31. `celsius * 9 / 5` is now a
+  division of two `int`s: 279 / 5 gives 55, so Fahrenheit is 87.0, not
+  the 87.8 that 31 degrees should give. (The Celsius line also needs a
+  new pattern, because `.1f` does not compile for an `int`.)
 - `{:>8.1}` without the `f`. That means one *significant* digit, so
   31.5 is shown as `3e+01`. With two digits the mistake hides better.
   From `exercises/08/11-receipt-no-f.cpp`, which prints 25.0, 33.5 and

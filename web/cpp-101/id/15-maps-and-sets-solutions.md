@@ -204,9 +204,9 @@ Sari. Untuk masing-masing, `dewi.contains(name)` bertanya ke set yang
 lain. Arif tidak ada di sana, Budi dan Sari ada. Output-nya terurut,
 karena loop-nya menelusuri set yang terurut.
 
-Tidak penting set mana yang ditelusuri loop-nya. Nama-nama yang sama
-tetap sama. Kalau satu set jauh lebih kecil, telusuri yang kecil: dengan
-begitu pertanyaan yang diajukan lebih sedikit.
+Tidak penting set mana yang ditelusuri loop-nya. Nama yang ada di
+kedua set hasilnya sama saja. Kalau satu set jauh lebih kecil, telusuri
+yang kecil: dengan begitu pertanyaan yang diajukan lebih sedikit.
 
 **Kesalahan umum.**
 

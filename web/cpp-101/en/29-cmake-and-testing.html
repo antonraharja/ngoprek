@@ -278,10 +278,12 @@ always costs one compile and one link, however large the program is.</p>
 <h3 id="what-cmake-runs">What CMake runs</h3>
 <p><code>cmake --build build</code> does not compile anything itself. It
 runs <code>make</code>, which runs the compiler. <code>--verbose</code>
-shows the commands. Here only the two lines with the compiler are
-shown:</p>
+shows the commands. With nothing changed there is nothing to run, so
+<code>touch</code> marks <code>greeting.cpp</code> as changed first.
+Here only the two lines with the compiler are shown:</p>
 <div class="sourceCode" id="cb14"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> build <span class="at">--verbose</span></span></code></pre></div>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">touch</span> greeting.cpp</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> build <span class="at">--verbose</span></span></code></pre></div>
 <p>Output:</p>
 <pre><code>/usr/bin/c++   -std=c++20 -Wall -Wextra -pedantic -MD -MT CMakeFiles/hello.dir/greeting.cpp.o -MF CMakeFiles/hello.dir/greeting.cpp.o.d -o CMakeFiles/hello.dir/greeting.cpp.o -c /home/budi/Workspace/cpp/exercises/29/hello-cmake/greeting.cpp
 /usr/bin/c++ -Wl,--dependency-file=CMakeFiles/hello.dir/link.d CMakeFiles/hello.dir/main.cpp.o CMakeFiles/hello.dir/greeting.cpp.o -o hello</code></pre>
@@ -370,8 +372,8 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb21-1"><a href="#
 <span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>If the condition is false, it counts a failure and prints where.
 <code>std::source_location</code> from C++20 provides the file and line
-of the call. <code>inline</code> allows this code to be in a header,
-despite the rule in Chapter 20.</p>
+of the call. <code>inline</code> allows this code to be in a header, as
+Chapter 20 explains.</p>
 <p>How does <code>check</code> know the line of the call, and not its
 own line? The trick is the default argument. A default argument is
 filled in at the place of the call, so
@@ -428,6 +430,14 @@ tests share. <code>target_link_libraries</code> adds it to the test.</p>
 </tr>
 </tbody>
 </table></div>
+<p>Above these lines, the <code>CMakeLists.txt</code> in
+<a class="src-link" href="../exercises/29/tested/" target="_blank" rel="noopener"><code>exercises/29/tested/</code></a> has the same first lines as the one
+for <code>hello</code>, with one change for the warnings:
+<code>add_compile_options(-Wall -Wextra -pedantic)</code>, in place of
+<code>target_compile_options</code>. It gives the options to every
+target that follows in the file, here the library and the test, so they
+need no line each. Every <code>CMakeLists.txt</code> with tests, in this
+chapter and in the final project, does the same.</p>
 <p>A program and its tests both need <code>split</code>, but each needs
 its own <code>main</code>. The library holds everything except
 <code>main</code>, and is compiled only once. A real program would get a
@@ -440,6 +450,8 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb23-1"><a href=
 <span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-S</span> . <span class="at">-B</span> build</span>
 <span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> build</span>
 <span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ctest</span> <span class="at">--test-dir</span> build <span class="at">--output-on-failure</span></span></code></pre></div>
+<p>The output of the two <code>cmake</code> commands is left out here;
+this is what <code>ctest</code> prints.</p>
 <p>Output:</p>
 <pre><code>Test project /home/budi/Workspace/cpp/exercises/29/tested/build
     Start 1: text
@@ -448,8 +460,7 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb23-1"><a href=
 100% tests passed, 0 tests failed out of 1
 
 Total Test time (real) =   0.00 sec</code></pre>
-<p>(The output of the two <code>cmake</code> commands is left out here.)
-Go back to <code>~/Workspace/cpp</code> afterwards:</p>
+<p>Go back to <code>~/Workspace/cpp</code> afterwards:</p>
 <div class="sourceCode" id="cb25"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../../..</span></code></pre></div>
 <p><code>--test-dir build</code> tells CTest where the build is.

@@ -14,7 +14,8 @@ The ideas you need for the rest of the book are: the operators and
 their order, whole-number division and `static_cast`, what `%` is good
 for, the short forms such as `+=`, the functions of `<cmath>`, and the
 limits of `int` and `double`. A few paragraphs only explain where a
-rule comes from: the bits behind `^`, behind the largest `int` and
+rule comes from: the bits (the 0s and 1s a number is stored as) behind
+`^`, behind the largest `int` and
 behind the error in a `double`, and what the optimiser does with an
 overflow. They are marked; skip them on a first reading if the chapter
 feels like a lot. The homework does not need them.
@@ -65,6 +66,8 @@ std::cout << -7 % 2 << "\n";
 std::cout << 7 % -2 << "\n";
 ```
 
+Output:
+
     3
     5
     2
@@ -111,6 +114,8 @@ std::cout << "wrong: " << wrong << "\n";
 std::cout << "right: " << right << "\n";
 ```
 
+Output:
+
     wrong: 83
     right: 83.3333
 
@@ -138,6 +143,8 @@ std::cout << static_cast<double>(total) / count << "\n";
 std::cout << total / 3.0 << "\n";
 std::cout << static_cast<int>(83.9) << "\n";
 ```
+
+Output:
 
     83
     83.3333
@@ -174,6 +181,8 @@ int people = 0;
 int share = total / people;
 std::cout << "120 / 0 = " << share << "\n";
 ```
+
+Output:
 
     120.0 / 0.0 = inf
     Floating point exception (core dumped)
@@ -219,6 +228,8 @@ int hour = 22;
 int later = (hour + 5) % 24;
 std::cout << "5 hours after 22:00 is " << later << ":00\n";
 ```
+
+Output:
 
     17 % 2 = 1 (odd)
     last digit of 2024: 4
@@ -271,6 +282,8 @@ score /= 2;
 std::cout << "score " << score << "\n";
 ```
 
+Output:
+
     a 6, b 5
     c 6, d 6
     score 14
@@ -297,6 +310,8 @@ std::cout << "round: " << std::round(2.6) << "\n";
 std::cout << "floor: " << std::floor(2.6) << "\n";
 std::cout << "abs: " << std::abs(-7) << "\n";
 ```
+
+Output:
 
     area: 19.635
     sqrt: 1.41421
@@ -346,7 +361,8 @@ round only when printing, which is usually what you want.
 ### There is no power operator
 
 C++ has no power operator. `x ^ 2` compiles for whole numbers, but it
-does something unrelated with the bits of the number. Write `x * x` or
+does something unrelated with the bits of the number (a bit is a single
+0 or 1; Chapter 5 counts them). Write `x * x` or
 `std::pow(x, 2)`. From `exercises/06/10-caret.cpp`:
 
     x ^ 2:          7
@@ -374,6 +390,8 @@ std::cout << "people: " << people << "\n";
 double sum = 0.1 + 0.2;
 std::cout << std::boolalpha << "0.1 + 0.2 == 0.3: " << (sum == 0.3) << "\n";
 ```
+
+Output:
 
     largest int: 2147483647
     people: 8000000000
@@ -453,6 +471,8 @@ int count = 3;
 int total_cents = price_cents * count;
 std::cout << "total: " << total_cents / 100 << "." << total_cents % 100 << "\n";
 ```
+
+Output:
 
     0.1
     0.10000000000000001

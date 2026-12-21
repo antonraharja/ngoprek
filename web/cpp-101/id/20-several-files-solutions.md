@@ -287,6 +287,10 @@ dimilikinya, dengan `const`. Bagi compiler, `current()` dan
 `current() const` adalah dua fungsi yang berbeda, jadi `const`-nya harus
 sama di kedua file.
 
+Kedua error itu berasal dari mengubah file solusi `playlist.cpp`.
+Kembalikan perubahannya setelah itu, supaya solusinya bisa di-compile
+lagi.
+
 ## Tantangan — Library milikmu sendiri
 
 Periksa hasilmu dengan pertanyaan-pertanyaan ini:

@@ -81,6 +81,8 @@ From `exercises/06/13-percent-double.cpp`:
 double percent = correct / questions * 100;
 ```
 
+Output:
+
     0%
 
 Still 0. The right side is worked out with two `int`s, as before, and
@@ -125,7 +127,6 @@ code /= 10;
 std::cout << code % 10 << "\n";
 code /= 10;
 std::cout << code % 10 << "\n";
-return 0;
 ```
 
 The same two lines appear again and again. Chapter 10 introduces
@@ -192,13 +193,15 @@ std::cout << "20000: " << change / 20000 << "\n";
 std::cout << "10000: " << change / 10000 << "\n";
 ```
 
+Output:
+
     50000: 1
     20000: 4
     10000: 8
 
 Each line answers "how many of this note fit into 87500?", which is a
-different question. The customer would get 1 + 4 + 8 notes, far more
-than 87500. The `%=` after each line is what makes the next line work
+different question. The customer would get 1 + 4 + 8 notes, worth
+50000 + 80000 + 80000 = 210000, far more than 87500. The `%=` after each line is what makes the next line work
 on what is still owed.
 
 **Common mistakes.**

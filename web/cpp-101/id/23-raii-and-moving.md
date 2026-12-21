@@ -80,7 +80,7 @@ pemanggilannya di setiap jalan keluar.
 ### Penjaga untuk std::cout
 
 Sumber daya tidak harus berupa memori. Apa pun yang harus dikembalikan
-seperti semula termasuk. `std::cout.precision(n)` mengatur berapa digit
+seperti semula juga termasuk sumber daya. `std::cout.precision(n)` mengatur berapa digit
 yang didapat sebuah `double`, dengan menghitung digit di depan dan di
 belakang titik bersama-sama, dan pengaturan itu bertahan sampai ada
 yang mengubahnya kembali. Fungsi yang mengubahnya untuk output-nya
@@ -309,7 +309,10 @@ dan **move assignment**, `operator=(Name&&)`, dengan `Name` sebagai nama
 class-nya. `&&` berarti "reference ke
 sesuatu yang boleh dibongkar". Kamu akan jarang menulis keduanya
 sendiri. Tipe-tipe standard library sudah memilikinya, dan compiler
-menuliskannya untuk class buatanmu dengan me-move setiap member.
+menuliskannya untuk class buatanmu dengan me-move setiap member. Kalau
+kamu memang menulis move constructor, beri tanda `noexcept`, janji
+bahwa ia tidak bisa gagal: `Name(Name&&) noexcept`. Bagian Detail di
+bawah menunjukkan mengapa vector memedulikan janji itu.
 
 ### Mengapa nilai sementara dipindahkan tanpa diminta
 

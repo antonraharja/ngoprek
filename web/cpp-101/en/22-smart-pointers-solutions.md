@@ -141,9 +141,9 @@ With `garage.park(std::move(mine))`, the car belongs to the garage, and
 - `return cars_.back();` is a copy, so it does not compile.
 - `pop_back()` before taking the car out. It destroys the car.
 - `void park(std::unique_ptr<Car>& car)`, a reference. It compiles, but
-  the caller cannot see that the car is taken, and `park(std::make_unique
-  <Car>(...))` stops compiling, because a temporary cannot bind to a
-  non-`const` reference.
+  the caller cannot see that the car is taken, and
+  `park(std::make_unique<Car>(...))` stops compiling, because a
+  temporary cannot bind to a non-`const` reference.
 
 ## Problem 3 — Who owns it?
 
@@ -302,6 +302,6 @@ caller's `unique_ptr`, so it needs a reference to it.
   the order in which you would copy the tree, not the sorted order.
 
 `std::map` and `std::set` are built in this way, with extra work to keep
-the tree well balanced. Insert 10, 20, 30, 40 in this tree, and each
+the tree well balanced. Insert 10, 20, 30, 40 into an empty tree of this kind, and each
 node only has a right child: the tree is a list, and searching is slow.
 A balanced tree rearranges itself to avoid that.

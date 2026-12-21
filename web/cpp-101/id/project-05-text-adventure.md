@@ -185,8 +185,8 @@ dijelaskan dan tidak ada pesan sanitizer yang muncul.
 
 ### Langkah 1: pintu
 
-`connect` menyimpan dua pointer: `&b` di pintu keluar `a` dengan kunci
-`direction`, dan `&a` di pintu keluar `b` dengan kunci `back`. Lalu
+`connect` menyimpan dua pointer: `&b` di pintu keluar `a` dengan key
+`direction`, dan `&a` di pintu keluar `b` dengan key `back`. Lalu
 lengkapi `describe` dengan satu baris yang menampilkan pintu keluarnya,
 dan satu baris untuk setiap barang. Lakukan loop atas map-nya dengan
 structured binding, seperti di Bab 15.

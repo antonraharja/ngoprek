@@ -4,6 +4,7 @@
 // Run:     ./sort-structs
 
 #include <algorithm>
+#include <functional>
 #include <iostream>
 #include <string>
 #include <vector>

@@ -64,7 +64,7 @@ sering menunjuk ke file-file milik standard library, untuk menunjukkan
 di mana sesuatu didefinisikan. Kamu tidak perlu membuka file-file itu.
 
 Versi g++ milikmu mungkin memakai kata-kata yang sedikit berbeda atau
-mencetak lebih banyak catatan di bawahnya. Yang kamu butuhkan adalah file,
+mencetak lebih banyak note di bawahnya. Yang kamu butuhkan adalah file,
 baris, dan kalimat pertamanya.
 
 Tanda kutip di sekitar nama bergantung pada pengaturan bahasa
@@ -306,7 +306,7 @@ Compiler berkata:
       +++ |+#include <iostream>
         1 | // Chapter 04 example: a missing #include. This file does not compile,
 
-Catatannya memberi tahu baris mana yang harus ditambahkan. Ingat pesan
+Note-nya memberi tahu baris mana yang harus ditambahkan. Ingat pesan
 ini. Kamu akan melihatnya setiap kali memakai alat dari library dan lupa
 header-nya.
 
@@ -497,7 +497,8 @@ mengharapkan 180" adalah test.
 ### Soal 1 — Perbaiki satu
 
 Compile `exercises/04/homework/01-fix-one.cpp`. File itu punya satu
-kesalahan. Baca error pertamanya, perbaiki, lalu jalankan programnya.
+kesalahan. Baca pesan pertamanya (di sini sebuah warning, diikuti error dengan
+teks yang sama), perbaiki kesalahannya, lalu jalankan programnya.
 
 ### Soal 2 — Perbaiki tiga
 

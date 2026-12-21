@@ -148,9 +148,9 @@ garasi, dan `mine` kosong.
 - `pop_back()` sebelum mobilnya dikeluarkan. Itu menghancurkan mobilnya.
 - `void park(std::unique_ptr<Car>& car)`, sebuah reference. Kode ini
   bisa di-compile, tetapi pemanggil tidak bisa melihat bahwa mobilnya
-  diambil, dan `park(std::make_unique
-  <Car>(...))` tidak bisa di-compile lagi, karena object sementara
-  tidak bisa terikat ke reference yang bukan `const`.
+  diambil, dan `park(std::make_unique<Car>(...))` tidak bisa
+  di-compile lagi, karena object sementara tidak bisa terikat ke
+  reference yang bukan `const`.
 
 ## Soal 3 — Siapa pemiliknya?
 
@@ -314,7 +314,7 @@ mengubah `unique_ptr` milik pemanggil, jadi ia butuh reference ke
   tersortir.
 
 `std::map` dan `std::set` dibangun dengan cara ini, ditambah pekerjaan
-ekstra supaya tree-nya tetap seimbang. Masukkan 10, 20, 30, 40 ke tree
-ini, dan setiap node hanya punya anak kanan: tree-nya menjadi list, dan
+ekstra supaya tree-nya tetap seimbang. Masukkan 10, 20, 30, 40 ke tree jenis ini
+yang masih kosong, dan setiap node hanya punya anak kanan: tree-nya menjadi list, dan
 pencarian menjadi lambat. Tree yang seimbang menyusun ulang dirinya
 untuk menghindari hal itu.

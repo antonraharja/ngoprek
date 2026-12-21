@@ -215,6 +215,12 @@ for (const std::string name : {"Arif", "Sari"}) {
 in the long form, because `.` binds more strongly than `*`. In a
 condition, a pointer counts as `true` if it is not `nullptr`.
 
+The `if` declares `player` in its condition. This is a shorter form of
+Chapter 9's `if (auto at = email.find('@'); at != std::string::npos)`:
+with no `;` and no separate test, the new variable itself is the
+condition. As in Chapter 9, `player` exists only inside the `if` and its
+`else`.
+
 `find_player` returns the address of the element inside the vector, not
 of a copy. That is why the loop uses `Player& player`. Changing
 `player->score` in `main` changes the element in `players`.
@@ -385,7 +391,8 @@ local variable starts from its first value again on every call.
 | Kind of object | Lifetime starts | Lifetime ends |
 |---|---|---|
 | local variable | at its definition | at the closing brace of its block |
-| loop variable or loop body variable | each round | end of that round |
+| variable in a loop body, or the variable of a range-based `for` | each round | end of that round |
+| variable declared in the brackets of `for (int i = 0; ...)` | before the first round | when the loop ends |
 | function parameter | when the function is called | when the function returns |
 | element of a vector | when it is added | when it is removed, or the vector ends |
 | temporary, such as `std::string("a") + "b"` | where it is made | end of the full statement |

@@ -368,6 +368,10 @@ why the texts are given in reverse order. The three lines of a round:
 | `node->next = std::move(head);` | the new node takes over the whole old list |
 | `head = std::move(node);` | the head now owns the new node |
 
+`Node` has no constructor, so the values in `make_unique<Node>(text)`
+fill its members in order, as `Node{text}` would. Round brackets work
+for that since C++20. A member left out, here `next`, starts empty.
+
 The second loop only reads, so it walks with a plain `const Node*` from
 `head.get()`, following each `next.get()` until it reaches `nullptr`.
 
@@ -480,7 +484,9 @@ classes.
 
 ::: try-this
 In `exercises/22/01-unique.cpp`, call `make_robot(false)` instead. What
-happens at `first->name`? Add a check.
+happens at `first->name`? Add a check. `second` takes over the empty
+pointer, so `second->name` needs one too; one `if (first) { ... }`
+around everything after `make_robot` covers both.
 :::
 
 ::: try-this

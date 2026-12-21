@@ -33,6 +33,8 @@ std::cout << first.substr(0, 1) + last + std::to_string(year % 100) << "\n";
 std::cout << first[0] + last[0] << "\n";
 ```
 
+Output:
+
     bsantoso9
     213
 
@@ -112,6 +114,8 @@ auto position = text.find(secret);
 text.replace(position, secret.size(), std::string(secret.size(), '*'));
 std::cout << text << "\n";
 ```
+
+Output:
 
     The password is *******, do not tell.
 

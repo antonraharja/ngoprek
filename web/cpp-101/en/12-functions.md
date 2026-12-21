@@ -650,8 +650,7 @@ values.
 
 Open `exercises/12/homework/02-repeat.cpp`. It prints three buttons with
 nine statements. Write a function `print_button(label)` and call it
-three times. The output should stay nearly the same, with each label
-centred.
+three times. The output must stay the same, with each label centred.
 
 ### Problem 3 — Palindrome
 

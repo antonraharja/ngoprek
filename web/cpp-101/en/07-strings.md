@@ -36,7 +36,9 @@ std::cout << "last character: " << full.back() << "\n";
 full[0] = 'R';
 ```
 
-The complete program prints:
+The complete program prints `full` once more after the last line.
+
+Output:
 
     Keiko Tanaka!
     length: 13
@@ -81,6 +83,8 @@ std::cout << word.at(5) << "\n";
 std::cout << "not reached\n";
 ```
 
+Output:
+
     o
     terminate called after throwing an instance of 'std::out_of_range'
       what():  basic_string::at: __n (which is 5) >= this->size() (which is 5)
@@ -110,6 +114,8 @@ label += std::to_string(5);
 std::cout << "[" << label << "]\n";
 ```
 
+Output:
+
     [ ]
     [Level 5]
     [Level 5]
@@ -130,6 +136,9 @@ Two pieces of quoted text cannot be joined with `+` at all. From
     exercises/07/06-two-literals-error.cpp:11:38: error: invalid operands of types ‘const char [8]’ and ‘const char [6]’ to binary ‘operator+’
        11 |     std::string greeting = "Hello, " + "Keiko";
           |                            ~~~~~~~~~ ^ ~~~~~~~
+          |                            |           |
+          |                            |           const char [6]
+          |                            const char [8]
 
 `const char [8]` is the type of `"Hello, "`: 8 characters, the seven you
 see plus an invisible end marker. In Chapter 5 the same kind of text
@@ -155,6 +164,8 @@ std::cout << (password == "dragon7 ") << "\n";
 std::cout << (password != "tiger") << "\n";
 ```
 
+Output:
+
     true
     false
     false
@@ -173,9 +184,9 @@ From `exercises/07/02-search-and-cut.cpp`:
 ```cpp
 std::string email = "budi@example.com";
 
-auto at = email.find('@');
-std::string user = email.substr(0, at);
-std::string host = email.substr(at + 1);
+auto at_sign = email.find('@');
+std::string user = email.substr(0, at_sign);
+std::string host = email.substr(at_sign + 1);
 std::cout << "user: " << user << "\n";
 std::cout << "host: " << host << "\n";
 
@@ -183,9 +194,11 @@ std::cout << std::boolalpha;
 std::cout << "ends with .com: " << email.ends_with(".com") << "\n";
 std::cout << "has a space: " << (email.find(' ') != std::string::npos) << "\n";
 
-email.replace(0, at, "arif");
+email.replace(0, at_sign, "arif");
 std::cout << email << "\n";
 ```
+
+Output:
 
     user: budi
     host: example.com
@@ -233,6 +246,8 @@ std::cout << "no #: " << path.find('#') << "\n";
 std::cout << "npos: " << std::string::npos << "\n";
 ```
 
+Output:
+
     first /: 4
     second /: 9
     last /: 15
@@ -256,7 +271,7 @@ signedness.
 *Detail; you can skip this paragraph on a first reading.* An unchecked
 `npos` often causes strange results instead of a clear error. `npos +
 1` wraps around to 0, so in the email example without an `@`,
-`email.substr(at + 1)` would copy the whole string.
+`email.substr(at_sign + 1)` would copy the whole string.
 
 ### Changing a string in place
 
@@ -278,6 +293,8 @@ std::cout << std::boolalpha << "empty: " << text.empty() << "\n";
 text.clear();
 std::cout << "empty: " << text.empty() << ", size " << text.size() << "\n";
 ```
+
+Output:
 
     Hello, world
     world
@@ -321,6 +338,8 @@ std::string label = "Level " + std::to_string(number);
 std::cout << label << "\n";
 ```
 
+Output:
+
     4242
     84
     25.5
@@ -353,6 +372,8 @@ std::cout << std::to_string(3.5) << "\n";
 std::cout << std::stoi("abc") << "\n";
 std::cout << "not reached\n";
 ```
+
+Output:
 
     42
     7
@@ -413,6 +434,8 @@ std::cout << last << "\n";
 std::cout << std::toupper('x') << "\n";
 ```
 
+Output:
+
     Budi
     I
     88
@@ -434,7 +457,10 @@ as it is.
 ::: try-this
 In `exercises/07/02-search-and-cut.cpp`, change the email to one with a
 longer user name. Does the rest still work? Then remove the `@` and see
-what is printed.
+what is printed. `find` then returns `npos`, so `substr(0, at_sign)` and
+`replace(0, at_sign, "arif")` take everything up to the end. The
+*Detail* paragraph about `npos + 1` in "More ways to search" explains
+the `host` line.
 :::
 
 ::: try-this

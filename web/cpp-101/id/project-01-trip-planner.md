@@ -183,9 +183,9 @@ dilakukannya.
 ## Menguji tanpa mengetik
 
 Setiap uji butuh enam jawaban. Seperti yang ditunjukkan Bab 8, `printf`
-bisa mengetiknya untukmu. Di sini program jadinya diuji dengan dua
-perjalanan dari pilihan desain dan tahap 2, dengan mengirim jawabannya
-lewat pipe:
+bisa mengetiknya untukmu. Di sini program yang sudah jadi diuji dengan
+dua perjalanan dari pilihan desain dan tahap 2, dengan mengirim
+jawabannya lewat pipe:
 
 ```bash
 g++ -std=c++20 -Wall -Wextra -pedantic -o trip-planner projects/01-trip-planner/finished.cpp

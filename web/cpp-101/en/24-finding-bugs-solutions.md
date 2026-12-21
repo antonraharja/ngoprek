@@ -151,7 +151,8 @@ kept element only once.
 
 ## Problem 3 — Leak
 
-The end of the report says how much was lost:
+The end of the report says how much was lost. `tail -1` is the
+opposite of `head -1`: it shows only the last line.
 
 ```bash
 g++ -std=c++20 -g -fsanitize=address,undefined -o leak exercises/24/homework/03-leak.cpp

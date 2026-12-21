@@ -435,10 +435,27 @@ Output:
 
 Baris berisi tiga titik juga punya tiga karakter yang sama, jadi `.`
 menang. Versi ini juga melewatkan pemeriksaan input, jadi ia percaya
-saja bahwa `line` punya setidaknya tiga karakter. Dengan input yang
-lebih pendek, misalnya `X`, `line[2]` berada melewati akhir teks. C++
-tidak mendefinisikan apa yang terjadi kalau begitu: program bisa
-mencetak sesuatu yang salah atau berhenti.
+saja bahwa `line` punya setidaknya tiga karakter. Input yang lebih
+pendek memberi jawaban yang salah:
+
+Input:
+
+```text
+X
+```
+
+Output:
+
+    Three characters (X, O or .): X
+    nobody
+
+Untuk `X`, `line[1]` adalah posisi tepat setelah karakter terakhir.
+`std::string` mengizinkan membaca satu posisi itu, dan isinya karakter
+dengan nomor 0. Itu bukan `X`, jadi `&&` berhenti di situ dan `line[2]`
+tidak pernah dibaca. `line[2]` berada melewati akhir teks, dan C++ tidak
+mendefinisikan apa yang terjadi kalau begitu. Short-circuit evaluation
+menghindarinya di sini karena kebetulan, bukan karena program memeriksa
+ukurannya.
 
 **Kesalahan umum.**
 

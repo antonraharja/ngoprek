@@ -329,9 +329,10 @@ the source, and the answer is wrong. A mistake like this is called a
 what you expected, and tracing. Chapter 4 shows both kinds of mistake.
 
 The machine code depends on the processor and the operating system. A
-program compiled on a Linux PC does not run on Windows or on a phone.
-The same source code can be compiled again on each of them, which is
-one reason to keep the source.
+program compiled on a Linux PC does not run as a Windows program
+(outside WSL, which Chapter 2 sets up) or on a phone. The same source
+code can be compiled again on each of them, which is one reason to keep
+the source.
 
 ### Compiled and interpreted languages
 

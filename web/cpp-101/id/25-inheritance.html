@@ -178,7 +178,8 @@ exercises/25/04-abstract-error.cpp:9:7: note:   because the following virtual fu
     9 | class Shape {
       |       ^~~~~
 exercises/25/04-abstract-error.cpp:12:20: note:     ‘virtual double Shape::area() const’
-   12 |     virtual double area() const = 0;</code></pre>
+   12 |     virtual double area() const = 0;
+      |                    ^~~~</code></pre>
 <p>Baris pertama mengatakan apa yang salah, dan catatan di bawahnya
 mengatakan alasannya: <code>area</code> masih pure di
 <code>Shape</code>. Pesan yang sama muncul untuk class turunan yang lupa
@@ -205,12 +206,21 @@ bisa membuat lingkaran.</p>
 <p><code>override</code> memberi tahu compiler bahwa kamu bermaksud
 mengganti sebuah fungsi virtual. Kalau nama atau tipenya tidak cocok,
 kamu mendapat error. Selalu tulis <code>override</code>. Berikut nama
-yang salah ketik, di <a class="src-link" href="../exercises/25/05-override-typo.cpp" target="_blank" rel="noopener"><code>exercises/25/05-override-typo.cpp</code></a>:</p>
+yang salah ketik, di <a class="src-link" href="../exercises/25/05-override-typo.cpp" target="_blank" rel="noopener"><code>exercises/25/05-override-typo.cpp</code></a>.
+<code>Shape</code> di file ini tidak abstract: <code>area</code> punya
+versi yang mengembalikan 0, jadi class tanpa <code>area</code> sendiri
+tetap bisa dibuat:</p>
 <div class="sourceCode" id="cb4"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Square <span class="op">:</span> <span class="kw">public</span> Shape <span class="op">{</span></span>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Shape <span class="op">{</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> aera<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">4</span><span class="op">;</span> <span class="op">}</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="op">~</span>Shape<span class="op">()</span> <span class="op">=</span> <span class="cf">default</span><span class="op">;</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="kw">virtual</span> <span class="dt">double</span> area<span class="op">()</span> <span class="at">const</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> Square <span class="op">:</span> <span class="kw">public</span> Shape <span class="op">{</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="kw">public</span><span class="op">:</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">double</span> aera<span class="op">()</span> <span class="at">const</span> <span class="kw">override</span> <span class="op">{</span> <span class="cf">return</span> <span class="dv">4</span><span class="op">;</span> <span class="op">}</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="op">};</span></span></code></pre></div>
 <pre><code>exercises/25/05-override-typo.cpp:17:12: error: ‘double Square::aera() const’ marked ‘override’, but does not override
    17 |     double aera() const override { return 4; }
       |            ^~~~</code></pre>
@@ -350,8 +360,8 @@ sebuah lingkaran atau persegi panjang yang hidup di heap, dan vector-nya
 hanya menyimpan pointer-pointer itu, yang ukurannya sama semua.</p>
 <p>Dengan base class yang tidak abstract, menyalin ke object base class
 berhasil di-compile, dan itu jebakan.
-<a class="src-link" href="../exercises/25/07-slicing.cpp" target="_blank" rel="noopener"><code>exercises/25/07-slicing.cpp</code></a> memberikan seekor naga dengan
-dua cara:</p>
+<a class="src-link" href="../exercises/25/07-slicing.cpp" target="_blank" rel="noopener"><code>exercises/25/07-slicing.cpp</code></a> mengirim sebuah
+<code>Dragon</code> ke fungsi dengan dua cara:</p>
 <div class="sourceCode" id="cb12"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="dt">void</span> by_reference<span class="op">(</span><span class="at">const</span> Monster<span class="op">&amp;</span> monster<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> <span class="st">&quot;by reference: &quot;</span> <span class="op">&lt;&lt;</span> monster<span class="op">.</span>attack<span class="op">()</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>

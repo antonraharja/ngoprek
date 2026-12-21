@@ -136,7 +136,7 @@ bisa dikembalikannya, jadi kalau key-nya tidak ada, ia membuat entri
 dengan nilai awal tipenya: 0 untuk angka, string kosong untuk string,
 vector kosong untuk vector. Kalau pembacaan seperti itu terjadi di
 dalam loop atas input pengguna, map-nya pelan-pelan terisi entri yang
-tidak sengaja ditambahkan siapa pun.
+tidak pernah sengaja ditambahkan oleh siapa pun.
 
 `at` tidak menambahkan apa-apa. Kalau key-nya tidak ada, ia
 menghentikan programnya:

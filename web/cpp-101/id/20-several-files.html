@@ -131,6 +131,14 @@ antara hitungan detik dan menit.</li>
 fungsi yang berguna bisa disalin ke program berikutnya, dan header-nya
 memberi tahu pembaca berikutnya apa saja yang ditawarkan.</li>
 </ul>
+<p>Bab ini punya tiga gagasan yang kamu perlukan untuk sisa buku:
+deklarasi masuk ke header dan definisi ke source file, setiap source
+file di-compile sendiri-sendiri lalu di-link, sehingga definisi yang
+hilang atau ganda menjadi error dari linker, dan aturan untuk header,
+dimulai dengan <code>#pragma once</code>. Satu bagian hanya menambah
+detail: bagian "Melihat teks yang disalin". Bagian itu diberi tanda;
+lewati saja pada bacaan pertama kalau bab ini terasa berat. PR-nya tidak
+memerlukannya.</p>
 <h2 id="header-dan-source-file">Header dan source file</h2>
 <ul>
 <li>Sebuah <strong>header</strong>, <code>.h</code>, berisi
@@ -276,9 +284,11 @@ double to_celsius(double fahrenheit) {
 <p>Blok pertama adalah teks dari <code>temperature.h</code>, yang
 ditempelkan di tempat baris <code>#include</code>. Komentarnya hilang,
 begitu juga <code>#pragma once</code>, yang merupakan instruksi untuk
-langkah ini. Untuk file yang menyertakan <code>&lt;iostream&gt;</code>,
-perintah yang sama mencetak puluhan ribu baris, dan itulah sebabnya
-meng-compile program kecil pun butuh sedikit waktu.</p>
+langkah ini. Output-nya diawali tiga baris kosong, yang tidak
+ditampilkan di atas. Untuk file yang menyertakan
+<code>&lt;iostream&gt;</code>, perintah yang sama mencetak puluhan ribu
+baris, dan itulah sebabnya meng-compile program kecil pun butuh sedikit
+waktu.</p>
 <h3 id="satu-langkah-demi-satu-langkah">Satu langkah demi satu
 langkah</h3>
 <p>Kedua tugas itu juga bisa dijalankan satu per satu. <code>-c</code>
@@ -615,9 +625,20 @@ Fungsi pendek, seperti <code>empty</code>, boleh tetap di dalam
 class.</p>
 <p>Tanpa <code>WordCounter::</code> di depannya, <code>count</code> di
 <code>counter.cpp</code> akan menjadi fungsi baru yang terpisah, di luar
-class. Fungsi itu tidak mengenal <code>counts_</code>, dan compiler
-mengatakannya: <code>'counts_' was not declared in this scope</code>.
-Halaman solusi bab ini menunjukkan pesan lengkapnya untuk PR.</p>
+class. Compiler melaporkan dua error. Yang pertama tentang
+<code>const</code> setelah parameternya, yang hanya boleh dimiliki
+member function ("cv-qualifier" adalah sebutan compiler untuk
+<code>const</code>). Yang kedua mengatakan bahwa fungsi itu tidak
+mengenal <code>counts_</code>:</p>
+<pre><code>counter.cpp:7:36: error: non-member function ‘int count(const std::string&amp;)’ cannot have cv-qualifier
+    7 | int count(const std::string&amp; word) const {
+      |                                    ^~~~~
+counter.cpp: In function ‘int count(const std::string&amp;)’:
+counter.cpp:8:12: error: ‘counts_’ was not declared in this scope; did you mean ‘count’?
+    8 |     return counts_.contains(word) ? counts_.at(word) : 0;
+      |            ^~~~~~~
+      |            count</code></pre>
+<p>Halaman solusi bab ini menjelaskan dua error yang sama untuk PR.</p>
 <p>Member private tetap di header. Itu mungkin terlihat aneh, karena
 pemakai class toh tidak bisa menyentuhnya. Alasannya, compiler harus
 tahu ukuran sebuah <code>WordCounter</code> di mana pun object itu
@@ -625,23 +646,23 @@ dibuat, dan ukurannya bergantung pada member-nya.</p>
 <p>Pembaca yang ingin memakai class ini hanya butuh header-nya. Anggap
 saja header itu lembar petunjuk pemakaiannya. <code>main.cpp</code>
 menyertakannya dan memakai class itu seperti class lainnya:</p>
-<div class="sourceCode" id="cb26"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;counter.h&quot;</span></span>
-<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-3"><a href="#cb26-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
-<span id="cb26-4"><a href="#cb26-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb26-5"><a href="#cb26-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb26-6"><a href="#cb26-6" aria-hidden="true" tabindex="-1"></a>    WordCounter counter<span class="op">;</span></span>
-<span id="cb26-7"><a href="#cb26-7" aria-hidden="true" tabindex="-1"></a>    counter<span class="op">.</span>add<span class="op">(</span><span class="st">&quot;cat&quot;</span><span class="op">);</span></span>
-<span id="cb26-8"><a href="#cb26-8" aria-hidden="true" tabindex="-1"></a>    counter<span class="op">.</span>add<span class="op">(</span><span class="st">&quot;dog&quot;</span><span class="op">);</span></span>
-<span id="cb26-9"><a href="#cb26-9" aria-hidden="true" tabindex="-1"></a>    counter<span class="op">.</span>add<span class="op">(</span><span class="st">&quot;cat&quot;</span><span class="op">);</span></span>
-<span id="cb26-10"><a href="#cb26-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> counter<span class="op">.</span>count<span class="op">(</span><span class="st">&quot;cat&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> counter<span class="op">.</span>count<span class="op">(</span><span class="st">&quot;bird&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
-<span id="cb26-11"><a href="#cb26-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
-<span id="cb26-12"><a href="#cb26-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <div class="sourceCode" id="cb27"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../counter</span>
-<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-pedantic</span> <span class="at">-o</span> counter main.cpp counter.cpp</span>
-<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./counter</span></span></code></pre></div>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;counter.h&quot;</span></span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-3"><a href="#cb27-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;iostream&gt;</span></span>
+<span id="cb27-4"><a href="#cb27-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb27-5"><a href="#cb27-5" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb27-6"><a href="#cb27-6" aria-hidden="true" tabindex="-1"></a>    WordCounter counter<span class="op">;</span></span>
+<span id="cb27-7"><a href="#cb27-7" aria-hidden="true" tabindex="-1"></a>    counter<span class="op">.</span>add<span class="op">(</span><span class="st">&quot;cat&quot;</span><span class="op">);</span></span>
+<span id="cb27-8"><a href="#cb27-8" aria-hidden="true" tabindex="-1"></a>    counter<span class="op">.</span>add<span class="op">(</span><span class="st">&quot;dog&quot;</span><span class="op">);</span></span>
+<span id="cb27-9"><a href="#cb27-9" aria-hidden="true" tabindex="-1"></a>    counter<span class="op">.</span>add<span class="op">(</span><span class="st">&quot;cat&quot;</span><span class="op">);</span></span>
+<span id="cb27-10"><a href="#cb27-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>cout <span class="op">&lt;&lt;</span> counter<span class="op">.</span>count<span class="op">(</span><span class="st">&quot;cat&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot; &quot;</span> <span class="op">&lt;&lt;</span> counter<span class="op">.</span>count<span class="op">(</span><span class="st">&quot;bird&quot;</span><span class="op">)</span> <span class="op">&lt;&lt;</span> <span class="st">&quot;</span><span class="sc">\n</span><span class="st">&quot;</span><span class="op">;</span></span>
+<span id="cb27-11"><a href="#cb27-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">0</span><span class="op">;</span></span>
+<span id="cb27-12"><a href="#cb27-12" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../counter</span>
+<span id="cb28-2"><a href="#cb28-2" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-pedantic</span> <span class="at">-o</span> counter main.cpp counter.cpp</span>
+<span id="cb28-3"><a href="#cb28-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./counter</span></span></code></pre></div>
 <p>Output:</p>
 <pre><code>2 0</code></pre>
 <div class="note">

@@ -42,8 +42,8 @@ shows it.
 **Common mistakes.**
 
 - Mixing up `q = p` and `*q = *p`. The first changes where `q` points.
-  The second changes the value of the variable it points at. If line 2
-  had been `*q = *p`, then `b` would become 12, and `q` would still
+  The second changes the value of the variable it points at. If the line
+  `q = p;` had been `*q = *p;`, then `b` would become 12, and `q` would still
   point at `b`.
 - Thinking that `b = 5` changes `*q`. It did before `q = p`, but not
   after.
@@ -134,8 +134,8 @@ everywhere. The program could also crash.
 - `word.size() > best->size()` without the test for `nullptr` first.
   The first round dereferences `nullptr`.
 - `>=` instead of `>`. Then, of two words of the same length, the last
-  one wins. That is not wrong, but it is a different answer from the
-  one the starter file expects.
+  one wins. That is not wrong, but it is a different answer: the
+  solution keeps the first of them, as the "largest" pattern does.
 
 ## Problem 3 — Dangling
 
@@ -252,7 +252,8 @@ int main() {
 
 `Timer("sum");` has no variable name. It creates a temporary object,
 which is destroyed at the end of the statement, before the loop starts.
-The time printed is the time between two lines that do nothing. Chapter 23's
+The time printed is the time between the constructor and the
+destructor of that temporary, with nothing in between. Chapter 23's
 homework has the same trap.
 
 **Common mistakes.**

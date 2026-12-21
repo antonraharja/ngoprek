@@ -135,6 +135,8 @@ std::cout << from_five << " " << from_zero << "\n";
 std::cout << true + true << "\n";
 ```
 
+Output:
+
     A B
     66
     1 0
@@ -181,6 +183,8 @@ total = price * 3;
 std::cout << "total " << total << "\n";
 ```
 
+Output:
+
     total 6000
     price 5000, total 6000
     total 15000
@@ -196,6 +200,9 @@ From `exercises/05/08-redefine-error.cpp`:
     exercises/05/08-redefine-error.cpp: In function ‘int main()’:
     exercises/05/08-redefine-error.cpp:11:9: error: redeclaration of ‘int lives’
        11 |     int lives = 2;
+          |         ^~~~~
+    exercises/05/08-redefine-error.cpp:10:9: note: ‘int lives’ previously declared here
+       10 |     int lives = 3;
           |         ^~~~~
 
 "Redeclaration" means the name was declared before in the same block.
@@ -230,6 +237,9 @@ prints `score` without giving it a value:
     exercises/05/09-uninitialised.cpp:11:27: warning: ‘score’ is used uninitialized [-Wuninitialized]
        11 |     std::cout << score << "\n";
           |                           ^~~~
+    exercises/05/09-uninitialised.cpp:10:9: note: ‘score’ was declared here
+       10 |     int score;
+          |         ^~~~~
 
 This is a warning, so the program still compiles and runs, and prints
 whatever happened to be in those four bytes. Do not rely on the
@@ -253,6 +263,8 @@ std::string f{};
 std::cout << a << " " << b << " " << c << " " << d << " " << e << "\n";
 std::cout << "[" << f << "]\n";
 ```
+
+Output:
 
     3 3 0 0 0
     []
@@ -324,6 +336,9 @@ values. Here a `constexpr` is calculated from an ordinary variable, from
     exercises/05/11-constexpr-error.cpp:11:31: error: the value of ‘lives’ is not usable in a constant expression
        11 |     constexpr int max_lives = lives * 2;
           |                               ^~~~~
+    exercises/05/11-constexpr-error.cpp:10:9: note: ‘int lives’ is not const
+       10 |     int lives = 3;
+          |         ^~~~~
 
 `lives` is an ordinary variable. Its value could change before this
 line runs, so the compiler refuses to treat it as fixed. Making `lives`

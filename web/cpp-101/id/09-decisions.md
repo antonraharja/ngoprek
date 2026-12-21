@@ -108,6 +108,8 @@ indentasi. Berikut program yang indentasinya menipu, dari
 `exercises/09/06-misleading-indent.cpp`:
 
 ```cpp
+int age = 30;
+
 if (age < 12)
     std::cout << "Child ticket: 20000\n";
     std::cout << "Children must come with a parent.\n";
@@ -161,7 +163,8 @@ if (child) { ... }
 
 Perbandingan juga bekerja pada string, kalau setidaknya salah satu
 sisinya `std::string`. `<` lalu berarti "muncul lebih dulu di kamus",
-diperiksa satu karakter demi satu karakter dari kiri:
+diperiksa satu karakter demi satu karakter dari kiri. Dari
+`exercises/09/08-compare-text.cpp`:
 
 ```cpp
 std::string fruit = "apple";
@@ -213,6 +216,15 @@ Satu `=` adalah pengisian nilai, dua adalah perbandingan. Kode yang
 tertukar tetap bisa di-compile. Dari
 `exercises/09/05-single-equals.cpp`:
 
+```cpp
+int score = 0;
+if (score = 10) {
+    std::cout << "You win with " << score << "\n";
+}
+```
+
+g++ memberi warning:
+
     exercises/09/05-single-equals.cpp: In function ‘int main()’:
     exercises/09/05-single-equals.cpp:11:15: warning: suggest parentheses around assignment used as truth value [-Wparentheses]
        11 |     if (score = 10) {
@@ -227,7 +239,7 @@ dan C++ tetap mempertahankannya. Jadi `if (count)` berarti
 `if (count != 0)`. Itu sah, tetapi bentuk panjangnya lebih jelas
 menyatakan maksudmu.
 
-## Menggabung kondisi
+## Menggabungkan kondisi
 
 Dari `exercises/09/02-logic.cpp`:
 
@@ -280,7 +292,8 @@ Sisi kanan dilewati kalau sisi kiri sudah menentukan hasilnya. Kalau
 sisi kiri `&&` salah, jawabannya pasti salah apa pun sisi kanannya,
 jadi C++ tidak melihatnya. Hal yang sama berlaku untuk `||` dengan sisi
 kiri yang benar. Ini disebut **short-circuit evaluation**, dan dengan
-ini sisi kiri bisa melindungi sisi kanan:
+ini sisi kiri bisa melindungi sisi kanan. Dari
+`exercises/09/09-short-circuit.cpp`:
 
 ```cpp
 if (count != 0 && total / count > 5) {
@@ -360,23 +373,23 @@ tidak menemukan apa-apa. Cara yang sederhana adalah menyimpan posisinya
 di variabel dulu, lalu mengujinya:
 
 ```cpp
-auto at = email.find('@');
-if (at != std::string::npos) {
-    std::cout << "user: " << email.substr(0, at) << "\n";
+auto at_sign = email.find('@');
+if (at_sign != std::string::npos) {
+    std::cout << "user: " << email.substr(0, at_sign) << "\n";
 } else {
     std::cout << "there is no @ in it\n";
 }
 ```
 
-Ini berjalan, tetapi `at` tetap ada sesudah `if`, berisi posisi yang
+Ini berjalan, tetapi `at_sign` tetap ada sesudah `if`, berisi posisi yang
 mungkin `npos` dan mudah terpakai tanpa sengaja. C++ juga bisa membuat
 variabelnya di dalam `if` itu sendiri. Variabel itu lalu hanya ada di
 dalam `if` dan `else`-nya. Bentuk inilah yang ada di
 `exercises/09/04-find-checked.cpp`:
 
 ```cpp
-if (auto at = email.find('@'); at != std::string::npos) {
-    std::cout << "user: " << email.substr(0, at) << "\n";
+if (auto at_sign = email.find('@'); at_sign != std::string::npos) {
+    std::cout << "user: " << email.substr(0, at_sign) << "\n";
 } else {
     std::cout << "there is no @ in it\n";
 }
@@ -404,15 +417,16 @@ Output:
     Email: budi@example.com
     user: budi
 
-Bagian sebelum `;` membuat `at`, dan bagian sesudahnya adalah
+Bagian sebelum `;` membuat `at_sign`, dan bagian sesudahnya adalah
 kondisinya. Kedua versi mencetak hal yang sama. Versi kedua mengakhiri
-umur `at` di kurung kurawal penutup `else`. Membuat umur variabel
+umur `at_sign` di kurung kurawal penutup `else`. Membuat umur variabel
 sependek mungkin adalah kebiasaan yang baik.
 
 ## switch
 
 Saat satu nilai dibandingkan dengan daftar nilai yang tetap, `switch`
-lebih mudah dibaca daripada banyak `else if`:
+lebih mudah dibaca daripada banyak `else if`. Dari
+`exercises/09/03-switch.cpp`:
 
 ```cpp
 switch (key) {
@@ -509,8 +523,8 @@ beberapa case tidak punya kode sendiri, seperti `'a'` di atas.
        16 |         std::cout << "up\n";
           |                      ^~~~~~
 
-Warning-nya muncul sekali untuk setiap case, jadi pesan lengkapnya
-lebih panjang. Nomor barisnya menunjuk pernyataan terakhir sebelum
+Warning-nya muncul sekali untuk setiap case yang berlanjut ke case
+berikutnya, tiga kali di sini, jadi pesan lengkapnya lebih panjang. Nomor barisnya menunjuk pernyataan terakhir sebelum
 `case` berikutnya, yaitu tempat `break`-nya hilang.
 
 ### Yang tidak bisa dilakukan switch
@@ -554,7 +568,7 @@ alasannya: lompatan ke label itu melewati baris yang memberi nilai awal
 pada `bonus`. Di `case 2`, `bonus` masih ada, tetapi belum pernah
 diberi nilai. Perbaikannya adalah memberi case itu bloknya sendiri
 dengan kurung kurawal, supaya `bonus` berakhir di kurung kurawal
-penutup:
+penutup. Dari `exercises/09/13-case-braces.cpp`:
 
 ```cpp
 case 1: {
@@ -588,7 +602,7 @@ disebut **operator kondisional**, atau operator ternary karena punya
 tiga bagian.
 
 Bedanya dengan `if`, operator ini menghasilkan nilai, jadi bisa dipakai
-di tempat yang membutuhkan nilai:
+di tempat yang membutuhkan nilai. Dari `exercises/09/14-plural.cpp`:
 
 ```cpp
 std::string word = apples == 1 ? "apple" : "apples";

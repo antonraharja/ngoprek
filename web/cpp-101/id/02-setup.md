@@ -2,7 +2,9 @@
 
 Kamu butuh tiga hal: compiler C++, editor, dan terminal. Buku ini memakai
 g++ di Linux. Di Windows, Linux berjalan di dalam **WSL2** (Windows
-Subsystem for Linux), dan semua yang ada setelah langkah 1 sama saja.
+Subsystem for Linux). Setelah langkah 1, pekerjaannya sama di kedua
+sistem. Hanya langkah 5 (editor) dan langkah 6 (letak file zip yang
+diunduh) yang punya bagian tersendiri untuk Windows.
 
 - **Kamu memakai Linux:** mulai dari langkah 2.
 - **Kamu memakai Windows 10 atau 11:** mulai dari langkah 1.
@@ -109,9 +111,9 @@ dan salin ke sisi lain saat kamu membutuhkannya.
 
 Folder untuk buku ini adalah `~/Workspace/cpp` di Ubuntu. Di File
 Explorer, folder itu adalah `\\wsl$\Ubuntu\home\budi\Workspace\cpp`.
-Folder ini bukan `C:\Workspace\cpp`: program untuk Windows sendiri
-disimpan di `C:\Workspace`, tetapi semua yang ada di buku ini di-compile
-dan dijalankan di Ubuntu, jadi file-nya tetap di sisi Linux.
+Kalau kamu menyimpan proyek lain di `C:\Workspace`, jangan taruh
+proyek ini di sana: semua yang ada di buku ini di-compile dan dijalankan
+di Ubuntu, jadi folder-nya ada di sisi Linux.
 
 ## 2. Pasang alat-alatnya
 
@@ -128,10 +130,19 @@ Windows, pakai jendela Ubuntu dari langkah 1.
 Terminal adalah jendela untuk mengetik perintah; langkah 3
 menjelaskannya. Untuk sekarang: terminal menampilkan satu baris pendek
 yang diakhiri `$`, misalnya `budi@laptop:~$`, yang disebut **prompt**,
-lalu menunggu. Salin satu baris dari blok perintah, tempel ke terminal
-dengan **Ctrl + Shift + V** (Ctrl + V saja tidak menempel di kebanyakan
-terminal Linux), lalu tekan **Enter**. Tunggu sampai prompt-nya muncul
-lagi sebelum kamu menempel baris berikutnya.
+lalu menunggu. Salin satu baris dari blok perintah, tempel ke
+terminal, lalu tekan **Enter**. Tunggu sampai prompt-nya muncul lagi
+sebelum kamu menempel baris berikutnya.
+
+Cara menempel bergantung pada terminalnya:
+
+- **Terminal Linux dan Windows Terminal** (bawaan Windows 11):
+  **Ctrl + Shift + V**. Ctrl + V saja tidak menempel di kebanyakan
+  terminal Linux.
+- **Jendela Ubuntu di Windows 10**, yang terbuka di jendela console
+  lama: **klik kanan** untuk menempel. Ctrl + Shift + V baru berfungsi
+  setelah kamu mengaktifkan **Use Ctrl+Shift+C/V as Copy/Paste** di
+  **Properties** jendela itu (klik kanan title bar-nya).
 
 Di Ubuntu, termasuk WSL2, dan di Debian:
 
@@ -195,23 +206,35 @@ Kamu butuh versi **13 atau lebih baru**. Versi yang lebih lama tidak punya
 lebih baru punya versi yang cukup baru.
 
 - **WSL2 dengan Ubuntu yang lebih lama:** jalankan
-  `wsl --install -d Ubuntu-24.04` di PowerShell dan pakai yang itu.
+  `wsl --install -d Ubuntu-24.04` di PowerShell. Buka **Ubuntu 24.04**
+  dari menu Start, buat user Linux seperti di langkah 1, dan pakai
+  jendela itu seterusnya. Supaya sistem itu yang dijalankan `wsl`,
+  jalankan `wsl --set-default Ubuntu-24.04` di PowerShell. Namanya
+  `Ubuntu-24.04`, jadi pakai nama itu di path File Explorer, dan pojok
+  VS Code (langkah 5) menampilkan **WSL: Ubuntu-24.04**.
 - **Komputer yang menjalankan Ubuntu 22.04:** sistem ini datang dengan
   g++ 11. Cara paling sederhana adalah meng-upgrade sistemnya ke Ubuntu
-  24.04. Kalau tidak bisa, pasang g++ 13 dari PPA toolchain Ubuntu,
-  sumber paket tambahan yang dikelola developer Ubuntu, lalu jadikan
-  perintah `g++`. `add-apt-repository` memintamu menekan **Enter** untuk
-  melanjutkan.
+  24.04. Upgrade ini mengunduh banyak data, menanyakan beberapa hal, dan
+  menyalakan ulang komputer di akhir:
 
-```bash
-sudo add-apt-repository ppa:ubuntu-toolchain-r/test
-sudo apt update
-sudo apt install g++-13
-sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-13 100
-```
+  ```bash
+  sudo do-release-upgrade
+  ```
 
-Setelah itu, `g++ --version` menampilkan 13, dan semua perintah di buku
-ini, termasuk CMake di Bab 29, berjalan seperti yang ditampilkan.
+  Kalau tidak bisa meng-upgrade, pasang g++ 13 dari PPA toolchain
+  Ubuntu, sumber paket tambahan yang dikelola developer Ubuntu, lalu
+  jadikan g++ 13 sebagai perintah `g++`. `add-apt-repository` memintamu
+  menekan **Enter** untuk melanjutkan.
+
+  ```bash
+  sudo add-apt-repository ppa:ubuntu-toolchain-r/test
+  sudo apt update
+  sudo apt install g++-13
+  sudo update-alternatives --install /usr/bin/g++ g++ /usr/bin/g++-13 100
+  ```
+
+  Setelah itu, `g++ --version` menampilkan 13, dan semua perintah di
+  buku ini, termasuk CMake di Bab 29, berjalan seperti yang ditampilkan.
 :::
 
 Untuk melihat versi Ubuntu yang kamu punya:
@@ -223,6 +246,10 @@ grep PRETTY_NAME /etc/os-release
 Output:
 
     PRETTY_NAME="Ubuntu 26.04.1 LTS"
+
+`grep` mencetak baris-baris sebuah file yang berisi teks tertentu. Di
+sini `grep` mencetak baris di `/etc/os-release` yang berisi nama
+sistemnya.
 
 Versi rilis mana pun mulai 24.04 sudah cukup. Untuk 22.04, lihat
 peringatan di atas.
@@ -296,6 +323,7 @@ Beberapa perintah saja sudah cukup:
 | `cd ..` | naik satu folder |
 | `cd ~` | pergi ke folder home-mu |
 | `mkdir name` | membuat folder |
+| `cp from to` | menyalin file `from` menjadi file baru `to` |
 
 Path yang diawali `/` adalah path **absolut**: path itu dimulai dari
 puncak sistem file dan artinya sama dari folder mana pun. Path lainnya
@@ -322,14 +350,18 @@ nama itu tidak ada di tempat yang kamu cari.
 
 ::: warn
 **Ctrl + C** di terminal tidak menyalin. Tombol itu menghentikan
-program yang sedang berjalan. Di kebanyakan terminal Linux, menyalin
-adalah **Ctrl + Shift + C** dan menempel adalah **Ctrl + Shift + V**.
+program yang sedang berjalan. Di terminal Linux dan Windows Terminal,
+menyalin adalah **Ctrl + Shift + C** dan menempel adalah
+**Ctrl + Shift + V**. Di jendela console lama Windows 10, pilih teksnya
+lalu klik kanan untuk menyalin, dan klik kanan lagi untuk menempel,
+kecuali kamu sudah mengaktifkan Ctrl + Shift + C/V di Properties-nya
+(langkah 2).
 :::
 
 ## 4. Folder kerjamu
 
 Simpan semua pekerjaan untuk buku ini di satu folder, `Workspace/cpp` di
-folder home-mu. `Workspace` berisi satu folder untuk setiap pelajaran
+folder home-mu. `Workspace` berisi satu folder untuk setiap topik
 yang kamu pelajari:
 
 ```bash
@@ -434,6 +466,9 @@ folder kerja. Di Linux:
 cd ~/Workspace/cpp
 unzip ~/Downloads/cpp-101-files.zip
 ```
+
+Kalau Ubuntu-mu memakai bahasa Indonesia, folder unduhannya bernama
+`~/Unduhan`. Ganti `Downloads` dengan `Unduhan` di perintah itu.
 
 Di WSL2 file itu ada di folder Downloads Windows-mu:
 

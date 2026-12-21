@@ -14,6 +14,14 @@ Splitting helps in three ways:
   be copied into the next program, and a header tells the next reader
   what they offer.
 
+The chapter has three ideas you need for the rest of the book:
+declarations go in a header and definitions in a source file, each
+source file is compiled on its own and then linked, so a missing or
+doubled definition is an error from the linker, and the rules for
+headers, starting with `#pragma once`. One part only adds detail: the
+section "Seeing the copied text". It is marked; skip it on a first
+reading if the chapter feels like a lot. The homework does not need it.
+
 ## Headers and source files
 
 - A **header**, `.h`, contains **declarations**: what exists and how to
@@ -172,7 +180,8 @@ Output:
 
 The first block is the text of `temperature.h`, pasted in place of the
 `#include` line. The comments are gone, and so is `#pragma once`, which
-was an instruction for this step. For a file that includes
+was an instruction for this step. The output starts with three empty
+lines, left out above. For a file that includes
 `<iostream>`, the same command prints tens of thousands of lines, which
 is why compiling even a small program takes a moment.
 
@@ -496,10 +505,22 @@ must be repeated. Short functions, such as `empty`, may stay in the
 class.
 
 Without `WordCounter::` in front, `count` in `counter.cpp` would be a
-new, separate function outside the class. It would not know `counts_`,
-and the compiler says so: `'counts_' was not declared in this scope`.
-The solutions page of this chapter shows the full message for the
-homework.
+new, separate function outside the class. The compiler reports two
+errors. The first is about the `const` after the parameters, which only
+a member function can have ("cv-qualifier" is the compiler's word for
+`const`). The second says that the function does not know `counts_`:
+
+    counter.cpp:7:36: error: non-member function ‘int count(const std::string&)’ cannot have cv-qualifier
+        7 | int count(const std::string& word) const {
+          |                                    ^~~~~
+    counter.cpp: In function ‘int count(const std::string&)’:
+    counter.cpp:8:12: error: ‘counts_’ was not declared in this scope; did you mean ‘count’?
+        8 |     return counts_.contains(word) ? counts_.at(word) : 0;
+          |            ^~~~~~~
+          |            count
+
+The solutions page of this chapter explains the same two errors for
+the homework.
 
 The private members stay in the header. That may look strange, because
 users of the class cannot touch them anyway. The reason is that the

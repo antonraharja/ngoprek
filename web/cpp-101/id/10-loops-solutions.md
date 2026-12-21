@@ -10,7 +10,7 @@ yang salah di halaman ini ada di `exercises/10/`, bernomor mulai dari
 apa yang berubah. Hanya bilangan kedua dan hasilnya. Bilangan kedua itu
 adalah variabel loop-nya.
 
-```
+```text
 7 x 1 = 7
 7 x 2 = 14
 ```
@@ -215,8 +215,12 @@ while (number != 1) {
     ++steps;
 }
 std::cout << "1\n";
-std::cout << steps << " steps, highest " << highest << "\n";
+std::string unit = steps == 1 ? "step" : "steps";
+std::cout << steps << " " << unit << ", highest " << highest << "\n";
 ```
+
+Operator kondisional dari Bab 9 memilih `step` kalau jumlahnya tepat
+satu, jadi bilangan awal 2 mencetak `1 step, highest 2`.
 
 Bilangan di bawah 1 tidak pernah mencapai 1, jadi solusinya menolaknya
 lebih dulu. 0 tetap 0 selamanya, dan bilangan negatif berakhir di

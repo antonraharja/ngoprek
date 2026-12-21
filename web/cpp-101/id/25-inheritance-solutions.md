@@ -50,11 +50,13 @@ class baru dan satu `push_back` baru.
   yang menyadarinya.
 
 `exercises/25/homework/solutions/01-animals-wrong.cpp` membuat kesalahan
-pertama, `class Cat : Animal`:
+pertama, `class Cat : Animal`. Baris-baris pertama pesannya
+(dipersingkat):
 
     exercises/25/homework/solutions/01-animals-wrong.cpp: In function ‘int main()’:
     exercises/25/homework/solutions/01-animals-wrong.cpp:25:19: error: no matching function for call to ‘std::vector<std::unique_ptr<Animal> >::push_back(std::__detail::__unique_ptr_t<Cat>)’
        25 |     farm.push_back(std::make_unique<Cat>());
+          |     ~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~
 
 Pesannya sama sekali tidak menyebut `public`. Pesan itu mengatakan bahwa
 compiler tidak menemukan `push_back` yang menerima pointer ke `Cat`.
@@ -69,6 +71,9 @@ Compiler mengatakan:
     exercises/25/homework/02-missing-override.cpp:12:20: warning: ‘virtual double Discount::apply(double) const’ was hidden [-Woverloaded-virtual=]
        12 |     virtual double apply(double price) const { return price; }
           |                    ^~~~~
+    exercises/25/homework/02-missing-override.cpp:17:12: note:   by ‘double HalfPrice::apply(double)’
+       17 |     double apply(double price) { return price / 2; }
+          |            ^~~~~
 
 **Cara memikirkannya.** Base class punya `apply(double) const`. Class
 turunannya punya `apply(double)` tanpa `const`. Bagi C++, keduanya
@@ -76,7 +81,8 @@ adalah dua fungsi yang berbeda, jadi tidak ada yang diganti. `show`
 memanggil fungsi yang dikenalnya, yang mengembalikan harga penuh.
 
 Baca warning-nya kata demi kata. "Was hidden" berarti: `HalfPrice` punya
-fungsi dengan nama yang sama, tetapi signature-nya tidak sama. `const`
+fungsi dengan nama yang sama, tetapi signature-nya tidak sama. Catatan
+`by ...` menyebutkan fungsi itu, di baris 17. `const`
 setelah daftar parameter adalah bagian dari signature, sama seperti
 tipe parameternya. Warning `-Woverloaded-virtual` termasuk dalam `-Wall`
 sejak g++ 13. Tanpa `-Wall`, tidak ada pesan sama sekali, dan programnya
@@ -162,7 +168,7 @@ kesalahan pertama. Hanya baris output compiler yang penting yang
 ditampilkan:
 
 ```bash
-g++ -std=c++20 -Wall -Wextra -pedantic -o add-triangle exercises/25/homework/solutions/03-add-triangle-wrong.cpp
+g++ -std=c++20 -Wall -Wextra -pedantic -o add-triangle-wrong exercises/25/homework/solutions/03-add-triangle-wrong.cpp
 ```
 
 Output:

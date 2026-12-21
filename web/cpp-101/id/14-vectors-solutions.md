@@ -286,6 +286,7 @@ dilewati oleh `inside`.
 
   Output:
 
+      2
       /usr/include/c++/15/bits/stl_vector.h:1282: ... Assertion '__n < this->size()' failed.
       Aborted (core dumped)
 
@@ -293,6 +294,6 @@ dilewati oleh `inside`.
   tipe posisi yang unsigned dan menjadi angka yang sangat besar. g++ 15
   memeriksa `[]` pada build yang tidak dioptimasi dan berhenti. g++ 13
   dan 14 tidak memeriksa, dan programnya membaca apa pun yang ada di
-  memori di sana. Bahkan angka 2 untuk panggilan pertama, yang benar,
-  ikut hilang: angka itu masih menunggu di buffer output ketika
-  programnya berhenti.
+  memori di sana. Angka 2 dari panggilan pertama, yang benar, tetap
+  muncul: baris itu diakhiri newline, dan di terminal output diteruskan
+  di setiap newline.

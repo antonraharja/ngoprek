@@ -69,8 +69,8 @@ ditentukan sekali saja, di tempat persegi panjang itu dibuat.
   `int` biaya copy-nya hampir nol, tetapi `const Rectangle&` adalah
   kebiasaan yang perlu dibangun untuk struct, karena kebanyakan struct
   lebih besar.
-- Lupa titik koma setelah struct. Error-nya menunjuk baris setelah `}`,
-  jadi lihat satu baris ke atas.
+- Lupa titik koma setelah struct. Error-nya menunjuk baris `}`, tepat
+  setelah kurung kurawalnya, tempat `;` seharusnya berada.
 
 ## Soal 2 — Hari
 
@@ -298,7 +298,11 @@ berakhir dengan `return`.
 
 **Kesalahan umum.**
 
-- Mengambil lima kartu random alih-alih mengocok. Akibatnya kartu yang
+- Mengambil lima kartu acak alih-alih mengocok. Akibatnya kartu yang
   sama bisa muncul dua kali.
 - Loop nilai kartu dari 0 sampai 12, atau dari 1 selama `rank < 13`.
-  Hitung tumpukannya sekali dengan `deck.size()`; hasilnya harus 52.
+  Yang kedua menghasilkan 48 kartu, dan `deck.size()` menunjukkannya.
+  Yang pertama tetap menghasilkan 52, dengan `0 of clubs` dan tanpa
+  king, jadi hitungannya tidak bisa menangkapnya. Sebelum mengocok,
+  cetak kartu pertama dan terakhir sekali: hasilnya harus
+  `ace of clubs` dan `king of spades`.

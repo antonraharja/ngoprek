@@ -5,6 +5,7 @@
 // Run:     ./sort-text
 
 #include <algorithm>
+#include <functional>
 #include <iostream>
 #include <string>
 #include <vector>

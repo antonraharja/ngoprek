@@ -278,6 +278,9 @@ exactly this form. The `note:` shows the one it does have, with
 `const`. For the compiler, `current()` and `current() const` are two
 different functions, so the `const` must be the same in both files.
 
+Both errors come from changing the solution file `playlist.cpp`. Undo
+the change afterwards, so that the solution compiles again.
+
 ## Challenge — Your own library
 
 Check yourself with these questions:

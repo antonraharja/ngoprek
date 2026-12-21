@@ -382,6 +382,12 @@ terbalik. Tiga baris dalam satu putaran:
 | `node->next = std::move(head);` | node baru mengambil alih seluruh list yang lama |
 | `head = std::move(node);` | head sekarang memiliki node baru itu |
 
+`Node` tidak punya constructor, jadi nilai di dalam
+`make_unique<Node>(text)` mengisi member-nya secara berurutan, seperti
+`Node{text}`. Tanda kurung biasa bisa dipakai untuk itu sejak C++20.
+Member yang tidak diberi nilai, di sini `next`, mulai dalam keadaan
+kosong.
+
 Loop kedua hanya membaca, jadi ia berjalan dengan `const Node*` biasa
 dari `head.get()`, mengikuti setiap `next.get()` sampai bertemu
 `nullptr`.
@@ -503,7 +509,9 @@ class-class yang berbeda.
 ::: try-this
 Di `exercises/22/01-unique.cpp`, ganti panggilannya menjadi
 `make_robot(false)`. Apa yang terjadi di `first->name`? Tambahkan
-pemeriksaan.
+pemeriksaan. `second` mengambil alih pointer yang kosong itu, jadi
+`second->name` juga perlu diperiksa; satu `if (first) { ... }` di sekitar
+semua baris sesudah `make_robot` mencakup keduanya.
 :::
 
 ::: try-this

@@ -20,6 +20,7 @@ void test_is_date() {
     check(!is_date("2026-02-29"));
     check(!is_date("2026-13-01"));
     check(!is_date("2026-3-9"));
+    check(!is_date("-026-03-09"));
     check(!is_date("yesterday!"));
 }
 

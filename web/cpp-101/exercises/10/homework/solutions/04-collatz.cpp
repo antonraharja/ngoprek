@@ -4,6 +4,7 @@
 // Run:     ./collatz
 
 #include <iostream>
+#include <string>
 
 int main() {
     int number = 0;
@@ -30,6 +31,7 @@ int main() {
         ++steps;
     }
     std::cout << "1\n";
-    std::cout << steps << " steps, highest " << highest << "\n";
+    std::string unit = steps == 1 ? "step" : "steps";
+    std::cout << steps << " " << unit << ", highest " << highest << "\n";
     return 0;
 }

@@ -85,6 +85,12 @@ g++ can build checks into the program. Add these options:
   violations.
 - `-g` adds line numbers to the messages.
 
+The sanitizer writes its report to the **standard error**, a second
+output next to the normal one that `std::cout` writes to. Both appear in
+the terminal, but `|` passes on only the normal output. `2>&1` sends the
+standard error (output number 2) into the normal output (number 1), so
+that `head -5` can cut the report to its first five lines:
+
 ```bash
 g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o use-after-free exercises/24/01-use-after-free.cpp
 ./use-after-free 2>&1 | head -5
@@ -109,7 +115,10 @@ The report is long. Read it like a compiler error, from the top:
 
 Further down, the report also says where the memory was released: inside
 `push_back`. It has three lists of functions, and each list has one
-line in your file. Filtered to those lines:
+line in your file. `grep` prints only the lines that match a pattern.
+With `-E`, a `|` inside the pattern means "or", and `^` means "at the
+start of the line". So this pattern keeps the lines that start with
+`freed` or `previously`, and the lines that contain `in main `:
 
 ```bash
 ./use-after-free 2>&1 | grep -E "^freed|^previously|in main "

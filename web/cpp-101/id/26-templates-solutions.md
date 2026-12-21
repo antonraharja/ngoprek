@@ -66,6 +66,7 @@ kurung kurawal dari `main` aslinya:
     exercises/26/homework/solutions/01-largest-wrong.cpp:11:3: note: template argument deduction/substitution failed:
     exercises/26/homework/solutions/01-largest-wrong.cpp:22:25: note:   couldn’t deduce template parameter ‘T’
        22 |     std::cout << largest({4, 9, 2}) << "\n";
+          |                  ~~~~~~~^~~~~~~~~~~
 
 "Couldn't deduce template parameter `T`": kurung kurawal itu belum
 menjadi vector. Ia bisa menjadi vector, tetapi hanya setelah `T`
@@ -125,17 +126,17 @@ Telusuri `print_all` untuk `{1, 2, 3}`:
 - Koma setelah setiap elemen. Itu ide pertama yang ditulis kebanyakan
   orang, di `exercises/26/homework/solutions/02-print-all-wrong.cpp`:
 
-```cpp
-for (const auto& value : values) {
-    std::cout << value << ", ";
-}
-```
+  ```cpp
+  for (const auto& value : values) {
+      std::cout << value << ", ";
+  }
+  ```
 
-    [1, 2, 3, ]
-    []
+      [1, 2, 3, ]
+      []
 
-Vector kosongnya benar karena kebetulan. Yang satunya lagi kelebihan
-satu koma.
+  Vector kosongnya benar karena kebetulan. Yang satunya lagi kelebihan
+  satu koma.
 
 - Memanggilnya dengan `std::map`. Map adalah range, jadi concept-nya
   meloloskannya, tetapi elemennya adalah pasangan key dan value, dan
@@ -144,32 +145,32 @@ satu koma.
   menunjukkan betapa panjangnya pesan seperti itu. Di sini pesannya
   dihitung, tidak dicetak. Jumlahnya bergantung pada versi g++:
 
-```bash
-g++ -std=c++20 -Wall -Wextra -pedantic -o print-map exercises/26/homework/solutions/02-print-all-map-wrong.cpp 2>&1 | wc -l
-```
+  ```bash
+  g++ -std=c++20 -Wall -Wextra -pedantic -o print-all-map-wrong exercises/26/homework/solutions/02-print-all-map-wrong.cpp 2>&1 | wc -l
+  ```
 
-Output:
+  Output:
 
-```text
-352
-```
+  ```text
+  352
+  ```
 
-Beberapa baris pertama sudah cukup:
+  Beberapa baris pertama sudah cukup:
 
-    exercises/26/homework/solutions/02-print-all-map-wrong.cpp: In instantiation of ‘void print_all(const auto:10&) [with auto:10 = std::map<std::__cxx11::basic_string<char>, int>]’:
-    exercises/26/homework/solutions/02-print-all-map-wrong.cpp:28:14:   required from here
-       28 |     print_all(ages);
-          |     ~~~~~~~~~^~~~~~
-    exercises/26/homework/solutions/02-print-all-map-wrong.cpp:20:19: error: no match for ‘operator<<’ (operand types are ‘std::ostream’ {aka ‘std::basic_ostream<char>’} and ‘const std::pair<const std::__cxx11::basic_string<char>, int>’)
-       20 |         std::cout << value;
+      exercises/26/homework/solutions/02-print-all-map-wrong.cpp: In instantiation of ‘void print_all(const auto:10&) [with auto:10 = std::map<std::__cxx11::basic_string<char>, int>]’:
+      exercises/26/homework/solutions/02-print-all-map-wrong.cpp:28:14:   required from here
+         28 |     print_all(ages);
+            |     ~~~~~~~~~^~~~~~
+      exercises/26/homework/solutions/02-print-all-map-wrong.cpp:20:19: error: no match for ‘operator<<’ (operand types are ‘std::ostream’ {aka ‘std::basic_ostream<char>’} and ‘const std::pair<const std::__cxx11::basic_string<char>, int>’)
+         20 |         std::cout << value;
 
-"In instantiation of" dengan `auto:10 = std::map<...>` mengatakan tipe
-mana yang diisikan. "Required from here" adalah panggilanmu. Error-nya
-adalah "no match for `operator<<`" dengan sebuah `std::pair` di sebelah
-kanan. Baris-baris sisanya mendaftar setiap `<<` yang dicoba compiler,
-dan tidak ada yang berguna. Untuk mencetak map, telusuri dengan
-`const auto& [key, value]` seperti di Bab 15, atau tulis `print_all`
-terpisah untuk map.
+  "In instantiation of" dengan `auto:10 = std::map<...>` mengatakan tipe
+  mana yang diisikan. "Required from here" adalah panggilanmu. Error-nya
+  adalah "no match for `operator<<`" dengan sebuah `std::pair` di sebelah
+  kanan. Baris-baris sisanya mendaftar setiap `<<` yang dicoba compiler,
+  dan tidak ada yang berguna. Untuk mencetak map, telusuri dengan
+  `const auto& [key, value]` seperti di Bab 15, atau tulis `print_all`
+  terpisah untuk map.
 
 ## Soal 3 — Antrean
 
@@ -203,9 +204,11 @@ private:
     Keiko
     Arif
 
-Bedanya dengan stack hanya satu kata: `front` menggantikan `back`.
-Menghapus elemen pertama sebuah vector akan memindahkan semua elemen
-lainnya. `std::deque` tidak punya masalah itu.
+Dibandingkan dengan stack, `pop` memakai `front` dan `pop_front` sebagai
+ganti `back` dan `pop_back`, elemennya disimpan di `std::deque` sebagai
+ganti vector, dan `size` itu baru. Menghapus elemen pertama sebuah
+vector akan memindahkan semua elemen lainnya. `std::deque` tidak punya
+masalah itu.
 
 Seberapa besar bedanya? Vector menyimpan elemennya berdampingan, mulai
 dari tempat pertama. `values_.erase(values_.begin())` harus memindahkan
@@ -241,9 +244,10 @@ sebuah class kecil yang membungkus `std::deque`.
 ## Tantangan — Grid
 
 **Cara memikirkannya.** Posisi di dalam vector adalah
-`row * columns + column`, seperti pada papan tic-tac-toe. Taruh rumus itu
-di satu fungsi private. `at` ada dua: versi `const` dipakai untuk grid
-yang hanya boleh dibaca, dan versi itulah yang dibutuhkan `operator<<`.
+`row * columns + column`, seperti `row * 3 + column` pada papan
+tic-tac-toe di Bab 18. Taruh rumus itu di satu fungsi private. `at` ada
+dua: versi `const` dipakai untuk grid yang hanya boleh dibaca, dan
+versi itulah yang dibutuhkan `operator<<`.
 
 Bayangkan grid dengan 2 baris dan 4 kolom, yang disimpan baris demi baris
 dalam satu vector berisi 8 sel:

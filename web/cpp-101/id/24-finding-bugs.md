@@ -87,6 +87,12 @@ g++ bisa memasang pemeriksaan ke dalam program. Tambahkan opsi ini:
   aturan lainnya.
 - `-g` menambahkan nomor baris ke pesannya.
 
+Sanitizer menulis laporannya ke **standard error**, output kedua di
+samping output biasa yang ditulisi `std::cout`. Keduanya muncul di
+terminal, tetapi `|` hanya meneruskan output biasa. `2>&1` mengirim
+standard error (output nomor 2) ke output biasa (nomor 1), supaya
+`head -5` bisa memotong laporannya menjadi lima baris pertama:
+
 ```bash
 g++ -std=c++20 -Wall -Wextra -pedantic -g -fsanitize=address,undefined -o use-after-free exercises/24/01-use-after-free.cpp
 ./use-after-free 2>&1 | head -5
@@ -111,7 +117,10 @@ Laporannya panjang. Baca seperti membaca error compiler, dari atas:
 
 Lebih ke bawah, laporannya juga menyebutkan di mana memorinya dilepaskan:
 di dalam `push_back`. Laporan itu punya tiga daftar fungsi, dan setiap
-daftar punya satu baris di file-mu. Kalau disaring ke baris-baris itu:
+daftar punya satu baris di file-mu. `grep` hanya mencetak baris yang
+cocok dengan sebuah pola. Dengan `-E`, `|` di dalam pola berarti "atau",
+dan `^` berarti "di awal baris". Jadi pola ini menyisakan baris yang
+diawali `freed` atau `previously`, dan baris yang memuat `in main `:
 
 ```bash
 ./use-after-free 2>&1 | grep -E "^freed|^previously|in main "
@@ -218,7 +227,8 @@ Output:
 Output-nya terlihat benar, padahal programnya tetap salah. Program itu
 membaca memori setelah skor ketiga, yang bukan bagian dari vector, dan
 menjumlahkan apa pun yang ditemukannya di sana. Program lain, compiler
-lain, atau run lain bisa menemukan sesuatu yang berbeda.
+lain, atau program yang sama saat dijalankan lagi bisa menemukan sesuatu
+yang berbeda.
 
 Kamu bisa menyalakan sendiri pemeriksaan library itu, di setiap versi
 g++ yang dipakai buku ini dan di setiap tingkat optimisasi, dengan

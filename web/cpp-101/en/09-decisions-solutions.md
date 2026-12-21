@@ -424,9 +424,25 @@ Output:
 
 A line of three dots has three equal characters too, so `.` wins. This
 version also skips the input check, so it trusts that `line` has at
-least three characters. With shorter input, such as `X`, `line[2]` lies
-past the end of the text. C++ does not define what happens then: the
-program may print something wrong or stop.
+least three characters. Shorter input gives a wrong answer:
+
+Input:
+
+```text
+X
+```
+
+Output:
+
+    Three characters (X, O or .): X
+    nobody
+
+For `X`, `line[1]` is the position right after the last character. A
+`std::string` allows reading that one position, and it holds the
+character with the number 0. That is not `X`, so `&&` stops there and
+`line[2]` is never read. `line[2]` would lie past the end of the text,
+and C++ does not define what happens then. Short-circuit evaluation
+avoids it here by luck, not because the program checks the size.
 
 **Common mistakes.**
 

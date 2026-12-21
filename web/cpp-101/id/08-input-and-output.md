@@ -174,7 +174,7 @@ Aturan sederhananya: setelah `>>`, tulis
 |---|---|---|---|
 | `std::cin >> word` | satu kata atau angka | spasi atau baris baru pertama | ya |
 | `std::getline(std::cin, text)` | satu baris penuh, termasuk spasi | baris baru, yang ikut dibuang | tidak |
-| `std::getline(std::cin >> std::ws, text)` | satu baris penuh, termasuk spasi | baris baru | ya |
+| `std::getline(std::cin >> std::ws, text)` | satu baris penuh, termasuk spasi | baris baru, yang ikut dibuang | ya |
 
 Ada satu hal yang tidak bisa dilakukan `std::ws`: membaca baris kosong
 dengan sengaja. Baris kosong juga dilewatinya. Di buku ini hal itu tidak

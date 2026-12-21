@@ -213,6 +213,13 @@ outside the bounds, after the end of the lifetime, and leaks.</li>
 rule violations.</li>
 <li><code>-g</code> adds line numbers to the messages.</li>
 </ul>
+<p>The sanitizer writes its report to the <strong>standard
+error</strong>, a second output next to the normal one that
+<code>std::cout</code> writes to. Both appear in the terminal, but
+<code>|</code> passes on only the normal output.
+<code>2&gt;&amp;1</code> sends the standard error (output number 2) into
+the normal output (number 1), so that <code>head -5</code> can cut the
+report to its first five lines:</p>
 <div class="sourceCode" id="cb5"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">g++</span> <span class="at">-std</span><span class="op">=</span>c++20 <span class="at">-Wall</span> <span class="at">-Wextra</span> <span class="at">-pedantic</span> <span class="at">-g</span> <span class="at">-fsanitize</span><span class="op">=</span>address,undefined <span class="at">-o</span> use-after-free exercises/24/01-use-after-free.cpp</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./use-after-free</span> <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">|</span> <span class="fu">head</span> <span class="at">-5</span></span></code></pre></div>
@@ -233,7 +240,12 @@ it is the line that prints <code>first</code>.</li>
 </ol>
 <p>Further down, the report also says where the memory was released:
 inside <code>push_back</code>. It has three lists of functions, and each
-list has one line in your file. Filtered to those lines:</p>
+list has one line in your file. <code>grep</code> prints only the lines
+that match a pattern. With <code>-E</code>, a <code>|</code> inside the
+pattern means "or", and <code>^</code> means "at the start of the line".
+So this pattern keeps the lines that start with <code>freed</code> or
+<code>previously</code>, and the lines that contain
+<code>in main </code>:</p>
 <div class="sourceCode" id="cb7"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./use-after-free</span> <span class="dv">2</span><span class="op">&gt;&amp;</span><span class="dv">1</span> <span class="kw">|</span> <span class="fu">grep</span> <span class="at">-E</span> <span class="st">&quot;^freed|^previously|in main &quot;</span></span></code></pre></div>
 <p>Output:</p>

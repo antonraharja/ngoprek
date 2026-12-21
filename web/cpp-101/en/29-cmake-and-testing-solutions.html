@@ -145,6 +145,7 @@ program. It names the whole project, which can have several targets.</p>
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exercises/29/homework/solutions/01-cmake</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-S</span> . <span class="at">-B</span> build</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> build</span></code></pre></div>
+<p>The output of the first command is left out:</p>
 <p>Output:</p>
 <pre><code>[ 33%] Building CXX object CMakeFiles/temperature.dir/main.cpp.o
 [ 66%] Building CXX object CMakeFiles/temperature.dir/temperature.cpp.o
@@ -156,7 +157,6 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="
 <pre><code>212</code></pre>
 <div class="sourceCode" id="cb6"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../../../../..</span></code></pre></div>
-<p>(The output of the first command is left out here.)</p>
 <p>100 degrees Celsius is 212 degrees Fahrenheit, so the program
 works.</p>
 <p><strong>Common mistakes.</strong></p>
@@ -169,8 +169,11 @@ generated files then land between your source files.</li>
 </ul>
 <p>Here is the first mistake. Say the <code>CMakeLists.txt</code> you
 wrote in the homework folder is the one above, but with
-<code>add_executable(temperature main.cpp)</code>. Configure and
-build:</p>
+<code>add_executable(temperature main.cpp)</code>. The output below is
+from a new <code>build</code> folder. If one is left from an earlier
+build, <code>main.cpp</code> is already compiled and the first line is
+missing; delete the folder with <code>rm -r build</code> to see the same
+lines. Configure and build:</p>
 <div class="sourceCode" id="cb7"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exercises/29/homework/01-cmake</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-S</span> . <span class="at">-B</span> build</span>
@@ -197,31 +200,34 @@ of <code>gmake</code>. Read the linker message above them, as in Chapter
 <p>And the third mistake, in <a class="src-link" href="../exercises/29" target="_blank" rel="noopener"><code>exercises/29</code></a>, which has no
 <code>CMakeLists.txt</code>:</p>
 <div class="sourceCode" id="cb10"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> exercises/29 <span class="kw">&amp;&amp;</span> <span class="fu">cmake</span> <span class="at">-S</span> . <span class="at">-B</span> build<span class="kw">)</span></span></code></pre></div>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exercises/29</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-S</span> . <span class="at">-B</span> build</span></code></pre></div>
 <p>Output:</p>
 <pre><code>CMake Error: The source directory &quot;/home/budi/Workspace/cpp/exercises/29&quot; does not appear to contain CMakeLists.txt.
 Specify --help for usage, or press the help button on the CMake GUI.</code></pre>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../..</span></code></pre></div>
 <p>CMake says where it looked. Go to the folder that holds the
 <code>CMakeLists.txt</code> and try again.</p>
 <h2 id="problem-2--find-the-bug">Problem 2 — Find the bug</h2>
 <p><strong>How to think about it.</strong> The only test has three
 values that are already in order. The comment promises more: it sorts,
 and it handles an even number of values. Test both promises:</p>
-<div class="sourceCode" id="cb12"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">})</span> <span class="op">==</span> <span class="dv">2</span><span class="op">);</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">3</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">})</span> <span class="op">==</span> <span class="dv">2</span><span class="op">);</span>     <span class="co">// not sorted</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">4</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">2</span><span class="op">})</span> <span class="op">==</span> <span class="fl">2.5</span><span class="op">);</span>  <span class="co">// an even number</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">7</span><span class="op">})</span> <span class="op">==</span> <span class="dv">7</span><span class="op">);</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">,</span> <span class="dv">3</span><span class="op">})</span> <span class="op">==</span> <span class="dv">2</span><span class="op">);</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">3</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">2</span><span class="op">})</span> <span class="op">==</span> <span class="dv">2</span><span class="op">);</span>     <span class="co">// not sorted</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">4</span><span class="op">,</span> <span class="dv">1</span><span class="op">,</span> <span class="dv">3</span><span class="op">,</span> <span class="dv">2</span><span class="op">})</span> <span class="op">==</span> <span class="fl">2.5</span><span class="op">);</span>  <span class="co">// an even number</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>check<span class="op">(</span>median<span class="op">({</span><span class="dv">7</span><span class="op">})</span> <span class="op">==</span> <span class="dv">7</span><span class="op">);</span></span></code></pre></div>
 <p>The second and third check fail with the original function. It
 neither sorts nor averages. Add the three new checks below the first one
 in <a class="src-link" href="../exercises/29/homework/02-find-the-bug/median_test.cpp" target="_blank" rel="noopener"><code>exercises/29/homework/02-find-the-bug/median_test.cpp</code></a>,
 so that they are lines 8 to 10, and leave <code>median.cpp</code> as it
 is. Then configure, build and test:</p>
-<div class="sourceCode" id="cb13"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exercises/29/homework/02-find-the-bug</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-S</span> . <span class="at">-B</span> build</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> build</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ctest</span> <span class="at">--test-dir</span> build <span class="at">--output-on-failure</span></span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exercises/29/homework/02-find-the-bug</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-S</span> . <span class="at">-B</span> build</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> build</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ctest</span> <span class="at">--test-dir</span> build <span class="at">--output-on-failure</span></span></code></pre></div>
 <p>The output of the two <code>cmake</code> commands is left out:</p>
 <p>Output:</p>
 <pre><code>Test project /home/budi/Workspace/cpp/exercises/29/homework/02-find-the-bug/build
@@ -238,8 +244,8 @@ Total Test time (real) =   0.00 sec
 The following tests FAILED:
 	  1 - median (Failed)
 Errors while running CTest</code></pre>
-<div class="sourceCode" id="cb15"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../../../..</span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../../../..</span></code></pre></div>
 <p>Trace the original, which returns the element at position
 <code>size / 2</code> without sorting:</p>
 <div class="table-wrap"><table>
@@ -285,20 +291,20 @@ class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href=
 </table></div>
 <p>The first check passes by luck: the values were already sorted and
 odd in number. The repaired version:</p>
-<div class="sourceCode" id="cb16"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;median.h&quot;</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;algorithm&gt;</span></span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstddef&gt;</span></span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> median<span class="op">(</span><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> values<span class="op">)</span> <span class="op">{</span></span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>ranges::sort<span class="op">(</span>values<span class="op">);</span></span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>size_t middle <span class="op">=</span> values<span class="op">.</span>size<span class="op">()</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>values<span class="op">.</span>size<span class="op">()</span> <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
-<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> values<span class="op">[</span>middle<span class="op">];</span></span>
-<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
-<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">(</span>values<span class="op">[</span>middle <span class="op">-</span> <span class="dv">1</span><span class="op">]</span> <span class="op">+</span> values<span class="op">[</span>middle<span class="op">])</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
-<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&quot;median.h&quot;</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;algorithm&gt;</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="pp">#include </span><span class="im">&lt;cstddef&gt;</span></span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a><span class="dt">double</span> median<span class="op">(</span><span class="bu">std::</span>vector<span class="op">&lt;</span><span class="dt">double</span><span class="op">&gt;</span> values<span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">std::</span>ranges::sort<span class="op">(</span>values<span class="op">);</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">const</span> <span class="bu">std::</span>size_t middle <span class="op">=</span> values<span class="op">.</span>size<span class="op">()</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="op">(</span>values<span class="op">.</span>size<span class="op">()</span> <span class="op">%</span> <span class="dv">2</span> <span class="op">==</span> <span class="dv">1</span><span class="op">)</span> <span class="op">{</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> values<span class="op">[</span>middle<span class="op">];</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">(</span>values<span class="op">[</span>middle <span class="op">-</span> <span class="dv">1</span><span class="op">]</span> <span class="op">+</span> values<span class="op">[</span>middle<span class="op">])</span> <span class="op">/</span> <span class="dv">2</span><span class="op">;</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p><code>values</code> is a parameter by value, so sorting it does not
 change the vector of the caller.</p>
 <p>For <code>{4, 1, 3, 2}</code>, sorting gives
@@ -411,28 +417,28 @@ everything above 3999 with <code>std::invalid_argument</code>, and tests
 that with <code>refuses</code>, the pattern from
 <a class="src-link" href="../exercises/29/test-first/" target="_blank" rel="noopener"><code>exercises/29/test-first/</code></a>. The checks, one or more for each
 rule above:</p>
-<div class="sourceCode" id="cb17"><pre
-class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;I&quot;</span><span class="op">);</span>  <span class="co">// the simplest symbol</span></span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">4</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;IV&quot;</span><span class="op">);</span>  <span class="co">// subtraction</span></span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">9</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;IX&quot;</span><span class="op">);</span></span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">14</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;XIV&quot;</span><span class="op">);</span>  <span class="co">// X, then a subtraction pair</span></span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">40</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;XL&quot;</span><span class="op">);</span>  <span class="co">// tens</span></span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">90</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;XC&quot;</span><span class="op">);</span></span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">400</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;CD&quot;</span><span class="op">);</span>  <span class="co">// hundreds</span></span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">1994</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;MCMXCIV&quot;</span><span class="op">);</span>  <span class="co">// almost every rule</span></span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">2026</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;MMXXVI&quot;</span><span class="op">);</span>  <span class="co">// a normal year</span></span>
-<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">3999</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;MMMCMXCIX&quot;</span><span class="op">);</span>  <span class="co">// the largest</span></span>
-<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>refuses<span class="op">(</span><span class="dv">0</span><span class="op">));</span>  <span class="co">// wrong input</span></span>
-<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>refuses<span class="op">(-</span><span class="dv">5</span><span class="op">));</span></span>
-<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>refuses<span class="op">(</span><span class="dv">4000</span><span class="op">));</span></span>
-<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> failures <span class="op">==</span> <span class="dv">0</span> <span class="op">?</span> <span class="dv">0</span> <span class="op">:</span> <span class="dv">1</span><span class="op">;</span></span>
-<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <div class="sourceCode" id="cb18"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exercises/29/homework/solutions/04-to-roman</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-S</span> . <span class="at">-B</span> build</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> build</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ctest</span> <span class="at">--test-dir</span> build <span class="at">--output-on-failure</span></span></code></pre></div>
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> main<span class="op">()</span> <span class="op">{</span></span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">1</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;I&quot;</span><span class="op">);</span>  <span class="co">// the simplest symbol</span></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">4</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;IV&quot;</span><span class="op">);</span>  <span class="co">// subtraction</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">9</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;IX&quot;</span><span class="op">);</span></span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">14</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;XIV&quot;</span><span class="op">);</span>  <span class="co">// X, then a subtraction pair</span></span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">40</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;XL&quot;</span><span class="op">);</span>  <span class="co">// tens</span></span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">90</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;XC&quot;</span><span class="op">);</span></span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">400</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;CD&quot;</span><span class="op">);</span>  <span class="co">// hundreds</span></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">1994</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;MCMXCIV&quot;</span><span class="op">);</span>  <span class="co">// almost every rule</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">2026</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;MMXXVI&quot;</span><span class="op">);</span>  <span class="co">// a normal year</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>to_roman<span class="op">(</span><span class="dv">3999</span><span class="op">)</span> <span class="op">==</span> <span class="st">&quot;MMMCMXCIX&quot;</span><span class="op">);</span>  <span class="co">// the largest</span></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>refuses<span class="op">(</span><span class="dv">0</span><span class="op">));</span>  <span class="co">// wrong input</span></span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>refuses<span class="op">(-</span><span class="dv">5</span><span class="op">));</span></span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>    check<span class="op">(</span>refuses<span class="op">(</span><span class="dv">4000</span><span class="op">));</span></span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> failures <span class="op">==</span> <span class="dv">0</span> <span class="op">?</span> <span class="dv">0</span> <span class="op">:</span> <span class="dv">1</span><span class="op">;</span></span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> exercises/29/homework/solutions/04-to-roman</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-S</span> . <span class="at">-B</span> build</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> build</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="ex">ctest</span> <span class="at">--test-dir</span> build <span class="at">--output-on-failure</span></span></code></pre></div>
 <p>The test passes (the output of the two <code>cmake</code> commands is
 left out):</p>
 <p>Output:</p>
@@ -443,8 +449,8 @@ left out):</p>
 100% tests passed, 0 tests failed out of 1
 
 Total Test time (real) =   0.00 sec</code></pre>
-<div class="sourceCode" id="cb20"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../../../../..</span></code></pre></div>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> ../../../../..</span></code></pre></div>
 <p>If your tests decide differently for 0 or 4000, they are not wrong.
 They record another decision.</p>
 

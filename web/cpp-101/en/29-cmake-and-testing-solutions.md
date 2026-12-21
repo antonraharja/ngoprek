@@ -35,6 +35,8 @@ cmake -S . -B build
 cmake --build build
 ```
 
+The output of the first command is left out:
+
 Output:
 
     [ 33%] Building CXX object CMakeFiles/temperature.dir/main.cpp.o
@@ -54,8 +56,6 @@ Output:
 cd ../../../../..
 ```
 
-(The output of the first command is left out here.)
-
 100 degrees Celsius is 212 degrees Fahrenheit, so the program works.
 
 **Common mistakes.**
@@ -68,7 +68,10 @@ cd ../../../../..
 
 Here is the first mistake. Say the `CMakeLists.txt` you wrote in the
 homework folder is the one above, but with
-`add_executable(temperature main.cpp)`. Configure and build:
+`add_executable(temperature main.cpp)`. The output below is from a new
+`build` folder. If one is left from an earlier build, `main.cpp` is
+already compiled and the first line is missing; delete the folder
+with `rm -r build` to see the same lines. Configure and build:
 
 ```bash
 cd exercises/29/homework/01-cmake
@@ -104,13 +107,18 @@ And the third mistake, in `exercises/29`, which has no
 `CMakeLists.txt`:
 
 ```bash
-(cd exercises/29 && cmake -S . -B build)
+cd exercises/29
+cmake -S . -B build
 ```
 
 Output:
 
     CMake Error: The source directory "/home/budi/Workspace/cpp/exercises/29" does not appear to contain CMakeLists.txt.
     Specify --help for usage, or press the help button on the CMake GUI.
+
+```bash
+cd ../..
+```
 
 CMake says where it looked. Go to the folder that holds the
 `CMakeLists.txt` and try again.

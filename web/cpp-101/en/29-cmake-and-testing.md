@@ -151,10 +151,12 @@ and one link, however large the program is.
 ### What CMake runs
 
 `cmake --build build` does not compile anything itself. It runs `make`,
-which runs the compiler. `--verbose` shows the commands. Here only the
-two lines with the compiler are shown:
+which runs the compiler. `--verbose` shows the commands. With nothing
+changed there is nothing to run, so `touch` marks `greeting.cpp` as
+changed first. Here only the two lines with the compiler are shown:
 
 ```bash
+touch greeting.cpp
 cmake --build build --verbose
 ```
 
@@ -263,8 +265,8 @@ inline void check(bool condition,
 
 If the condition is false, it counts a failure and prints where.
 `std::source_location` from C++20 provides the file and line of the
-call. `inline` allows this code to be in a header, despite the rule in
-Chapter 20.
+call. `inline` allows this code to be in a header, as Chapter 20
+explains.
 
 How does `check` know the line of the call, and not its own line? The
 trick is the default argument. A default argument is filled in at the
@@ -301,6 +303,14 @@ add_test(NAME text COMMAND text_test)
 | `target_link_libraries(text_test PRIVATE text)` | link the library into the test |
 | `add_test(NAME text COMMAND text_test)` | CTest runs `text_test` and calls the test `text` |
 
+Above these lines, the `CMakeLists.txt` in `exercises/29/tested/` has
+the same first lines as the one for `hello`, with one change for the
+warnings: `add_compile_options(-Wall -Wextra -pedantic)`, in place of
+`target_compile_options`. It gives the options to every target that
+follows in the file, here the library and the test, so they need no
+line each. Every `CMakeLists.txt` with tests, in this chapter and in
+the final project, does the same.
+
 A program and its tests both need `split`, but each needs its own
 `main`. The library holds everything except `main`, and is compiled
 only once. A real program would get a second `add_executable` with its
@@ -316,6 +326,9 @@ cmake --build build
 ctest --test-dir build --output-on-failure
 ```
 
+The output of the two `cmake` commands is left out here; this is what
+`ctest` prints.
+
 Output:
 
     Test project /home/budi/Workspace/cpp/exercises/29/tested/build
@@ -326,8 +339,7 @@ Output:
 
     Total Test time (real) =   0.00 sec
 
-(The output of the two `cmake` commands is left out here.) Go back to
-`~/Workspace/cpp` afterwards:
+Go back to `~/Workspace/cpp` afterwards:
 
 ```bash
 cd ../../..

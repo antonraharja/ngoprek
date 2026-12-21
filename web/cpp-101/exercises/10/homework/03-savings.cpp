@@ -4,6 +4,7 @@
 // Compile: g++ -std=c++20 -Wall -Wextra -pedantic -o savings exercises/10/homework/03-savings.cpp
 // Run:     ./savings
 
+#include <format>
 #include <iostream>
 
 int main() {

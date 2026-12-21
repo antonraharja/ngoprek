@@ -10,6 +10,8 @@ putarannya bisa bergantung pada data.
 
 ## while
 
+Dari `exercises/10/01-while.cpp`:
+
 ```cpp
 int count = 3;
 while (count > 0) {
@@ -58,7 +60,7 @@ pernah menjadi salah, lalu tekan Ctrl + C.
 ## for
 
 Loop yang menghitung punya awal, kondisi, dan langkah. `for` menaruh
-ketiganya di satu baris:
+ketiganya di satu baris. Dari `exercises/10/02-for.cpp`:
 
 ```cpp
 for (int i = 1; i <= 5; ++i) {
@@ -240,7 +242,8 @@ sekitar 18 juta triliun, dan loop-nya berlanjut dengan posisi yang jauh
 di luar string. Jangan jalankan program yang satu ini.
 
 Perbaikannya adalah membiarkan `i` berjalan dari ukuran string turun
-sampai 1, dan memakai `i - 1` sebagai posisinya:
+sampai 1, dan memakai `i - 1` sebagai posisinya. Dari
+`exercises/10/10-backwards.cpp`:
 
 ```cpp
 std::string word = "stressed";
@@ -267,7 +270,8 @@ berputar.
 
 Loop `while` memeriksa kondisinya sebelum setiap putaran. Ada juga
 `do { ... } while (condition);`, yang memeriksa kondisinya setelah
-setiap putaran, jadi bloknya dijalankan setidaknya sekali:
+setiap putaran, jadi bloknya dijalankan setidaknya sekali. Dari
+`exercises/10/05-do-while.cpp`:
 
 ```cpp
 int count = 0;
@@ -313,6 +317,8 @@ dimulai? Kalau ya, `for`. Kalau tidak, `while`.
 - `break` langsung keluar dari loop.
 - `continue` melewati sisa putaran ini dan lanjut ke putaran berikutnya.
 
+Dari `exercises/10/06-break-continue.cpp`:
+
 ```cpp
 for (int i = 1; i <= 20; ++i) {
     if (i % 3 == 0) {
@@ -341,7 +347,7 @@ yang sama.
 ## Membaca sampai input habis
 
 `std::cin >> number` bisa dipakai sebagai kondisi. Nilainya benar kalau
-pembacaannya berhasil:
+pembacaannya berhasil. Dari `exercises/10/03-sum-input.cpp`:
 
 ```cpp
 int sum = 0;
@@ -435,7 +441,7 @@ ditambahkan untuk kedua kalinya. Hitungannya 4 untuk tiga angka.
 ## Bertanya lagi
 
 Ini menyelesaikan masalah dari Bab 8, ketika satu jawaban salah merusak
-semua pembacaan berikutnya:
+semua pembacaan berikutnya. Dari `exercises/10/04-ask-again.cpp`:
 
 ```cpp
 int level = 0;

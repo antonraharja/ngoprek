@@ -312,6 +312,19 @@ In `winner`, `const auto& [a, b, c]` takes each line apart into its
 three positions. For the board above, the line `{0, 4, 8}` holds `X`,
 `X` and `X`, so `winner` returns `'X'`.
 
+`lines` is a `std::array` of eight `std::array<int, 3>`, and it starts
+with two braces. A `std::array` is a struct with a plain array inside,
+so the outer pair of braces is for the `std::array` and the second pair
+for the array inside it. Each `{0, 1, 2}` is then one line. With only
+one pair, the compiler takes `{0, 1, 2}` as the whole array inside, and
+the next line does not fit. This is the error with one pair in
+`exercises/18/homework/solutions/04-tic-tac-toe.cpp`:
+
+    exercises/18/homework/solutions/04-tic-tac-toe.cpp: In member function ‘char Board::winner() const’:
+    exercises/18/homework/solutions/04-tic-tac-toe.cpp:30:9: error: too many initializers for ‘const std::array<std::array<int, 3>, 8>’
+       30 |         };
+          |         ^
+
 The class keeps two rules: the board always has nine squares, and a
 square that is taken stays taken. `place` is the only function that
 changes `cells_`, and it refuses both kinds of bad move.

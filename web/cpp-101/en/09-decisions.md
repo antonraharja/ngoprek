@@ -103,6 +103,8 @@ suggests. The compiler does not read indentation. Here is a program
 where the indentation lies, from `exercises/09/06-misleading-indent.cpp`:
 
 ```cpp
+int age = 30;
+
 if (age < 12)
     std::cout << "Child ticket: 20000\n";
     std::cout << "Children must come with a parent.\n";
@@ -155,7 +157,8 @@ if (child) { ... }
 
 Comparisons work on strings too, when at least one side is a
 `std::string`. `<` then means "comes earlier in a dictionary", checked
-one character at a time from the left:
+one character at a time from the left. From
+`exercises/09/08-compare-text.cpp`:
 
 ```cpp
 std::string fruit = "apple";
@@ -203,6 +206,15 @@ Chapter 6 showed why two `double`s should not be compared with `==`:
 
 One `=` is an assignment, two are a comparison. Mixing them up compiles.
 From `exercises/09/05-single-equals.cpp`:
+
+```cpp
+int score = 0;
+if (score = 10) {
+    std::cout << "You win with " << score << "\n";
+}
+```
+
+g++ warns:
 
     exercises/09/05-single-equals.cpp: In function ‘int main()’:
     exercises/09/05-single-equals.cpp:11:15: warning: suggest parentheses around assignment used as truth value [-Wparentheses]
@@ -267,7 +279,7 @@ The right side is skipped when the left side already decides. If the
 left side of `&&` is false, the answer is false whatever the right side
 is, so C++ does not look at it. The same holds for `||` with a true left
 side. This is called **short-circuit evaluation**, and it lets the left
-side protect the right side:
+side protect the right side. From `exercises/09/09-short-circuit.cpp`:
 
 ```cpp
 if (count != 0 && total / count > 5) {
@@ -347,23 +359,23 @@ finds nothing. The plain way is to store the position in a variable
 first and then test it:
 
 ```cpp
-auto at = email.find('@');
-if (at != std::string::npos) {
-    std::cout << "user: " << email.substr(0, at) << "\n";
+auto at_sign = email.find('@');
+if (at_sign != std::string::npos) {
+    std::cout << "user: " << email.substr(0, at_sign) << "\n";
 } else {
     std::cout << "there is no @ in it\n";
 }
 ```
 
-This works, but `at` stays around after the `if`, where it holds a
+This works, but `at_sign` stays around after the `if`, where it holds a
 position that may be `npos` and is easy to use by mistake. C++ can also
 create the variable in the `if` itself. Then it only exists inside the
 `if` and its `else`. This is the form in
 `exercises/09/04-find-checked.cpp`:
 
 ```cpp
-if (auto at = email.find('@'); at != std::string::npos) {
-    std::cout << "user: " << email.substr(0, at) << "\n";
+if (auto at_sign = email.find('@'); at_sign != std::string::npos) {
+    std::cout << "user: " << email.substr(0, at_sign) << "\n";
 } else {
     std::cout << "there is no @ in it\n";
 }
@@ -391,15 +403,15 @@ Output:
     Email: budi@example.com
     user: budi
 
-The part before the `;` creates `at`, and the part after it is the
+The part before the `;` creates `at_sign`, and the part after it is the
 condition. Both versions print the same. The second one ends the life
-of `at` at the closing brace of the `else`. Keeping a variable's life
+of `at_sign` at the closing brace of the `else`. Keeping a variable's life
 short is a good habit.
 
 ## switch
 
 When one value is compared with a list of fixed values, `switch` is
-easier to read than many `else if`s:
+easier to read than many `else if`s. From `exercises/09/03-switch.cpp`:
 
 ```cpp
 switch (key) {
@@ -494,7 +506,8 @@ the other kind (shortened):
        16 |         std::cout << "up\n";
           |                      ^~~~~~
 
-The warning comes once per case, so the full message is longer. The
+The warning comes once for each case that falls through into the next
+one, three times here, so the full message is longer. The
 line number points at the last statement before the next `case`, which
 is where the `break` is missing.
 
@@ -538,7 +551,7 @@ The error points at `case 2`, and the note below it says why: the jump
 to that label crosses the line that initializes `bonus`. At `case 2`,
 `bonus` would still exist, but it was never given its value. The fix is
 to give the case its own block with braces, so that `bonus` ends at the
-closing brace:
+closing brace. From `exercises/09/13-case-braces.cpp`:
 
 ```cpp
 case 1: {
@@ -572,7 +585,7 @@ it is true, the value after `:` when it is false. It is called the
 parts.
 
 The difference with `if` is that it gives a value, so it can stand
-where a value is expected:
+where a value is expected. From `exercises/09/14-plural.cpp`:
 
 ```cpp
 std::string word = apples == 1 ? "apple" : "apples";

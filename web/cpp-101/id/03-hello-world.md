@@ -80,6 +80,9 @@ g++ -std=c++20 -Wall -Wextra -pedantic -o greet greet.cpp
 ./greet
 ```
 
+`cp` menyalin file: di sini `exercises/03/01-hello.cpp` menjadi file
+baru `greet.cpp` di folder saat ini, jadi contohnya sendiri tetap utuh.
+
 Output:
 
     Hello, world!
@@ -110,9 +113,10 @@ muncul setelah `g++` yang kedua.
 
 Kalau sebuah perubahan sepertinya tidak berpengaruh, inilah yang
 pertama kali diperiksa: apakah file-nya sudah disimpan, dan apakah
-sudah di-compile lagi? Menekan **panah atas** dua kali di terminal
-memunculkan lagi perintah compile-nya, jadi kebiasaan ini hanya makan
-beberapa tekanan tombol.
+sudah di-compile lagi? Dalam siklus biasa, ketika kamu meng-compile,
+menjalankan, lalu mengubah file-nya di editor, menekan **panah atas**
+dua kali di terminal memunculkan lagi perintah compile-nya, jadi
+kebiasaan ini hanya makan beberapa tekanan tombol.
 
 ## File milikmu sendiri
 
